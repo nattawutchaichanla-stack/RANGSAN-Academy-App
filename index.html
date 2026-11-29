@@ -2887,6 +2887,25 @@
   .bg-origin-tx b{ font-size:13.5px; }
   .bg-origin-tx p{ margin:3px 0 0; font-size:12px; opacity:.8; }
   .bg-origin .btn{ background:#DCA73D; color:#1A0F08; border:0; }
+  .gcal-bar{ display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 12px; border-radius:14px; border:1px dashed var(--line); background:#FBF8F1; }
+  .gcal-bar.on{ border-style:solid; border-color:rgba(47,125,74,.35); background:#F1F7F1; }
+  .gcal-bar .gi{ font-size:20px; flex:none; }
+  .gcal-bar .gt{ flex:1; min-width:0; }
+  .gcal-bar b{ display:block; font-size:13px; color:var(--ink); }
+  .gcal-bar small{ display:block; font-size:11.5px; color:#7A6F5E; line-height:1.4; margin-top:1px; }
+  .gcal-bar .btn{ flex:none; }
+  .gcal-status{ padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.08); font-size:13px; }
+  .gcal-status.on{ background:rgba(79,165,106,.16); }
+  .gcal-steps{ margin:12px 0; padding-left:20px; font-size:12.5px; line-height:1.6; color:rgba(239,232,214,.92); }
+  .gcal-steps b{ color:#F6F1E6; }
+  #gcalOverlay .btn.ghost{ color:#EFE8D6 !important; border-color:rgba(239,232,214,.45) !important; background:transparent !important; }
+  #gcalOverlay .btn.ghost:disabled{ opacity:.45; }
+  #gcalOverlay .hint, #gcalOverlay .gcal-lbl{ color:rgba(239,232,214,.85); }
+  #gcalOverlay a.btn{ text-decoration:none; }
+  .gcal-steps li{ margin-bottom:4px; }
+  .gcal-steps a{ color:#DCA73D; }
+  .gcal-lbl{ display:block; font-size:12px; font-weight:600; margin-bottom:4px; }
+  #gcalUrlInput{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; font:inherit; font-size:12.5px; }
   .bg-row.bg-row-focus{ outline:2px solid #DCA73D; outline-offset:2px; transition:outline-color .3s; }
   #idashCard.idash-card .hint{ color:#7A6F5E; }
   #idashBox{ --ib-t:#1D1810; --ib-m:#7A6F5E; --ib-tile:#FFFFFF; --ib-gold-t:#8A5E0E; --ib-line:rgba(29,24,16,.08); --ib-a:#B8862A; --ib-a2:#7B6FD0; --ib-solid:#DCA73D; color:var(--ib-t); font-family:'IBM Plex Sans Thai', sans-serif; }
@@ -4905,6 +4924,13 @@ var qrcode = function() {
   </div>
 </div>
 
+<div class="modal-overlay" id="gcalOverlay">
+  <div class="modal-box" style="max-width:540px;">
+    <button class="modal-close" onclick="closeModal('gcalOverlay')" aria-label="ปิด">✕</button>
+    <h3>📆 เชื่อม Google Calendar ของทีม</h3>
+    <div id="gcalBody"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="bgSettingsOverlay">
   <div class="modal-box" style="max-width:520px;">
     <button class="modal-close" id="bgSettingsClose" aria-label="ปิด">✕</button>
@@ -9278,6 +9304,138 @@ async function promptLineRelayUrl(){
   if(document.getElementById('tab-log')) renderLogTab();
 }
 const ADMIN_NAME = 'อาจารย์โจ';
+
+// ---------- Google Calendar of the team — activities / busy days / company holidays go to a shared calendar ----------
+// the app posts to a small Apps Script web app (code below, copied from the settings sheet); it keeps app id → event id
+let sharedGcalUrl = '', sharedGcalInfo = null;
+const GCAL_SCRIPT = "/**\n * RANGSAN Academy — ตัวกลางเชื่อม \"กิจกรรม / วันไม่ว่าง / วันหยุด\" จากแอพ เข้า Google Calendar ของทีม\n *\n * ติดตั้ง (ทำครั้งเดียว ใช้บัญชี Google ของร้าน):\n *  1. เปิด https://script.google.com → New project → ลบโค้ดเดิม แล้ววางไฟล์นี้ทั้งหมด → ตั้งชื่อ \"RANGSAN Calendar\"\n *  2. Project Settings (รูปเฟือง) → Time zone เลือก (GMT+07:00) Bangkok\n *  3. Deploy → New deployment → Select type: Web app\n *       Execute as: Me   ·   Who has access: Anyone   → Deploy → กด Authorize access แล้วอนุญาต\n *  4. คัดลอก Web app URL (ลงท้าย /exec) ไปวางในแอพ: ปฏิทิน → แถบ \"📆 ปฏิทินทีม\" → ตั้งค่า\n *  5. ในแอพกด \"ซิงค์ทั้งหมด\" หนึ่งครั้ง กิจกรรมที่มีอยู่จะเข้าไปในปฏิทินชื่อ \"RANGSAN Academy\"\n *\n * ให้อาจารย์เห็นปฏิทินบนมือถือ:\n *  calendar.google.com → ปฏิทิน \"RANGSAN Academy\" → การตั้งค่าและการแชร์ → แชร์กับบุคคลที่ระบุ → ใส่ Gmail ของอาจารย์\n *  อาจารย์กดรับในอีเมล แล้วเปิดแสดงปฏิทินนี้ในแอพปฏิทินของมือถือ จะมีแจ้งเตือนก่อนกิจกรรมเอง\n *\n * ถ้าแก้โค้ดภายหลัง: Deploy → Manage deployments → แก้ไข (ดินสอ) → Version: New version → Deploy  (URL เดิมใช้ต่อได้)\n */\n\nconst CAL_NAME = 'RANGSAN Academy';\nconst TZ = 'Asia/Bangkok';\n\nfunction getCal_() {\n  const props = PropertiesService.getScriptProperties();\n  const id = props.getProperty('CAL_ID');\n  let cal = id ? CalendarApp.getCalendarById(id) : null;\n  if (!cal) {\n    const found = CalendarApp.getCalendarsByName(CAL_NAME);\n    cal = found && found.length ? found[0] : CalendarApp.createCalendar(CAL_NAME, { timeZone: TZ, color: CalendarApp.Color.BROWN });\n    props.setProperty('CAL_ID', cal.getId());\n  }\n  return cal;\n}\n\nfunction json_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\n// เปิด URL ในเบราว์เซอร์เพื่อเช็คว่าใช้งานได้\nfunction doGet() {\n  try {\n    const cal = getCal_();\n    return json_({ ok: true, calendarId: cal.getId(), name: cal.getName() });\n  } catch (err) {\n    return json_({ ok: false, error: String(err) });\n  }\n}\n\n// body: { op: 'upsert' | 'delete' | 'sync', items: [ { id, title, allDay, start:'YYYY-MM-DD', end:'YYYY-MM-DD', from:'HH:MM', to:'HH:MM', desc } ] }\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(25000);\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const op = body.op || 'upsert';\n    const items = Array.isArray(body.items) ? body.items : [];\n    const cal = getCal_();\n    const props = PropertiesService.getScriptProperties();\n    const results = [];\n    items.forEach(function (it) {\n      try { results.push(apply_(cal, props, op === 'delete' ? 'delete' : 'upsert', it)); }\n      catch (err) { results.push({ id: it && it.id, ok: false, error: String(err) }); }\n    });\n    let removed = 0;\n    if (op === 'sync') { // ลบนัดที่แอพไม่มีแล้ว (เฉพาะนัดที่ตัวกลางนี้สร้าง)\n      const keep = {};\n      items.forEach(function (it) { keep['ev_' + it.id] = true; });\n      const all = props.getProperties();\n      Object.keys(all).forEach(function (k) {\n        if (k.indexOf('ev_') !== 0 || keep[k]) return;\n        try { const ev = cal.getEventById(all[k]); if (ev) ev.deleteEvent(); } catch (err) {}\n        props.deleteProperty(k); removed++;\n      });\n    }\n    const failed = results.filter(function (r) { return r.ok === false; });\n    return json_({ ok: failed.length === 0, done: results.length - failed.length, failed: failed, removed: removed, calendarId: cal.getId() });\n  } catch (err) {\n    return json_({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction ymd_(s) { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }\nfunction at_(s, hm) { const d = ymd_(s); const t = String(hm || '00:00').split(':').map(Number); d.setHours(t[0] || 0, t[1] || 0, 0, 0); return d; }\n\nfunction apply_(cal, props, op, it) {\n  if (!it || !it.id) return { ok: false, error: 'missing id' };\n  const key = 'ev_' + it.id;\n  const evId = props.getProperty(key);\n  let ev = null;\n  if (evId) { try { ev = cal.getEventById(evId); } catch (err) { ev = null; } }\n\n  if (op === 'delete') {\n    if (ev) ev.deleteEvent();\n    props.deleteProperty(key);\n    return { id: it.id, ok: true, deleted: true };\n  }\n\n  const title = String(it.title || 'กิจกรรม').slice(0, 250);\n  const desc = String(it.desc || '');\n  const start = it.start, end = it.end || it.start;\n  if (ev && ev.isAllDayEvent() !== !!it.allDay) { ev.deleteEvent(); ev = null; } // เปลี่ยนชนิดนัด → สร้างใหม่\n\n  if (it.allDay) {\n    const s = ymd_(start), eEx = ymd_(end); eEx.setDate(eEx.getDate() + 1); // วันสิ้นสุดของนัดทั้งวันนับแบบไม่รวม\n    if (ev) ev.setAllDayDates(s, eEx); else ev = cal.createAllDayEvent(title, s, eEx, { description: desc });\n  } else {\n    const s = at_(start, it.from), e2 = at_(end, it.to || it.from);\n    if (e2 <= s) e2.setTime(s.getTime() + 60 * 60 * 1000);\n    if (ev) ev.setTime(s, e2); else ev = cal.createEvent(title, s, e2, { description: desc });\n  }\n  ev.setTitle(title);\n  ev.setDescription(desc);\n  ev.removeAllReminders();\n  if (it.allDay) { ev.addPopupReminder(6 * 60); }            // 18:00 ของวันก่อนหน้า\n  else { ev.addPopupReminder(24 * 60); ev.addPopupReminder(60); } // ล่วงหน้า 1 วัน และ 1 ชั่วโมง\n  props.setProperty(key, ev.getId());\n  return { id: it.id, ok: true, eventId: ev.getId() };\n}\n";
+async function loadSharedGcal(){
+  try{
+    const r = await window.storage.get('shared_gcal_relay_url', true); sharedGcalUrl = (r && r.value) || '';
+    const i = await window.storage.get('shared_gcal_info', true); sharedGcalInfo = i && i.value ? JSON.parse(i.value) : null;
+  }catch(e){ console.error('gcal settings load failed', e); }
+}
+async function saveSharedGcal(){
+  await window.storage.set('shared_gcal_relay_url', sharedGcalUrl, true);
+  await window.storage.set('shared_gcal_info', sharedGcalInfo ? JSON.stringify(sharedGcalInfo) : '', true);
+}
+function gcalBusyItem(x){
+  const who = x.who === BUSY_ALL ? 'ทั้งทีม' : String(x.who||'').replace('อาจารย์','อ.');
+  return { id: x.id, title: `${x.title || 'กิจกรรม'} · ${who}`, allDay: !x.from, start: x.date, end: x.date, from: x.from || '', to: x.to || '',
+    desc: [`ผู้เกี่ยวข้อง: ${x.who === BUSY_ALL ? 'ทั้งทีม (ปิดรับสอน)' : x.who}`, x.createdBy ? `บันทึกโดย: ${x.createdBy}` : '', 'จากแอพ RANGSAN Academy'].filter(Boolean).join('\n') };
+}
+function gcalHolidayItem(gid){
+  const arr = sharedBusy.filter(z=> z.kind === 'holiday' && (z.groupId || z.id) === gid).sort((a,b)=> a.date.localeCompare(b.date));
+  if(!arr.length) return null;
+  return { id: 'hol_' + gid, title: `🏖 ${arr[0].title} · ปิดรับสอนทั้งทีม`, allDay: true, start: arr[0].date, end: arr[arr.length-1].date,
+    desc: ['วันหยุดบริษัท', arr[0].createdBy ? `บันทึกโดย: ${arr[0].createdBy}` : '', 'จากแอพ RANGSAN Academy'].filter(Boolean).join('\n') };
+}
+function gcalAllItems(){
+  const out = [], seen = new Set();
+  sharedBusy.forEach(x=>{
+    if(x.kind === 'holiday'){ const g = x.groupId || x.id; if(seen.has(g)) return; seen.add(g); const it = gcalHolidayItem(g); if(it) out.push(it); }
+    else out.push(gcalBusyItem(x));
+  });
+  return out;
+}
+async function gcalPost(op, items, opts){
+  opts = opts || {};
+  items = (items || []).filter(Boolean);
+  if(!sharedGcalUrl || !items.length) return { ok:false, skipped:true };
+  try{
+    const res = await fetch(sharedGcalUrl, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ op, items }) });
+    const data = await res.json().catch(()=> ({ ok:false, error:'ตอบกลับไม่ถูกต้อง' }));
+    if(!data.ok && !opts.quiet) flashSaved('⚠️ อัปเดต Google Calendar ไม่สำเร็จ');
+    else if(data.ok && !opts.quiet) flashSaved('📆 อัปเดต Google Calendar แล้ว');
+    return data;
+  }catch(err){
+    console.error('gcal post failed', err);
+    if(!opts.quiet) flashSaved('⚠️ เชื่อม Google Calendar ไม่ได้');
+    return { ok:false, error: err.message };
+  }
+}
+function gcalBarHTML(){
+  const on = !!sharedGcalUrl;
+  return `<div class="gcal-bar${on ? ' on' : ''}">
+    <span class="gi" aria-hidden="true">📆</span>
+    <div class="gt"><b>ปฏิทินทีม · Google Calendar</b><small>${on ? 'เชื่อมแล้ว — กิจกรรม วันไม่ว่าง และวันหยุด ขึ้นในปฏิทินมือถือของทุกคนอัตโนมัติ' : 'ยังไม่ได้เชื่อม — ให้กิจกรรมไปขึ้นในปฏิทินมือถือของทุกคน พร้อมแจ้งเตือน'}</small></div>
+    <button type="button" class="btn small ghost" data-gcal-open>${on ? 'เปิด / จัดการ' : 'ตั้งค่า'}</button>
+  </div>`;
+}
+function bindGcalBar(box){ box.querySelectorAll('[data-gcal-open]').forEach(b=> b.onclick = openGcalSettings); }
+function gcalCalendarLink(){ return sharedGcalInfo && sharedGcalInfo.calendarId ? 'https://calendar.google.com/calendar/u/0/r?cid=' + encodeURIComponent(sharedGcalInfo.calendarId) : ''; }
+function openGcalSettings(){
+  const isAdmin = currentUser === ADMIN_NAME;
+  const box = document.getElementById('gcalBody'); if(!box) return;
+  const link = gcalCalendarLink();
+  box.innerHTML = `
+    <p class="hint" style="margin-top:0;">เพิ่ม/ลบกิจกรรม วันไม่ว่าง หรือวันหยุดในแอพ → ขึ้นในปฏิทิน <b>RANGSAN Academy</b> ของ Google ทันที อาจารย์ทุกคนเห็นในปฏิทินมือถือ พร้อมแจ้งเตือนล่วงหน้า (ข้อความเข้ากลุ่ม LINE ยังส่งเหมือนเดิม)</p>
+    <div class="gcal-status ${sharedGcalUrl ? 'on' : ''}">${sharedGcalUrl ? `✅ เชื่อมแล้ว${sharedGcalInfo && sharedGcalInfo.name ? ` · ปฏิทิน “${idbEsc(sharedGcalInfo.name)}”` : ''}${sharedGcalInfo && sharedGcalInfo.syncedAt ? `<br><small>ซิงค์ทั้งหมดล่าสุด ${new Date(sharedGcalInfo.syncedAt).toLocaleString('th-TH',{dateStyle:'medium', timeStyle:'short'})}</small>` : ''}` : '⚪ ยังไม่ได้เชื่อม'}</div>
+    ${link ? `<a class="btn small" href="${link}" target="_blank" rel="noopener" style="display:inline-flex; margin:10px 0 4px;">📆 เปิดปฏิทินใน Google Calendar</a>` : ''}
+    ${isAdmin ? `
+    <ol class="gcal-steps">
+      <li>กด <b>คัดลอกโค้ด</b> แล้วเปิด <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> ด้วยบัญชี Google ของร้าน → วางโค้ดแทนของเดิม</li>
+      <li>เฟือง <b>Project Settings</b> → Time zone เลือก <b>(GMT+07:00) Bangkok</b></li>
+      <li><b>Deploy → New deployment</b> → ชนิด <b>Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → Deploy → อนุญาตสิทธิ์</li>
+      <li>คัดลอก <b>Web app URL</b> (ลงท้าย /exec) มาวางด้านล่าง → บันทึก แล้วกด <b>ซิงค์ทั้งหมด</b></li>
+      <li>ใน Google Calendar: ปฏิทิน RANGSAN Academy → <b>แชร์กับบุคคลที่ระบุ</b> → ใส่ Gmail ของอาจารย์แต่ละคน</li>
+    </ol>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 12px;"><button type="button" class="btn small ghost" id="gcalCopyBtn">📋 คัดลอกโค้ด Apps Script</button></div>
+    <label class="gcal-lbl" for="gcalUrlInput">Web app URL</label>
+    <input type="url" id="gcalUrlInput" placeholder="https://script.google.com/macros/s/…/exec" value="${idbEsc(sharedGcalUrl)}" autocomplete="off" spellcheck="false">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+      <button type="button" class="btn small" id="gcalSaveBtn">บันทึก + ทดสอบ</button>
+      <button type="button" class="btn small ghost" id="gcalSyncBtn" ${sharedGcalUrl ? '' : 'disabled'}>🔄 ซิงค์ทั้งหมด</button>
+      ${sharedGcalUrl ? `<button type="button" class="btn small ghost" id="gcalOffBtn" style="margin-left:auto;">ยกเลิกการเชื่อม</button>` : ''}
+    </div>
+    <p class="hint" id="gcalMsg" style="margin:10px 0 0; min-height:1em;"></p>`
+    : `<p class="hint">การตั้งค่าทำได้เฉพาะ ${ADMIN_NAME} · ถ้ายังไม่เห็นปฏิทินในมือถือ ให้ขอ ${ADMIN_NAME} แชร์ปฏิทินให้ Gmail ของคุณ</p>`}`;
+  openModal('gcalOverlay');
+  if(!isAdmin) return;
+  const msg = t=> { const m = document.getElementById('gcalMsg'); if(m) m.innerHTML = t; };
+  document.getElementById('gcalCopyBtn').onclick = async (e)=>{
+    try{ await navigator.clipboard.writeText(GCAL_SCRIPT); }
+    catch(_){ const ta = document.createElement('textarea'); ta.value = GCAL_SCRIPT; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(__){} ta.remove(); }
+    e.currentTarget.textContent = 'คัดลอกแล้ว ✓'; setTimeout(()=>{ const b = document.getElementById('gcalCopyBtn'); if(b) b.textContent = '📋 คัดลอกโค้ด Apps Script'; }, 2200);
+  };
+  document.getElementById('gcalSaveBtn').onclick = async (e)=>{
+    const url = document.getElementById('gcalUrlInput').value.trim();
+    if(url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ msg('⚠️ URL ต้องขึ้นต้นด้วย https://script.google.com/…'); return; }
+    const btn = e.currentTarget; btn.disabled = true; msg('กำลังทดสอบ…');
+    try{
+      if(url){
+        const res = await fetch(url, { method:'GET' }); const data = await res.json();
+        if(!data.ok) throw new Error(data.error || 'ไม่ผ่าน');
+        sharedGcalInfo = Object.assign({}, sharedGcalInfo || {}, { calendarId: data.calendarId, name: data.name });
+      } else sharedGcalInfo = null;
+      sharedGcalUrl = url; await saveSharedGcal();
+      flashSaved(url ? 'เชื่อม Google Calendar แล้ว ✓' : 'ล้างการตั้งค่าแล้ว');
+      openGcalSettings(); refreshBusyListIfOpen();
+      if(url) setTimeout(()=>{ const m = document.getElementById('gcalMsg'); if(m) m.innerHTML = '✅ เชื่อมได้แล้ว — กด <b>ซิงค์ทั้งหมด</b> เพื่อส่งกิจกรรมที่มีอยู่เข้าปฏิทิน'; }, 50);
+    }catch(err){ msg('⚠️ เชื่อมไม่สำเร็จ: ' + idbEsc(err.message) + '<br><small>เช็คว่า Deploy เป็น Web app, Who has access = Anyone และกดอนุญาตสิทธิ์แล้ว</small>'); }
+    btn.disabled = false;
+  };
+  const sb = document.getElementById('gcalSyncBtn');
+  if(sb) sb.onclick = async ()=>{
+    const items = gcalAllItems();
+    if(!confirm(`ส่งกิจกรรม/วันหยุดทั้งหมด ${items.length} รายการเข้า Google Calendar?\n(นัดที่ลบในแอพไปแล้วจะถูกลบออกจากปฏิทินด้วย)`)) return;
+    sb.disabled = true; msg(`กำลังซิงค์ ${items.length} รายการ… อาจใช้เวลาสักครู่`);
+    const r = await gcalPost('sync', items, { quiet:true });
+    sb.disabled = false;
+    if(r.ok || (r.done && !(r.failed||[]).length)){
+      sharedGcalInfo = Object.assign({}, sharedGcalInfo || {}, { syncedAt: Date.now(), calendarId: r.calendarId || (sharedGcalInfo && sharedGcalInfo.calendarId) });
+      await saveSharedGcal(); openGcalSettings();
+      setTimeout(()=>{ const m = document.getElementById('gcalMsg'); if(m) m.innerHTML = `✅ ซิงค์แล้ว ${r.done} รายการ${r.removed ? ` · ลบนัดเก่าที่ไม่มีในแอพ ${r.removed} รายการ` : ''}`; }, 50);
+    } else msg(`⚠️ ซิงค์ไม่ครบ: สำเร็จ ${r.done||0} · ไม่สำเร็จ ${(r.failed||[]).length}${r.error ? ' · ' + idbEsc(r.error) : ''}`);
+  };
+  const off = document.getElementById('gcalOffBtn');
+  if(off) off.onclick = async ()=>{
+    if(!confirm('ยกเลิกการเชื่อม Google Calendar? (นัดที่อยู่ในปฏิทินแล้วจะไม่ถูกลบ)')) return;
+    sharedGcalUrl = ''; sharedGcalInfo = null; await saveSharedGcal(); openGcalSettings(); refreshBusyListIfOpen();
+  };
+}
+function refreshBusyListIfOpen(){ try{ if(typeof window.__renderBusyList === 'function') window.__renderBusyList(); }catch(e){} }
+
 let sharedAdminPin = '';
 async function loadSharedAdminPin(){
   try{
@@ -12433,6 +12591,7 @@ function renderLogTab(){
         if(!arr.length || !confirm(`ลบวันหยุด "${arr[0].title}" (${thDateRange(arr[0].date, arr[arr.length-1].date)}) ?`)) return;
         sharedBusy = sharedBusy.filter(z=> !(z.kind === 'holiday' && (z.groupId || z.id) === k));
         await saveSharedBusy();
+        gcalPost('delete', [{ id: 'hol_' + k }]);
         renderBusyList(); renderCalendar();
         if(confirm('แจ้งการยกเลิกวันหยุดเข้ากลุ่ม LINE ด้วยไหม?')) announceHolidayToLine({ title: arr[0].title, start: arr[0].date, end: arr[arr.length-1].date, n: arr.length }, 'cancel');
       };
@@ -12458,10 +12617,10 @@ function renderLogTab(){
           ${canDel ? `<button type="button" class="busy-del" data-hol-group="${h.k}" aria-label="ลบ">✕</button>` : ''}
         </div>`; }).join('')}</div>` : '';
     if(!up.length){
-      box.innerHTML = holHTML + `<div style="margin:0 0 14px; border-top:1px dashed var(--line);"></div>`;
-      bindHolDel(box); return;
+      box.innerHTML = gcalBarHTML() + holHTML + `<div style="margin:0 0 14px; border-top:1px dashed var(--line);"></div>`;
+      bindHolDel(box); bindGcalBar(box); return;
     }
-    box.innerHTML = holHTML + `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px;">
+    box.innerHTML = gcalBarHTML() + holHTML + `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px;">
         <h3 style="margin:0; font-size:14px; color:var(--ink);">🚫 วันไม่ว่าง / กิจกรรม</h3>
         <button type="button" class="btn small ghost" id="busyToLineBtn">📣 ส่งเข้ากลุ่ม LINE</button>
       </div>
@@ -12478,6 +12637,7 @@ function renderLogTab(){
         </div>`;
       }).join('')}</div>
       <div style="margin:14px 0; border-top:1px dashed var(--line);"></div>`;
+    bindGcalBar(box);
     const toLine = document.getElementById('busyToLineBtn');
     if(toLine) toLine.onclick = async ()=>{
       const msg = buildBusySummaryForLine(14);
@@ -12496,11 +12656,13 @@ function renderLogTab(){
         if(!x || !confirm(`ลบ "${x.title || 'มีกิจกรรม'}" วันที่ ${x.date} ?`)) return;
         sharedBusy = sharedBusy.filter(z=> z.id !== x.id);
         await saveSharedBusy();
+        gcalPost('delete', [{ id: x.id }]);
         renderBusyList(); renderCalendar();
         if(confirm('แจ้งการยกเลิกเข้ากลุ่ม LINE ด้วยไหม?')) announceBusyToLine(x, 'cancel');
       };
     });
   };
+  window.__renderBusyList = renderBusyList;
   const renderCalendar = ()=>{
     try{ renderBusyList(); }catch(e){}
     const y = window._calYear, m = window._calMonth;
@@ -13112,6 +13274,7 @@ function renderLogTab(){
     const groupId = 'hol_' + Date.now().toString(36);
     newDates.forEach((dt,i)=> sharedBusy.push({ id: groupId+'_'+i, groupId, kind:'holiday', date: dt, who: BUSY_ALL, title, createdBy: currentUser || '' }));
     await saveSharedBusy();
+    gcalPost('upsert', [gcalHolidayItem(groupId)]);
     delete btn.dataset.busy;
     renderCalendar();
     closeModal('bookingModalOverlay');
@@ -13140,6 +13303,7 @@ function renderLogTab(){
     btn.dataset.busy = '1';
     sharedBusy.push(entry);
     await saveSharedBusy();
+    gcalPost('upsert', [gcalBusyItem(entry)]);
     delete btn.dataset.busy;
     renderCalendar();
     closeModal('bookingModalOverlay');
@@ -15379,6 +15543,7 @@ async function refreshAllSharedData(){
     loadStockMovements(),
     loadSharedEvalFormUrl(),
     loadSharedLineRelayUrl(),
+    loadSharedGcal(),
     loadQcLots(),
     loadCustomCategories(),
   ]);
@@ -15428,6 +15593,7 @@ async function silentBackgroundSync(){
         loadStockMovements(),
         loadSharedEvalFormUrl(),
         loadSharedLineRelayUrl(),
+        loadSharedGcal(),
         loadQcLots(),
         loadCustomCategories(),
       ] : []),
