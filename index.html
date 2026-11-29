@@ -2928,7 +2928,7 @@
   .idb-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
   @media (min-width:640px){
     .idb-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row dense; }
-    .idb-hero, .idb-line, .idb-stream, .idb-act, .idb-team{ grid-column:span 2; }
+    .idb-hero, .idb-goal, .idb-line, .idb-stream, .idb-act, .idb-team{ grid-column:span 2; }
     .idb-month{ grid-row:span 2; }
   }
   @media (min-width:1000px){
@@ -2936,14 +2936,57 @@
     .idb-hero{ grid-column:1 / 3; grid-row:1; }
     .idb-stack{ grid-column:3; grid-row:1; }
     .idb-gauge{ grid-column:4; grid-row:1; }
-    .idb-line{ grid-column:1 / 3; grid-row:2 / 4; }
-    .idb-mix{ grid-column:3; grid-row:2; }
-    .idb-month{ grid-column:4; grid-row:2 / 4; }
-    .idb-prod{ grid-column:3; grid-row:3; }
-    .idb-stream{ grid-column:1 / 3; grid-row:4; }
-    .idb-act{ grid-column:3 / 5; grid-row:4; }
-    .idb-team{ grid-column:1 / 5; grid-row:5; }
+    .idb-goal{ grid-column:1 / 5; grid-row:2; }
+    .idb-line{ grid-column:1 / 3; grid-row:3 / 5; }
+    .idb-mix{ grid-column:3; grid-row:3; }
+    .idb-month{ grid-column:4; grid-row:3 / 5; }
+    .idb-prod{ grid-column:3; grid-row:4; }
+    .idb-stream{ grid-column:1 / 3; grid-row:5; }
+    .idb-act{ grid-column:3 / 5; grid-row:5; }
+    .idb-team{ grid-column:1 / 5; grid-row:6; }
   }
+  /* sales targets */
+  .idb-goal-act{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .idb-goal-edit{ border:1px solid rgba(29,24,16,.16); background:#1D1810; color:#F7F3EA; font:inherit; font-size:11.5px; font-weight:600; padding:5px 12px; min-height:30px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .idb-goal-edit:active{ transform:scale(.97); }
+  .idb-goal-sub{ margin:-6px 0 12px; font-size:11.5px; color:var(--ib-m); }
+  .idb-goal .idb-th{ flex-wrap:wrap; }
+  .idb-gcs{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  @media (min-width:1000px){ .idb-gcs{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (max-width:520px){ .idb-gc{ padding:12px 11px 10px; border-radius:16px; } .idb-gc .a{ font-size:17px; } .idb-gc .p{ font-size:13px; } .idb-gc .nums{ flex-wrap:wrap; gap:0 6px; } }
+  .idb-gc{ min-width:0; border-radius:18px; padding:14px 14px 12px; background:rgba(29,24,16,.035); border:1px solid rgba(29,24,16,.06); }
+  .idb-gc.first{ background:rgba(220,167,61,.12); border-color:rgba(184,134,42,.22); }
+  .idb-gc.done{ background:rgba(47,133,80,.09); border-color:rgba(47,133,80,.22); }
+  .idb-gc .lb{ margin:0; font-size:12.5px; line-height:20px; height:20px; font-weight:600; color:var(--ib-t); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idb-gc .nums{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:8px; }
+  .idb-gc .a{ margin:0; font-family:'IBM Plex Mono', monospace; font-size:21px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; }
+  .idb-gc .p{ margin:0; font-family:'IBM Plex Mono', monospace; font-size:15px; font-weight:600; color:var(--ib-gold-t); }
+  .idb-gc.done .p{ color:#23683F; }
+  .idb-gc .p small{ font-size:10px; }
+  .idb-gc .of{ margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ib-m); }
+  .idb-gc .gb{ position:relative; height:8px; margin:12px 0 10px; border-radius:999px; background:rgba(29,24,16,.08); }
+  .idb-gc .gb i{ position:absolute; left:0; top:0; bottom:0; width:var(--w); border-radius:999px; transition:width 1100ms cubic-bezier(0.22,1,0.36,1) var(--d); }
+  .idb-gc .gb .pace{ position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; border-radius:2px; background:var(--ib-t); box-shadow:0 0 0 2px var(--ib-tile); }
+  .idb-gc .sl{ margin:0; font-size:12px; font-weight:600; }
+  .idb-gc .st.up{ color:var(--ib-gold-t); } .idb-gc .st.down{ color:#B5452C; } .idb-gc .st.ok{ color:#23683F; }
+  .idb-gc .nd, .idb-gc .mine{ margin:4px 0 0; font-size:11.5px; color:var(--ib-m); line-height:1.45; }
+  .idb-gc .nd b, .idb-gc .mine b{ font-family:'IBM Plex Mono', monospace; color:var(--ib-t); font-weight:600; }
+  .idb-gc .mine{ margin-top:8px; padding-top:8px; border-top:1px dashed rgba(29,24,16,.12); }
+  .idb-grid.anim:not(.in) .idb-gc .gb i{ width:0; }
+  .goal-rows{ display:flex; flex-direction:column; gap:10px; margin:10px 0 6px; }
+  .goal-row{ padding:10px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(239,232,214,.14); }
+  .goal-r1{ display:flex; gap:8px; align-items:center; }
+  .goal-r1 input{ flex:1; min-width:0; }
+  .goal-r2{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .goal-r2 select{ flex:1 1 40%; min-width:0; }
+  .goal-row .pill{ width:auto; box-sizing:border-box; min-height:40px; font-size:13.5px; }
+  .goal-amt{ flex:1 1 100%; display:flex; align-items:center; gap:6px; color:#EFE8D6; font-size:13px; }
+  .goal-amt input{ flex:1; min-width:0; text-align:right; font-family:'IBM Plex Mono', monospace; font-weight:600; }
+  .goal-amt em{ font-style:normal; font-size:11.5px; opacity:.8; }
+  .goal-del{ flex:none; width:36px; height:36px; border-radius:50%; border:1px solid rgba(239,232,214,.3); background:transparent; color:#EFE8D6; font-size:14px; cursor:pointer; }
+  #goalOverlay .btn.ghost{ color:#EFE8D6 !important; border-color:rgba(239,232,214,.45) !important; background:transparent !important; }
+  #goalOverlay .hint{ color:rgba(239,232,214,.85); }
+
   .idb-tile{ position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border-radius:24px; border:1px solid var(--ib-line); background:var(--ib-tile); padding:18px; box-shadow:0 1px 2px rgba(29,24,16,.04), 0 8px 24px -18px rgba(29,24,16,.18); }
   .idb-th{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
   .idb-th h3{ margin:0; font-size:13px; font-weight:500; color:var(--ib-m); }
@@ -4929,6 +4972,13 @@ var qrcode = function() {
     <button class="modal-close" onclick="closeModal('gcalOverlay')" aria-label="ปิด">✕</button>
     <h3>📆 เชื่อม Google Calendar ของทีม</h3>
     <div id="gcalBody"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="goalOverlay">
+  <div class="modal-box" style="max-width:560px;">
+    <button class="modal-close" onclick="closeModal('goalOverlay')" aria-label="ปิด">✕</button>
+    <h3>🎯 ตั้งเป้ายอดขายรายเดือน</h3>
+    <div id="goalBody"></div>
   </div>
 </div>
 <div class="modal-overlay" id="bgSettingsOverlay">
@@ -8418,6 +8468,133 @@ function idbTeam(ctx){
     </button>`).join('')}</div>`);
 }
 
+/* ---------- monthly sales targets — shared, set by the admin, shown to everyone ---------- */
+// each target counts one slice of a month's money: everything, all course fees, one course, all products, or one product category
+const IDB_TARGET_SRC = [['total','ยอดรวม (ค่าคอร์ส + สินค้า)'],['course','ค่าคอร์สทุกคอร์ส'],['courseId','คอร์สที่เลือก'],['product','สินค้าทั้งหมด'],['productCat','สินค้าหมวดที่เลือก']];
+const IDB_TARGET_DEFAULT = [
+  { id:'t_total', label:'ยอดรวมทั้งหมด', src:'total', ref:'', amount:150000 },
+  { id:'t_c7', label:'คอร์สเครื่องชง + เครื่องบด', src:'courseId', ref:'c7', amount:100000 },
+  { id:'t_prod', label:'วัตถุดิบตู้โชว์', src:'product', ref:'', amount:50000 },
+  { id:'t_c6', label:'Brew Your Type', src:'courseId', ref:'c6', amount:5000 },
+];
+let sharedTargets = null; // { items:[…], updatedBy, updatedAt } — null until the admin saves once, then the defaults above apply
+async function loadSharedTargets(){
+  try{ const r = await window.storage.get('shared_sales_targets', true); sharedTargets = r && r.value ? JSON.parse(r.value) : null; }
+  catch(e){ console.error('sales targets load failed, keeping existing', e); }
+}
+function idbTargetList(){ const t = sharedTargets && Array.isArray(sharedTargets.items) ? sharedTargets.items : IDB_TARGET_DEFAULT; return t.filter(x=> x && Number(x.amount) > 0); }
+const idbProdKey = n=> String(n||'').trim().toLowerCase();
+function idbProdCats(){ const m = {}; (retailProducts||[]).forEach(p=>{ if(p && p.name) m[idbProdKey(p.name)] = p.category || ''; }); return m; }
+function idbTargetActual(t, L, from, to){
+  if(t.src === 'total' || t.src === 'course' || t.src === 'product'){ const s = idbSum(L, from, to); return t.src === 'total' ? s.total : t.src === 'course' ? s.course : s.product; }
+  if(t.src === 'courseId') return L.classes.reduce((v,c)=> v + (c.date >= from && c.date <= to && c.courseId === t.ref ? c.course$ : 0), 0);
+  if(t.src === 'productCat'){
+    const cats = idbProdCats(); let v = 0; const add = it=>{ if((cats[idbProdKey(it.name)]||'') === t.ref) v += it.total; };
+    L.classes.forEach(c=>{ if(c.date >= from && c.date <= to) c.items.forEach(add); });
+    L.sales.forEach(s=>{ if(s.date >= from && s.date <= to) s.items.forEach(add); });
+    return v;
+  }
+  return 0;
+}
+function idbGoals(ctx){
+  const S = ctx.S, off = S.goalM === -1 ? -1 : 0, t0 = ctx.R.today;
+  const ms = new Date(t0.getFullYear(), t0.getMonth()+off, 1), me = new Date(ms.getFullYear(), ms.getMonth()+1, 0);
+  const from = idbIso(ms), to = off ? idbIso(me) : idbIso(t0);
+  const dim = me.getDate(), dnow = off ? dim : t0.getDate(), pace = dnow/dim, left = dim - dnow + 1; // days left counts today
+  const LT = ctx.who ? (ctx.LT || (ctx.LT = idbLedger(null))) : ctx.L;
+  const list = idbTargetList(); const isAdmin = currentUser === ADMIN_NAME;
+  const mName = `${IDB_TH_MONTH[ms.getMonth()]} ${String((ms.getFullYear()+543)%100)}`;
+  const action = `<span class="idb-goal-act">${idbPills('goalm', off, [[0,'เดือนนี้'],[-1,'เดือนที่แล้ว']], 'เดือนของเป้า')}${isAdmin ? `<button type="button" class="idb-goal-edit" data-goaledit>✎ ตั้งเป้า</button>` : ''}</span>`;
+  if(!list.length) return idbTile('idb-goal', `เป้ายอดขาย · ${mName}`, action, `<div class="idb-empty">ยังไม่ได้ตั้งเป้ายอด${isAdmin ? ' — กด “ตั้งเป้า” เพื่อเริ่ม' : ` · ${ADMIN_NAME} เป็นผู้ตั้งเป้า`}</div>`);
+  const nm = ctx.who ? ctx.who.replace('อาจารย์','อ.') : '';
+  const cards = list.map((t,i)=>{
+    const T = Number(t.amount)||0, a = idbTargetActual(t, LT, from, to), pct = T ? a/T : 0, exp = T*pace, diff = a - exp;
+    const done = a >= T;
+    const st = done ? `<span class="st ok">🎯 ถึงเป้าแล้ว${a > T ? ` · เกิน ${idbBaht(a-T)}` : ''}</span>`
+      : off ? `<span class="st down">ขาดเป้า ${idbBaht(T-a)}</span>`
+      : diff >= 0 ? `<span class="st up">▲ นำหน้าเป้า ${idbBaht(diff)}</span>` : `<span class="st down">▼ ตามหลังเป้า ${idbBaht(-diff)}</span>`;
+    const need = done ? '' : off ? `ทำได้ ${(pct*100).toFixed(0)}% ของเป้า` : `ต้องทำเฉลี่ย <b>${idbBaht((T-a)/left)}</b>/วัน · เหลือ ${left} วัน`;
+    const mine = ctx.who ? idbTargetActual(t, ctx.L, from, to) : 0;
+    return `<article class="idb-gc${done?' done':''}${i===0?' first':''}" style="--d:${i*70}ms">
+      <p class="lb" title="${idbEsc(t.label)}">${idbEsc(t.label)}</p>
+      <div class="nums"><p class="a">${idbBaht(a)}</p><p class="p">${(pct*100).toFixed(0)}<small>%</small></p></div>
+      <p class="of">จากเป้า ${idbBaht(T)}</p>
+      <div class="gb" role="img" aria-label="${idbEsc(t.label)} ทำได้ ${(pct*100).toFixed(0)}% ของเป้า">
+        <i style="--w:${Math.min(100, pct*100).toFixed(1)}%;background:${done ? IDB.a3 : IDB.a}"></i>
+        ${off || done ? '' : `<span class="pace" style="left:${(pace*100).toFixed(1)}%" title="ควรถึง ${idbBaht(exp)} ณ วันนี้"></span>`}
+      </div>
+      <p class="sl">${st}</p>
+      ${need ? `<p class="nd">${need}</p>` : ''}
+      ${ctx.who ? `<p class="mine">ส่วนของ ${idbEsc(nm)} <b>${idbBaht(mine)}</b>${a ? ` · ${(mine/a*100).toFixed(0)}%` : ''}</p>` : ''}
+    </article>`;
+  }).join('');
+  const sub = off ? `สรุปเดือนที่แล้ว · เป้าทั้งทีม` : `ผ่านไป ${dnow}/${dim} วัน · ขีดดำ = ยอดที่ควรถึงวันนี้ · เป้าทั้งทีม`;
+  return idbTile('idb-goal', `เป้ายอดขาย · ${mName}`, action, `<p class="idb-goal-sub">${sub}</p><div class="idb-gcs">${cards}</div>`);
+}
+function openGoalSettings(){
+  if(currentUser !== ADMIN_NAME){ alert(`การตั้งเป้าทำได้เฉพาะ ${ADMIN_NAME}`); return; }
+  const body = document.getElementById('goalBody'); if(!body) return;
+  let rows = JSON.parse(JSON.stringify(sharedTargets && Array.isArray(sharedTargets.items) ? sharedTargets.items : IDB_TARGET_DEFAULT));
+  const courses = (state.courses||[]);
+  const cats = [...new Set((retailProducts||[]).map(p=> p.category).filter(Boolean))];
+  const short = n=> String(n||'').replace(/^คอร์ส\s*\d+\s*:\s*/,'').replace(/\s*\(.*?\)\s*$/,'');
+  const refSel = r=> r.src === 'courseId' ? `<select class="pill" data-k="ref">${courses.map(c=> `<option value="${idbEsc(c.id)}" ${c.id===r.ref?'selected':''}>${idbEsc(short(c.name))}</option>`).join('')}</select>`
+    : r.src === 'productCat' ? `<select class="pill" data-k="ref">${cats.length ? cats.map(c=> `<option ${c===r.ref?'selected':''}>${idbEsc(c)}</option>`).join('') : '<option value="">ยังไม่มีหมวดสินค้า</option>'}</select>` : '';
+  const draw = ()=>{
+    body.innerHTML = `
+      <p class="hint" style="margin-top:0;">เป้าต่อเดือน ใช้ร่วมกันทั้งทีม · ทุกคนเห็นความคืบหน้าในหน้าภาพรวม (นับจากคลาสที่ยืนยันสอนแล้ว + ขายสินค้าในคลาส/หน้าร้าน)</p>
+      <div class="goal-rows">${rows.map((r,i)=> `
+        <div class="goal-row" data-i="${i}">
+          <div class="goal-r1"><input class="pill" data-k="label" value="${idbEsc(r.label)}" placeholder="ชื่อเป้า เช่น คอร์สเครื่องชง" aria-label="ชื่อเป้า">
+            <button type="button" class="goal-del" data-del="${i}" aria-label="ลบเป้านี้">✕</button></div>
+          <div class="goal-r2">
+            <select class="pill" data-k="src" aria-label="นับจาก">${IDB_TARGET_SRC.map(s=> `<option value="${s[0]}" ${s[0]===r.src?'selected':''}>${s[1]}</option>`).join('')}</select>
+            ${refSel(r)}
+            <label class="goal-amt"><span>฿</span><input class="pill" data-k="amount" type="text" inputmode="numeric" value="${r.amount ? fmt(r.amount) : ''}" placeholder="0" aria-label="ยอดเป้าต่อเดือน"><em>/เดือน</em></label>
+          </div>
+        </div>`).join('')}</div>
+      <button type="button" class="btn small ghost" id="goalAddBtn" style="margin-top:4px;">＋ เพิ่มเป้า</button>
+      <div style="display:flex; gap:8px; margin-top:14px;"><button type="button" class="btn" id="goalSaveBtn" style="flex:1;">บันทึกเป้า</button></div>
+      <p class="hint" id="goalMsg" style="margin:8px 0 0; min-height:1em;"></p>`;
+    body.querySelectorAll('.goal-row').forEach(rowEl=>{
+      const i = Number(rowEl.dataset.i);
+      rowEl.querySelectorAll('[data-k]').forEach(el=>{
+        const k = el.dataset.k;
+        el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', ()=>{
+          if(k === 'amount'){ const n = Number(String(el.value).replace(/[^\d]/g,'')) || 0; rows[i].amount = n; return; }
+          rows[i][k] = el.value;
+          if(k === 'src'){ rows[i].ref = el.value === 'courseId' ? ((courses[0]||{}).id || '') : el.value === 'productCat' ? (cats[0] || '') : ''; draw(); }
+        });
+        if(k === 'amount') el.addEventListener('blur', ()=>{ el.value = rows[i].amount ? fmt(rows[i].amount) : ''; });
+      });
+    });
+    body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ rows.splice(Number(b.dataset.del), 1); draw(); });
+    document.getElementById('goalAddBtn').onclick = ()=>{ rows.push({ id:'t_' + Date.now().toString(36), label:'', src:'total', ref:'', amount:0 }); draw(); const ins = body.querySelectorAll('[data-k="label"]'); if(ins.length) ins[ins.length-1].focus(); };
+    document.getElementById('goalSaveBtn').onclick = async (e)=>{
+      const msg = document.getElementById('goalMsg');
+      const clean = rows.map(r=>{
+        let label = String(r.label||'').trim();
+        if(!label){ label = r.src === 'courseId' ? short((courses.find(c=> c.id === r.ref)||{}).name || 'คอร์ส') : r.src === 'productCat' ? (r.ref || 'สินค้า') : (IDB_TARGET_SRC.find(s=> s[0]===r.src)||['',''])[1]; }
+        return { id: r.id || ('t_' + Math.random().toString(36).slice(2,8)), label, src: r.src, ref: r.ref || '', amount: Math.round(Number(r.amount)||0) };
+      });
+      if(clean.some(r=> !(r.amount > 0))){ msg.textContent = '⚠️ ใส่ยอดเป้าให้ครบทุกแถว (หรือลบแถวที่ไม่ใช้)'; return; }
+      if(clean.some(r=> (r.src === 'courseId' || r.src === 'productCat') && !r.ref)){ msg.textContent = '⚠️ เลือกคอร์ส/หมวดสินค้าให้ครบ'; return; }
+      const btn = e.currentTarget; btn.disabled = true; msg.textContent = 'กำลังบันทึก…';
+      try{
+        await backupBeforeSave('shared_sales_targets');
+        const next = { items: clean, updatedBy: currentUser || '', updatedAt: new Date().toISOString() };
+        await window.storage.set('shared_sales_targets', JSON.stringify(next), true);
+        sharedTargets = next;
+        closeModal('goalOverlay'); flashSaved('บันทึกเป้ายอดแล้ว ✓');
+        if(document.getElementById('idashBox')) renderInstructorDashboard({ quiet:true });
+      }catch(err){ msg.textContent = 'บันทึกไม่สำเร็จ: ' + (err && err.message || err); }
+      btn.disabled = false;
+    };
+  };
+  draw();
+  openModal('goalOverlay');
+}
+
 /* ---------- board ---------- */
 function renderInstructorDashboard(opts){
   opts = opts || {};
@@ -8449,6 +8626,7 @@ function renderInstructorDashboard(opts){
       ${idbHero(ctx)}
       ${idbStack(ctx)}
       ${idbGauge(ctx)}
+      ${idbGoals(ctx)}
       ${idbLine(ctx)}
       ${idbMix(ctx)}
       ${idbMonth(ctx)}
@@ -8457,7 +8635,7 @@ function renderInstructorDashboard(opts){
       ${idbActivity(ctx)}
       ${who ? '' : idbTeam(ctx)}
     </div>
-    <p class="idb-note">เวอร์ชัน 27 พ.ย. 69 · นับจากคลาสที่กด “ยืนยันสอนแล้ว” (หลายคนจองคลาสเดียวกันนับ 1 รอบ) · ยอดขายสินค้า = ขายระหว่างคลาส + ขายหน้าร้านโดยอาจารย์คนนั้น · เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน</p>`;
+    <p class="idb-note">เวอร์ชัน 29 พ.ย. 69 · เป้ายอดเป็นของทั้งทีม (ตั้งโดย ${ADMIN_NAME}) · นับจากคลาสที่กด “ยืนยันสอนแล้ว” (หลายคนจองคลาสเดียวกันนับ 1 รอบ) · ยอดขายสินค้า = ขายระหว่างคลาส + ขายหน้าร้านโดยอาจารย์คนนั้น · เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน</p>`;
   idbBind(box, ctx, animate);
 }
 function idbBind(box, ctx, animate){
@@ -8481,6 +8659,8 @@ function idbBind(box, ctx, animate){
   box.querySelectorAll('[data-metric]').forEach(b=> b.onclick = ()=>{ S.metric = b.dataset.metric; rerender({ quiet:true }); });
   box.querySelectorAll('[data-gauge]').forEach(b=> b.onclick = ()=>{ S.gauge = b.dataset.gauge; rerender({ quiet:true }); });
   box.querySelectorAll('[data-stream]').forEach(b=> b.onclick = ()=>{ S.stream = b.dataset.stream; rerender({ quiet:true }); });
+  box.querySelectorAll('[data-goalm]').forEach(b=> b.onclick = ()=>{ S.goalM = Number(b.dataset.goalm); rerender({ quiet:true }); });
+  const ge = box.querySelector('[data-goaledit]'); if(ge) ge.onclick = ()=> openGoalSettings();
   const gq = box.querySelector('[data-goqueue]');
   if(gq) gq.onclick = ()=>{ try{ bkFilter.q = ctx.who || ''; bkFilter.date = ''; }catch(e){} switchTab('log'); };
 
@@ -11151,7 +11331,7 @@ const ALL_SHARED_STORAGE_KEYS = [
   'shared_teaching_bookings', 'shared_busy_days', 'shared_instructor_photos', 'shared_instructor_pins',
   'shared_admin_pin', 'shared_retail_products', 'shared_standalone_sales',
   'shared_stock_movements', 'shared_eval_form_url', 'shared_qc_lots',
-  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url',
+  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets',
 ];
 async function exportAllData(){
   if(currentUser !== ADMIN_NAME){
@@ -15544,6 +15724,7 @@ async function refreshAllSharedData(){
     loadSharedEvalFormUrl(),
     loadSharedLineRelayUrl(),
     loadSharedGcal(),
+    loadSharedTargets(),
     loadQcLots(),
     loadCustomCategories(),
   ]);
@@ -15594,6 +15775,7 @@ async function silentBackgroundSync(){
         loadSharedEvalFormUrl(),
         loadSharedLineRelayUrl(),
         loadSharedGcal(),
+        loadSharedTargets(),
         loadQcLots(),
         loadCustomCategories(),
       ] : []),
