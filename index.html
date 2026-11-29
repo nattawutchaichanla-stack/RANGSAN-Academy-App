@@ -2972,7 +2972,26 @@
   .idb-gc .nd, .idb-gc .mine{ margin:4px 0 0; font-size:11.5px; color:var(--ib-m); line-height:1.45; }
   .idb-gc .nd b, .idb-gc .mine b{ font-family:'IBM Plex Mono', monospace; color:var(--ib-t); font-weight:600; }
   .idb-gc .mine{ margin-top:8px; padding-top:8px; border-top:1px dashed rgba(29,24,16,.12); }
-  .idb-grid.anim:not(.in) .idb-gc .gb i{ width:0; }
+  .idb-grid.anim:not(.in) .idb-gc .gb i, .idb-grid.anim:not(.in) .idb-comm .cbar i, .idb-grid.anim:not(.in) .idb-comm .bar i{ width:0; }
+  .idb-comm{ margin-top:12px; padding:14px; border-radius:18px; background:#1D1810; color:#F3EDE0; }
+  .idb-comm .t{ margin:0; font-size:13px; font-weight:600; }
+  .idb-comm .m{ margin:6px 0 0; font-size:12px; color:rgba(243,237,224,.78); }
+  .idb-comm .m b{ font-family:'IBM Plex Mono', monospace; color:#F7D98A; font-weight:600; }
+  .idb-comm .m .ok{ color:#8FD3A6; font-weight:600; } .idb-comm .m .down{ color:#F0A08C; font-weight:600; }
+  .idb-comm .cbar{ position:relative; height:8px; margin:10px 0 2px; border-radius:999px; background:rgba(243,237,224,.14); }
+  .idb-comm .cbar i, .idb-comm .bar i{ position:absolute; left:0; top:0; bottom:0; width:var(--w); border-radius:999px; transition:width 1100ms cubic-bezier(0.22,1,0.36,1) 200ms; }
+  .idb-comm ul{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:6px 14px; }
+  .idb-comm li{ display:flex; align-items:center; gap:8px; min-width:0; padding:6px 8px; border-radius:12px; background:rgba(243,237,224,.06); font-size:12px; }
+  .idb-comm li.me{ box-shadow:inset 0 0 0 1.5px #DCA73D; }
+  .idb-comm li .n{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idb-comm li .s{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:rgba(243,237,224,.65); white-space:nowrap; }
+  .idb-comm li b{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:rgba(243,237,224,.45); white-space:nowrap; min-width:58px; text-align:right; }
+  .idb-comm li.ok b{ color:#8FD3A6; }
+  .idb-comm li .bar{ position:relative; flex:0 0 46px; height:5px; border-radius:999px; background:rgba(243,237,224,.14); }
+  .idb-comm li .bar i{ background:#DCA73D; }
+  .goal-comm{ margin-top:14px; padding:12px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); }
+  .goal-chk{ display:flex; align-items:center; gap:8px; color:#EFE8D6; font-size:13px; }
+  .goal-chk input{ width:20px; height:20px; accent-color:#DCA73D; }
   .goal-rows{ display:flex; flex-direction:column; gap:10px; margin:10px 0 6px; }
   .goal-row{ padding:10px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(239,232,214,.14); }
   .goal-r1{ display:flex; gap:8px; align-items:center; }
@@ -8477,6 +8496,37 @@ const IDB_TARGET_DEFAULT = [
   { id:'t_prod', label:'วัตถุดิบตู้โชว์', src:'product', ref:'', amount:50000 },
   { id:'t_c6', label:'Brew Your Type', src:'courseId', ref:'c6', amount:5000 },
 ];
+// commission: once the month's sales pass the threshold, everyone earns rate % of their own sales that month (ค่าคอร์ส + สินค้า)
+// mode 'team' = the threshold is on the whole team's sales; 'each' = each instructor has to pass it on their own
+const IDB_COMM_DEFAULT = { on:true, threshold:200000, rate:2, mode:'team' };
+function idbComm(){ const c = sharedTargets && sharedTargets.commission; return Object.assign({}, IDB_COMM_DEFAULT, c || {}); }
+function idbCommHTML(ctx, LT, from, to, off){
+  const C = idbComm(); if(!C.on || !(C.threshold > 0) || !(C.rate > 0)) return '';
+  const rate = C.rate/100, team = state.instructors||[];
+  const teamTotal = idbSum(LT, from, to).total;
+  const per = team.map(n=> ({ n, v: idbSum(n === ctx.who ? ctx.L : idbLedger(n), from, to).total })).sort((a,b)=> b.v - a.v);
+  const thr = idbBaht(C.threshold), rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
+  const nm = n=> n.replace('อาจารย์','อ.');
+  const row = (x, unlocked)=> `<li class="${x.n === ctx.who ? 'me' : ''}${unlocked ? ' ok' : ''}">${idbAvatar(x.n, 22)}<span class="n">${idbEsc(nm(x.n))}</span>
+    ${C.mode === 'each' ? `<span class="bar"><i style="--w:${Math.min(100, x.v/C.threshold*100).toFixed(1)}%"></i></span>` : ''}
+    <span class="s">${idbBaht(x.v)}</span><b>${unlocked ? '+' + idbBaht(x.v*rate) : '—'}</b></li>`;
+  let head, list;
+  if(C.mode === 'each'){
+    const got = per.filter(x=> x.v > C.threshold);
+    head = `<p class="t">💰 ค่าคอม ${rt} · ใครยอดขายเกิน ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</p>
+      <p class="m">${got.length ? `ได้ค่าคอมแล้ว ${got.length} คน · รวม <b>${idbBaht(got.reduce((t,x)=> t + x.v*rate, 0))}</b>` : `ยังไม่มีใครถึง ${thr}${off ? '' : ' · สู้ๆ!'}`}</p>`;
+    list = per.map(x=> row(x, x.v > C.threshold)).join('');
+  } else {
+    const ok = teamTotal > C.threshold, pct = Math.min(100, teamTotal/C.threshold*100);
+    head = `<p class="t">💰 ค่าคอม ${rt} · ยอดทีมเกิน ${thr} ทุกคนได้ ${rt} ของยอดตัวเอง</p>
+      <div class="cbar"><i style="--w:${pct.toFixed(1)}%;background:${ok ? IDB.a3 : IDB.a}"></i></div>
+      <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ปลดล็อกค่าคอมแล้ว · รวม ${idbBaht(per.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)}</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม`}</p>`;
+    list = per.map(x=> row(x, ok)).join('');
+  }
+  const meX = ctx.who ? per.find(x=> x.n === ctx.who) : null;
+  const meLine = meX && C.mode === 'team' && teamTotal <= C.threshold && !off ? `<p class="m">ถ้าทีมถึงเป้า ${idbEsc(nm(meX.n))} จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
+  return `<div class="idb-comm">${head}${meLine}<ul>${list}</ul></div>`;
+}
 let sharedTargets = null; // { items:[…], updatedBy, updatedAt } — null until the admin saves once, then the defaults above apply
 async function loadSharedTargets(){
   try{ const r = await window.storage.get('shared_sales_targets', true); sharedTargets = r && r.value ? JSON.parse(r.value) : null; }
@@ -8505,7 +8555,8 @@ function idbGoals(ctx){
   const list = idbTargetList(); const isAdmin = currentUser === ADMIN_NAME;
   const mName = `${IDB_TH_MONTH[ms.getMonth()]} ${String((ms.getFullYear()+543)%100)}`;
   const action = `<span class="idb-goal-act">${idbPills('goalm', off, [[0,'เดือนนี้'],[-1,'เดือนที่แล้ว']], 'เดือนของเป้า')}${isAdmin ? `<button type="button" class="idb-goal-edit" data-goaledit>✎ ตั้งเป้า</button>` : ''}</span>`;
-  if(!list.length) return idbTile('idb-goal', `เป้ายอดขาย · ${mName}`, action, `<div class="idb-empty">ยังไม่ได้ตั้งเป้ายอด${isAdmin ? ' — กด “ตั้งเป้า” เพื่อเริ่ม' : ` · ${ADMIN_NAME} เป็นผู้ตั้งเป้า`}</div>`);
+  const comm = idbCommHTML(ctx, LT, from, to, off);
+  if(!list.length) return idbTile('idb-goal', `เป้ายอดขาย · ${mName}`, action, `<div class="idb-empty">ยังไม่ได้ตั้งเป้ายอด${isAdmin ? ' — กด “ตั้งเป้า” เพื่อเริ่ม' : ` · ${ADMIN_NAME} เป็นผู้ตั้งเป้า`}</div>${comm}`);
   const nm = ctx.who ? ctx.who.replace('อาจารย์','อ.') : '';
   const cards = list.map((t,i)=>{
     const T = Number(t.amount)||0, a = idbTargetActual(t, LT, from, to), pct = T ? a/T : 0, exp = T*pace, diff = a - exp;
@@ -8529,17 +8580,23 @@ function idbGoals(ctx){
     </article>`;
   }).join('');
   const sub = off ? `สรุปเดือนที่แล้ว · เป้าทั้งทีม` : `ผ่านไป ${dnow}/${dim} วัน · ขีดดำ = ยอดที่ควรถึงวันนี้ · เป้าทั้งทีม`;
-  return idbTile('idb-goal', `เป้ายอดขาย · ${mName}`, action, `<p class="idb-goal-sub">${sub}</p><div class="idb-gcs">${cards}</div>`);
+  return idbTile('idb-goal', `เป้ายอดขาย · ${mName}`, action, `<p class="idb-goal-sub">${sub}</p><div class="idb-gcs">${cards}</div>${comm}`);
 }
 function openGoalSettings(){
   if(currentUser !== ADMIN_NAME){ alert(`การตั้งเป้าทำได้เฉพาะ ${ADMIN_NAME}`); return; }
   const body = document.getElementById('goalBody'); if(!body) return;
   let rows = JSON.parse(JSON.stringify(sharedTargets && Array.isArray(sharedTargets.items) ? sharedTargets.items : IDB_TARGET_DEFAULT));
+  const comm = idbComm();
   const courses = (state.courses||[]);
   const cats = [...new Set((retailProducts||[]).map(p=> p.category).filter(Boolean))];
   const short = n=> String(n||'').replace(/^คอร์ส\s*\d+\s*:\s*/,'').replace(/\s*\(.*?\)\s*$/,'');
   const refSel = r=> r.src === 'courseId' ? `<select class="pill" data-k="ref">${courses.map(c=> `<option value="${idbEsc(c.id)}" ${c.id===r.ref?'selected':''}>${idbEsc(short(c.name))}</option>`).join('')}</select>`
     : r.src === 'productCat' ? `<select class="pill" data-k="ref">${cats.length ? cats.map(c=> `<option ${c===r.ref?'selected':''}>${idbEsc(c)}</option>`).join('') : '<option value="">ยังไม่มีหมวดสินค้า</option>'}</select>` : '';
+  const readComm = ()=>{
+    const on = document.getElementById('commOn'); if(!on) return comm;
+    return { on: on.checked, threshold: Number(document.getElementById('commThr').value.replace(/[^\d]/g,''))||0,
+      rate: Math.round((parseFloat(document.getElementById('commRate').value.replace(',','.'))||0)*100)/100, mode: document.getElementById('commMode').value === 'each' ? 'each' : 'team' };
+  };
   const draw = ()=>{
     body.innerHTML = `
       <p class="hint" style="margin-top:0;">เป้าต่อเดือน ใช้ร่วมกันทั้งทีม · ทุกคนเห็นความคืบหน้าในหน้าภาพรวม (นับจากคลาสที่ยืนยันสอนแล้ว + ขายสินค้าในคลาส/หน้าร้าน)</p>
@@ -8554,6 +8611,17 @@ function openGoalSettings(){
           </div>
         </div>`).join('')}</div>
       <button type="button" class="btn small ghost" id="goalAddBtn" style="margin-top:4px;">＋ เพิ่มเป้า</button>
+      <div class="goal-comm">
+        <label class="goal-chk"><input type="checkbox" id="commOn" ${comm.on ? 'checked' : ''}> <b>💰 ค่าคอม</b> เมื่อยอดขายเดือนนั้นเกินที่กำหนด</label>
+        <div class="goal-r2">
+          <label class="goal-amt" style="flex:1 1 55%;"><span>เกิน ฿</span><input class="pill" id="commThr" type="text" inputmode="numeric" value="${fmt(comm.threshold||0)}" aria-label="ยอดขั้นต่ำ"></label>
+          <label class="goal-amt" style="flex:1 1 30%;"><span>ได้</span><input class="pill" id="commRate" type="text" inputmode="decimal" value="${comm.rate}" aria-label="เปอร์เซ็นต์ค่าคอม"><em>% ของยอด</em></label>
+          <select class="pill" id="commMode" aria-label="วัดยอดจาก" style="flex:1 1 100%;">
+            <option value="team" ${comm.mode !== 'each' ? 'selected' : ''}>วัดจากยอดรวมทั้งทีม → ถึงแล้วทุกคนได้ % ของยอดตัวเอง</option>
+            <option value="each" ${comm.mode === 'each' ? 'selected' : ''}>วัดจากยอดของแต่ละคน → ใครเกิน คนนั้นได้</option>
+          </select>
+        </div>
+      </div>
       <div style="display:flex; gap:8px; margin-top:14px;"><button type="button" class="btn" id="goalSaveBtn" style="flex:1;">บันทึกเป้า</button></div>
       <p class="hint" id="goalMsg" style="margin:8px 0 0; min-height:1em;"></p>`;
     body.querySelectorAll('.goal-row').forEach(rowEl=>{
@@ -8568,6 +8636,9 @@ function openGoalSettings(){
         if(k === 'amount') el.addEventListener('blur', ()=>{ el.value = rows[i].amount ? fmt(rows[i].amount) : ''; });
       });
     });
+    // keep the commission inputs across redraws (adding/removing a target row redraws the sheet)
+    ['commOn','commThr','commRate','commMode'].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('change', ()=> Object.assign(comm, readComm())); });
+    const thrEl = document.getElementById('commThr'); thrEl.addEventListener('blur', ()=>{ const n = Number(thrEl.value.replace(/[^\d]/g,''))||0; thrEl.value = n ? fmt(n) : ''; });
     body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ rows.splice(Number(b.dataset.del), 1); draw(); });
     document.getElementById('goalAddBtn').onclick = ()=>{ rows.push({ id:'t_' + Date.now().toString(36), label:'', src:'total', ref:'', amount:0 }); draw(); const ins = body.querySelectorAll('[data-k="label"]'); if(ins.length) ins[ins.length-1].focus(); };
     document.getElementById('goalSaveBtn').onclick = async (e)=>{
@@ -8577,12 +8648,14 @@ function openGoalSettings(){
         if(!label){ label = r.src === 'courseId' ? short((courses.find(c=> c.id === r.ref)||{}).name || 'คอร์ส') : r.src === 'productCat' ? (r.ref || 'สินค้า') : (IDB_TARGET_SRC.find(s=> s[0]===r.src)||['',''])[1]; }
         return { id: r.id || ('t_' + Math.random().toString(36).slice(2,8)), label, src: r.src, ref: r.ref || '', amount: Math.round(Number(r.amount)||0) };
       });
+      const cm = readComm();
+      if(cm.on && (!(cm.threshold > 0) || !(cm.rate > 0) || cm.rate > 100)){ msg.textContent = '⚠️ ใส่ยอดขั้นต่ำและ % ค่าคอมให้ถูกต้อง'; return; }
       if(clean.some(r=> !(r.amount > 0))){ msg.textContent = '⚠️ ใส่ยอดเป้าให้ครบทุกแถว (หรือลบแถวที่ไม่ใช้)'; return; }
       if(clean.some(r=> (r.src === 'courseId' || r.src === 'productCat') && !r.ref)){ msg.textContent = '⚠️ เลือกคอร์ส/หมวดสินค้าให้ครบ'; return; }
       const btn = e.currentTarget; btn.disabled = true; msg.textContent = 'กำลังบันทึก…';
       try{
         await backupBeforeSave('shared_sales_targets');
-        const next = { items: clean, updatedBy: currentUser || '', updatedAt: new Date().toISOString() };
+        const next = { items: clean, commission: readComm(), updatedBy: currentUser || '', updatedAt: new Date().toISOString() };
         await window.storage.set('shared_sales_targets', JSON.stringify(next), true);
         sharedTargets = next;
         closeModal('goalOverlay'); flashSaved('บันทึกเป้ายอดแล้ว ✓');
