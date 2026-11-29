@@ -2992,6 +2992,58 @@
   .goal-comm{ margin-top:14px; padding:12px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); }
   .goal-chk{ display:flex; align-items:center; gap:8px; color:#EFE8D6; font-size:13px; }
   .goal-chk input{ width:20px; height:20px; accent-color:#DCA73D; }
+  /* teaching planner (dark modal) */
+  #tplanOverlay .modal-box{ max-width:680px; }
+  .tp-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .tp-seg{ display:inline-flex; padding:3px; border-radius:999px; background:rgba(239,232,214,.1); border:1px solid rgba(239,232,214,.18); }
+  .tp-seg button{ border:0; background:transparent; color:#EFE8D6; font:inherit; font-size:12.5px; font-weight:600; padding:7px 13px; min-height:34px; border-radius:999px; cursor:pointer; }
+  .tp-seg button.on{ background:#DCA73D; color:#1D1810; }
+  .tp-link{ border:1px solid rgba(239,232,214,.35); background:transparent; color:#EFE8D6; font:inherit; font-size:12.5px; padding:7px 13px; min-height:34px; border-radius:999px; cursor:pointer; }
+  .tp-h{ margin:12px 0 8px; font-size:12.5px; font-weight:700; color:#F3D58C; }
+  .tp-shares-view{ display:grid; gap:8px; }
+  .tp-share{ padding:9px 11px; border-radius:14px; background:rgba(255,255,255,.06); }
+  .tp-sh-top{ display:flex; align-items:center; gap:8px; color:#EFE8D6; font-size:13px; }
+  .tp-sh-top b{ flex:1; min-width:0; }
+  .tp-sh-n{ font-size:11.5px; opacity:.75; white-space:nowrap; }
+  .tp-sh-p{ font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:14px; white-space:nowrap; }
+  .tp-sh-p small{ font-size:10.5px; opacity:.7; font-weight:500; }
+  .tp-bar{ position:relative; height:7px; margin-top:8px; border-radius:999px; background:rgba(239,232,214,.14); }
+  .tp-bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; transition:width .5s cubic-bezier(.22,1,.36,1); }
+  .tp-bar span{ position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; border-radius:2px; background:#FFF8E6; box-shadow:0 0 0 2px #1D2A1F; }
+  .tp-mode{ display:flex; flex-direction:column; gap:6px; margin:14px 0 4px; color:#EFE8D6; font-size:13px; }
+  .tp-mode label{ display:flex; align-items:center; gap:8px; }
+  .tp-mode input{ width:18px; height:18px; accent-color:#DCA73D; }
+  .tp-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .tp-row{ display:grid; grid-template-columns:88px minmax(0,1fr) 128px; gap:10px; align-items:center; padding:10px 11px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(239,232,214,.1); }
+  .tp-row.warn{ border-color:rgba(240,160,140,.55); background:rgba(181,69,44,.16); }
+  .tp-when{ color:#EFE8D6; font-size:12.5px; line-height:1.35; }
+  .tp-when b{ display:block; } .tp-when span{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; opacity:.8; }
+  .tp-what p{ margin:0; }
+  .tp-what .c{ color:#FFF8E6; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tp-what .m{ color:rgba(239,232,214,.72); font-size:11.5px; margin-top:2px; }
+  .tp-what .w{ color:#F3D58C; font-size:11px; margin-top:2px; }
+  .tp-row.warn .tp-what .w{ color:#F6B4A2; }
+  .tp-sel{ width:100%; min-height:40px; border-radius:12px; border:1px solid rgba(239,232,214,.4); background:#FFF8E6; color:#1D1810; font:inherit; font-size:13px; font-weight:600; padding:0 8px; }
+  .tp-empty{ padding:16px; text-align:center; color:#EFE8D6; border-radius:14px; background:rgba(255,255,255,.06); font-size:13px; }
+  .tp-rules{ padding:12px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); margin-bottom:6px; }
+  .tp-rules .tp-h:first-child{ margin-top:0; }
+  .tp-shares{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tp-shares label{ flex:1 1 90px; display:flex; flex-direction:column; gap:4px; color:#EFE8D6; font-size:12px; }
+  .tp-shares input{ width:100%; box-sizing:border-box; min-height:40px; text-align:center; font-family:'IBM Plex Mono', monospace; font-weight:600; }
+  .tp-matrix{ overflow-x:auto; }
+  .tp-matrix table{ width:100%; border-collapse:collapse; color:#EFE8D6; font-size:12.5px; }
+  .tp-matrix th{ font-weight:600; font-size:11.5px; padding:6px 4px; text-align:center; color:#F3D58C !important; background:transparent !important; white-space:nowrap; }
+  .tp-matrix th:first-child, .tp-matrix td:first-child{ text-align:left; }
+  .tp-matrix td{ padding:6px 4px; border-top:1px solid rgba(239,232,214,.12); text-align:center; }
+  .tp-matrix input{ width:22px; height:22px; accent-color:#DCA73D; }
+  .tp-rules .btn{ margin-top:10px; background:#DCA73D !important; color:#1D1810 !important; }
+  .tp-msg{ margin-left:8px; color:#F6B4A2; font-size:12px; }
+  #tpApply:disabled{ opacity:.45; }
+  @media (max-width:520px){
+    .tp-row{ grid-template-columns:72px minmax(0,1fr); }
+    .tp-sel{ grid-column:1 / -1; }
+  }
+
   .goal-rows{ display:flex; flex-direction:column; gap:10px; margin:10px 0 6px; }
   .goal-row{ padding:10px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(239,232,214,.14); }
   .goal-r1{ display:flex; gap:8px; align-items:center; }
@@ -4991,6 +5043,13 @@ var qrcode = function() {
     <button class="modal-close" onclick="closeModal('gcalOverlay')" aria-label="ปิด">✕</button>
     <h3>📆 เชื่อม Google Calendar ของทีม</h3>
     <div id="gcalBody"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="tplanOverlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('tplanOverlay')" aria-label="ปิด">✕</button>
+    <h3>🗓️ จัดตารางสอน</h3>
+    <div id="tplanBody"></div>
   </div>
 </div>
 <div class="modal-overlay" id="goalOverlay">
@@ -8668,6 +8727,214 @@ function openGoalSettings(){
   openModal('goalOverlay');
 }
 
+/* ---------- teaching planner — who teaches which class, balanced to the team's share ---------- */
+// rules (shared, set by the admin): each instructor's share of classes in a month, and which courses each one can teach.
+// the planner fills a month's classes so the share comes out as close as it can: fixed courses go to their one teacher
+// first, then the shared courses go to whoever is furthest below their share and is free that day.
+const TPLAN_UNASSIGNED = 'ยังไม่ระบุ';
+let sharedTeachPlan = null;   // { share:{name:%}, can:{courseId:[names]}, updatedBy, updatedAt } — null = defaults
+async function loadSharedTeachPlan(){
+  try{ const r = await window.storage.get('shared_teach_plan', true); sharedTeachPlan = r && r.value ? JSON.parse(r.value) : null; }
+  catch(e){ console.error('teaching plan load failed, keeping existing', e); }
+}
+function tplanDefaults(){
+  const team = state.instructors || [];
+  const find = k=> team.find(n=> n.includes(k));
+  const tam = find('ตั้ม'), jo = find('โจ'), stamp = find('แสตมป์');
+  const share = {}; team.forEach(n=> share[n] = 0);
+  if(tam) share[tam] = 50; if(jo) share[jo] = 25; if(stamp) share[stamp] = 25;
+  if(!tam && !jo && !stamp) team.forEach(n=> share[n] = Math.round(100/team.length));
+  const can = {};
+  (state.courses||[]).forEach(c=>{
+    const nm = c.name || '';
+    let who = team.slice();
+    if(/workshop|group class|brew your type/i.test(nm) && tam) who = [tam];             // workshops → อ.ตั้ม
+    else if((/เครื่องชง|เครื่องบด|business/i.test(nm)) && stamp) who = [stamp];          // machine + grinder, business → อ.แสตมป์
+    can[c.id] = who;
+  });
+  return { share, can };
+}
+function tplanRules(){
+  const d = tplanDefaults(), s = sharedTeachPlan || {};
+  const team = state.instructors || [];
+  const share = {}; team.forEach(n=> share[n] = s.share && n in s.share ? Number(s.share[n])||0 : d.share[n]||0);
+  const can = {}; (state.courses||[]).forEach(c=>{
+    const v = s.can && Array.isArray(s.can[c.id]) ? s.can[c.id] : d.can[c.id];
+    can[c.id] = (v||team).filter(n=> team.includes(n));
+  });
+  return { share, can };
+}
+const tpShort = n=> String(n||'').replace('อาจารย์','อ.');
+const tpCourseShort = c=> String((c && c.name) || 'คอร์ส').replace(/^คอร์ส\s*\d+\s*:\s*/,'').replace(/\s*\((private|semi|group)[^)]*\)\s*$/i,'');
+const tpMin = t=>{ const [h,m] = String(t||'').split(':').map(Number); return isNaN(h) ? null : h*60 + (m||0); };
+const tpIsUn = n=> !n || n === TPLAN_UNASSIGNED;
+// one entry per class: same day + course + start time
+function tplanClasses(from, to){
+  const map = new Map();
+  (sharedBookings||[]).forEach(b=>{
+    if(!b || !b.date || b.date < from || b.date > to || !courseById(b.courseId)) return;
+    const key = [b.date, b.courseId, b.startTime||''].join('|');
+    let g = map.get(key);
+    if(!g){ g = { key, date:b.date, courseId:b.courseId, startTime:b.startTime||'', bookings:[] }; map.set(key, g); }
+    g.bookings.push(b);
+  });
+  return [...map.values()].map(g=>{
+    const names = [...new Set(g.bookings.map(b=> tpIsUn(b.instructor) ? TPLAN_UNASSIGNED : b.instructor))];
+    g.taught = g.bookings.every(b=> b.taught);
+    g.instructor = names.length === 1 ? names[0] : (names.find(n=> n !== TPLAN_UNASSIGNED) || TPLAN_UNASSIGNED);
+    g.mixed = names.length > 1;
+    let r = null; try{ r = bookingTimeRange(g.bookings[0]); }catch(e){}
+    g.start = r ? tpMin(r.start) : null; g.end = r ? tpMin(r.end) : null;
+    return g;
+  }).sort((a,b)=> a.date.localeCompare(b.date) || (a.start||0) - (b.start||0));
+}
+function tplanBusy(date, who, g){
+  // real activities / holidays only — a "decoy" entry is just what customers see, it doesn't take the teacher away
+  return (sharedBusy||[]).find(x=> !x.decoy && x.date === date && (x.who === BUSY_ALL || x.who === who) && (()=>{
+    if(!x.from || g.start == null) return true;
+    const f = tpMin(x.from), t = tpMin(x.to) ?? 24*60;
+    return !(t <= g.start || f >= (g.end ?? g.start + 90));
+  })());
+}
+const tpOverlap = (a,b)=> a.date === b.date && (a.start == null || b.start == null || !((a.end ?? a.start+90) <= b.start || (b.end ?? b.start+90) <= a.start));
+// mode 'open' = only classes with no teacher yet; 'all' = re-plan every class that hasn't been taught
+function tplanBuild(from, to, mode){
+  const R = tplanRules(), team = state.instructors || [];
+  const today = rsLocalYMD();
+  const classes = tplanClasses(from, to);
+  const count = {}; team.forEach(n=> count[n] = 0);
+  const pending = [], fixed = [];
+  classes.forEach(g=>{
+    const open = !g.taught && g.date >= today && (mode === 'all' || tpIsUn(g.instructor) || g.mixed);
+    if(open) pending.push(g); else { fixed.push(g); if(g.instructor in count) count[g.instructor]++; }
+  });
+  const before = Object.assign({}, count);
+  const target = R.share, tsum = Object.values(target).reduce((a,b)=> a+b, 0) || 1;
+  const placed = fixed.filter(g=> !tpIsUn(g.instructor));
+  // most constrained first (one possible teacher), then by date
+  pending.sort((a,b)=> ((R.can[a.courseId]||team).length - (R.can[b.courseId]||team).length) || a.date.localeCompare(b.date) || (a.start||0)-(b.start||0));
+  const plan = pending.map(g=>{
+    const allowed = (R.can[g.courseId] && R.can[g.courseId].length ? R.can[g.courseId] : team);
+    const notes = [];
+    const free = allowed.filter(n=>{
+      const bz = tplanBusy(g.date, n, g); if(bz){ notes.push(`${tpShort(n)} ติด${bz.kind === 'holiday' ? 'วันหยุด' : 'ธุระ'}`); return false; }
+      if(placed.some(p=> p.instructor === n && tpOverlap(p, g))){ notes.push(`${tpShort(n)} มีคลาสเวลาเดียวกัน`); return false; }
+      return true;
+    });
+    let pick = null, why = '';
+    if(!free.length){ why = allowed.length ? `⚠️ ไม่มีอาจารย์ว่าง (${notes.join(', ')})` : '⚠️ ยังไม่ได้กำหนดว่าใครสอนคอร์สนี้ได้'; }
+    else if(allowed.length === 1){ pick = free[0]; why = `คอร์สนี้ ${tpShort(pick)} สอน`; }
+    else {
+      // whoever is furthest below their share; nobody with a 0% share unless they're the only one free
+      const pool = free.filter(n=> (target[n]||0) > 0); const cand = pool.length ? pool : free;
+      cand.sort((a,b)=> ((count[a]+1)/((target[a]||0.01)/tsum)) - ((count[b]+1)/((target[b]||0.01)/tsum)) || count[a]-count[b] || team.indexOf(a)-team.indexOf(b));
+      pick = cand[0]; why = `เฉลี่ยตามสัดส่วน${notes.length ? ` · ${notes.join(', ')}` : ''}`;
+    }
+    if(pick){ count[pick]++; placed.push(Object.assign({}, g, { instructor:pick })); }
+    return { g, pick, why, allowed };
+  }).sort((a,b)=> a.g.date.localeCompare(b.g.date) || (a.g.start||0)-(b.g.start||0));
+  return { plan, before, after:count, target, tsum, fixedCount: fixed.length };
+}
+
+let __tplan = { off:0, mode:'open', edit:false };
+function openTeachPlanner(){
+  if(currentUser !== ADMIN_NAME){ alert(`การจัดตารางสอนทำได้เฉพาะ ${ADMIN_NAME}`); return; }
+  __tplan = { off:0, mode:'open', edit:false, pick:{} };
+  const body = document.getElementById('tplanBody'); if(body) body.innerHTML = '<p class="hint">กำลังโหลดคิวล่าสุด…</p>';
+  openModal('tplanOverlay');
+  Promise.all([loadSharedBookings, loadSharedBusy, loadSharedTeachPlan].map(f=> freshLoad(f).catch(()=>{}))).then(()=> renderTeachPlanner());
+}
+function renderTeachPlanner(){
+  const body = document.getElementById('tplanBody'); if(!body) return;
+  const S = __tplan, team = state.instructors || [];
+  const t0 = new Date(); const ms = new Date(t0.getFullYear(), t0.getMonth()+S.off, 1), me = new Date(ms.getFullYear(), ms.getMonth()+1, 0);
+  const from = rsLocalYMD(ms), to = rsLocalYMD(me);
+  const P = tplanBuild(from, to, S.mode);
+  // a manual pick in the list overrides the suggestion
+  const finalPick = x=> (S.pick[x.g.key] !== undefined ? S.pick[x.g.key] : x.pick) || '';
+  const after = Object.assign({}, P.before); P.plan.forEach(x=>{ const n = finalPick(x); if(n in after) after[n]++; });
+  const totA = Object.values(after).reduce((a,b)=> a+b, 0), totB = Object.values(P.before).reduce((a,b)=> a+b, 0);
+  const mName = ms.toLocaleDateString('th-TH', { month:'long', year:'numeric' });
+  const bars = team.map((n,i)=>{
+    const tg = (P.target[n]||0)/P.tsum*100, a = totA ? after[n]/totA*100 : 0;
+    const col = ['#DCA73D','#7B6FD0','#4FA56A','#C4894B'][i%4];
+    return `<div class="tp-share">
+      <div class="tp-sh-top">${idbAvatar(n, 26)}<b>${idbEsc(tpShort(n))}</b><span class="tp-sh-n">${after[n]} คลาส</span><span class="tp-sh-p">${a.toFixed(0)}%<small> / เป้า ${tg.toFixed(0)}%</small></span></div>
+      <div class="tp-bar"><i style="width:${Math.min(100,a).toFixed(1)}%;background:${col}"></i><span style="left:${Math.min(100,tg).toFixed(1)}%" title="เป้า ${tg.toFixed(0)}%"></span></div>
+    </div>`;
+  }).join('');
+  const changes = P.plan.filter(x=> finalPick(x) && finalPick(x) !== x.g.instructor);
+  const rows = P.plan.length ? P.plan.map(x=>{
+    const g = x.g, c = courseById(g.courseId), d = new Date(g.date+'T00:00:00');
+    const dt = d.toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short' });
+    const tm = g.start != null ? `${String(Math.floor(g.start/60)).padStart(2,'0')}:${String(g.start%60).padStart(2,'0')}` : '';
+    const n = finalPick(x), cur = tpIsUn(g.instructor) ? 'ยังไม่ระบุ' : tpShort(g.instructor) + (g.mixed ? ' (ปนกัน)' : '');
+    return `<li class="tp-row${x.pick ? '' : ' warn'}">
+      <div class="tp-when"><b>${dt}</b>${tm ? `<span>${tm} น.</span>` : ''}</div>
+      <div class="tp-what"><p class="c">${idbEsc(tpCourseShort(c))}</p><p class="m">${g.bookings.length} คน · ตอนนี้: ${idbEsc(cur)}</p><p class="w">${idbEsc(x.why)}</p></div>
+      <select class="tp-sel" data-k="${idbEsc(g.key)}" aria-label="อาจารย์ผู้สอน">
+        <option value="">— ไม่เปลี่ยน —</option>
+        ${team.map(t=> `<option value="${idbEsc(t)}" ${t===n?'selected':''}>${idbEsc(tpShort(t))}${x.allowed.includes(t) ? '' : ' (ไม่อยู่ในกติกา)'}</option>`).join('')}
+      </select>
+    </li>`;
+  }).join('') : `<li class="tp-empty">${S.mode === 'open' ? 'เดือนนี้ไม่มีคลาสที่ยังไม่ระบุอาจารย์ 👍' : 'ไม่มีคลาสที่รอสอนในเดือนนี้'}</li>`;
+  const R = tplanRules();
+  const rules = !S.edit ? '' : `<div class="tp-rules">
+      <p class="tp-h">สัดส่วนการสอน (%)</p>
+      <div class="tp-shares">${team.map(n=> `<label>${idbEsc(tpShort(n))}<input class="pill" type="text" inputmode="numeric" data-share="${idbEsc(n)}" value="${R.share[n]||0}"></label>`).join('')}</div>
+      <p class="tp-h">ใครสอนคอร์สไหนได้</p>
+      <div class="tp-matrix"><table><thead><tr><th>คอร์ส</th>${team.map(n=> `<th>${idbEsc(tpShort(n))}</th>`).join('')}</tr></thead><tbody>
+        ${(state.courses||[]).map(c=> `<tr><td>${idbEsc(tpCourseShort(c))}</td>${team.map(n=> `<td><input type="checkbox" data-can="${idbEsc(c.id)}" data-who="${idbEsc(n)}" ${(R.can[c.id]||[]).includes(n)?'checked':''} aria-label="${idbEsc(tpShort(n))} สอน ${idbEsc(tpCourseShort(c))}"></td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <button type="button" class="btn small" id="tpSaveRules">บันทึกกติกา</button>
+      <span class="tp-msg" id="tpRuleMsg"></span>
+    </div>`;
+  body.innerHTML = `
+    <div class="tp-top">
+      <div class="tp-seg">${[[0,'เดือนนี้'],[1,'เดือนหน้า'],[2,'อีก 2 เดือน']].map(([v,l])=> `<button type="button" data-off="${v}" class="${S.off===v?'on':''}">${l}</button>`).join('')}</div>
+      <button type="button" class="tp-link" id="tpRulesBtn">${S.edit ? '✕ ปิดกติกา' : '⚙️ กติกา'}</button>
+    </div>
+    ${rules}
+    <p class="tp-h">${idbEsc(mName)} · สัดส่วนหลังจัด (รวมคลาสที่สอน/ระบุแล้ว ${totB} คลาส)</p>
+    <div class="tp-shares-view">${bars}</div>
+    <div class="tp-mode">
+      <label><input type="radio" name="tpMode" value="open" ${S.mode==='open'?'checked':''}> จัดเฉพาะคลาสที่ยังไม่ระบุอาจารย์</label>
+      <label><input type="radio" name="tpMode" value="all" ${S.mode==='all'?'checked':''}> จัดใหม่ทุกคลาสที่ยังไม่สอน</label>
+    </div>
+    <ul class="tp-list">${rows}</ul>
+    <button type="button" class="btn" id="tpApply" style="width:100%; margin-top:12px;" ${changes.length ? '' : 'disabled'}>บันทึกตารางสอน (${changes.length} คลาส)</button>
+    <p class="hint" style="margin:8px 0 0;">นับเป็นจำนวนคลาส (1 รอบสอน = 1 คลาส ไม่ว่าผู้เรียนกี่คน) · เลือกอาจารย์เองในแต่ละแถวได้ · ข้ามวันที่อาจารย์ติดธุระ/วันหยุด และคลาสที่เวลาชนกัน</p>`;
+  body.querySelectorAll('[data-off]').forEach(b=> b.onclick = ()=>{ S.off = Number(b.dataset.off); S.pick = {}; renderTeachPlanner(); });
+  body.querySelectorAll('input[name="tpMode"]').forEach(r=> r.onchange = ()=>{ S.mode = r.value; S.pick = {}; renderTeachPlanner(); });
+  body.querySelectorAll('.tp-sel').forEach(sel=> sel.onchange = ()=>{ S.pick[sel.dataset.k] = sel.value; renderTeachPlanner(); });
+  document.getElementById('tpRulesBtn').onclick = ()=>{ S.edit = !S.edit; renderTeachPlanner(); };
+  const sr = document.getElementById('tpSaveRules');
+  if(sr) sr.onclick = async ()=>{
+    const share = {}; body.querySelectorAll('[data-share]').forEach(i=> share[i.dataset.share] = Math.max(0, Number(String(i.value).replace(/[^\d.]/g,''))||0));
+    if(!Object.values(share).some(v=> v > 0)){ document.getElementById('tpRuleMsg').textContent = '⚠️ ใส่สัดส่วนอย่างน้อย 1 คน'; return; }
+    const can = {}; (state.courses||[]).forEach(c=> can[c.id] = []);
+    body.querySelectorAll('[data-can]').forEach(i=>{ if(i.checked) (can[i.dataset.can] = can[i.dataset.can] || []).push(i.dataset.who); });
+    sr.disabled = true;
+    try{
+      await backupBeforeSave('shared_teach_plan');
+      const next = { share, can, updatedBy: currentUser || '', updatedAt: new Date().toISOString() };
+      await window.storage.set('shared_teach_plan', JSON.stringify(next), true);
+      sharedTeachPlan = next; S.edit = false; S.pick = {}; flashSaved('บันทึกกติกาการสอนแล้ว ✓'); renderTeachPlanner();
+    }catch(e){ document.getElementById('tpRuleMsg').textContent = 'บันทึกไม่สำเร็จ: ' + (e && e.message || e); sr.disabled = false; }
+  };
+  document.getElementById('tpApply').onclick = ()=>{
+    if(!changes.length) return;
+    const lines = changes.slice(0,8).map(x=> `• ${new Date(x.g.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})} ${tpCourseShort(courseById(x.g.courseId))} → ${tpShort(finalPick(x))}`).join('\n');
+    if(!confirm(`บันทึกผู้สอน ${changes.length} คลาส?\n${lines}${changes.length > 8 ? `\n…และอีก ${changes.length-8} คลาส` : ''}`)) return;
+    changes.forEach(x=>{ const n = finalPick(x); x.g.bookings.forEach(b=>{ if(!b.taught) b.instructor = n; }); });
+    saveSharedBookings();
+    S.pick = {}; renderTeachPlanner();
+    try{ const lt = document.getElementById('tab-log'); if(lt && lt.classList.contains('active')) renderLogTab(); }catch(e){}
+    try{ renderCalendar(); }catch(e){}
+    flashSaved(`จัดผู้สอนแล้ว ${changes.length} คลาส ✓`);
+  };
+}
+
 /* ---------- board ---------- */
 function renderInstructorDashboard(opts){
   opts = opts || {};
@@ -11404,7 +11671,7 @@ const ALL_SHARED_STORAGE_KEYS = [
   'shared_teaching_bookings', 'shared_busy_days', 'shared_instructor_photos', 'shared_instructor_pins',
   'shared_admin_pin', 'shared_retail_products', 'shared_standalone_sales',
   'shared_stock_movements', 'shared_eval_form_url', 'shared_qc_lots',
-  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets',
+  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets', 'shared_teach_plan',
 ];
 async function exportAllData(){
   if(currentUser !== ADMIN_NAME){
@@ -12612,6 +12879,7 @@ function renderLogTab(){
             <button class="btn small ghost" id="importDataBtn" title="นำเข้าข้อมูล (แอดมินเท่านั้น)">📥</button>
             <button class="btn small ghost" id="restoreBackupBtn" title="กู้คืนข้อมูลจากสำรอง (แอดมินเท่านั้น)" style="color:var(--alert);">🛟</button>
           ` : ''}
+          ${currentUser===ADMIN_NAME ? `<button class="btn small ghost" id="teachPlanBtn" title="จัดตารางสอน — แบ่งคลาสให้อาจารย์ตามสัดส่วน">🗓️ จัดผู้สอน</button>` : ''}
           <button class="btn small ghost" id="syncFromFormBtn" title="ดึงคิวจากฟอร์มลงทะเบียน">📋⟳</button>
           <button class="btn small ghost" id="refreshBookings" title="รีเฟรชตารางล่าสุด">⟳</button>
           <button class="btn small ghost" id="cancelledListBtn" title="รายการที่ยกเลิก">🗂</button>
@@ -13635,6 +13903,7 @@ function renderLogTab(){
     closeModal('bookingModalOverlay');
   };
   { const cl = document.getElementById('custLinkBtn'); if(cl) cl.onclick = openCustomerLinkModal; }
+  { const tp = document.getElementById('teachPlanBtn'); if(tp) tp.onclick = openTeachPlanner; }
   { const cx = document.getElementById('cancelledListBtn'); if(cx) cx.onclick = ()=> openCancelledList(null); }
 
   document.getElementById('refreshBookings').onclick = async ()=>{
@@ -15798,6 +16067,7 @@ async function refreshAllSharedData(){
     loadSharedLineRelayUrl(),
     loadSharedGcal(),
     loadSharedTargets(),
+    loadSharedTeachPlan(),
     loadQcLots(),
     loadCustomCategories(),
   ]);
@@ -15849,6 +16119,7 @@ async function silentBackgroundSync(){
         loadSharedLineRelayUrl(),
         loadSharedGcal(),
         loadSharedTargets(),
+        loadSharedTeachPlan(),
         loadQcLots(),
         loadCustomCategories(),
       ] : []),
