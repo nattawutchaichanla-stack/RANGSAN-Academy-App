@@ -8512,19 +8512,19 @@ function idbCommHTML(ctx, LT, from, to, off){
     <span class="s">${idbBaht(x.v)}</span><b>${unlocked ? '+' + idbBaht(x.v*rate) : '—'}</b></li>`;
   let head, list;
   if(C.mode === 'each'){
-    const got = per.filter(x=> x.v > C.threshold);
-    head = `<p class="t">💰 ค่าคอม ${rt} · ใครยอดขายเกิน ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</p>
+    const got = per.filter(x=> x.v >= C.threshold);
+    head = `<p class="t">💰 ค่าคอม ${rt} · ใครยอดขายถึง ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</p>
       <p class="m">${got.length ? `ได้ค่าคอมแล้ว ${got.length} คน · รวม <b>${idbBaht(got.reduce((t,x)=> t + x.v*rate, 0))}</b>` : `ยังไม่มีใครถึง ${thr}${off ? '' : ' · สู้ๆ!'}`}</p>`;
-    list = per.map(x=> row(x, x.v > C.threshold)).join('');
+    list = per.map(x=> row(x, x.v >= C.threshold)).join('');
   } else {
-    const ok = teamTotal > C.threshold, pct = Math.min(100, teamTotal/C.threshold*100);
-    head = `<p class="t">💰 ค่าคอม ${rt} · ยอดทีมเกิน ${thr} ทุกคนได้ ${rt} ของยอดตัวเอง</p>
+    const ok = teamTotal >= C.threshold, pct = Math.min(100, teamTotal/C.threshold*100);
+    head = `<p class="t">💰 ค่าคอม ${rt} · ยอดทีมรวมต้องถึง ${thr} ก่อน ทุกคนถึงได้ ${rt} ของยอดตัวเอง</p>
       <div class="cbar"><i style="--w:${pct.toFixed(1)}%;background:${ok ? IDB.a3 : IDB.a}"></i></div>
-      <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ปลดล็อกค่าคอมแล้ว · รวม ${idbBaht(per.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)}</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม`}</p>`;
+      <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ปลดล็อกค่าคอมแล้ว · รวม ${idbBaht(per.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)} · เดือนนี้ไม่มีใครได้ค่าคอม</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม · ยังไม่ถึง = ยังไม่มีใครได้`}</p>`;
     list = per.map(x=> row(x, ok)).join('');
   }
   const meX = ctx.who ? per.find(x=> x.n === ctx.who) : null;
-  const meLine = meX && C.mode === 'team' && teamTotal <= C.threshold && !off ? `<p class="m">ถ้าทีมถึงเป้า ${idbEsc(nm(meX.n))} จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
+  const meLine = meX && C.mode === 'team' && teamTotal < C.threshold && !off ? `<p class="m">ถ้าทีมถึงเป้า ${idbEsc(nm(meX.n))} จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
   return `<div class="idb-comm">${head}${meLine}<ul>${list}</ul></div>`;
 }
 let sharedTargets = null; // { items:[…], updatedBy, updatedAt } — null until the admin saves once, then the defaults above apply
@@ -8612,9 +8612,9 @@ function openGoalSettings(){
         </div>`).join('')}</div>
       <button type="button" class="btn small ghost" id="goalAddBtn" style="margin-top:4px;">＋ เพิ่มเป้า</button>
       <div class="goal-comm">
-        <label class="goal-chk"><input type="checkbox" id="commOn" ${comm.on ? 'checked' : ''}> <b>💰 ค่าคอม</b> เมื่อยอดขายเดือนนั้นเกินที่กำหนด</label>
+        <label class="goal-chk"><input type="checkbox" id="commOn" ${comm.on ? 'checked' : ''}> <b>💰 ค่าคอม</b> เมื่อยอดขายเดือนนั้นถึงที่กำหนด</label>
         <div class="goal-r2">
-          <label class="goal-amt" style="flex:1 1 55%;"><span>เกิน ฿</span><input class="pill" id="commThr" type="text" inputmode="numeric" value="${fmt(comm.threshold||0)}" aria-label="ยอดขั้นต่ำ"></label>
+          <label class="goal-amt" style="flex:1 1 55%;"><span>ถึง ฿</span><input class="pill" id="commThr" type="text" inputmode="numeric" value="${fmt(comm.threshold||0)}" aria-label="ยอดขั้นต่ำ"></label>
           <label class="goal-amt" style="flex:1 1 30%;"><span>ได้</span><input class="pill" id="commRate" type="text" inputmode="decimal" value="${comm.rate}" aria-label="เปอร์เซ็นต์ค่าคอม"><em>% ของยอด</em></label>
           <select class="pill" id="commMode" aria-label="วัดยอดจาก" style="flex:1 1 100%;">
             <option value="team" ${comm.mode !== 'each' ? 'selected' : ''}>วัดจากยอดรวมทั้งทีม → ถึงแล้วทุกคนได้ % ของยอดตัวเอง</option>
