@@ -9602,6 +9602,7 @@ async function announceBusyToLine(x, kind){
   if(kind !== 'cancel'){
     const clash = sharedBookings.filter(b=> b.date === x.date && !b.taught && (x.who === BUSY_ALL || b.instructor === x.who));
     if(clash.length) lines.push(`⚠️ วันนี้มีคิวสอนอยู่ ${clash.length} คิว — โปรดจัดการ`);
+    lines.push('', ...lineCalHint(x.date, x.from, '', x.to));
   }
   lines.push('', `บันทึกโดย ${currentUser || '-'}`);
   const msg = lines.join('\n');
@@ -10976,6 +10977,7 @@ async function announceHolidayToLine(h, kind){
     kind === 'cancel' ? '✅ กลับมาเปิดรับสอนตามปกติ' : '👥 ทั้งทีมหยุด · ปิดรับสอน',
   ];
   if(kind !== 'cancel' && h.clash) lines.push(`⚠️ ช่วงนี้มีคิวสอนอยู่ ${h.clash} คิว — โปรดเลื่อน/แจ้งลูกค้า`);
+  if(kind !== 'cancel') lines.push('', ...lineCalHint(h.start, '', h.end !== h.start ? h.end : ''));
   lines.push('', `บันทึกโดย ${currentUser || '-'}`);
   const msg = lines.join('\n');
   const r = await postLineGroup(msg);
@@ -10983,6 +10985,14 @@ async function announceHolidayToLine(h, kind){
   if(r.noRelay){ sendTextToLine(msg); return true; }
   alert('ส่งเข้ากลุ่ม LINE ไม่สำเร็จ: ' + r.error);
   return false;
+}
+// LINE turns a date/time typed in a chat message into a link to the chat calendar, so the
+// announcement repeats it in plain numeric form: one tap adds the event to the group's calendar
+function lineCalHint(date, from, endDate, to){
+  const f = v=> String(v||'').split('-').join('/');
+  if(!date) return [];
+  const when = `${f(date)}${from ? ' ' + from : ''}${to ? '–' + to : ''}${endDate ? ' ถึง ' + f(endDate) : ''}`;
+  return [`📲 เพิ่มลงปฏิทินกลุ่ม: ${when}`, '(แตะที่วันที่ หรือกดค้างข้อความนี้ → ปฏิทิน)'];
 }
 function busyLabel(x){ return `${x.title || 'มีกิจกรรม'}${x.from ? ` (${x.from}–${x.to||''})` : ''}`; }
 async function loadSharedBookings(){
