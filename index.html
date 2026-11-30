@@ -2992,6 +2992,80 @@
   .goal-comm{ margin-top:14px; padding:12px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); }
   .goal-chk{ display:flex; align-items:center; gap:8px; color:#EFE8D6; font-size:13px; }
   .goal-chk input{ width:20px; height:20px; accent-color:#DCA73D; }
+  /* commission statement */
+  #commOverlay{ z-index:150; }
+  #commOverlay .modal-box{ max-width:820px; }
+  .cs-ctl{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .cs-row2{ display:flex; gap:8px; flex-wrap:wrap; }
+  .cs-row2 select{ flex:1 1 180px; min-height:42px; }
+  .cs-row2 .btn{ flex:0 0 auto; background:#DCA73D !important; color:#1D1810 !important; }
+  .cs-paper{ border-radius:16px; overflow:hidden; background:#FFFDF8; }
+  .cs-doc{ color:#231B10; background:#FFFDF8; padding:22px; font-size:12.5px; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .cs-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:14px; border-bottom:2px solid #231B10; }
+  .cs-brand{ margin:0; font-family:'Cormorant Garamond', serif; letter-spacing:.28em; font-size:12px; font-weight:700; color:#8A5E0E; }
+  .cs-head h2{ margin:2px 0 0; font-size:22px; color:#231B10; }
+  .cs-sub{ margin:2px 0 0; color:#6E604A; }
+  .cs-who{ display:flex; align-items:center; gap:10px; text-align:right; }
+  .cs-who b{ display:block; font-size:15px; } .cs-who span{ color:#6E604A; font-size:11.5px; }
+  .cs-cond{ margin-top:14px; padding:12px 14px; border-radius:12px; background:#F6EEDC; }
+  .cs-cond-t{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-weight:600; }
+  .cs-cond p{ margin:6px 0 0; color:#5A4C35; } .cs-cond p b{ font-family:'IBM Plex Mono', monospace; color:#231B10; }
+  .cs-pill{ padding:3px 10px; border-radius:999px; font-size:11.5px; white-space:nowrap; }
+  .cs-pill.ok{ background:#DDEFE2; color:#1F6B3B; } .cs-pill.no{ background:#F7DCD3; color:#9A3A22; } .cs-pill.off{ background:#E7E2D6; color:#5A4C35; }
+  .cs-gbar{ position:relative; height:8px; margin-top:8px; border-radius:999px; background:#E5D9BF; overflow:hidden; }
+  .cs-gbar i{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; }
+  .cs-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .cs-kpis div{ padding:10px 12px; border-radius:12px; border:1px solid #E5D9BF; min-width:0; }
+  .cs-kpis span{ display:block; color:#6E604A; font-size:11px; }
+  .cs-kpis b{ display:block; margin-top:2px; font-family:'IBM Plex Mono', monospace; font-size:16px; white-space:nowrap; }
+  .cs-kpis small{ display:block; color:#6E604A; font-size:10.5px; margin-top:2px; }
+  .cs-kpis .hl{ background:#231B10; border-color:#231B10; color:#FFF8E6; }
+  .cs-kpis .hl span, .cs-kpis .hl small{ color:rgba(255,248,230,.75); } .cs-kpis .hl b{ color:#F3D58C; font-size:19px; }
+  .cs-sec{ margin-top:16px; break-inside:avoid; }
+  .cs-sec h3{ margin:0 0 8px; font-size:13.5px; color:#231B10; padding-left:8px; border-left:3px solid #B8862A; }
+  .cs-stack{ display:flex; gap:2px; height:14px; border-radius:7px; overflow:hidden; margin-bottom:8px; }
+  .cs-stack i{ min-width:3px; }
+  .cs-tbl{ width:100%; border-collapse:collapse; font-size:12px; }
+  .cs-tbl th{ text-align:left; font-weight:600; color:#6E604A; font-size:11px; padding:5px 6px; border-bottom:1px solid #D9CBB0; background:transparent !important; }
+  .cs-tbl td{ padding:6px; border-bottom:1px solid #EFE6D3; vertical-align:top; color:#231B10; }
+  .cs-tbl td small{ display:block; color:#7A6C55; font-size:10.5px; }
+  .cs-tbl .r{ text-align:right; font-family:'IBM Plex Mono', monospace; white-space:nowrap; }
+  .cs-tbl .b{ font-weight:700; } .cs-tbl .nw{ white-space:nowrap; }
+  .cs-tbl tfoot td{ font-weight:700; border-top:2px solid #231B10; border-bottom:0; }
+  .cs-tbl .dot{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+  .cs-hist{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; align-items:end; }
+  .cs-hist > div{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; border-radius:10px; }
+  .cs-hist > div.cur{ background:#F6EEDC; }
+  .cs-hist b{ font-family:'IBM Plex Mono', monospace; font-size:11px; white-space:nowrap; }
+  .cs-hist .bar{ position:relative; width:22px; height:70px; display:flex; align-items:flex-end; }
+  .cs-hist .bar i{ width:100%; border-radius:5px 5px 2px 2px; }
+  .cs-hist em{ font-style:normal; font-size:11px; color:#231B10; } .cs-hist small{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:#7A6C55; }
+  .cs-note, .cs-empty{ color:#7A6C55; font-size:11px; margin:6px 0 0; }
+  .cs-foot{ display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:28px; break-inside:avoid; }
+  .cs-foot > div span{ display:block; height:34px; border-bottom:1px solid #231B10; }
+  .cs-foot > div p{ margin:4px 0 0; text-align:center; color:#5A4C35; font-size:11.5px; }
+  .cs-meta{ grid-column:1 / -1; margin:0; color:#9A8D76; font-size:10.5px; text-align:center; }
+  .idb-comm-pdf{ margin-left:auto; border:1px solid rgba(243,237,224,.35); background:transparent; color:#F3EDE0; font:inherit; font-size:11.5px; font-weight:600; padding:5px 12px; min-height:30px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .idb-comm .t{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  #rsPrintHost{ display:none; }
+  @media (max-width:560px){
+    .cs-doc{ padding:14px; }
+    .cs-kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .cs-head{ flex-direction:column; } .cs-who{ text-align:left; }
+    .cs-hist{ gap:4px; } .cs-hist b{ font-size:9.5px; }
+  }
+  @media print{
+    @page{ size:A4; margin:12mm; }
+    html.rs-printing body{ background:#fff !important; }
+    html.rs-printing body > *:not(#rsPrintHost){ display:none !important; }
+    html.rs-printing body::before, html.rs-printing body::after{ display:none !important; }
+    html.rs-printing #rsPrintHost{ display:block !important; }
+    html.rs-printing .cs-doc{ padding:0; font-size:11.5px; }
+    html.rs-printing .cs-kpis{ grid-template-columns:repeat(4,1fr); }
+    html.rs-printing .cs-head{ flex-direction:row; }
+    html.rs-printing .cs-tbl tr{ break-inside:avoid; }
+  }
+
   /* product sales detail (dark modal) */
   #psOverlay{ z-index:150; }
   #psOverlay .modal-box{ max-width:640px; }
@@ -3032,6 +3106,7 @@
   .ps-sales b{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:#FFF8E6; white-space:nowrap; }
   .idb-prod-more{ border:1px solid rgba(29,24,16,.16); background:#1D1810; color:#F7F3EA; font:inherit; font-size:11.5px; font-weight:600; padding:5px 12px; min-height:30px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .idb-prod-act{ display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .pfx-ps-row{ display:flex; gap:8px; flex-wrap:wrap; }
   .pfx-ps{ margin-top:10px; border:0; border-radius:999px; background:#0F0F0F; color:#F2F2F2; font:inherit; font-size:12.5px; font-weight:600; padding:8px 14px; min-height:36px; cursor:pointer; }
   @media (max-width:520px){
     .ps-sum{ grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -5090,6 +5165,13 @@ var qrcode = function() {
     <button class="modal-close" onclick="closeModal('gcalOverlay')" aria-label="ปิด">✕</button>
     <h3>📆 เชื่อม Google Calendar ของทีม</h3>
     <div id="gcalBody"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="commOverlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('commOverlay')" aria-label="ปิด">✕</button>
+    <h3>📄 ใบสรุปค่าคอม</h3>
+    <div id="commBody"></div>
   </div>
 </div>
 <div class="modal-overlay" id="psOverlay">
@@ -8627,12 +8709,12 @@ function idbCommHTML(ctx, LT, from, to, off){
   let head, list;
   if(C.mode === 'each'){
     const got = per.filter(x=> x.v >= C.threshold);
-    head = `<p class="t">💰 ค่าคอม ${rt} · ใครยอดขายถึง ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</p>
+    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ใครยอดขายถึง ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>📄 ใบสรุป PDF</button></p>
       <p class="m">${got.length ? `ได้ค่าคอมแล้ว ${got.length} คน · รวม <b>${idbBaht(got.reduce((t,x)=> t + x.v*rate, 0))}</b>` : `ยังไม่มีใครถึง ${thr}${off ? '' : ' · สู้ๆ!'}`}</p>`;
     list = per.map(x=> row(x, x.v >= C.threshold)).join('');
   } else {
     const ok = teamTotal >= C.threshold, pct = Math.min(100, teamTotal/C.threshold*100);
-    head = `<p class="t">💰 ค่าคอม ${rt} · ยอดทีมรวมต้องถึง ${thr} ก่อน ทุกคนถึงได้ ${rt} ของยอดตัวเอง</p>
+    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ยอดทีมรวมต้องถึง ${thr} ก่อน ทุกคนถึงได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>📄 ใบสรุป PDF</button></p>
       <div class="cbar"><i style="--w:${pct.toFixed(1)}%;background:${ok ? IDB.a3 : IDB.a}"></i></div>
       <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ปลดล็อกค่าคอมแล้ว · รวม ${idbBaht(per.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)} · เดือนนี้ไม่มีใครได้ค่าคอม</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม · ยังไม่ถึง = ยังไม่มีใครได้`}</p>`;
     list = per.map(x=> row(x, ok)).join('');
@@ -9063,6 +9145,128 @@ function renderProductSales(){
   body.querySelectorAll('[data-pso]').forEach(b=> b.onclick = ()=>{ const k = b.dataset.pso; S.open[k] = !S.open[k]; renderProductSales(); });
 }
 
+/* ---------- commission statement — one instructor, one month, printable to PDF ---------- */
+function commCalc(who, from, to, LT, LW){
+  const C = idbComm(), rate = C.rate/100;
+  LT = LT || idbLedger(null); LW = LW || idbLedger(who);
+  const team = idbSum(LT, from, to).total, own = idbSum(LW, from, to);
+  const unlocked = C.on && C.threshold > 0 && (C.mode === 'each' ? own.total >= C.threshold : team >= C.threshold);
+  return { C, rate, team, own, unlocked, amount: unlocked ? own.total*rate : 0, potential: own.total*rate };
+}
+let __cs = { who:null, ym:null };
+function openCommStatement(who){
+  const team = state.instructors || [];
+  const t = new Date();
+  __cs = { who: team.includes(who) ? who : (team.includes(currentUser) ? currentUser : team[0]), ym: `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}` };
+  renderCommStatement(); openModal('commOverlay');
+}
+function commStatementHTML(who, ym){
+  const [Y, M] = ym.split('-').map(Number);
+  const ms = new Date(Y, M-1, 1), me = new Date(Y, M, 0), t0 = new Date(); t0.setHours(0,0,0,0);
+  const from = idbIso(ms), to = idbIso(me < t0 ? me : t0), done = me < t0;
+  const LT = idbLedger(null), LW = idbLedger(who);
+  const K = commCalc(who, from, to, LT, LW), C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
+  const nm = String(who).replace('อาจารย์','อ.');
+  const mName = ms.toLocaleDateString('th-TH', { month:'long', year:'numeric' });
+  const dl = d=> new Date(d+'T00:00:00').toLocaleDateString('th-TH', { day:'numeric', month:'short' });
+  const bt = v=> idbBaht(Math.round(v));
+  const classes = LW.classes.filter(c=> c.date >= from && c.date <= to).sort((a,b)=> a.date.localeCompare(b.date));
+  const sales = LW.sales.filter(s=> s.date >= from && s.date <= to);
+  // where the commission comes from: each course, then products sold in class / at the shop
+  const byCourse = {}; classes.forEach(c=>{ const k = pfxShortCourse(c.course); const r = byCourse[k] || (byCourse[k] = { n:k, cls:0, st:0, v:0 }); r.cls++; r.st += c.students; r.v += c.course$; });
+  const prodCls = classes.reduce((t,c)=> t + c.product$, 0), prodShop = sales.reduce((t,s)=> t + s.total, 0);
+  const parts = Object.values(byCourse).sort((a,b)=> b.v - a.v).map(r=> ({ label:`ค่าคอร์ส · ${r.n}`, sub:`${r.cls} คลาส · ${r.st} คน`, v:r.v }));
+  if(prodCls) parts.push({ label:'ขายสินค้าในคลาส', sub:'', v:prodCls });
+  if(prodShop) parts.push({ label:'ขายสินค้าหน้าร้าน', sub:`${sales.length} บิล`, v:prodShop });
+  const ownT = K.own.total, mx = Math.max(1, ...parts.map(p=> p.v));
+  const pal = ['#B8862A','#7B6FD0','#2F8550','#5E8FC7','#C4894B','#8A7F6A','#4F7A75'];
+  const per = {}; [...classes.flatMap(c=> c.items), ...sales.flatMap(s=> s.items)].forEach(it=>{ const p = per[it.name] || (per[it.name] = { n:it.name, q:0, v:0 }); p.q += it.qty; p.v += it.total; });
+  const prods = Object.values(per).sort((a,b)=> b.v - a.v);
+  // last 6 months, for the history strip
+  const hist = []; for(let i=5;i>=0;i--){ const s = new Date(Y, M-1-i, 1), e = new Date(Y, M-i, 0); if(s > t0) continue; const f = idbIso(s), tt = idbIso(e < t0 ? e : t0); const k = commCalc(who, f, tt, LT, LW); hist.push({ lb: s.toLocaleDateString('th-TH',{ month:'short', year:'2-digit' }), cur: idbIso(s) === from, ...k }); }
+  const hmx = Math.max(1, ...hist.map(h=> h.own.total));
+  const status = !C.on ? `<span class="cs-pill off">ปิดระบบค่าคอมอยู่</span>`
+    : K.unlocked ? `<span class="cs-pill ok">✓ ปลดล็อกค่าคอมแล้ว</span>`
+    : `<span class="cs-pill no">${done ? 'ไม่ถึงเงื่อนไข' : 'ยังไม่ถึงเงื่อนไข'}</span>`;
+  const cond = C.mode === 'each' ? `ยอดขายของผู้สอนเองถึง ${bt(C.threshold)} → ได้ ${rt} ของยอดตัวเอง` : `ยอดขายรวมทั้งทีมถึง ${bt(C.threshold)} → ทุกคนได้ ${rt} ของยอดตัวเอง`;
+  const gauge = C.mode === 'each' ? ownT : K.team, gp = Math.min(100, gauge/(C.threshold||1)*100);
+  return `<article class="cs-doc">
+    <header class="cs-head">
+      <div><p class="cs-brand">RANGSAN ACADEMY</p><h2>ใบสรุปค่าคอมมิชชั่น</h2><p class="cs-sub">${idbEsc(mName)}${done ? '' : ' · ข้อมูลถึงวันนี้'}</p></div>
+      <div class="cs-who">${idbAvatar(who, 44)}<div><b>${idbEsc(nm)}</b><span>ผู้สอน</span></div></div>
+    </header>
+    <section class="cs-cond">
+      <div class="cs-cond-t"><span>เงื่อนไข: ${idbEsc(cond)}</span>${status}</div>
+      <div class="cs-gbar"><i style="width:${gp.toFixed(1)}%;background:${K.unlocked ? '#2F8550' : '#B8862A'}"></i></div>
+      <p>${C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม'} <b>${bt(gauge)}</b> / ${bt(C.threshold)}${K.unlocked ? '' : ` · ขาด ${bt(Math.max(0, C.threshold - gauge))}`}</p>
+    </section>
+    <section class="cs-kpis">
+      <div><span>ยอดขายของฉัน</span><b>${bt(ownT)}</b></div>
+      <div><span>ค่าคอร์ส</span><b>${bt(K.own.course)}</b></div>
+      <div><span>ขายสินค้า</span><b>${bt(K.own.product)}</b></div>
+      <div class="hl"><span>ค่าคอมที่ได้ (${rt})</span><b>${bt(K.amount)}</b>${!K.unlocked && ownT ? `<small>ถ้าถึงเงื่อนไข ≈ ${bt(K.potential)}</small>` : ''}</div>
+    </section>
+    <section class="cs-sec">
+      <h3>ค่าคอมมาจากส่วนไหนบ้าง</h3>
+      ${parts.length ? `<div class="cs-stack">${parts.map((p,i)=> `<i style="flex:${p.v};background:${pal[i%pal.length]}" title="${idbEsc(p.label)}"></i>`).join('')}</div>
+      <table class="cs-tbl"><thead><tr><th>ส่วน</th><th class="r">ยอดขาย</th><th class="r">สัดส่วน</th><th class="r">ค่าคอม</th></tr></thead><tbody>
+        ${parts.map((p,i)=> `<tr><td><span class="dot" style="background:${pal[i%pal.length]}"></span>${idbEsc(p.label)}${p.sub ? `<small>${idbEsc(p.sub)}</small>` : ''}</td><td class="r">${bt(p.v)}</td><td class="r">${ownT ? (p.v/ownT*100).toFixed(1) : 0}%</td><td class="r b">${K.unlocked ? bt(p.v*K.rate) : '—'}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td>รวม</td><td class="r">${bt(ownT)}</td><td class="r">100%</td><td class="r b">${bt(K.amount)}</td></tr></tfoot></table>` : `<p class="cs-empty">เดือนนี้ยังไม่มียอดขาย</p>`}
+    </section>
+    <section class="cs-sec">
+      <h3>ย้อนหลัง ${hist.length} เดือน</h3>
+      <div class="cs-hist">${hist.map(h=> `<div class="${h.cur ? 'cur' : ''}"><b>${h.unlocked ? bt(h.amount) : '—'}</b><span class="bar"><i style="height:${Math.max(3, h.own.total/hmx*100).toFixed(1)}%;background:${h.unlocked ? '#2F8550' : '#D9CBB0'}"></i></span><em>${idbEsc(h.lb)}</em><small>${idbCompact(h.own.total)}</small></div>`).join('')}</div>
+      <p class="cs-note">ตัวเลขบนแท่ง = ค่าคอมที่ได้ · ใต้แท่ง = ยอดขายของฉัน · สีเขียว = เดือนที่ปลดล็อกค่าคอม</p>
+    </section>
+    <section class="cs-sec">
+      <h3>คลาสที่สอน (${classes.length})</h3>
+      ${classes.length ? `<table class="cs-tbl"><thead><tr><th>วันที่</th><th>คอร์ส</th><th class="r">คน</th><th class="r">ค่าคอร์ส</th><th class="r">สินค้า</th></tr></thead><tbody>
+        ${classes.map(c=> `<tr><td class="nw">${dl(c.date)}</td><td>${idbEsc(pfxShortCourse(c.course))}</td><td class="r">${c.students}</td><td class="r">${bt(c.course$)}</td><td class="r">${c.product$ ? bt(c.product$) : '—'}</td></tr>`).join('')}
+      </tbody></table>` : `<p class="cs-empty">ยังไม่มีคลาสที่ยืนยันสอน</p>`}
+    </section>
+    ${prods.length ? `<section class="cs-sec">
+      <h3>สินค้าที่ปิดการขาย (${prods.length})</h3>
+      <table class="cs-tbl"><thead><tr><th>สินค้า</th><th class="r">ชิ้น</th><th class="r">ยอด</th></tr></thead><tbody>
+        ${prods.map(p=> `<tr><td>${idbEsc(p.n)}</td><td class="r">${fmt(p.q)}</td><td class="r">${bt(p.v)}</td></tr>`).join('')}
+      </tbody></table></section>` : ''}
+    <footer class="cs-foot">
+      <div><span></span><p>ผู้สอน (${idbEsc(nm)})</p></div>
+      <div><span></span><p>ผู้อนุมัติ (${idbEsc(ADMIN_NAME.replace('อาจารย์','อ.'))})</p></div>
+      <p class="cs-meta">พิมพ์เมื่อ ${new Date().toLocaleString('th-TH', { dateStyle:'medium', timeStyle:'short' })} · ยอดนับจากคลาสที่ยืนยันสอนแล้ว + ขายสินค้า</p>
+    </footer>
+  </article>`;
+}
+function renderCommStatement(){
+  const body = document.getElementById('commBody'); if(!body) return;
+  const S = __cs, team = state.instructors || [];
+  const t = new Date(); const months = [];
+  for(let i=0;i<12;i++){ const d = new Date(t.getFullYear(), t.getMonth()-i, 1); months.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, d.toLocaleDateString('th-TH', { month:'long', year:'numeric' })]); }
+  body.innerHTML = `
+    <div class="cs-ctl">
+      <div class="ps-who">${team.map(n=> `<button type="button" data-csw="${idbEsc(n)}" class="${S.who===n?'on':''}">${idbAvatar(n, 20)}${idbEsc(n.replace('อาจารย์','อ.'))}</button>`).join('')}</div>
+      <div class="cs-row2">
+        <select class="pill" id="csMonth" aria-label="เดือน">${months.map(([v,l])=> `<option value="${v}" ${v===S.ym?'selected':''}>${l}</option>`).join('')}</select>
+        <button type="button" class="btn" id="csPrint">📄 บันทึกเป็น PDF</button>
+      </div>
+    </div>
+    <div class="cs-paper" id="csPaper">${S.who ? commStatementHTML(S.who, S.ym) : '<p class="hint">ยังไม่มีรายชื่อผู้สอน</p>'}</div>`;
+  body.querySelectorAll('[data-csw]').forEach(b=> b.onclick = ()=>{ S.who = b.dataset.csw; renderCommStatement(); });
+  document.getElementById('csMonth').onchange = e=>{ S.ym = e.target.value; renderCommStatement(); };
+  document.getElementById('csPrint').onclick = ()=> printCommStatement();
+}
+function printCommStatement(){
+  const paper = document.getElementById('csPaper'); if(!paper) return;
+  let host = document.getElementById('rsPrintHost');
+  if(!host){ host = document.createElement('div'); host.id = 'rsPrintHost'; document.body.appendChild(host); }
+  host.innerHTML = paper.innerHTML;
+  const nm = String(__cs.who||'').replace('อาจารย์','อ.'), old = document.title;
+  document.title = `ค่าคอม ${nm} ${__cs.ym}`; // becomes the PDF file name
+  document.documentElement.classList.add('rs-printing');
+  const done = ()=>{ document.documentElement.classList.remove('rs-printing'); document.title = old; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(()=>{ try{ window.print(); }catch(e){ alert('เปิดหน้าพิมพ์ไม่ได้: ' + e.message); } setTimeout(()=>{ if(document.documentElement.classList.contains('rs-printing') && !matchMedia('print').matches) done(); }, 1500); }, 60);
+}
+
 /* ---------- board ---------- */
 function renderInstructorDashboard(opts){
   opts = opts || {};
@@ -9130,6 +9334,7 @@ function idbBind(box, ctx, animate){
   box.querySelectorAll('[data-goalm]').forEach(b=> b.onclick = ()=>{ S.goalM = Number(b.dataset.goalm); rerender({ quiet:true }); });
   const ge = box.querySelector('[data-goaledit]'); if(ge) ge.onclick = ()=> openGoalSettings();
   const po = box.querySelector('[data-psopen]'); if(po) po.onclick = ()=> openProductSales(S.who);
+  const cp = box.querySelector('[data-commpdf]'); if(cp) cp.onclick = ()=> openCommStatement(S.who && S.who !== 'all' ? S.who : null);
   const gq = box.querySelector('[data-goqueue]');
   if(gq) gq.onclick = ()=>{ try{ bkFilter.q = ctx.who || ''; bkFilter.date = ''; }catch(e){} switchTab('log'); };
 
@@ -9468,7 +9673,7 @@ function renderProfileX(){
             <span class="pp">→ ${idbBaht(d.month.total)} <small>/เดือนนี้</small></span></div>
           <h3>ยอดเดือนนี้ของ${isMe ? 'ฉัน' : idbEsc(name.replace('อาจารย์','อ.'))}</h3>
           <p>ค่าคอร์ส ${idbBaht(d.month.course)} · ขายสินค้า ${idbBaht(d.month.product)} · กดดูกราฟทั้งหมด</p>
-          <button type="button" class="pfx-ps" data-pfx-ps>🧾 สินค้าที่${isMe ? 'ฉัน' : ''}ปิดการขาย ›</button>
+          <div class="pfx-ps-row"><button type="button" class="pfx-ps" data-pfx-ps>🧾 สินค้าที่${isMe ? 'ฉัน' : ''}ปิดการขาย ›</button><button type="button" class="pfx-ps" data-pfx-comm>📄 ใบสรุปค่าคอม ›</button></div>
         </section>
       </div>
     </div>
@@ -9487,6 +9692,7 @@ function pfxBind(wrap, d, animate){
   const S = window._pfx;
   wrap.querySelectorAll('[data-pfx-close]').forEach(b=> b.onclick = closeProfileX);
   wrap.querySelectorAll('[data-pfx-bg]').forEach(b=> b.onclick = ()=> openBgSettings('pfx'));
+  wrap.querySelectorAll('[data-pfx-comm]').forEach(b=>{ b.onclick = e=>{ e.stopPropagation(); openCommStatement(S.name); }; b.onkeydown = e=> e.stopPropagation(); });
   wrap.querySelectorAll('[data-pfx-ps]').forEach(b=>{ b.onclick = e=>{ e.stopPropagation(); openProductSales(S.name); }; b.onkeydown = e=> e.stopPropagation(); });
   wrap.querySelectorAll('[data-pfx-dash]').forEach(b=>{ const go = ()=>{ closeProfileX(); openInstructorDashboard(S.name); }; b.onclick = go; b.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
   const team = state.instructors||[];
