@@ -2981,14 +2981,14 @@
   .idb-comm .m .ok{ color:#8FD3A6; font-weight:600; } .idb-comm .m .down{ color:#F0A08C; font-weight:600; }
   .idb-comm .cbar{ position:relative; height:8px; margin:10px 0 2px; border-radius:999px; background:rgba(243,237,224,.14); }
   .idb-comm .cbar i, .idb-comm .bar i{ position:absolute; left:0; top:0; bottom:0; width:var(--w); border-radius:999px; transition:width 1100ms cubic-bezier(0.22,1,0.36,1) 200ms; }
-  .idb-comm ul{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:6px 14px; }
+  .idb-comm ul{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:6px 14px; }
   .idb-comm li{ display:flex; align-items:center; gap:8px; min-width:0; padding:6px 8px; border-radius:12px; background:rgba(243,237,224,.06); font-size:12px; }
   .idb-comm li.me{ box-shadow:inset 0 0 0 1.5px #DCA73D; }
-  .idb-comm li .n{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idb-comm li .n{ flex:1 0 auto; min-width:52px; max-width:40%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .idb-comm li .s{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:rgba(243,237,224,.65); white-space:nowrap; }
-  .idb-comm li b{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:rgba(243,237,224,.45); white-space:nowrap; min-width:58px; text-align:right; }
+  .idb-comm li b{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:rgba(243,237,224,.45); white-space:nowrap; min-width:58px; text-align:right; min-width:40px; }
   .idb-comm li.ok b{ color:#8FD3A6; }
-  .idb-comm li .bar{ position:relative; flex:0 0 46px; height:5px; border-radius:999px; background:rgba(243,237,224,.14); }
+  .idb-comm li .bar{ position:relative; flex:1 1 46px; min-width:24px; height:5px; border-radius:999px; background:rgba(243,237,224,.14); }
   .idb-comm li .bar i{ background:#DCA73D; }
   .goal-comm{ margin-top:14px; padding:12px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); }
   .goal-chk{ display:flex; align-items:center; gap:8px; color:#EFE8D6; font-size:13px; }
@@ -8902,8 +8902,16 @@ const IDB_TARGET_DEFAULT = [
 ];
 // commission: once the month's sales pass the threshold, everyone earns rate % of their own sales that month (ค่าคอร์ส + สินค้า)
 // mode 'team' = the threshold is on the whole team's sales; 'each' = each instructor has to pass it on their own
-const IDB_COMM_DEFAULT = { on:true, threshold:200000, rate:2, mode:'team' };
-function idbComm(){ const c = sharedTargets && sharedTargets.commission; return Object.assign({}, IDB_COMM_DEFAULT, c || {}); }
+// 'team' mode also asks each person to reach their own minimum (personal) before their share counts
+const IDB_COMM_DEFAULT = { on:true, threshold:600000, rate:2, mode:'team', personal:50000, v:2 };
+function idbComm(){
+  const c = sharedTargets && sharedTargets.commission;
+  const out = Object.assign({}, IDB_COMM_DEFAULT, c || {});
+  // a rule saved before 30 Nov 2026 (team ฿200,000, no personal minimum) gives way to the new one: team ฿600,000 + ฿50,000 each
+  if(c && !(c.v >= 2)) Object.assign(out, { threshold:600000, personal:50000, v:2 });
+  if(!(out.personal >= 0)) out.personal = 0;
+  return out;
+}
 function idbCommHTML(ctx, LT, from, to, off){
   const C = idbComm(); if(!C.on || !(C.threshold > 0) || !(C.rate > 0)) return '';
   const rate = C.rate/100, team = state.instructors||[];
@@ -8912,7 +8920,7 @@ function idbCommHTML(ctx, LT, from, to, off){
   const thr = idbBaht(C.threshold), rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
   const nm = n=> n.replace('อาจารย์','อ.');
   const row = (x, unlocked)=> `<li class="${x.n === ctx.who ? 'me' : ''}${unlocked ? ' ok' : ''}">${idbAvatar(x.n, 22)}<span class="n">${idbEsc(nm(x.n))}</span>
-    ${C.mode === 'each' ? `<span class="bar"><i style="--w:${Math.min(100, x.v/C.threshold*100).toFixed(1)}%"></i></span>` : ''}
+    ${C.mode === 'each' || C.personal > 0 ? `<span class="bar"><i style="--w:${Math.min(100, x.v/(C.mode === 'each' ? C.threshold : C.personal)*100).toFixed(1)}%"></i></span>` : ''}
     <span class="s">${idbBaht(x.v)}</span><b>${unlocked ? '+' + idbBaht(x.v*rate) : '—'}</b></li>`;
   let head, list;
   if(C.mode === 'each'){
@@ -8921,14 +8929,18 @@ function idbCommHTML(ctx, LT, from, to, off){
       <p class="m">${got.length ? `ได้ค่าคอมแล้ว ${got.length} คน · รวม <b>${idbBaht(got.reduce((t,x)=> t + x.v*rate, 0))}</b>` : `ยังไม่มีใครถึง ${thr}${off ? '' : ' · สู้ๆ!'}`}</p>`;
     list = per.map(x=> row(x, x.v >= C.threshold)).join('');
   } else {
-    const ok = teamTotal >= C.threshold, pct = Math.min(100, teamTotal/C.threshold*100);
-    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ยอดทีมรวมต้องถึง ${thr} ก่อน ทุกคนถึงได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>💰 ดูค่าคอม</button></p>
+    const ok = teamTotal >= C.threshold, pct = Math.min(100, teamTotal/C.threshold*100), pm = C.personal || 0;
+    const got = per.filter(x=> ok && x.v >= pm);
+    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ยอดทีมรวมถึง ${thr}${pm ? ` และยอดตัวเองถึง ${idbBaht(pm)}` : ''} → ได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>💰 ดูค่าคอม</button></p>
       <div class="cbar"><i style="--w:${pct.toFixed(1)}%;background:${ok ? IDB.a3 : IDB.a}"></i></div>
-      <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ปลดล็อกค่าคอมแล้ว · รวม ${idbBaht(per.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)} · เดือนนี้ไม่มีใครได้ค่าคอม</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม · ยังไม่ถึง = ยังไม่มีใครได้`}</p>`;
-    list = per.map(x=> row(x, ok)).join('');
+      <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ทีมถึงเป้าแล้ว · ได้ค่าคอม ${got.length} คน รวม ${idbBaht(got.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)} · เดือนนี้ไม่มีใครได้ค่าคอม</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม · ยังไม่ถึง = ยังไม่มีใครได้`}</p>
+      ${pm ? `<p class="m">แถบข้างชื่อ = ยอดของแต่ละคนเทียบขั้นต่ำ ${idbBaht(pm)}</p>` : ''}`;
+    list = per.map(x=> row(x, ok && x.v >= pm)).join('');
   }
   const meX = ctx.who ? per.find(x=> x.n === ctx.who) : null;
-  const meLine = meX && C.mode === 'team' && teamTotal < C.threshold && !off ? `<p class="m">ถ้าทีมถึงเป้า ${idbEsc(nm(meX.n))} จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
+  const meLine = !meX || C.mode !== 'team' || off ? ''
+    : meX.v < (C.personal||0) ? `<p class="m">${idbEsc(nm(meX.n))} ยังขาด <b>${idbBaht(C.personal - meX.v)}</b> ถึงขั้นต่ำ ${idbBaht(C.personal)}${teamTotal < C.threshold ? ` · ถ้าถึงทั้งคู่จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b>` : ''}</p>`
+    : teamTotal < C.threshold ? `<p class="m">${idbEsc(nm(meX.n))} ถึงขั้นต่ำแล้ว · ถ้าทีมถึงเป้าจะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
   return `<div class="idb-comm">${head}${meLine}<ul>${list}</ul></div>`;
 }
 let sharedTargets = null; // { items:[…], updatedBy, updatedAt } — null until the admin saves once, then the defaults above apply
@@ -9000,7 +9012,8 @@ function openGoalSettings(){
   const readComm = ()=>{
     const on = document.getElementById('commOn'); if(!on) return comm;
     return { icon: comm.icon || '', color: comm.color || '', on: on.checked, threshold: Number(document.getElementById('commThr').value.replace(/[^\d]/g,''))||0,
-      rate: Math.round((parseFloat(document.getElementById('commRate').value.replace(',','.'))||0)*100)/100, mode: document.getElementById('commMode').value === 'each' ? 'each' : 'team' };
+      rate: Math.round((parseFloat(document.getElementById('commRate').value.replace(',','.'))||0)*100)/100, mode: document.getElementById('commMode').value === 'each' ? 'each' : 'team',
+      personal: Number(document.getElementById('commPer').value.replace(/[^\d]/g,''))||0, v:2 };
   };
   const draw = ()=>{
     body.innerHTML = `
@@ -9024,8 +9037,9 @@ function openGoalSettings(){
         <div class="goal-r2">
           <label class="goal-amt" style="flex:1 1 55%;"><span>ถึง ฿</span><input class="pill" id="commThr" type="text" inputmode="numeric" value="${fmt(comm.threshold||0)}" aria-label="ยอดขั้นต่ำ"></label>
           <label class="goal-amt" style="flex:1 1 30%;"><span>ได้</span><input class="pill" id="commRate" type="text" inputmode="decimal" value="${comm.rate}" aria-label="เปอร์เซ็นต์ค่าคอม"><em>% ของยอด</em></label>
+          <label class="goal-amt" style="flex:1 1 100%;${comm.mode === 'each' ? 'display:none;' : ''}" id="commPerWrap"><span>และยอดตัวเองถึง ฿</span><input class="pill" id="commPer" type="text" inputmode="numeric" value="${fmt(comm.personal||0)}" aria-label="ยอดขั้นต่ำของแต่ละคน"><em>/คน</em></label>
           <select class="pill" id="commMode" aria-label="วัดยอดจาก" style="flex:1 1 100%;">
-            <option value="team" ${comm.mode !== 'each' ? 'selected' : ''}>วัดจากยอดรวมทั้งทีม → ถึงแล้วทุกคนได้ % ของยอดตัวเอง</option>
+            <option value="team" ${comm.mode !== 'each' ? 'selected' : ''}>ยอดทีมถึง + ยอดตัวเองถึงขั้นต่ำ → ได้ % ของยอดตัวเอง</option>
             <option value="each" ${comm.mode === 'each' ? 'selected' : ''}>วัดจากยอดของแต่ละคน → ใครเกิน คนนั้นได้</option>
           </select>
         </div>
@@ -9045,7 +9059,9 @@ function openGoalSettings(){
       });
     });
     // keep the commission inputs across redraws (adding/removing a target row redraws the sheet)
-    ['commOn','commThr','commRate','commMode'].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('change', ()=> Object.assign(comm, readComm())); });
+    ['commOn','commThr','commRate','commMode','commPer'].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('change', ()=> Object.assign(comm, readComm())); });
+    document.getElementById('commMode').addEventListener('change', e=>{ document.getElementById('commPerWrap').style.display = e.target.value === 'each' ? 'none' : ''; });
+    const perEl = document.getElementById('commPer'); perEl.addEventListener('blur', ()=>{ const n = Number(perEl.value.replace(/[^\d]/g,''))||0; perEl.value = fmt(n); });
     const thrEl = document.getElementById('commThr'); thrEl.addEventListener('blur', ()=>{ const n = Number(thrEl.value.replace(/[^\d]/g,''))||0; thrEl.value = n ? fmt(n) : ''; });
     body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ rows.splice(Number(b.dataset.del), 1); openPick = null; draw(); });
     // icon picker
@@ -9395,8 +9411,10 @@ function commCalc(who, from, to, LT, LW){
   const C = idbComm(), rate = C.rate/100;
   LT = LT || idbLedger(null); LW = LW || idbLedger(who);
   const team = idbSum(LT, from, to).total, own = idbSum(LW, from, to);
-  const unlocked = C.on && C.threshold > 0 && (C.mode === 'each' ? own.total >= C.threshold : team >= C.threshold);
-  return { C, rate, team, own, unlocked, amount: unlocked ? own.total*rate : 0, potential: own.total*rate };
+  const teamOk = C.mode === 'each' ? true : team >= C.threshold;
+  const ownMin = C.mode === 'each' ? C.threshold : (C.personal || 0), ownOk = own.total >= ownMin;
+  const unlocked = !!(C.on && C.threshold > 0 && teamOk && ownOk);
+  return { C, rate, team, own, teamOk, ownOk, ownMin, unlocked, amount: unlocked ? own.total*rate : 0, potential: own.total*rate };
 }
 let __cs = { who:null, ym:null };
 function openCommStatementSheet(who){
@@ -9433,7 +9451,7 @@ function commStatementHTML(who, ym){
   const status = !C.on ? `<span class="cs-pill off">ปิดระบบค่าคอมอยู่</span>`
     : K.unlocked ? `<span class="cs-pill ok">✓ ปลดล็อกค่าคอมแล้ว</span>`
     : `<span class="cs-pill no">${done ? 'ไม่ถึงเงื่อนไข' : 'ยังไม่ถึงเงื่อนไข'}</span>`;
-  const cond = C.mode === 'each' ? `ยอดขายของผู้สอนเองถึง ${bt(C.threshold)} → ได้ ${rt} ของยอดตัวเอง` : `ยอดขายรวมทั้งทีมถึง ${bt(C.threshold)} → ทุกคนได้ ${rt} ของยอดตัวเอง`;
+  const cond = C.mode === 'each' ? `ยอดขายของผู้สอนเองถึง ${bt(C.threshold)} → ได้ ${rt} ของยอดตัวเอง` : `ยอดขายรวมทั้งทีมถึง ${bt(C.threshold)}${C.personal ? ` และยอดตัวเองถึง ${bt(C.personal)}` : ''} → ได้ ${rt} ของยอดตัวเอง`;
   const gauge = C.mode === 'each' ? ownT : K.team, gp = Math.min(100, gauge/(C.threshold||1)*100);
   return `<article class="cs-doc">
     <header class="cs-head">
@@ -9443,7 +9461,9 @@ function commStatementHTML(who, ym){
     <section class="cs-cond">
       <div class="cs-cond-t"><span>เงื่อนไข: ${idbEsc(cond)}</span>${status}</div>
       <div class="cs-gbar"><i style="width:${gp.toFixed(1)}%;background:${K.unlocked ? '#2F8550' : '#B8862A'}"></i></div>
-      <p>${C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม'} <b>${bt(gauge)}</b> / ${bt(C.threshold)}${K.unlocked ? '' : ` · ขาด ${bt(Math.max(0, C.threshold - gauge))}`}</p>
+      <p>${C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม'} <b>${bt(gauge)}</b> / ${bt(C.threshold)}${gauge >= C.threshold ? ' ✓' : ` · ขาด ${bt(Math.max(0, C.threshold - gauge))}`}</p>
+      ${C.mode !== 'each' && C.personal ? `<div class="cs-gbar"><i style="width:${Math.min(100, ownT/C.personal*100).toFixed(1)}%;background:${K.ownOk ? '#2F8550' : '#B8862A'}"></i></div>
+      <p>ยอดของฉัน <b>${bt(ownT)}</b> / ${bt(C.personal)}${K.ownOk ? ' ✓' : ` · ขาด ${bt(C.personal - ownT)}`}</p>` : ''}
     </section>
     <section class="cs-kpis">
       <div><span>ยอดขายของฉัน</span><b>${bt(ownT)}</b></div>
@@ -9681,7 +9701,8 @@ function renderCommX(){
   const daysTxt = M.cur ? (M.left ? `เหลือ ${M.left} วัน` : 'วันสุดท้ายของเดือน') : 'จบเดือนแล้ว';
   // goal cards: commission unlock first, then the team's sales targets
   const gauge = C.mode === 'each' ? K.own.total : K.team;
-  const goals = [{ id:'comm', ic:C.icon || 'coin', col:C.color || '#2DA44E', title:'ปลดล็อกค่าคอม', a:gauge, T:C.threshold, sub: C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม' }];
+  const goals = [{ id:'comm', ic:C.icon || 'coin', col:C.color || '#2DA44E', title: C.mode === 'each' ? 'ปลดล็อกค่าคอม' : 'ยอดทีม · ปลดล็อกค่าคอม', a:gauge, T:C.threshold, sub: C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม' }];
+  if(C.mode !== 'each' && C.personal > 0) goals.push({ id:'mine', ic:'target', col:'#3F6FD8', title:'ยอดของฉัน · ขั้นต่ำ', a:K.own.total, T:C.personal, sub:'ยอดของฉัน' });
   idbTargetList().forEach(t=>{ const [ic,col] = cxTargetIcon(t); goals.push({ id:t.id, t, ic, col, title:t.label, a: idbTargetActual(t, LT, M.from, M.to), T:Number(t.amount)||0, mine: idbTargetActual(t, LW, M.from, M.to) }); });
   const gcard = g=>{ const pct = g.T ? g.a/g.T*100 : 0, done = pct >= 100;
     return `<button type="button" class="kx-goal${S.sel === g.id ? ' sel' : ''}" data-kx-sel="${idbEsc(g.id)}">
@@ -9699,7 +9720,7 @@ function renderCommX(){
       <span class="kx-chip"><i></i>${idbEsc(M.long)}${M.cur ? ' · ล่าสุด' : ''}</span>
       <p class="kx-cap">ค่าคอมที่ได้ (${rt})</p>
       <p class="kx-bal">${money(K.amount)}</p>
-      <p class="kx-hint">${!C.on ? 'ปิดระบบค่าคอมอยู่' : K.unlocked ? `✓ ปลดล็อกแล้ว · ยอดของฉัน ${idbBaht(K.own.total)}` : `ยังไม่ปลดล็อก · ถ้าถึงเป้า ≈ ${idbBaht(K.potential)}`}</p>
+      <p class="kx-hint">${!C.on ? 'ปิดระบบค่าคอมอยู่' : K.unlocked ? `✓ ปลดล็อกแล้ว · ยอดของฉัน ${idbBaht(K.own.total)}` : K.teamOk && !K.ownOk ? `ทีมถึงแล้ว · ยอดของฉันยังขาด ${idbBaht(K.ownMin - K.own.total)}` : `ยังไม่ปลดล็อก · ถ้าถึงเงื่อนไข ≈ ${idbBaht(K.potential)}`}</p>
       <div class="kx-acts">
         <button type="button" data-kx-off="${S.off-1}" ${S.off <= -RS_MONTH_BACK ? 'disabled' : ''}><span>${CX_ICON.prev}</span>เดือนก่อน</button>
         <button type="button" data-kx-off="${S.off+1}" ${S.off >= 0 ? 'disabled' : ''}><span>${CX_ICON.next}</span>${S.off >= -1 ? 'ล่าสุด' : 'เดือนถัดไป'}</button>
@@ -9712,7 +9733,7 @@ function renderCommX(){
   </section>`;
   // detail of the selected card
   const g = goals.find(x=> x.id === S.sel) || goals[0];
-  const isComm = g.id === 'comm';
+  const isComm = g.id === 'comm' || g.id === 'mine';
   const hist = []; for(let i=5;i>=0;i--){ const H = cxMonth(S.off - i); const k = commCalc(S.who, H.from, H.to, LT, LW);
     hist.push({ H, off:S.off - i, v: isComm ? k.potential : idbTargetActual(g.t, LT, H.from, H.to), ok: isComm ? k.unlocked : idbTargetActual(g.t, LT, H.from, H.to) >= (Number(g.t.amount)||0), got: isComm ? k.amount : null }); }
   const prevV = hist.length > 1 ? hist[hist.length-2].v : 0, curV = hist[hist.length-1].v;
@@ -9721,7 +9742,8 @@ function renderCommX(){
   const hmx = Math.max(1, ...hist.map(h=> h.v), isComm ? 0 : (Number(g.T)||0));
   const tx = cxTx(isComm ? 'comm' : g.t, LW, M.from, M.to, K.rate, K.unlocked);
   const pct = g.T ? g.a/g.T*100 : 0;
-  const subtitle = isComm ? (!C.on ? 'ระบบค่าคอมปิดอยู่' : K.unlocked ? `ทีมทำถึงเป้าแล้ว ได้ ${rt} ของยอดตัวเอง 🎉` : M.cur ? `อีก ${idbBaht(Math.max(0, C.threshold - gauge))} ปลดล็อกค่าคอม สู้ๆ 💪` : 'เดือนนี้ไม่ถึงเงื่อนไข')
+  const short = [!K.teamOk ? `ทีมอีก ${idbBaht(C.threshold - K.team)}` : '', !K.ownOk ? `ของฉันอีก ${idbBaht(K.ownMin - K.own.total)}` : ''].filter(Boolean).join(' · ');
+  const subtitle = isComm ? (!C.on ? 'ระบบค่าคอมปิดอยู่' : K.unlocked ? `ถึงเงื่อนไขแล้ว ได้ ${rt} ของยอดตัวเอง 🎉` : M.cur ? `${short} ปลดล็อกค่าคอม สู้ๆ 💪` : `เดือนนี้ไม่ถึงเงื่อนไข (${short.replace(/อีก/g,'ขาด')})`)
     : pct >= 100 ? 'ทีมทำถึงเป้าแล้ว เยี่ยมมาก 🎉' : M.cur ? `ต้องทำเฉลี่ยวันละ ${idbBaht((g.T - g.a)/Math.max(1, M.left + 1))} 💪` : `ทำได้ ${pct.toFixed(0)}% ของเป้า`;
   const detail = `<section class="kx-pane kx-detail">
     <header class="kx-dtop"><button type="button" class="kx-ib kx-back" data-kx-back aria-label="กลับ">${CX_ICON.back}</button><h3>รายละเอียด</h3><span class="kx-ib ghost"></span></header>
@@ -9733,7 +9755,7 @@ function renderCommX(){
       <div class="kx-dprog">
         <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${idbBaht(g.T)}</span></div>
         <div class="kx-prog"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${pct >= 100 ? '#2DA44E' : g.col}"></i></div>
-        <div class="kx-row sm"><span>${isComm ? (C.mode === 'each' ? 'ยอดของฉัน · ' : 'ยอดทีม · ') : 'ยอดทีม · '}${daysTxt}</span><span class="p">${pct.toFixed(0)}%</span></div>
+        <div class="kx-row sm"><span>${isComm ? g.sub + ' · ' : 'ยอดทีม · '}${daysTxt}</span><span class="p">${pct.toFixed(0)}%</span></div>
       </div>
       <div class="kx-an">
         <p class="kx-an-t">${isComm ? 'ค่าคอม 6 เดือน' : 'ยอด 6 เดือน'}</p>
