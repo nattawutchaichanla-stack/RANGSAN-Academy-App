@@ -3060,6 +3060,12 @@
   .pdf-name{ margin:0 0 12px; font-size:12.5px; color:#777; word-break:break-all; padding-right:30px; }
   .pdf-prev{ display:block; width:100%; border-radius:12px; border:1px solid #EEE; box-shadow:0 4px 14px rgba(0,0,0,.08); }
   .pdf-btns{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .pdf-btns.top{ margin:0 0 10px; }
+  .pdf-tip{ margin:0 0 10px; font-size:12px; color:#888; text-align:center; }
+  .pdf-pages{ display:flex; flex-direction:column; gap:12px; }
+  .pdf-pages figure{ margin:0; }
+  .pdf-pages figcaption{ margin-top:4px; text-align:center; font-size:11.5px; color:#999; }
+  @media (max-width:520px){ #pdfOv{ padding:10px; align-items:flex-end; } .pdf-box{ max-height:92vh; max-height:92dvh; border-radius:22px; } }
   .pdf-go{ display:flex; align-items:center; justify-content:center; min-height:50px; border-radius:999px; border:0; background:linear-gradient(180deg,#2E2E30,#121213); color:#fff; font:inherit; font-size:15px; font-weight:600; text-decoration:none; cursor:pointer; }
   .pdf-go.alt{ background:#F1F1F1; color:#161616; }
   .cs-pdf .cs-kpis{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
@@ -5293,6 +5299,10 @@ var qrcode = function() {
       <button data-tab="schedule" class="btn ghost more-nav-item" style="justify-content:flex-start; text-align:left; display:flex; align-items:center; gap:10px;">
         <span class="ic" style="width:26px;height:26px;flex:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><circle cx="8" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span>
         ตาราง
+      </button>
+      <button type="button" id="commNavBtn" class="btn ghost more-nav-item" style="justify-content:flex-start; text-align:left; display:flex; align-items:center; gap:10px;">
+        <span class="ic" style="width:26px;height:26px;flex:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.5-.9-1.5-1.4-2.6-1.4-1.6 0-2.7.8-2.7 2s1.1 1.7 2.7 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.3-.6-2.8-1.5M12 6.4v1.5M12 16.1v1.5"/></svg></span>
+        ค่าคอมของฉัน · PDF
       </button>
       <button type="button" id="bgSettingsNavBtn" class="btn ghost more-nav-item more-nav-admin" style="justify-content:flex-start; text-align:left; display:none; align-items:center; gap:10px;">
         <span class="ic" style="width:26px;height:26px;flex:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>
@@ -7849,6 +7859,7 @@ document.querySelectorAll('.more-nav-item[data-tab]').forEach(btn=>{
   };
 });
 document.getElementById('bgSettingsNavBtn').onclick = ()=>{ closeModal('moreNavOverlay'); openBgSettings(); };
+document.getElementById('commNavBtn').onclick = ()=>{ closeModal('moreNavOverlay'); openCommX(currentUser); };
 document.getElementById('bgSettingsClose').onclick = ()=> closeModal('bgSettingsOverlay');
 
 
@@ -9648,13 +9659,13 @@ async function exportCommPdf(who, ym){
       pages.push([y, end]); y = end;
     }
     const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', compress:true });
-    let firstImg = '';
+    let firstImg = ''; const pageImgs = [];
     pages.forEach(([a,b], i)=>{
       if(i) pdf.addPage();
       const c = document.createElement('canvas'); c.width = W*scale; c.height = Math.ceil((b-a)*scale);
       const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height);
       g.drawImage(canvas, 0, Math.round(a*scale), W*scale, Math.round((b-a)*scale), 0, 0, W*scale, Math.round((b-a)*scale));
-      const img = c.toDataURL('image/jpeg', 0.92); if(!i) firstImg = img;
+      const img = c.toDataURL('image/jpeg', 0.92); if(!i) firstImg = img; pageImgs.push(img);
       pdf.addImage(img, 'JPEG', 10, 10, 190, (b-a)*190/W);
       pdf.setFontSize(8); pdf.setTextColor(150); pdf.text(`${i+1} / ${pages.length}`, 200, 290, { align:'right' });
     });
@@ -9663,11 +9674,12 @@ async function exportCommPdf(who, ym){
     const url = URL.createObjectURL(blob);
     const canShare = !!(navigator.canShare && navigator.canShare({ files:[file] }));
     body = pdfSheet(`<p class="pdf-ok">✓ สร้าง PDF แล้ว</p><p class="pdf-name">${idbEsc(fileName)} · ${pages.length} หน้า</p>
-      <img class="pdf-prev" src="${firstImg}" alt="ตัวอย่างหน้าแรก">
-      <div class="pdf-btns">
+      <div class="pdf-btns top">
         ${canShare ? `<button type="button" class="pdf-go" data-pdf-share>แชร์ / บันทึกลงไฟล์ / ส่ง LINE</button>` : ''}
-        <a class="pdf-go${canShare ? ' alt' : ''}" href="${url}" download="${idbEsc(fileName)}" target="_blank" rel="noopener">${canShare ? 'เปิดดู PDF' : 'ดาวน์โหลด / เปิด PDF'}</a>
-      </div>`);
+        <a class="pdf-go${canShare ? ' alt' : ''}" href="${url}" download="${idbEsc(fileName)}" target="_blank" rel="noopener">${canShare ? 'เปิดไฟล์ PDF' : 'ดาวน์โหลด / เปิด PDF'}</a>
+      </div>
+      <p class="pdf-tip">เลื่อนดูทุกหน้าด้านล่างได้เลย · กดค้างที่รูปเพื่อบันทึกเป็นรูปได้</p>
+      <div class="pdf-pages">${pageImgs.map((src,i)=> `<figure><img class="pdf-prev" src="${src}" alt="หน้า ${i+1}"><figcaption>หน้า ${i+1} / ${pageImgs.length}</figcaption></figure>`).join('')}</div>`);
     const sb = body.querySelector('[data-pdf-share]');
     if(sb) sb.onclick = async ()=>{ try{ await navigator.share({ files:[file], title: fileName.replace('.pdf','') }); }catch(e){ if(e && e.name !== 'AbortError') alert('แชร์ไม่สำเร็จ — กด "เปิดดู PDF" แล้วบันทึกจากหน้านั้นแทน'); } };
   }catch(e){
