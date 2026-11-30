@@ -3048,6 +3048,25 @@
   .idb-comm-pdf{ margin-left:auto; border:1px solid rgba(243,237,224,.35); background:transparent; color:#F3EDE0; font:inherit; font-size:11.5px; font-weight:600; padding:5px 12px; min-height:30px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .idb-comm .t{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   #rsPrintHost{ display:none; }
+  /* PDF result sheet */
+  #pdfOv{ position:fixed; inset:0; z-index:170; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(10,10,10,.45); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+  #pdfOv.open{ display:flex; }
+  .pdf-box{ position:relative; width:100%; max-width:400px; max-height:88vh; overflow-y:auto; border-radius:24px; background:#fff; color:#161616; padding:22px 18px 18px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+  .pdf-x{ position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:50%; border:0; background:#F1F1F1; color:#333; font-size:15px; cursor:pointer; }
+  .pdf-wait{ text-align:center; padding:26px 6px 14px; }
+  .pdf-wait p{ margin:14px 0 2px; font-size:16px; font-weight:600; } .pdf-wait small{ color:#888; }
+  .pdf-spin{ display:inline-block; width:34px; height:34px; border-radius:50%; border:3px solid #E5E5E5; border-top-color:#161616; animation:cxSpin .8s linear infinite; }
+  .pdf-ok{ margin:2px 0 2px; font-size:18px; font-weight:700; color:#1E8A3D; } .pdf-ok.bad{ color:#B5452C; }
+  .pdf-name{ margin:0 0 12px; font-size:12.5px; color:#777; word-break:break-all; padding-right:30px; }
+  .pdf-prev{ display:block; width:100%; border-radius:12px; border:1px solid #EEE; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .pdf-btns{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .pdf-go{ display:flex; align-items:center; justify-content:center; min-height:50px; border-radius:999px; border:0; background:linear-gradient(180deg,#2E2E30,#121213); color:#fff; font:inherit; font-size:15px; font-weight:600; text-decoration:none; cursor:pointer; }
+  .pdf-go.alt{ background:#F1F1F1; color:#161616; }
+  .cs-pdf .cs-kpis{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+  .cs-pdf .cs-head{ flex-direction:row !important; } .cs-pdf .cs-who{ text-align:right !important; }
+  .cs-pdf{ background:#fff !important; }
+  .pdf-ini{ width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; background:#231B10; color:#F3D58C; font-weight:700; font-size:18px; }
+
   /* ค่าคอมของฉัน — light finance-app view */
   #cxView{ position:fixed; inset:0; z-index:80; display:none; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; background:#E7E7E8; opacity:0; transition:opacity .22s ease; color:#161616; }
   #cxView.open{ opacity:1; }
@@ -9404,7 +9423,7 @@ function renderCommStatement(){
   const go = off=>{ const d = new Date(t.getFullYear(), t.getMonth() + Math.max(-RS_MONTH_BACK, Math.min(0, off)), 1); S.ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; renderCommStatement(); };
   body.querySelectorAll('[data-csm]').forEach(b=> b.onclick = ()=> go(Number(b.dataset.csm)));
   body.querySelectorAll('#csPaper [data-csym]').forEach(el=> el.onclick = ()=>{ if(el.dataset.csym !== S.ym){ S.ym = el.dataset.csym; renderCommStatement(); } });
-  document.getElementById('csPrint').onclick = ()=> printCommStatement();
+  document.getElementById('csPrint').onclick = ()=> exportCommPdf(S.who, S.ym);
 }
 function printCommStatement(who, ym){
   who = who || __cs.who; ym = ym || __cs.ym; if(!who || !ym) return;
@@ -9586,7 +9605,77 @@ function renderCommX(){
   wrap.querySelectorAll('[data-kx-sel]').forEach(b=> b.onclick = ()=>{ S.sel = b.dataset.kxSel; S.detail = true; renderCommX(); const d = wrap.querySelector('.kx-detail'); if(d && matchMedia('(max-width:899px)').matches) document.getElementById('cxView').scrollTop = 0; });
   wrap.querySelectorAll('[data-kx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderCommX(); });
   wrap.querySelectorAll('[data-kx-ps]').forEach(b=> b.onclick = ()=>{ openProductSales(S.who); __ps.off = S.off; renderProductSales(); });
-  wrap.querySelectorAll('[data-kx-pdf]').forEach(b=> b.onclick = ()=> printCommStatement(S.who, M.ym));
+  wrap.querySelectorAll('[data-kx-pdf]').forEach(b=> b.onclick = ()=> exportCommPdf(S.who, M.ym));
+}
+
+/* ---------- commission statement → real PDF file (iPad home-screen apps can't print, so the file is built here) ---------- */
+const RS_H2C = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+const RS_JSPDF = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+function rsLoadLib(src){ return new Promise((res, rej)=>{ const have = document.querySelector(`script[src="${src}"]`); if(have && have.dataset.ok) return res(); const sc = have || document.createElement('script'); sc.src = src; sc.onload = ()=>{ sc.dataset.ok = '1'; res(); }; sc.onerror = ()=>{ sc.remove(); rej(new Error('โหลดตัวสร้าง PDF ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)')); }; if(!have) document.head.appendChild(sc); }); }
+function pdfSheet(html){
+  let ov = document.getElementById('pdfOv');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'pdfOv'; ov.innerHTML = '<div class="pdf-box" role="dialog" aria-modal="true" aria-label="PDF"><button type="button" class="pdf-x" aria-label="ปิด">✕</button><div class="pdf-body"></div></div>'; document.body.appendChild(ov);
+    ov.querySelector('.pdf-x').onclick = ()=> ov.classList.remove('open'); ov.addEventListener('click', e=>{ if(e.target === ov) ov.classList.remove('open'); }); }
+  ov.querySelector('.pdf-body').innerHTML = html; ov.classList.add('open');
+  return ov.querySelector('.pdf-body');
+}
+async function exportCommPdf(who, ym){
+  if(!who || !ym) return;
+  const nm = String(who).replace('อาจารย์','อ.'), fileName = `ค่าคอม-${nm}-${ym}.pdf`;
+  let body = pdfSheet(`<div class="pdf-wait"><span class="pdf-spin"></span><p>กำลังสร้าง PDF…</p><small>${idbEsc(nm)} · ${idbEsc(ym)}</small></div>`);
+  let host = null;
+  try{
+    await Promise.all([rsLoadLib(RS_H2C), rsLoadLib(RS_JSPDF)]);
+    const W = 740;
+    host = document.createElement('div'); host.id = 'rsPdfHost'; host.style.cssText = `position:fixed; left:-12000px; top:0; width:${W}px; z-index:-1; pointer-events:none;`;
+    host.innerHTML = commStatementHTML(who, ym);
+    // avatars come from other sites and would taint the canvas — swap them for a plain initial
+    host.querySelectorAll('img').forEach(img=>{ const s = document.createElement('span'); s.className = 'pdf-ini'; s.textContent = (nm.replace('อ.','').trim()[0] || '•'); img.replaceWith(s); });
+    document.body.appendChild(host);
+    try{ await document.fonts.ready; }catch(e){}
+    const doc = host.firstElementChild; doc.classList.add('cs-pdf');
+    const scale = 2;
+    const canvas = await window.html2canvas(doc, { scale, backgroundColor:'#FFFFFF', useCORS:true, logging:false, windowWidth:W });
+    // page breaks fall between rows/sections, never through a line of text
+    const top0 = doc.getBoundingClientRect().top, totalH = doc.offsetHeight, pageH = Math.floor(W*277/190);
+    const cands = [];
+    doc.querySelectorAll('tr, .cs-cond, .cs-kpis, .cs-stack, .cs-hist, .cs-note, .cs-sec, .cs-head').forEach(e=> cands.push(e.getBoundingClientRect().bottom - top0 + 2));
+    doc.querySelectorAll('.cs-sec, .cs-foot').forEach(e=> cands.push(e.getBoundingClientRect().top - top0 - 6));
+    const pages = []; let y = 0;
+    while(y < totalH - 4){
+      let end = Math.min(totalH, y + pageH);
+      if(end < totalH){ const c = cands.filter(v=> v > y + pageH*0.45 && v <= y + pageH).sort((a,b)=> b-a)[0]; if(c) end = c; }
+      pages.push([y, end]); y = end;
+    }
+    const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', compress:true });
+    let firstImg = '';
+    pages.forEach(([a,b], i)=>{
+      if(i) pdf.addPage();
+      const c = document.createElement('canvas'); c.width = W*scale; c.height = Math.ceil((b-a)*scale);
+      const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(canvas, 0, Math.round(a*scale), W*scale, Math.round((b-a)*scale), 0, 0, W*scale, Math.round((b-a)*scale));
+      const img = c.toDataURL('image/jpeg', 0.92); if(!i) firstImg = img;
+      pdf.addImage(img, 'JPEG', 10, 10, 190, (b-a)*190/W);
+      pdf.setFontSize(8); pdf.setTextColor(150); pdf.text(`${i+1} / ${pages.length}`, 200, 290, { align:'right' });
+    });
+    pdf.setProperties({ title: fileName.replace('.pdf','') });
+    const blob = pdf.output('blob'); const file = new File([blob], fileName, { type:'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const canShare = !!(navigator.canShare && navigator.canShare({ files:[file] }));
+    body = pdfSheet(`<p class="pdf-ok">✓ สร้าง PDF แล้ว</p><p class="pdf-name">${idbEsc(fileName)} · ${pages.length} หน้า</p>
+      <img class="pdf-prev" src="${firstImg}" alt="ตัวอย่างหน้าแรก">
+      <div class="pdf-btns">
+        ${canShare ? `<button type="button" class="pdf-go" data-pdf-share>แชร์ / บันทึกลงไฟล์ / ส่ง LINE</button>` : ''}
+        <a class="pdf-go${canShare ? ' alt' : ''}" href="${url}" download="${idbEsc(fileName)}" target="_blank" rel="noopener">${canShare ? 'เปิดดู PDF' : 'ดาวน์โหลด / เปิด PDF'}</a>
+      </div>`);
+    const sb = body.querySelector('[data-pdf-share]');
+    if(sb) sb.onclick = async ()=>{ try{ await navigator.share({ files:[file], title: fileName.replace('.pdf','') }); }catch(e){ if(e && e.name !== 'AbortError') alert('แชร์ไม่สำเร็จ — กด "เปิดดู PDF" แล้วบันทึกจากหน้านั้นแทน'); } };
+  }catch(e){
+    console.error('commission pdf failed', e);
+    body = pdfSheet(`<p class="pdf-ok bad">สร้าง PDF ไม่สำเร็จ</p><p class="pdf-name">${idbEsc(e && e.message || String(e))}</p>
+      <div class="pdf-btns"><button type="button" class="pdf-go" data-pdf-print>ลองพิมพ์ / บันทึกแบบหน้าพิมพ์</button></div>`);
+    body.querySelector('[data-pdf-print]').onclick = ()=>{ document.getElementById('pdfOv').classList.remove('open'); printCommStatement(who, ym); };
+  }finally{ if(host) host.remove(); }
 }
 
 /* ---------- board ---------- */
