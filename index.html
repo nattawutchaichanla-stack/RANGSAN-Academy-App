@@ -8903,17 +8903,25 @@ const IDB_TARGET_DEFAULT = [
 // commission: once the month's sales pass the threshold, everyone earns rate % of their own sales that month (ค่าคอร์ส + สินค้า)
 // mode 'team' = the threshold is on the whole team's sales; 'each' = each instructor has to pass it on their own
 // 'team' mode also asks each person to reach their own minimum (personal) before their share counts
-const IDB_COMM_DEFAULT = { on:true, threshold:600000, rate:2, mode:'team', personal:50000, v:2 };
-function idbComm(){
+// the current rule runs from `from` (YYYY-MM); months before that keep the earlier rule in `prev`
+// (team ฿600,000 + ฿50,000 each starts Dec 2026 · Nov 2026 and earlier stay on team ฿200,000, no personal minimum)
+const IDB_COMM_PREV = { threshold:200000, personal:0, rate:2, mode:'team' };
+const IDB_COMM_DEFAULT = { on:true, threshold:600000, rate:2, mode:'team', personal:50000, v:2, from:'2026-12', prev:IDB_COMM_PREV };
+function idbComm(ym){
   const c = sharedTargets && sharedTargets.commission;
   const out = Object.assign({}, IDB_COMM_DEFAULT, c || {});
-  // a rule saved before 30 Nov 2026 (team ฿200,000, no personal minimum) gives way to the new one: team ฿600,000 + ฿50,000 each
-  if(c && !(c.v >= 2)) Object.assign(out, { threshold:600000, personal:50000, v:2 });
+  // a rule saved before 30 Nov 2026 becomes the "before Dec 2026" rule; the new one takes over from Dec
+  if(c && !(c.v >= 2)) Object.assign(out, { threshold:600000, personal:50000, v:2, from:'2026-12',
+    prev:{ threshold: c.threshold > 0 ? c.threshold : 200000, personal:0, rate: c.rate > 0 ? c.rate : 2, mode: c.mode === 'each' ? 'each' : 'team' } });
+  if(!out.from) out.from = IDB_COMM_DEFAULT.from;
+  if(!out.prev) out.prev = IDB_COMM_PREV;
   if(!(out.personal >= 0)) out.personal = 0;
+  if(ym && String(ym).slice(0,7) < out.from) { const r = Object.assign({}, out, out.prev, { legacy:true }); if(!(r.personal >= 0)) r.personal = 0; return r; }
   return out;
 }
+function idbCommFromLabel(C){ const [y, m] = String(C.from || '').split('-').map(Number); return y ? `${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]} ${String((y+543)%100).padStart(2,'0')}` : ''; }
 function idbCommHTML(ctx, LT, from, to, off){
-  const C = idbComm(); if(!C.on || !(C.threshold > 0) || !(C.rate > 0)) return '';
+  const C = idbComm(from); if(!C.on || !(C.threshold > 0) || !(C.rate > 0)) return '';
   const rate = C.rate/100, team = state.instructors||[];
   const teamTotal = idbSum(LT, from, to).total;
   const per = team.map(n=> ({ n, v: idbSum(n === ctx.who ? ctx.L : idbLedger(n), from, to).total })).sort((a,b)=> b.v - a.v);
@@ -9013,7 +9021,7 @@ function openGoalSettings(){
     const on = document.getElementById('commOn'); if(!on) return comm;
     return { icon: comm.icon || '', color: comm.color || '', on: on.checked, threshold: Number(document.getElementById('commThr').value.replace(/[^\d]/g,''))||0,
       rate: Math.round((parseFloat(document.getElementById('commRate').value.replace(',','.'))||0)*100)/100, mode: document.getElementById('commMode').value === 'each' ? 'each' : 'team',
-      personal: Number(document.getElementById('commPer').value.replace(/[^\d]/g,''))||0, v:2 };
+      personal: Number(document.getElementById('commPer').value.replace(/[^\d]/g,''))||0, v:2, from: comm.from, prev: comm.prev };
   };
   const draw = ()=>{
     body.innerHTML = `
@@ -9043,6 +9051,7 @@ function openGoalSettings(){
             <option value="each" ${comm.mode === 'each' ? 'selected' : ''}>วัดจากยอดของแต่ละคน → ใครเกิน คนนั้นได้</option>
           </select>
         </div>
+        <p class="hint" style="margin:8px 0 0;">ใช้ตั้งแต่ ${idbCommFromLabel(comm)} เป็นต้นไป · เดือนก่อนหน้านั้นคิดแบบเดิม (ยอด${comm.prev.mode === 'each' ? 'ของแต่ละคน' : 'ทีม'}ถึง ฿${fmt(comm.prev.threshold)} → ได้ ${comm.prev.rate}%${comm.prev.personal ? ` · ยอดตัวเองถึง ฿${fmt(comm.prev.personal)}` : ''})</p>
       </div>
       <div style="display:flex; gap:8px; margin-top:14px;"><button type="button" class="btn" id="goalSaveBtn" style="flex:1;">บันทึกเป้า</button></div>
       <p class="hint" id="goalMsg" style="margin:8px 0 0; min-height:1em;"></p>`;
@@ -9408,7 +9417,7 @@ function renderProductSales(){
 
 /* ---------- commission statement — one instructor, one month, printable to PDF ---------- */
 function commCalc(who, from, to, LT, LW){
-  const C = idbComm(), rate = C.rate/100;
+  const C = idbComm(from), rate = C.rate/100;
   LT = LT || idbLedger(null); LW = LW || idbLedger(who);
   const team = idbSum(LT, from, to).total, own = idbSum(LW, from, to);
   const teamOk = C.mode === 'each' ? true : team >= C.threshold;
