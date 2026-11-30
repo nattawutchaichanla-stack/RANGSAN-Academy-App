@@ -3048,6 +3048,133 @@
   .idb-comm-pdf{ margin-left:auto; border:1px solid rgba(243,237,224,.35); background:transparent; color:#F3EDE0; font:inherit; font-size:11.5px; font-weight:600; padding:5px 12px; min-height:30px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .idb-comm .t{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   #rsPrintHost{ display:none; }
+  /* ค่าคอมของฉัน — light finance-app view */
+  #cxView{ position:fixed; inset:0; z-index:80; display:none; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; background:#E7E7E8; opacity:0; transition:opacity .22s ease; color:#161616; }
+  #cxView.open{ opacity:1; }
+  html.kx-lock, html.kx-lock body{ overflow:hidden; }
+  #goalOverlay{ z-index:150; }
+  .kx-wrap{ max-width:1000px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 14px) 16px 28px; display:grid; grid-template-columns:minmax(0,1fr); gap:22px; }
+  .kx-pane{ min-width:0; }
+  .kx-num, .kx-bal, .kx-row .v, .kx-row .t, .kx-row .p, .kx-tx .r b, .kx-chg span, .kx-bar .tip{ font-family:-apple-system, 'SF Pro Display', 'Inter', 'Helvetica Neue', sans-serif; font-variant-numeric:tabular-nums; }
+  .kx-detail{ display:none; }
+  .kx-wrap.show-detail .kx-home{ display:none; }
+  .kx-wrap.show-detail .kx-detail{ display:block; }
+  @media (min-width:900px){
+    .kx-wrap{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; padding-top:calc(env(safe-area-inset-top) + 22px); }
+    .kx-wrap .kx-home, .kx-wrap.show-detail .kx-home{ display:block; }
+    .kx-wrap .kx-detail{ display:block; position:sticky; top:16px; }
+    .kx-back{ visibility:hidden; }
+  }
+  .kx-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 2px 12px; }
+  .kx-top h1{ margin:0; font-size:23px; font-weight:700; letter-spacing:-.01em; color:#161616; }
+  .kx-top-i{ display:flex; gap:6px; }
+  .kx-ib{ width:40px; height:40px; display:inline-grid; place-items:center; border:0; border-radius:50%; background:transparent; color:#3A3A3A; cursor:pointer; padding:0; }
+  .kx-ib svg{ width:24px; height:24px; }
+  .kx-ib:active{ background:rgba(0,0,0,.06); }
+  .kx-ib.ghost{ visibility:hidden; }
+  .kx-who{ display:flex; flex-direction:row; gap:6px; overflow-x:auto; margin:0 0 14px; scrollbar-width:none; }
+  .kx-who::-webkit-scrollbar{ display:none; }
+  .kx-who button{ flex:none; display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 4px; min-height:34px; border-radius:999px; border:1px solid rgba(0,0,0,.08); background:#F6F6F6; color:#333; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+  .kx-who button.on{ background:#161616; color:#fff; border-color:#161616; }
+  .kx-card{ position:relative; overflow:hidden; border-radius:26px; padding:20px 18px 18px; text-align:center; color:#fff;
+    background:radial-gradient(120% 90% at 50% 0%, #3A3A3D 0%, #232325 45%, #141415 100%);
+    box-shadow:0 14px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08); }
+  .kx-card::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;
+    background:
+      radial-gradient(circle at 7% 16%, transparent 7px, rgba(255,255,255,.10) 8px, transparent 9px),
+      radial-gradient(circle at 93% 16%, transparent 7px, rgba(255,255,255,.10) 8px, transparent 9px),
+      linear-gradient(90deg, transparent 23%, rgba(255,255,255,.07) 23.2%, transparent 23.6%, transparent 76.4%, rgba(255,255,255,.07) 76.8%, transparent 77%); }
+  .kx-chip{ position:relative; display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 8px; border-radius:999px; background:rgba(255,255,255,.12); font-size:12.5px; font-weight:600; }
+  .kx-chip i{ width:22px; height:15px; border-radius:4px; background:linear-gradient(135deg,#3ED46A,#1E9C46); box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); }
+  .kx-cap{ position:relative; margin:12px 0 2px; font-size:12.5px; color:rgba(255,255,255,.6); }
+  .kx-bal{ position:relative; margin:0; font-size:40px; font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+  .kx-bal .dec{ color:rgba(255,255,255,.45); }
+  .kx-hint{ position:relative; margin:4px 0 0; font-size:12px; color:rgba(255,255,255,.7); }
+  .kx-acts{ position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:18px; }
+  .kx-acts button{ display:flex; flex-direction:column; align-items:center; gap:7px; border:0; background:transparent; color:rgba(255,255,255,.78); font:inherit; font-size:12px; cursor:pointer; padding:0; }
+  .kx-acts button span{ width:46px; height:46px; display:grid; place-items:center; border-radius:50%; color:#1B1B1B;
+    background:linear-gradient(180deg,#FFFFFF 0%,#D9D9D9 100%); box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.08); }
+  .kx-acts button span svg{ width:21px; height:21px; }
+  .kx-acts button:active span{ transform:scale(.94); }
+  .kx-acts button:disabled{ opacity:.35; cursor:default; }
+  .kx-sec-h{ display:flex; align-items:center; justify-content:space-between; margin:22px 2px 10px; }
+  .kx-sec-h h2{ margin:0; font-size:16.5px; font-weight:700; color:#1C1C1C; }
+  .kx-sec-h span, .kx-sec-h button{ font-size:13px; color:#444; }
+  .kx-sec-h button{ display:inline-flex; align-items:center; gap:2px; border:0; background:none; font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:6px 0; }
+  .kx-sec-h button svg{ width:16px; height:16px; }
+  .kx-goals{ display:flex; flex-direction:column; gap:10px; }
+  .kx-goal{ display:block; width:100%; text-align:left; border:0; padding:6px; border-radius:22px; background:#F4F4F4; box-shadow:0 1px 0 rgba(0,0,0,.03); font:inherit; color:inherit; cursor:pointer; transition:box-shadow .15s, transform .15s; }
+  .kx-goal:active{ transform:scale(.99); }
+  .kx-goal.sel{ box-shadow:0 0 0 2px #161616; }
+  .kx-goal-h{ display:flex; align-items:center; gap:12px; padding:6px 6px 10px; }
+  .kx-goal-h b{ flex:1; min-width:0; font-size:15.5px; font-weight:600; color:#1C1C1C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kx-ic{ position:relative; flex:none; width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .kx-ic svg{ width:22px; height:22px; }
+  .kx-ic.big{ width:54px; height:54px; border-radius:16px; } .kx-ic.big svg{ width:28px; height:28px; }
+  .kx-ic.sm{ width:42px; height:42px; border-radius:50%; background:#F1F1F1; box-shadow:none; }
+  .kx-ic .ok{ position:absolute; right:-3px; bottom:-3px; width:17px; height:17px; border-radius:50%; background:#2DA44E; color:#fff; display:grid; place-items:center; border:2px solid #fff; }
+  .kx-ic .ok svg{ width:10px; height:10px; }
+  .kx-chev{ flex:none; width:32px; height:32px; display:grid; place-items:center; border-radius:10px; background:#fff; color:#222; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .kx-chev svg{ width:17px; height:17px; }
+  .kx-goal-b, .kx-dprog{ padding:12px 14px; border-radius:16px; background:#fff; border:1px solid rgba(0,0,0,.05); }
+  .kx-row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .kx-row .v{ font-size:14px; font-weight:600; color:#1C1C1C; }
+  .kx-row .t{ font-size:14px; color:#8A8A8A; }
+  .kx-row.sm{ font-size:12.5px; color:#2A2A2A; }
+  .kx-row .p{ font-weight:600; }
+  .kx-prog{ position:relative; height:6px; margin:9px 0 10px; border-radius:999px; background:#EDEDED; overflow:hidden; }
+  .kx-prog i{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; transition:width .6s cubic-bezier(.22,1,.36,1); }
+  /* detail */
+  .kx-dtop{ display:flex; align-items:center; justify-content:space-between; margin:4px 0 10px; }
+  .kx-dtop h3{ margin:0; font-size:16.5px; font-weight:600; color:#1C1C1C; }
+  .kx-dh{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .kx-chg{ text-align:right; }
+  .kx-chg span{ display:inline-flex; align-items:center; gap:5px; padding:3px 10px 3px 4px; border-radius:999px; font-size:13px; font-weight:700; }
+  .kx-chg span i{ width:19px; height:19px; display:grid; place-items:center; border-radius:50%; color:#fff; }
+  .kx-chg span i svg{ width:11px; height:11px; }
+  .kx-chg .up{ background:#DDF3E2; color:#1E8A3D; } .kx-chg .up i{ background:#2DA44E; }
+  .kx-chg .down{ background:#FBE3DC; color:#B5452C; } .kx-chg .down i{ background:#C9573A; transform:rotate(180deg); }
+  .kx-chg small{ display:block; margin-top:4px; font-size:12px; color:#7A7A7A; }
+  .kx-dt{ margin:16px 0 4px; font-size:25px; font-weight:700; letter-spacing:-.01em; color:#161616; }
+  .kx-ds{ margin:0 0 14px; font-size:14.5px; color:#7C7C7C; }
+  .kx-dcard{ padding:6px; border-radius:24px; background:#F7F7F7; }
+  .kx-dcard .kx-dprog{ border:0; background:transparent; padding:10px 12px 8px; }
+  .kx-an{ margin-top:4px; padding:14px 14px 10px; border-radius:18px; background:#fff; border:1px solid rgba(0,0,0,.05); }
+  .kx-an-t{ margin:0; font-size:15.5px; font-weight:600; color:#1C1C1C; }
+  .kx-an-s{ margin:2px 0 6px; font-size:12.5px; color:#8A8A8A; } .kx-an-s b{ color:#1C1C1C; }
+  .kx-bars{ position:relative; display:grid; grid-template-columns:repeat(6,1fr); gap:6px; height:190px; padding-top:20px;
+    background:repeating-linear-gradient(180deg, transparent 0 37px, rgba(0,0,0,.07) 37px 38px); background-position:0 20px; }
+  .kx-bar{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; border:0; background:none; padding:0; cursor:pointer; font:inherit; }
+  .kx-bar .col{ flex:1; width:100%; max-width:34px; display:flex; align-items:flex-end; }
+  .kx-bar .col i{ width:100%; border-radius:999px;
+    background:repeating-linear-gradient(135deg, #2B2B2B 0 3px, #3B3B3B 3px 6px); transition:height .6s cubic-bezier(.22,1,.36,1); }
+  .kx-bar.lo .col i{ background:repeating-linear-gradient(135deg, #DADADA 0 3px, #E8E8E8 3px 6px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); }
+  .kx-bar em{ font-style:normal; font-size:12px; color:#8A8A8A; }
+  .kx-bar .tip{ font-size:10.5px; font-weight:700; color:#555; white-space:nowrap; visibility:hidden; }
+  .kx-bar.cur .tip{ visibility:visible; color:#fff; background:#161616; padding:2px 7px; border-radius:999px; }
+  .kx-bar.cur em{ color:#161616; font-weight:700; }
+  .kx-an-k{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:10px 0 0; font-size:11px; color:#8A8A8A; }
+  .kx-an-k i{ width:10px; height:10px; border-radius:3px; } .kx-an-k .k1{ background:#2B2B2B; } .kx-an-k .k2{ background:#DADADA; margin-left:6px; }
+  .kx-tx-h{ margin:20px 2px 10px; font-size:16.5px; font-weight:700; color:#1C1C1C; }
+  .kx-tx{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .kx-tx li{ display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; background:#fff; }
+  .kx-tx .m{ flex:1; min-width:0; }
+  .kx-tx .m b{ display:block; font-size:13.5px; font-weight:600; color:#1C1C1C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kx-tx .m span, .kx-tx .r span{ display:block; margin-top:2px; font-size:12px; color:#8A8A8A; }
+  .kx-tx .r{ text-align:right; }
+  .kx-tx .r b{ font-size:14px; font-weight:700; color:#1C1C1C; white-space:nowrap; }
+  .kx-empty, .kx-more{ text-align:center; color:#8A8A8A; font-size:13px; padding:14px; }
+  .kx-fab-pad{ height:84px; }
+  .kx-fab{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:2; width:min(420px, calc(100% - 32px)); height:56px; display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:999px; color:#fff; font:inherit; font-size:15px; font-weight:600; cursor:pointer;
+    background:linear-gradient(180deg,#2E2E30,#121213); box-shadow:0 10px 24px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.1); }
+  .kx-fab svg{ width:20px; height:20px; }
+  .kx-fab:active{ transform:translateX(-50%) scale(.98); }
+  @media (min-width:900px){
+    .kx-fab{ position:sticky; left:auto; transform:none; bottom:16px; width:100%; margin-top:-56px; }
+    .kx-fab:active{ transform:scale(.98); }
+  }
+  @media (max-width:380px){ .kx-bal{ font-size:34px; } .kx-acts button span{ width:42px; height:42px; } }
+
   .ms-step{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 260px; }
   .ms-arr{ flex:none; width:42px; height:42px; border-radius:50%; border:1px solid rgba(239,232,214,.35); background:rgba(255,255,255,.06); color:#EFE8D6; font:inherit; font-size:22px; line-height:1; cursor:pointer; }
   .ms-arr:disabled{ opacity:.3; cursor:default; }
@@ -8718,12 +8845,12 @@ function idbCommHTML(ctx, LT, from, to, off){
   let head, list;
   if(C.mode === 'each'){
     const got = per.filter(x=> x.v >= C.threshold);
-    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ใครยอดขายถึง ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>📄 ใบสรุป PDF</button></p>
+    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ใครยอดขายถึง ${thr} ในเดือน ได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>💰 ดูค่าคอม</button></p>
       <p class="m">${got.length ? `ได้ค่าคอมแล้ว ${got.length} คน · รวม <b>${idbBaht(got.reduce((t,x)=> t + x.v*rate, 0))}</b>` : `ยังไม่มีใครถึง ${thr}${off ? '' : ' · สู้ๆ!'}`}</p>`;
     list = per.map(x=> row(x, x.v >= C.threshold)).join('');
   } else {
     const ok = teamTotal >= C.threshold, pct = Math.min(100, teamTotal/C.threshold*100);
-    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ยอดทีมรวมต้องถึง ${thr} ก่อน ทุกคนถึงได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>📄 ใบสรุป PDF</button></p>
+    head = `<p class="t"><span>💰 ค่าคอม ${rt} · ยอดทีมรวมต้องถึง ${thr} ก่อน ทุกคนถึงได้ ${rt} ของยอดตัวเอง</span><button type="button" class="idb-comm-pdf" data-commpdf>💰 ดูค่าคอม</button></p>
       <div class="cbar"><i style="--w:${pct.toFixed(1)}%;background:${ok ? IDB.a3 : IDB.a}"></i></div>
       <p class="m">ยอดทีม <b>${idbBaht(teamTotal)}</b> / ${thr} · ${ok ? `<span class="ok">🎉 ปลดล็อกค่าคอมแล้ว · รวม ${idbBaht(per.reduce((t,x)=> t + x.v*rate, 0))}</span>` : off ? `<span class="down">ไม่ถึง ขาด ${idbBaht(C.threshold - teamTotal)} · เดือนนี้ไม่มีใครได้ค่าคอม</span>` : `อีก <b>${idbBaht(C.threshold - teamTotal)}</b> ปลดล็อกค่าคอม · ยังไม่ถึง = ยังไม่มีใครได้`}</p>`;
     list = per.map(x=> row(x, ok)).join('');
@@ -9177,7 +9304,7 @@ function commCalc(who, from, to, LT, LW){
   return { C, rate, team, own, unlocked, amount: unlocked ? own.total*rate : 0, potential: own.total*rate };
 }
 let __cs = { who:null, ym:null };
-function openCommStatement(who){
+function openCommStatementSheet(who){
   const team = state.instructors || [];
   const t = new Date();
   __cs = { who: team.includes(who) ? who : (team.includes(currentUser) ? currentUser : team[0]), ym: `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}` };
@@ -9279,17 +9406,187 @@ function renderCommStatement(){
   body.querySelectorAll('#csPaper [data-csym]').forEach(el=> el.onclick = ()=>{ if(el.dataset.csym !== S.ym){ S.ym = el.dataset.csym; renderCommStatement(); } });
   document.getElementById('csPrint').onclick = ()=> printCommStatement();
 }
-function printCommStatement(){
-  const paper = document.getElementById('csPaper'); if(!paper) return;
+function printCommStatement(who, ym){
+  who = who || __cs.who; ym = ym || __cs.ym; if(!who || !ym) return;
   let host = document.getElementById('rsPrintHost');
   if(!host){ host = document.createElement('div'); host.id = 'rsPrintHost'; document.body.appendChild(host); }
-  host.innerHTML = paper.innerHTML;
-  const nm = String(__cs.who||'').replace('อาจารย์','อ.'), old = document.title;
-  document.title = `ค่าคอม ${nm} ${__cs.ym}`; // becomes the PDF file name
+  host.innerHTML = commStatementHTML(who, ym);
+  const nm = String(who).replace('อาจารย์','อ.'), old = document.title;
+  document.title = `ค่าคอม ${nm} ${ym}`; // becomes the PDF file name
   document.documentElement.classList.add('rs-printing');
   const done = ()=>{ document.documentElement.classList.remove('rs-printing'); document.title = old; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   setTimeout(()=>{ try{ window.print(); }catch(e){ alert('เปิดหน้าพิมพ์ไม่ได้: ' + e.message); } setTimeout(()=>{ if(document.documentElement.classList.contains('rs-printing') && !matchMedia('print').matches) done(); }, 1500); }, 60);
+}
+
+/* ---------- "ค่าคอมของฉัน" — commission app view (home + detail), printable statement behind the PDF button ---------- */
+window._cx = window._cx || { who:null, off:0, sel:'comm', detail:false };
+const CX_ICON = {
+  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.5-.9-1.5-1.4-2.6-1.4-1.6 0-2.7.8-2.7 2s1.1 1.7 2.7 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.3-.6-2.8-1.5M12 6.4v1.5M12 16.1v1.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="4" width="3" height="13" rx="1"/></svg>',
+  machine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="5" rx="1.5"/><path d="M6 8.5v11h12v-11"/><path d="M9.5 12h5v3.2a2.5 2.5 0 0 1-5 0Z"/><path d="M8 19.5h8"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4Z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8Z"/><path d="M18.5 16v4M16.5 18h4"/></svg>',
+  cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5Z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h4"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12.5h-11Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M7 9v8h8"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+  exit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h3M14.5 16.5 19 12l-4.5-4.5M19 12H9.5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/></svg>',
+};
+function cxTargetIcon(t){
+  if(t.src === 'total' || t.src === 'course') return ['chart','#2DA44E'];
+  if(t.src === 'product' || t.src === 'productCat') return ['box','#E07A1F'];
+  const c = courseById(t.ref) || {}; const n = c.name || '';
+  if(/เครื่องชง|เครื่องบด/.test(n)) return ['machine','#3F6FD8'];
+  if(/workshop|group class|brew/i.test(n)) return ['spark','#9A5BD6'];
+  return ['cap','#3F6FD8'];
+}
+function cxMonth(off){
+  const t = new Date(); t.setHours(0,0,0,0);
+  const ms = new Date(t.getFullYear(), t.getMonth()+off, 1), me = new Date(ms.getFullYear(), ms.getMonth()+1, 0);
+  const cur = off === 0, to = cur ? t : me, dim = me.getDate(), dnow = cur ? t.getDate() : dim;
+  return { ms, me, from:idbIso(ms), to:idbIso(to), cur, left: cur ? dim - dnow : 0, dim, dnow,
+    ym:`${ms.getFullYear()}-${String(ms.getMonth()+1).padStart(2,'0')}`,
+    long: ms.toLocaleDateString('th-TH',{ month:'long', year:'numeric' }), short: ms.toLocaleDateString('th-TH',{ month:'short' }), shortY: ms.toLocaleDateString('th-TH',{ month:'short', year:'2-digit' }) };
+}
+// the rows under a detail: where the money came from (my sales only)
+function cxTx(sel, LW, from, to, rate, unlocked){
+  const cats = idbProdCats(), rows = [];
+  const classes = LW.classes.filter(c=> c.date >= from && c.date <= to), sales = LW.sales.filter(s=> s.date >= from && s.date <= to);
+  const dl = d=> new Date(d+'T00:00:00').toLocaleDateString('th-TH',{ day:'numeric', month:'short' });
+  if(sel === 'comm'){
+    const by = {}; classes.forEach(c=>{ const k = pfxShortCourse(c.course); const r = by[k] || (by[k] = { k, cls:0, st:0, v:0, id:c.courseId }); r.cls++; r.st += c.students; r.v += c.course$; });
+    Object.values(by).sort((a,b)=> b.v - a.v).forEach(r=>{ const [ic,col] = cxTargetIcon({ src:'courseId', ref:r.id }); rows.push({ ic, col, t:`ค่าคอร์ส · ${r.k}`, s:`${r.cls} คลาส · ${r.st} คน`, v:r.v, c: unlocked ? r.v*rate : null }); });
+    const pc = classes.reduce((t,c)=> t + c.product$, 0), ps = sales.reduce((t,s)=> t + s.total, 0);
+    if(pc) rows.push({ ic:'box', col:'#E07A1F', t:'ขายสินค้าในคลาส', s:`${classes.filter(c=> c.product$).length} คลาส`, v:pc, c: unlocked ? pc*rate : null });
+    if(ps) rows.push({ ic:'bag', col:'#E07A1F', t:'ขายสินค้าหน้าร้าน', s:`${sales.length} บิล`, v:ps, c: unlocked ? ps*rate : null });
+    return rows;
+  }
+  const t = sel;
+  const wantCourse = c=> t.src === 'total' || t.src === 'course' || (t.src === 'courseId' && c.courseId === t.ref);
+  const wantItem = it=> t.src === 'total' || t.src === 'product' || (t.src === 'productCat' && (cats[idbProdKey(it.name)]||'') === t.ref);
+  classes.forEach(c=>{ if(wantCourse(c) && c.course$){ const [ic,col] = cxTargetIcon({ src:'courseId', ref:c.courseId }); rows.push({ ic, col, t:pfxShortCourse(c.course), s:`${dl(c.date)} · ${c.students} คน`, v:c.course$, d:c.date }); } });
+  [...classes.flatMap(c=> c.items), ...sales.flatMap(s=> s.items)].forEach(it=>{ if(wantItem(it) && it.total) rows.push({ ic: it.where === 'class' ? 'box' : 'bag', col:'#E07A1F', t:it.name, s:`${dl(it.date)} · ${it.where === 'class' ? 'ขายในคลาส' : 'หน้าร้าน'} · ${fmt(it.qty)} ชิ้น`, v:it.total, d:it.date }); });
+  return rows.sort((a,b)=> (b.d||'').localeCompare(a.d||'') || b.v - a.v);
+}
+function cxEnsureShell(){
+  let ov = document.getElementById('cxView');
+  if(ov) return ov;
+  ov = document.createElement('div'); ov.id = 'cxView'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','ค่าคอมของฉัน');
+  ov.innerHTML = '<div class="kx-wrap" id="cxWrap"></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeCommX(); });
+  return ov;
+}
+function openCommStatement(who){ openCommX(who); }
+function openCommX(who){
+  const team = state.instructors || [], S = window._cx;
+  S.who = team.includes(who) ? who : (team.includes(currentUser) ? currentUser : (team[0] || null));
+  S.off = 0; S.sel = 'comm'; S.detail = false;
+  const ov = cxEnsureShell(); ov.style.display = 'block'; document.documentElement.classList.add('kx-lock');
+  renderCommX(); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
+}
+function closeCommX(){
+  const ov = document.getElementById('cxView'); if(!ov) return;
+  ov.classList.remove('open'); document.documentElement.classList.remove('kx-lock');
+  setTimeout(()=>{ if(!ov.classList.contains('open')) ov.style.display = 'none'; }, 240);
+}
+function renderCommX(){
+  const wrap = document.getElementById('cxWrap'); if(!wrap) return;
+  const S = window._cx, team = state.instructors || [];
+  if(!S.who){ wrap.innerHTML = `<section class="kx-pane"><p class="kx-empty">ยังไม่มีรายชื่อผู้สอน</p><button type="button" class="kx-fab" data-kx-close>ปิด</button></section>`; wrap.querySelector('[data-kx-close]').onclick = closeCommX; return; }
+  const M = cxMonth(S.off), LT = idbLedger(null), LW = idbLedger(S.who);
+  const K = commCalc(S.who, M.from, M.to, LT, LW), C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
+  const nm = S.who.replace('อาจารย์','อ.'), isMe = S.who === currentUser, isAdmin = currentUser === ADMIN_NAME;
+  const money = v=>{ const r = Math.round(v); const [a] = fmt(r).split('.'); return `฿${a}<span class="dec">.00</span>`; };
+  const daysTxt = M.cur ? (M.left ? `เหลือ ${M.left} วัน` : 'วันสุดท้ายของเดือน') : 'จบเดือนแล้ว';
+  // goal cards: commission unlock first, then the team's sales targets
+  const gauge = C.mode === 'each' ? K.own.total : K.team;
+  const goals = [{ id:'comm', ic:'coin', col:'#2DA44E', title:'ปลดล็อกค่าคอม', a:gauge, T:C.threshold, sub: C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม' }];
+  idbTargetList().forEach(t=>{ const [ic,col] = cxTargetIcon(t); goals.push({ id:t.id, t, ic, col, title:t.label, a: idbTargetActual(t, LT, M.from, M.to), T:Number(t.amount)||0, mine: idbTargetActual(t, LW, M.from, M.to) }); });
+  const gcard = g=>{ const pct = g.T ? g.a/g.T*100 : 0, done = pct >= 100;
+    return `<button type="button" class="kx-goal${S.sel === g.id ? ' sel' : ''}" data-kx-sel="${idbEsc(g.id)}">
+      <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${CX_ICON[g.ic]}</span><b>${idbEsc(g.title)}</b><span class="kx-chev">${CX_ICON.chev}</span></div>
+      <div class="kx-goal-b">
+        <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${idbBaht(g.T)}</span></div>
+        <div class="kx-prog"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${done ? '#2DA44E' : g.col}"></i></div>
+        <div class="kx-row sm"><span>${done ? '🎯 ถึงเป้าแล้ว' : daysTxt}${g.mine !== undefined ? ` · ของฉัน ${idbBaht(g.mine)}` : ''}</span><span class="p">${pct.toFixed(0)}%</span></div>
+      </div></button>`; };
+  const home = `<section class="kx-pane kx-home">
+    <header class="kx-top"><h1>${isMe ? 'สวัสดี' : 'ค่าคอม'}, ${idbEsc(nm)}</h1>
+      <div class="kx-top-i">${isAdmin ? `<button type="button" class="kx-ib" data-kx-gear aria-label="ตั้งเป้าและค่าคอม">${CX_ICON.gear}</button>` : ''}<button type="button" class="kx-ib" data-kx-close aria-label="ปิด">${CX_ICON.exit}</button></div></header>
+    <div class="kx-who">${team.map(n=> `<button type="button" data-kx-who="${idbEsc(n)}" class="${n === S.who ? 'on' : ''}">${idbAvatar(n, 22)}<span>${idbEsc(n.replace('อาจารย์','อ.'))}</span></button>`).join('')}</div>
+    <div class="kx-card">
+      <span class="kx-chip"><i></i>${idbEsc(M.long)}${M.cur ? ' · ล่าสุด' : ''}</span>
+      <p class="kx-cap">ค่าคอมที่ได้ (${rt})</p>
+      <p class="kx-bal">${money(K.amount)}</p>
+      <p class="kx-hint">${!C.on ? 'ปิดระบบค่าคอมอยู่' : K.unlocked ? `✓ ปลดล็อกแล้ว · ยอดของฉัน ${idbBaht(K.own.total)}` : `ยังไม่ปลดล็อก · ถ้าถึงเป้า ≈ ${idbBaht(K.potential)}`}</p>
+      <div class="kx-acts">
+        <button type="button" data-kx-off="${S.off-1}" ${S.off <= -RS_MONTH_BACK ? 'disabled' : ''}><span>${CX_ICON.prev}</span>เดือนก่อน</button>
+        <button type="button" data-kx-off="${S.off+1}" ${S.off >= 0 ? 'disabled' : ''}><span>${CX_ICON.next}</span>${S.off >= -1 ? 'ล่าสุด' : 'เดือนถัดไป'}</button>
+        <button type="button" data-kx-ps><span>${CX_ICON.bag}</span>สินค้า</button>
+        <button type="button" data-kx-pdf><span>${CX_ICON.pdf}</span>PDF</button>
+      </div>
+    </div>
+    <div class="kx-sec-h"><h2>เป้าของทีม</h2>${M.cur ? `<span>${daysTxt}</span>` : `<button type="button" data-kx-off="0">กลับเดือนล่าสุด ${CX_ICON.chev}</button>`}</div>
+    <div class="kx-goals">${goals.map(gcard).join('')}</div>
+  </section>`;
+  // detail of the selected card
+  const g = goals.find(x=> x.id === S.sel) || goals[0];
+  const isComm = g.id === 'comm';
+  const hist = []; for(let i=5;i>=0;i--){ const H = cxMonth(S.off - i); const k = commCalc(S.who, H.from, H.to, LT, LW);
+    hist.push({ H, off:S.off - i, v: isComm ? k.potential : idbTargetActual(g.t, LT, H.from, H.to), ok: isComm ? k.unlocked : idbTargetActual(g.t, LT, H.from, H.to) >= (Number(g.t.amount)||0), got: isComm ? k.amount : null }); }
+  const prevV = hist.length > 1 ? hist[hist.length-2].v : 0, curV = hist[hist.length-1].v;
+  const chg = prevV ? (curV - prevV)/Math.abs(prevV)*100 : null;
+  const avg = hist.reduce((t,h)=> t + (isComm ? h.got : h.v), 0)/hist.length;
+  const hmx = Math.max(1, ...hist.map(h=> h.v), isComm ? 0 : (Number(g.T)||0));
+  const tx = cxTx(isComm ? 'comm' : g.t, LW, M.from, M.to, K.rate, K.unlocked);
+  const pct = g.T ? g.a/g.T*100 : 0;
+  const subtitle = isComm ? (!C.on ? 'ระบบค่าคอมปิดอยู่' : K.unlocked ? `ทีมทำถึงเป้าแล้ว ได้ ${rt} ของยอดตัวเอง 🎉` : M.cur ? `อีก ${idbBaht(Math.max(0, C.threshold - gauge))} ปลดล็อกค่าคอม สู้ๆ 💪` : 'เดือนนี้ไม่ถึงเงื่อนไข')
+    : pct >= 100 ? 'ทีมทำถึงเป้าแล้ว เยี่ยมมาก 🎉' : M.cur ? `ต้องทำเฉลี่ยวันละ ${idbBaht((g.T - g.a)/Math.max(1, M.left + 1))} 💪` : `ทำได้ ${pct.toFixed(0)}% ของเป้า`;
+  const detail = `<section class="kx-pane kx-detail">
+    <header class="kx-dtop"><button type="button" class="kx-ib kx-back" data-kx-back aria-label="กลับ">${CX_ICON.back}</button><h3>รายละเอียด</h3><span class="kx-ib ghost"></span></header>
+    <div class="kx-dh"><span class="kx-ic big" style="color:${g.col}">${CX_ICON[g.ic]}</span>
+      ${chg === null ? '' : `<div class="kx-chg"><span class="${chg >= 0 ? 'up' : 'down'}"><i>${CX_ICON.up}</i>${chg >= 0 ? '+' : ''}${chg.toFixed(1)}%</span><small>เทียบ ${idbEsc(hist[hist.length-2].H.long)}</small></div>`}</div>
+    <h2 class="kx-dt">${isComm ? `ค่าคอม ${idbEsc(M.shortY)}` : idbEsc(g.title)}</h2>
+    <p class="kx-ds">${subtitle}</p>
+    <div class="kx-dcard">
+      <div class="kx-dprog">
+        <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${idbBaht(g.T)}</span></div>
+        <div class="kx-prog"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${pct >= 100 ? '#2DA44E' : g.col}"></i></div>
+        <div class="kx-row sm"><span>${isComm ? (C.mode === 'each' ? 'ยอดของฉัน · ' : 'ยอดทีม · ') : 'ยอดทีม · '}${daysTxt}</span><span class="p">${pct.toFixed(0)}%</span></div>
+      </div>
+      <div class="kx-an">
+        <p class="kx-an-t">${isComm ? 'ค่าคอม 6 เดือน' : 'ยอด 6 เดือน'}</p>
+        <p class="kx-an-s">เฉลี่ยต่อเดือน <b>${idbBaht(avg)}</b></p>
+        <div class="kx-bars">${hist.map(h=> `<button type="button" class="kx-bar${h.off === S.off ? ' cur' : ''}${h.ok ? '' : ' lo'}" data-kx-off="${h.off}" aria-label="${idbEsc(h.H.long)} ${idbBaht(isComm ? h.got : h.v)}">
+            <span class="tip">${idbCompact(isComm ? (h.ok ? h.got : h.v) : h.v)}</span>
+            <span class="col"><i style="height:${Math.max(6, h.v/hmx*100).toFixed(1)}%"></i></span><em>${idbEsc(h.H.short)}</em></button>`).join('')}</div>
+        <p class="kx-an-k">${isComm ? '<i class="k1"></i>ได้ค่าคอม <i class="k2"></i>ยังไม่ปลดล็อก (ค่าคอมที่จะได้)' : '<i class="k1"></i>ถึงเป้า <i class="k2"></i>ยังไม่ถึง'}</p>
+      </div>
+    </div>
+    <h4 class="kx-tx-h">${isComm ? 'ค่าคอมมาจากไหน' : 'ยอดที่ฉันทำในเป้านี้'}</h4>
+    ${tx.length ? `<ul class="kx-tx">${tx.slice(0, 40).map(r=> `<li><span class="kx-ic sm" style="color:${r.col}">${CX_ICON[r.ic]}${r.c !== undefined && r.c ? '<i class="ok">' + CX_ICON.up + '</i>' : ''}</span>
+        <div class="m"><b>${idbEsc(r.t)}</b><span>${idbEsc(r.s)}</span></div>
+        <div class="r">${r.c !== undefined ? `<b>${r.c === null ? '—' : r.c ? '+' + idbBaht(r.c) : idbBaht(0)}</b><span>ยอด ${idbBaht(r.v)}</span>` : `<b>+${idbBaht(r.v)}</b>`}</div></li>`).join('')}</ul>${tx.length > 40 ? `<p class="kx-more">และอีก ${tx.length-40} รายการ</p>` : ''}` : `<p class="kx-empty">ยังไม่มีรายการในเดือนนี้</p>`}
+    <div class="kx-fab-pad"></div>
+    <button type="button" class="kx-fab" data-kx-pdf>${CX_ICON.pdf}<span>บันทึกใบสรุปค่าคอม PDF</span></button>
+  </section>`;
+  wrap.className = 'kx-wrap' + (S.detail ? ' show-detail' : '');
+  wrap.innerHTML = home + detail;
+  wrap.querySelectorAll('[data-kx-close]').forEach(b=> b.onclick = closeCommX);
+  wrap.querySelectorAll('[data-kx-gear]').forEach(b=> b.onclick = ()=> openGoalSettings());
+  wrap.querySelectorAll('[data-kx-who]').forEach(b=> b.onclick = ()=>{ S.who = b.dataset.kxWho; renderCommX(); });
+  wrap.querySelectorAll('[data-kx-off]').forEach(b=> b.onclick = ()=>{ S.off = Math.max(-RS_MONTH_BACK, Math.min(0, Number(b.dataset.kxOff))); renderCommX(); });
+  wrap.querySelectorAll('[data-kx-sel]').forEach(b=> b.onclick = ()=>{ S.sel = b.dataset.kxSel; S.detail = true; renderCommX(); const d = wrap.querySelector('.kx-detail'); if(d && matchMedia('(max-width:899px)').matches) document.getElementById('cxView').scrollTop = 0; });
+  wrap.querySelectorAll('[data-kx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderCommX(); });
+  wrap.querySelectorAll('[data-kx-ps]').forEach(b=> b.onclick = ()=>{ openProductSales(S.who); __ps.off = S.off; renderProductSales(); });
+  wrap.querySelectorAll('[data-kx-pdf]').forEach(b=> b.onclick = ()=> printCommStatement(S.who, M.ym));
 }
 
 /* ---------- board ---------- */
@@ -9698,7 +9995,7 @@ function renderProfileX(){
             <span class="pp">→ ${idbBaht(d.month.total)} <small>/เดือนนี้</small></span></div>
           <h3>ยอดเดือนนี้ของ${isMe ? 'ฉัน' : idbEsc(name.replace('อาจารย์','อ.'))}</h3>
           <p>ค่าคอร์ส ${idbBaht(d.month.course)} · ขายสินค้า ${idbBaht(d.month.product)} · กดดูกราฟทั้งหมด</p>
-          <div class="pfx-ps-row"><button type="button" class="pfx-ps" data-pfx-ps>🧾 สินค้าที่${isMe ? 'ฉัน' : ''}ปิดการขาย ›</button><button type="button" class="pfx-ps" data-pfx-comm>📄 ใบสรุปค่าคอม ›</button></div>
+          <div class="pfx-ps-row"><button type="button" class="pfx-ps" data-pfx-ps>🧾 สินค้าที่${isMe ? 'ฉัน' : ''}ปิดการขาย ›</button><button type="button" class="pfx-ps" data-pfx-comm>💰 ค่าคอม${isMe ? 'ของฉัน' : ''} ›</button></div>
         </section>
       </div>
     </div>
