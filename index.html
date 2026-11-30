@@ -3069,6 +3069,13 @@
   @media (max-width:520px){ #pdfOv{ padding:10px; align-items:flex-end; } .pdf-box{ max-height:92vh; max-height:92dvh; border-radius:22px; } }
   .pdf-go{ display:flex; align-items:center; justify-content:center; min-height:50px; border-radius:999px; border:0; background:linear-gradient(180deg,#2E2E30,#121213); color:#fff; font:inherit; font-size:15px; font-weight:600; text-decoration:none; cursor:pointer; }
   .pdf-go.alt{ background:#F1F1F1; color:#161616; }
+  .pdf-go.drive{ background:linear-gradient(180deg,#2F8550,#1F6B3D); }
+  .pdf-go.drive:disabled{ opacity:.75; }
+  .pdf-drive-msg{ margin:2px 4px 0; font-size:13px; line-height:1.5; color:#555; text-align:center; }
+  .pdf-drive-msg.ok{ color:#1F6B3D; } .pdf-drive-msg.bad{ color:#B3261E; }
+  .pdf-drive-msg a{ color:inherit; font-weight:700; }
+  .goal-drive{ background:rgba(95,170,120,.12); border-color:rgba(95,170,120,.4); }
+  .goal-drive .gd-t{ margin:0; color:#F3EDE0; font-size:14px; } .goal-drive #driveMsg a{ color:#BFE6C9; font-weight:700; }
   .cs-pdf .cs-kpis{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
   .cs-pdf .cs-head{ flex-direction:row !important; } .cs-pdf .cs-who{ text-align:right !important; }
   .cs-pdf{ background:#fff !important; }
@@ -9017,6 +9024,7 @@ function openGoalSettings(){
   const refSel = r=> r.src === 'courseId' ? `<select class="pill" data-k="ref">${courses.map(c=> `<option value="${idbEsc(c.id)}" ${c.id===r.ref?'selected':''}>${idbEsc(short(c.name))}</option>`).join('')}</select>`
     : r.src === 'productCat' ? `<select class="pill" data-k="ref">${cats.length ? cats.map(c=> `<option ${c===r.ref?'selected':''}>${idbEsc(c)}</option>`).join('') : '<option value="">ยังไม่มีหมวดสินค้า</option>'}</select>` : '';
   let openPick = null; // which row's icon picker is open: a row index or 'comm'
+  let driveUrl = rsDriveUrl();
   const readComm = ()=>{
     const on = document.getElementById('commOn'); if(!on) return comm;
     return { icon: comm.icon || '', color: comm.color || '', on: on.checked, threshold: Number(document.getElementById('commThr').value.replace(/[^\d]/g,''))||0,
@@ -9052,6 +9060,13 @@ function openGoalSettings(){
           </select>
         </div>
         <p class="hint" style="margin:8px 0 0;">ใช้ตั้งแต่ ${idbCommFromLabel(comm)} เป็นต้นไป · เดือนก่อนหน้านั้นคิดแบบเดิม (ยอด${comm.prev.mode === 'each' ? 'ของแต่ละคน' : 'ทีม'}ถึง ฿${fmt(comm.prev.threshold)} → ได้ ${comm.prev.rate}%${comm.prev.personal ? ` · ยอดตัวเองถึง ฿${fmt(comm.prev.personal)}` : ''})</p>
+      </div>
+      <div class="goal-comm goal-drive">
+        <p class="gd-t"><b>☁️ บันทึก PDF ค่าคอมลง Google Drive</b></p>
+        <p class="hint" style="margin:2px 0 8px;">วางลิงก์ Web app ของ Apps Script ตัวรับไฟล์ (ลงท้ายด้วย /exec) · ไฟล์จะเข้าโฟลเดอร์ "${RS_DRIVE_FOLDER}" แยกตามเดือน</p>
+        <div class="goal-r2"><input class="pill" id="driveUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${idbEsc(driveUrl)}" aria-label="ลิงก์ Apps Script" style="flex:1 1 60%;">
+        <button type="button" class="btn small ghost" id="driveTest" style="flex:0 0 auto;">ทดสอบ</button></div>
+        <p class="hint" id="driveMsg" style="margin:6px 0 0;">${driveUrl ? 'เชื่อมแล้ว · ปุ่ม "บันทึกลง Google Drive" จะขึ้นในหน้า PDF ค่าคอม' : 'ยังไม่ได้เชื่อม'}</p>
       </div>
       <div style="display:flex; gap:8px; margin-top:14px;"><button type="button" class="btn" id="goalSaveBtn" style="flex:1;">บันทึกเป้า</button></div>
       <p class="hint" id="goalMsg" style="margin:8px 0 0; min-height:1em;"></p>`;
@@ -9091,6 +9106,16 @@ function openGoalSettings(){
       pick.querySelector('[data-icreset]').onclick = ()=>{ delete obj.icon; delete obj.color; if(openPick === 'comm'){ comm.icon = ''; comm.color = ''; } redraw(); };
     }
     document.getElementById('goalAddBtn').onclick = ()=>{ rows.push({ id:'t_' + Date.now().toString(36), label:'', src:'total', ref:'', amount:0 }); draw(); const ins = body.querySelectorAll('[data-k="label"]'); if(ins.length) ins[ins.length-1].focus(); };
+    const dEl = document.getElementById('driveUrl'), dMsg = document.getElementById('driveMsg');
+    dEl.addEventListener('input', ()=>{ driveUrl = dEl.value.trim(); });
+    document.getElementById('driveTest').onclick = async (ev)=>{
+      driveUrl = dEl.value.trim(); const b = ev.currentTarget;
+      if(!rsDriveUrlOk(driveUrl)){ dMsg.textContent = '⚠️ ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec'; return; }
+      b.disabled = true; dMsg.textContent = 'กำลังทดสอบ…';
+      try{ const r = await rsDrivePost(driveUrl, { ping:true }); dMsg.innerHTML = r.ok ? `✓ เชื่อมได้ · บัญชี ${idbEsc(r.owner||'')} · <a href="${idbEsc(r.folderUrl||'#')}" target="_blank" rel="noopener">เปิดโฟลเดอร์</a> · กด "บันทึกเป้า" เพื่อใช้ลิงก์นี้` : '⚠️ ' + idbEsc(r.error || 'เชื่อมไม่ได้'); }
+      catch(err){ dMsg.textContent = '⚠️ เชื่อมไม่ได้ — เช็คว่า Deploy เป็น Web app และตั้ง "ทุกคน (Anyone)" แล้ว · ' + (err && err.message || err); }
+      b.disabled = false;
+    };
     document.getElementById('goalSaveBtn').onclick = async (e)=>{
       const msg = document.getElementById('goalMsg');
       const clean = rows.map(r=>{
@@ -9100,14 +9125,15 @@ function openGoalSettings(){
         if(r.icon) o.icon = r.icon; if(r.color) o.color = r.color;
         return o;
       });
-      const cm = readComm();
+      const cm = readComm(); driveUrl = (document.getElementById('driveUrl')||{value:driveUrl}).value.trim();
+      if(driveUrl && !rsDriveUrlOk(driveUrl)){ msg.textContent = '⚠️ ลิงก์ Google Drive ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec (หรือเว้นว่าง)'; return; }
       if(cm.on && (!(cm.threshold > 0) || !(cm.rate > 0) || cm.rate > 100)){ msg.textContent = '⚠️ ใส่ยอดขั้นต่ำและ % ค่าคอมให้ถูกต้อง'; return; }
       if(clean.some(r=> !(r.amount > 0))){ msg.textContent = '⚠️ ใส่ยอดเป้าให้ครบทุกแถว (หรือลบแถวที่ไม่ใช้)'; return; }
       if(clean.some(r=> (r.src === 'courseId' || r.src === 'productCat') && !r.ref)){ msg.textContent = '⚠️ เลือกคอร์ส/หมวดสินค้าให้ครบ'; return; }
       const btn = e.currentTarget; btn.disabled = true; msg.textContent = 'กำลังบันทึก…';
       try{
         await backupBeforeSave('shared_sales_targets');
-        const next = { items: clean, commission: readComm(), updatedBy: currentUser || '', updatedAt: new Date().toISOString() };
+        const next = { items: clean, commission: readComm(), drive: { url: driveUrl }, updatedBy: currentUser || '', updatedAt: new Date().toISOString() };
         await window.storage.set('shared_sales_targets', JSON.stringify(next), true);
         sharedTargets = next;
         closeModal('goalOverlay'); flashSaved('บันทึกเป้ายอดแล้ว ✓');
@@ -9805,6 +9831,40 @@ function pdfSheet(html){
   ov.querySelector('.pdf-body').innerHTML = html; ov.classList.add('open');
   return ov.querySelector('.pdf-body');
 }
+/* ---------- commission PDF → Google Drive (through the owner's Apps Script web app) ----------
+   The script lives in the owner's Google account and saves each file into "ค่าคอมรังสรรค์/<YYYY-MM>".
+   Sent as text/plain so the browser makes a simple request (no CORS preflight, which Apps Script can't answer). */
+const RS_DRIVE_FOLDER = 'ค่าคอมรังสรรค์';
+const RS_DRIVE_KEY = 'rsg-eRZcsuKY-oPU_w1W'; // must match KEY in the Apps Script
+function rsDriveUrl(){ const d = sharedTargets && sharedTargets.drive; return d && rsDriveUrlOk(d.url) ? d.url.trim() : ''; }
+function rsDriveUrlOk(u){ return /^https:\/\/script\.google(usercontent)?\.com\/.+\/exec(\?.*)?$/.test(String(u||'').trim()); }
+async function rsDrivePost(url, payload){
+  const ctl = new AbortController(), t = setTimeout(()=> ctl.abort(), 60000);
+  try{
+    const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: RS_DRIVE_KEY, folder: RS_DRIVE_FOLDER }, payload)), redirect:'follow', signal: ctl.signal });
+    const txt = await res.text();
+    try{ return JSON.parse(txt); }catch(e){ throw new Error(/accounts\.google|ServiceLogin|<html/i.test(txt) ? 'สคริปต์ยังไม่เปิดให้ "ทุกคน (Anyone)" เข้าถึง' : 'สคริปต์ตอบกลับผิดรูปแบบ'); }
+  }catch(e){ if(e && e.name === 'AbortError') throw new Error('หมดเวลา — ลองใหม่อีกครั้ง'); throw e; }
+  finally{ clearTimeout(t); }
+}
+function rsBlobB64(blob){ return new Promise((ok, no)=>{ const r = new FileReader(); r.onload = ()=> ok(String(r.result).split(',')[1] || ''); r.onerror = ()=> no(r.error); r.readAsDataURL(blob); }); }
+async function rsSaveToDrive(blob, fileName, ym, who, btn, msg){
+  const url = rsDriveUrl(); if(!url) return;
+  const [y, m] = String(ym).split('-').map(Number);
+  const month = `${ym} (${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]} ${String((y+543)%100).padStart(2,'0')})`;
+  btn.disabled = true; const label = btn.textContent; btn.textContent = 'กำลังบันทึกลง Drive…';
+  if(msg){ msg.hidden = true; msg.className = 'pdf-drive-msg'; }
+  try{
+    const r = await rsDrivePost(url, { month, fileName, who: String(who||''), by: currentUser || '', data: await rsBlobB64(blob) });
+    if(!r || !r.ok) throw new Error(r && r.error || 'บันทึกไม่สำเร็จ');
+    btn.textContent = '✓ บันทึกลง Drive แล้ว';
+    if(msg){ msg.hidden = false; msg.classList.add('ok'); msg.innerHTML = `📁 ${idbEsc(RS_DRIVE_FOLDER)} / ${idbEsc(month)} · <a href="${idbEsc(r.url||'#')}" target="_blank" rel="noopener">เปิดไฟล์</a> · <a href="${idbEsc(r.folderUrl||'#')}" target="_blank" rel="noopener">เปิดโฟลเดอร์</a>${r.replaced ? ' · แทนที่ไฟล์เดิมแล้ว' : ''}`; }
+    setTimeout(()=>{ btn.textContent = label; btn.disabled = false; }, 4000);
+  }catch(e){
+    btn.textContent = label; btn.disabled = false;
+    if(msg){ msg.hidden = false; msg.classList.add('bad'); msg.textContent = '⚠️ ' + (e && e.message || e) + ' · ลองใหม่ หรือใช้ปุ่มแชร์แทน'; }
+  }
+}
 async function exportCommPdf(who, ym){
   if(!who || !ym) return;
   const nm = String(who).replace('อาจารย์','อ.'), fileName = `ค่าคอม-${nm}-${ym}.pdf`;
@@ -9852,10 +9912,13 @@ async function exportCommPdf(who, ym){
       <div class="pdf-btns top">
         ${canShare ? `<button type="button" class="pdf-go" data-pdf-share>แชร์ / บันทึกลงไฟล์ / ส่ง LINE</button>` : ''}
         <a class="pdf-go${canShare ? ' alt' : ''}" href="${url}" download="${idbEsc(fileName)}" target="_blank" rel="noopener">${canShare ? 'เปิดไฟล์ PDF' : 'ดาวน์โหลด / เปิด PDF'}</a>
+        ${rsDriveUrl() ? `<button type="button" class="pdf-go drive" data-pdf-drive>☁️ บันทึกลง Google Drive</button><p class="pdf-drive-msg" data-pdf-drive-msg hidden></p>` : ''}
       </div>
       <p class="pdf-tip">เลื่อนดูทุกหน้าด้านล่างได้เลย · กดค้างที่รูปเพื่อบันทึกเป็นรูปได้</p>
       <div class="pdf-pages">${pageImgs.map((src,i)=> `<figure><img class="pdf-prev" src="${src}" alt="หน้า ${i+1}"><figcaption>หน้า ${i+1} / ${pageImgs.length}</figcaption></figure>`).join('')}</div>`);
     const sb = body.querySelector('[data-pdf-share]');
+    const db = body.querySelector('[data-pdf-drive]');
+    if(db) db.onclick = ()=> rsSaveToDrive(blob, fileName, ym, who, db, body.querySelector('[data-pdf-drive-msg]'));
     if(sb) sb.onclick = async ()=>{ try{ await navigator.share({ files:[file], title: fileName.replace('.pdf','') }); }catch(e){ if(e && e.name !== 'AbortError') alert('แชร์ไม่สำเร็จ — กด "เปิดดู PDF" แล้วบันทึกจากหน้านั้นแทน'); } };
   }catch(e){
     console.error('commission pdf failed', e);
