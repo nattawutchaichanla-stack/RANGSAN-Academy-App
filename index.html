@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>RANGSAN Academy — ระบบจัดการคอร์สกาแฟ</title>
 <meta name="description" content="จองคอร์สเรียนกาแฟ RANGSAN Academy ออนไลน์ เลือกวันว่าง กรอกข้อมูล จบในลิงค์เดียว">
@@ -3662,6 +3663,80 @@
   .of-script{ position:absolute; right:18px; bottom:64px; z-index:1; font-family:'RS Script',cursive; font-size:clamp(46px, 9vw, 84px); line-height:1; color:rgba(246,241,230,.9); pointer-events:none; }
   @media (min-width:760px){ .origin-foot{ margin:30px 14px 18px; border-radius:32px; min-height:280px; background:linear-gradient(90deg, rgba(11,20,12,.92) 0%, rgba(11,20,12,.6) 45%, rgba(14,13,10,.1) 100%), url('brand/origin-cherry.jpg') center 45% / cover no-repeat, #0B2A15; } .of-in{ padding:28px 30px 24px; } }
   @media (max-width:559px){ .of-script{ display:none; } }
+  /* ---- liquid-glass wordmark footer at the end of every tab (ported from "Liquid Glass Wordmark Footer" by Troy Lorents / Automate Flows) ---- */
+  .lgx{ --g-ink:#F7F2E7; --g-muted:rgba(247,242,231,.80); --g-solid:#17201A; --glass-accent:#DCA73D;
+    --glass-blur:16px; --glass-opacity:.16; --glass-saturation:1.35; --glass-tint:#EFE6D4; --glass-edge:.8;
+    position:relative; isolation:isolate; overflow:hidden; margin:26px 10px 14px; border-radius:30px; color:var(--g-ink); padding:44px 26px 26px; background:#0B2A15; }
+  .lgx *, .lgx *::before, .lgx *::after{ box-sizing:border-box; }
+  .lgx-scene{ position:absolute; inset:0; z-index:-3; background:url('brand/origin-cherry-sm.jpg') 50% 40% / cover no-repeat; }
+  .lgx-shade{ position:absolute; inset:0; z-index:-2; pointer-events:none; background:rgba(8,14,10,.34); }
+  .lgx::after{ content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background-image:var(--rs-grain); background-size:180px 180px; opacity:.12; mix-blend-mode:overlay; }
+  @media (min-width:760px){ .lgx{ margin:30px 14px 18px; border-radius:34px; padding:70px 40px 34px; } .lgx-scene{ background-image:url('brand/origin-cherry.jpg'); } }
+  .lgx-frame{ position:relative; container:lgx / inline-size; }
+  .lgx-card{ position:relative; border-radius:28px; }
+  .lgx .g{ position:relative;
+    background:linear-gradient(145deg, rgb(255 255 255 / .12), transparent 36%, rgb(255 255 255 / .02) 67%, rgb(255 255 255 / .08)),
+      color-mix(in srgb, var(--glass-tint) calc(var(--glass-opacity) * 100%), transparent);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation)); backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    box-shadow:inset 0 1px 1px rgb(255 255 255 / calc(var(--glass-edge) * .8)), inset 1px 0 2px rgb(255 255 255 / calc(var(--glass-edge) * .25)), inset -1px -1px 2px rgb(255 255 255 / calc(var(--glass-edge) * .55)), inset 0 -5px 8px #0d120f1f, 0 12px 22px -16px #110c087a; }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .lgx .g{ background:rgba(23,32,26,.82); } }
+  /* the glass body reaches 32px past the card so the edges can bulge; until the motion code runs it is clipped to the card itself */
+  .lgx-surface{ position:absolute !important; inset:-32px; pointer-events:none; border-radius:0; -webkit-clip-path:inset(32px round 28px); clip-path:inset(32px round 28px); }
+  .lgx-rim{ position:absolute; inset:-32px; width:calc(100% + 64px); height:calc(100% + 64px); pointer-events:none; z-index:3; overflow:visible; }
+  .lgx-rim > path{ fill:none; stroke:rgb(255 255 255 / .72); stroke-width:1.2px; }
+  .lgx-ripple circle{ fill:none; stroke-width:1.4px; }
+  .lgx-ripple .hi{ stroke:#ffffffc7; } .lgx-ripple .sh{ stroke:#18221c47; }
+  .lgx-lens{ position:absolute !important; left:0; top:0; width:32px; height:32px; border-radius:50%; pointer-events:none; opacity:0; z-index:4;
+    --glass-opacity:.015; --glass-blur:1px; --glass-saturation:1.15; --glass-edge:.9;
+    background:radial-gradient(ellipse at 28% 20%, rgb(255 255 255 / .24), transparent 35%), radial-gradient(ellipse at 72% 85%, rgb(255 255 255 / .1), transparent 40%) !important;
+    border:1px solid rgb(255 255 255 / .62); }
+  .lgx-content{ position:relative; z-index:2; display:grid; grid-template-columns:minmax(230px,.85fr) minmax(0,1.55fr); gap:40px; padding:32px 30px 4px; align-items:start;
+    transition:transform .8s cubic-bezier(.16,1,.3,1), opacity .8s ease; }
+  .lgx:not(.in) .lgx-content{ transform:translateY(14px); opacity:.001; }
+  .lgx-intro{ min-width:0; }
+  .lgx-brand{ display:flex; align-items:center; gap:9px; margin:0; font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; }
+  .lgx-brand i{ width:28px; height:28px; display:grid; place-items:center; border-radius:9px; background:rgba(255,255,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); font-style:normal; }
+  .lgx-brand i svg{ width:16px; height:16px; }
+  .lgx-intro h2{ margin:18px 0 10px; font-family:'IBM Plex Sans Thai', sans-serif; font-size:clamp(24px, 3vw, 32px); font-weight:700; line-height:1.25; letter-spacing:-.01em; color:var(--g-ink); max-width:12em; text-wrap:balance; }
+  .lgx-intro > p{ margin:0; font-size:13.5px; line-height:1.65; color:var(--g-muted); max-width:30em; }
+  .lgx-form{ margin-top:18px; max-width:380px; }
+  .lgx-pill{ display:flex; align-items:center; gap:4px; padding:4px; border-radius:30px; background:color-mix(in srgb, var(--g-solid) 34%, transparent); box-shadow:inset 0 1px 3px #0003, inset 0 -1px 1px #fff5; }
+  .lgx-pill span{ flex:1; min-width:0; padding-left:14px; font-size:13px; color:var(--g-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lgx-pill span b{ font-weight:600; } .lgx-pill span em{ font-style:normal; opacity:.7; font-family:'IBM Plex Mono', monospace; font-size:11.5px; margin-left:6px; }
+  .lgx-pill button{ flex:none; width:52px; height:40px; display:grid; place-items:center; border:0; border-radius:30px; background:var(--g-ink); color:var(--g-solid); cursor:pointer; }
+  .lgx-pill button svg{ width:19px; height:19px; }
+  .lgx-pill button:active{ transform:scale(.96); }
+  .lgx-form small{ display:block; margin-top:9px; font-size:11.5px; line-height:1.5; color:var(--g-muted); }
+  .lgx-status{ margin:4px 0 0; min-height:16px; font-size:12px; font-weight:600; color:#F3D58C; }
+  .lgx-status:empty{ display:none; }
+  .lgx-links{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; padding:22px 24px; border-radius:22px; --glass-opacity:.12; }
+  .lgx-links h3{ margin:0 0 10px; font-family:'IBM Plex Sans Thai', sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.04em; color:var(--g-ink); opacity:.85; }
+  .lgx-links button, .lgx-links a{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 0; min-height:36px; border:0; background:none; color:var(--g-ink); font:inherit; font-size:13.5px; line-height:1.35; text-align:left; text-decoration:none; cursor:pointer; }
+  .lgx-links button svg, .lgx-links a svg{ width:12px; height:12px; flex:none; opacity:.35; transition:opacity .2s, transform .2s; }
+  .lgx-links button:hover svg, .lgx-links a:hover svg, .lgx-links button:focus-visible svg{ opacity:1; transform:translate(1px,-1px); }
+  .lgx-links button:hover span, .lgx-links a:hover span{ text-decoration:underline; text-underline-offset:4px; }
+  .lgx :focus-visible{ outline:2px solid var(--glass-accent); outline-offset:4px; border-radius:6px; }
+  .lgx-bottom{ position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 30px 4px; font-size:11px; color:var(--g-ink); }
+  .lgx-bottom > span{ display:inline-flex; align-items:center; gap:8px; padding:5px 11px; border-radius:20px; background:color-mix(in srgb, var(--g-solid) 26%, transparent); }
+  .lgx-dot{ width:6px; height:6px; border-radius:50%; background:var(--glass-accent); box-shadow:0 0 0 3px rgba(220,167,61,.25); }
+  .lgx-word{ position:relative; z-index:1; height:clamp(150px, 21vw, 290px); width:100%; filter:drop-shadow(0 12px 8px #120c062b); }
+  .lgx-word canvas{ display:block; max-width:100%; }
+  .lgx-word-fb{ display:flex; width:100%; height:100%; align-items:center; justify-content:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:clamp(56px, 13.5vw, 190px); font-weight:800; letter-spacing:-.035em;
+    color:color-mix(in srgb, var(--g-ink) 42%, transparent); text-shadow:0 2px 0 #fff6, 0 8px 10px #0004; }
+  .lgx-word[data-renderer="webgl"] .lgx-word-fb{ display:none; }
+  @container lgx (max-width:780px){
+    .lgx-card{ border-radius:26px 26px 18px 18px; }
+    .lgx-content{ grid-template-columns:1fr; gap:18px; padding:26px 20px 0; }
+    .lgx-intro h2{ font-size:25px; margin-top:16px; }
+    .lgx-links{ gap:10px; padding:16px 14px; }
+    .lgx-links button, .lgx-links a{ font-size:13px; min-height:40px; }
+    .lgx-word{ height:128px; margin-top:10px; }
+    .lgx-bottom{ padding:16px 20px 0; font-size:10.5px; }
+  }
+  @container lgx (max-width:520px){ .lgx-links{ grid-template-columns:1fr 1fr; column-gap:16px; row-gap:6px; } .lgx-links nav:last-child{ grid-column:1 / -1; padding-top:6px; border-top:1px solid rgba(255,255,255,.14); } .lgx-links nav:last-child .lgx-ln{ display:grid; grid-template-columns:1fr 1fr; column-gap:16px; } .lgx-bottom > span:last-child{ margin-left:auto; } }
+  @media (max-width:520px){ .lgx{ padding:30px 14px 18px; border-radius:26px; } }
+  @media (prefers-reduced-motion:reduce){ .lgx *, .lgx *::before, .lgx *::after{ transition-duration:0s !important; animation-duration:0s !important; } .lgx:not(.in) .lgx-content{ transform:none; opacity:1; } }
+  @media (prefers-reduced-transparency:reduce){ .lgx .g{ background:rgba(23,32,26,.86); backdrop-filter:none; -webkit-backdrop-filter:none; } }
 </style>
 <script>
 /* QR Code Generator for JavaScript — Copyright (c) 2009 Kazuhiko Arase — MIT License
@@ -9688,6 +9763,315 @@ async function exportCommPdf(who, ym){
       <div class="pdf-btns"><button type="button" class="pdf-go" data-pdf-print>ลองพิมพ์ / บันทึกแบบหน้าพิมพ์</button></div>`);
     body.querySelector('[data-pdf-print]').onclick = ()=>{ document.getElementById('pdfOv').classList.remove('open'); printCommStatement(who, ym); };
   }finally{ if(host) host.remove(); }
+}
+
+/* ---------- liquid-glass wordmark footer (vanilla port of "Liquid Glass Wordmark Footer" by Troy Lorents / Automate Flows) ----------
+   elastic glass edges + tap ripples (no libraries) and a WebGL glass "RANGSAN" wordmark (three.js, loaded only when the footer comes into view) */
+/* Embedded font data (Helvetiker Bold, A–Z subset) license:
+Copyright @ 2004 by MAGENTA Ltd. All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying this license ("Fonts") and associated documentation files (the "Font Software"), to reproduce and distribute the Font Software, including without limitation the rights to use, copy, merge, publish, distribute, and/or sell copies of the Font Software, and to permit persons to whom the Font Software is furnished to do so, subject to the following conditions:
+
+The above copyright and this permission notice shall be included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular the designs of glyphs or characters in the Fonts may be modified and additional glyphs or characters may be added to the Fonts, only if the fonts are renamed to names not containing the word "MgOpen", or if the modifications are accepted for inclusion in the Font Software itself by the each appointed Administrator.
+
+This License becomes null and void to the extent applicable to Fonts or Font Software that has been modified and is distributed under the "MgOpen" name.
+
+The Font Software may be sold as part of a larger software package but no copy of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL MAGENTA OR PERSONS OR BODIES IN CHARGE OF ADMINISTRATION AND MAINTENANCE OF THE FONT SOFTWARE BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/
+const LGX_TYPEFACE = {"cssFontWeight":"bold","ascender":1216,"underlinePosition":-100,"cssFontStyle":"normal","boundingBox":{"yMin":-333,"xMin":-162,"yMax":1216,"xMax":1681},"resolution":1000,"descender":-334,"familyName":"Helvetiker","lineHeight":1549,"underlineThickness":50,"glyphs":{"S":{"x_min":0,"x_max":826,"ha":915,"o":"m 826 306 q 701 55 826 148 q 423 -29 587 -29 q 138 60 255 -29 q 0 318 13 154 l 208 318 q 288 192 216 238 q 437 152 352 152 q 559 181 506 152 q 623 282 623 217 q 466 411 623 372 q 176 487 197 478 q 18 719 18 557 q 136 958 18 869 q 399 1040 244 1040 q 670 956 561 1040 q 791 713 791 864 l 591 713 q 526 826 583 786 q 393 866 469 866 q 277 838 326 866 q 218 742 218 804 q 374 617 218 655 q 667 542 646 552 q 826 306 826 471 "},"J":{"x_min":0,"x_max":649,"ha":760,"o":"m 649 294 q 573 48 649 125 q 327 -29 497 -29 q 61 82 136 -29 q 0 375 0 173 l 200 375 l 199 309 q 219 194 199 230 q 321 145 249 145 q 418 193 390 145 q 441 307 441 232 l 441 1013 l 649 1013 l 649 294 "},"D":{"x_min":0,"x_max":864,"ha":968,"o":"m 400 1013 q 736 874 608 1013 q 864 523 864 735 q 717 146 864 293 q 340 0 570 0 l 0 0 l 0 1013 l 400 1013 m 398 837 l 206 837 l 206 182 l 372 182 q 584 276 507 182 q 657 504 657 365 q 594 727 657 632 q 398 837 522 837 "},"-":{"x_min":27.78125,"x_max":413.890625,"ha":525,"o":"m 413 279 l 27 279 l 27 468 l 413 468 l 413 279 "},"Q":{"x_min":0,"x_max":995.59375,"ha":1096,"o":"m 995 49 l 885 -70 l 762 42 q 641 -12 709 4 q 497 -29 572 -29 q 135 123 271 -29 q 0 504 0 276 q 131 881 0 731 q 497 1040 270 1040 q 859 883 719 1040 q 994 506 994 731 q 966 321 994 413 q 884 152 938 229 l 995 49 m 730 299 q 767 395 755 344 q 779 504 779 446 q 713 743 779 644 q 505 857 638 857 q 284 745 366 857 q 210 501 210 644 q 279 265 210 361 q 492 157 357 157 q 615 181 557 157 l 508 287 l 620 405 l 730 299 "},"M":{"x_min":0,"x_max":1019,"ha":1135,"o":"m 1019 0 l 823 0 l 823 819 l 618 0 l 402 0 l 194 818 l 194 0 l 0 0 l 0 1013 l 309 1012 l 510 241 l 707 1013 l 1019 1013 l 1019 0 "},"C":{"x_min":0,"x_max":970.828125,"ha":1043,"o":"m 970 345 q 802 70 933 169 q 490 -29 672 -29 q 130 130 268 -29 q 0 506 0 281 q 134 885 0 737 q 502 1040 275 1040 q 802 939 668 1040 q 965 679 936 838 l 745 679 q 649 809 716 761 q 495 857 582 857 q 283 747 361 857 q 214 508 214 648 q 282 267 214 367 q 493 154 359 154 q 651 204 584 154 q 752 345 718 255 l 970 345 "},"X":{"x_min":0,"x_max":894.453125,"ha":999,"o":"m 894 0 l 654 0 l 445 351 l 238 0 l 0 0 l 316 516 l 0 1013 l 238 1013 l 445 659 l 652 1013 l 894 1013 l 577 519 l 894 0 "},"N":{"x_min":0,"x_max":833,"ha":949,"o":"m 833 0 l 617 0 l 206 695 l 206 0 l 0 0 l 0 1013 l 216 1013 l 629 315 l 629 1013 l 833 1013 l 833 0 "},"Z":{"x_min":0,"x_max":804.171875,"ha":906,"o":"m 804 836 l 251 182 l 793 182 l 793 0 l 0 0 l 0 176 l 551 830 l 11 830 l 11 1013 l 804 1013 l 804 836 "},"B":{"x_min":0,"x_max":835,"ha":938,"o":"m 674 547 q 791 450 747 518 q 835 304 835 383 q 718 75 835 158 q 461 0 612 0 l 0 0 l 0 1013 l 477 1013 q 697 951 609 1013 q 797 754 797 880 q 765 630 797 686 q 674 547 734 575 m 438 621 q 538 646 495 621 q 590 730 590 676 q 537 814 590 785 q 436 838 494 838 l 199 838 l 199 621 l 438 621 m 445 182 q 561 211 513 182 q 618 311 618 247 q 565 410 618 375 q 444 446 512 446 l 199 446 l 199 182 l 445 182 "},"H":{"x_min":0,"x_max":838,"ha":953,"o":"m 838 0 l 628 0 l 628 450 l 210 450 l 210 0 l 0 0 l 0 1013 l 210 1013 l 210 635 l 628 635 l 628 1013 l 838 1013 l 838 0 "},"U":{"x_min":0,"x_max":813,"ha":926,"o":"m 813 362 q 697 79 813 187 q 405 -29 582 -29 q 114 78 229 -29 q 0 362 0 186 l 0 1013 l 210 1013 l 210 387 q 260 226 210 291 q 408 154 315 154 q 554 226 500 154 q 603 387 603 291 l 603 1013 l 813 1013 l 813 362 "},"F":{"x_min":0,"x_max":706.953125,"ha":778,"o":"m 706 837 l 206 837 l 206 606 l 645 606 l 645 431 l 206 431 l 206 0 l 0 0 l 0 1013 l 706 1013 l 706 837 "},"V":{"x_min":0,"x_max":895.828125,"ha":997,"o":"m 895 1013 l 550 0 l 347 0 l 0 1013 l 231 1013 l 447 256 l 666 1013 l 895 1013 "},"R":{"x_min":0,"x_max":836.109375,"ha":947,"o":"m 836 0 l 608 0 q 588 53 596 20 q 581 144 581 86 q 581 179 581 162 q 581 215 581 197 q 553 345 581 306 q 428 393 518 393 l 208 393 l 208 0 l 0 0 l 0 1013 l 491 1013 q 720 944 630 1013 q 819 734 819 869 q 778 584 819 654 q 664 485 738 513 q 757 415 727 463 q 794 231 794 358 l 794 170 q 800 84 794 116 q 836 31 806 51 l 836 0 m 462 838 l 208 838 l 208 572 l 452 572 q 562 604 517 572 q 612 704 612 640 q 568 801 612 765 q 462 838 525 838 "},"K":{"x_min":0,"x_max":900,"ha":996,"o":"m 900 0 l 647 0 l 316 462 l 208 355 l 208 0 l 0 0 l 0 1013 l 208 1013 l 208 595 l 604 1013 l 863 1013 l 461 603 l 900 0 "},"E":{"x_min":0,"x_max":761.109375,"ha":824,"o":"m 761 0 l 0 0 l 0 1013 l 734 1013 l 734 837 l 206 837 l 206 621 l 690 621 l 690 446 l 206 446 l 206 186 l 761 186 l 761 0 "},"Y":{"x_min":0,"x_max":836,"ha":931,"o":"m 836 1013 l 532 376 l 532 0 l 322 0 l 322 376 l 0 1013 l 208 1013 l 427 576 l 626 1013 l 836 1013 "},"L":{"x_min":0,"x_max":704.171875,"ha":763,"o":"m 704 0 l 0 0 l 0 1013 l 208 1013 l 208 186 l 704 186 l 704 0 "}," ":{"x_min":0,"x_max":0,"ha":375},"P":{"x_min":0,"x_max":771,"ha":838,"o":"m 208 361 l 208 0 l 0 0 l 0 1013 l 450 1013 q 682 919 593 1013 q 771 682 771 826 q 687 452 771 544 q 466 361 604 361 l 208 361 m 421 837 l 208 837 l 208 544 l 410 544 q 525 579 480 544 q 571 683 571 615 q 527 792 571 747 q 421 837 484 837 "},"T":{"x_min":0,"x_max":809,"ha":894,"o":"m 809 831 l 509 831 l 509 0 l 299 0 l 299 831 l 0 831 l 0 1013 l 809 1013 l 809 831 "},"W":{"x_min":0,"x_max":1291.671875,"ha":1399,"o":"m 1291 1013 l 1002 0 l 802 0 l 645 777 l 490 0 l 288 0 l 0 1013 l 215 1013 l 388 298 l 534 1012 l 757 1013 l 904 299 l 1076 1013 l 1291 1013 "},"&":{"x_min":-1,"x_max":910.109375,"ha":1007,"o":"m 910 -1 l 676 -1 l 607 83 q 291 -47 439 -47 q 50 100 135 -47 q -1 273 -1 190 q 51 431 -1 357 q 218 568 104 505 q 151 661 169 629 q 120 769 120 717 q 201 951 120 885 q 382 1013 276 1013 q 555 957 485 1013 q 635 789 635 894 q 584 644 635 709 q 468 539 548 597 l 615 359 q 664 527 654 440 l 844 527 q 725 223 824 359 l 910 -1 m 461 787 q 436 848 461 826 q 381 870 412 870 q 325 849 349 870 q 301 792 301 829 q 324 719 301 757 q 372 660 335 703 q 430 714 405 680 q 461 787 461 753 m 500 214 l 318 441 q 198 286 198 363 q 225 204 198 248 q 347 135 268 135 q 425 153 388 135 q 500 214 462 172 "},"I":{"x_min":41,"x_max":249,"ha":365,"o":"m 249 0 l 41 0 l 41 1013 l 249 1013 l 249 0 "},"G":{"x_min":0,"x_max":971,"ha":1057,"o":"m 971 -1 l 829 -1 l 805 118 q 479 -29 670 -29 q 126 133 261 -29 q 0 509 0 286 q 130 884 0 737 q 493 1040 268 1040 q 790 948 659 1040 q 961 698 920 857 l 736 698 q 643 813 709 769 q 500 857 578 857 q 285 746 364 857 q 213 504 213 644 q 285 263 213 361 q 505 154 365 154 q 667 217 598 154 q 761 374 736 280 l 548 374 l 548 548 l 971 548 l 971 -1 "},".":{"x_min":0,"x_max":206,"ha":303,"o":"m 206 0 l 0 0 l 0 207 l 206 207 l 206 0 "},"A":{"x_min":0,"x_max":966.671875,"ha":1069,"o":"m 966 0 l 747 0 l 679 208 l 286 208 l 218 0 l 0 0 l 361 1013 l 600 1013 l 966 0 m 623 376 l 480 810 l 340 376 l 623 376 "},"O":{"x_min":0,"x_max":994,"ha":1094,"o":"m 497 -29 q 133 127 272 -29 q 0 505 0 277 q 131 883 0 733 q 497 1040 270 1040 q 860 883 721 1040 q 994 505 994 733 q 862 127 994 277 q 497 -29 723 -29 m 497 154 q 710 266 631 154 q 780 506 780 365 q 710 745 780 647 q 497 857 631 857 q 283 747 361 857 q 213 506 213 647 q 282 266 213 365 q 497 154 361 154 "}},"original_font_information":{"postscript_name":"Helvetiker-Bold","full_font_name":"Helvetiker Bold","copyright":"Copyright (c) Magenta ltd, 2004."}};
+const LGX = { PAD:32, RIPPLE:1.25, CONTROL:'a,button,input,textarea,select,[contenteditable]', word:'RANGSAN' };
+const lgxSmooth = x=>{ const t = Math.max(0, Math.min(1, x)); return t*t*(3-2*t); };
+function lgxReduced(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function lgxFooterHTML(){
+  const I = {
+    arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+    bean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="6.5" ry="8.5" transform="rotate(35 12 12)"/><path d="M8.6 17.4c2.6-1.6 3.2-3.5 3.2-5.4s.6-3.8 3.6-5.4"/></svg>',
+  };
+  const groups = [
+    ['งานประจำวัน', [['tab:log','บันทึกคิวสอน'],['tab:sell','ขายสินค้า'],['tab:stock','คลังสินค้า'],['tab:shop','ร้านค้าออนไลน์']]],
+    ['ยอดและทีม', [['tab:dashboard','ภาพรวม'],['comm','ค่าคอมของฉัน'],['tab:pl','กำไร–ขาดทุน'],['tab:schedule','ตารางสอน']]],
+    ['ร้านและลูกค้า', [['tab:menu','เมนูเครื่องดื่ม'],['tab:materials','วัตถุดิบ'],['url:?book=all','หน้าจองของลูกค้า'],['url:?shop','ร้านค้าของลูกค้า']]],
+  ];
+  const y = new Date().getFullYear() + 543;
+  return `<div class="lgx-scene" aria-hidden="true"></div><div class="lgx-shade" aria-hidden="true"></div>
+  <div class="lgx-frame">
+    <div class="lgx-card" id="lgxCard">
+      <div class="lgx-surface g" aria-hidden="true"></div>
+      <div class="lgx-content">
+        <div class="lgx-intro">
+          <p class="lgx-brand"><i aria-hidden="true">${I.bean}</i>RANGSAN ACADEMY</p>
+          <h2>ทุกแก้วเริ่มต้นที่ไร่</h2>
+          <p>จากต้นกาแฟบนดอยเชียงราย สู่บาร์และห้องเรียนของเรา — สอนให้ชงเป็น ชงให้อร่อย และขายได้จริง</p>
+          <div class="lgx-form">
+            <div class="lgx-pill"><span><b>ลิงก์จองเรียน</b><em>?book=all</em></span><button type="button" data-lgx-copy aria-label="คัดลอกลิงก์จองเรียนให้ลูกค้า">${I.arrow}</button></div>
+            <small>แตะลูกศรเพื่อคัดลอก แล้ววางในแชท LINE ของลูกค้าได้เลย</small>
+            <p class="lgx-status" role="status"></p>
+          </div>
+        </div>
+        <div class="lgx-links g">${groups.map(([t, ls])=> `<nav aria-label="${t}"><h3>${t}</h3><div class="lgx-ln">${ls.map(([k, l])=> k.startsWith('url:')
+            ? `<a href="${location.pathname}${k.slice(4)}" target="_blank" rel="noopener" data-lgx-go="${k}"><span>${l}</span>${I.up}</a>`
+            : `<button type="button" data-lgx-go="${k}"><span>${l}</span>${I.up}</button>`).join('')}</div></nav>`).join('')}</div>
+      </div>
+      <div class="lgx-bottom"><span>© ${y} RANGSAN Academy · Chiang Rai → Bangkok</span><span><i class="lgx-dot" aria-hidden="true"></i>From Farm to Cup · v.30.11</span></div>
+      <div class="lgx-word" id="lgxWord" data-renderer="fallback" aria-hidden="true"><span class="lgx-word-fb">${LGX.word}</span></div>
+    </div>
+    <svg class="lgx-rim" id="lgxRim" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lgxClip" clipPathUnits="userSpaceOnUse"><path/></clipPath></defs>
+      <g clip-path="url(#lgxClip)">${[0,1,2].map(()=> '<g class="lgx-ripple" opacity="0"><circle class="sh" cy="1.5" r="0" vector-effect="non-scaling-stroke"/><circle class="hi" r="0" vector-effect="non-scaling-stroke"/></g>').join('')}</g>
+      <path class="lgx-wave" vector-effect="non-scaling-stroke"/></svg>
+    <div class="lgx-lens g" aria-hidden="true"></div>
+  </div>`;
+}
+function initLgxFooter(){
+  const root = document.getElementById('originFoot'); if(!root || root.dataset.lgx) return;
+  root.dataset.lgx = '1'; root.classList.remove('origin-foot'); root.classList.add('lgx'); root.setAttribute('aria-label','RANGSAN Academy');
+  root.innerHTML = lgxFooterHTML();
+  // actions
+  root.querySelectorAll('[data-lgx-go]').forEach(el=> el.addEventListener('click', e=>{
+    const k = el.dataset.lgxGo;
+    if(k.startsWith('url:')) return; // a real link, opens in a new tab
+    if(k === 'comm'){ if(typeof openCommX === 'function') openCommX(currentUser); return; }
+    if(k.startsWith('tab:')){ switchTab(k.slice(4)); window.scrollTo({ top:0, behavior: lgxReduced() ? 'auto' : 'smooth' }); }
+  }));
+  const copyBtn = root.querySelector('[data-lgx-copy]'), status = root.querySelector('.lgx-status');
+  copyBtn.addEventListener('click', async ()=>{
+    const url = location.origin + location.pathname + '?book=all';
+    let ok = false;
+    try{ await navigator.clipboard.writeText(url); ok = true; }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(ta); ta.select(); try{ ok = document.execCommand('copy'); }catch(_){} ta.remove(); }
+    status.textContent = ok ? 'คัดลอกลิงก์แล้ว ✓ วางในแชทลูกค้าได้เลย' : url;
+    copyBtn.innerHTML = ok ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : copyBtn.innerHTML;
+    clearTimeout(copyBtn._t); copyBtn._t = setTimeout(()=>{ status.textContent = ''; copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; }, 2600);
+  });
+  // entrance + lazy WebGL when the footer first scrolls into view
+  const io = new IntersectionObserver(es=>{
+    if(!es.some(e=> e.isIntersecting)) return;
+    io.disconnect(); root.classList.add('in');
+    lgxWordmark(document.getElementById('lgxWord'), root.querySelector('.lgx-scene'));
+  }, { rootMargin:'120px 0px', threshold:0.01 });
+  io.observe(root);
+  lgxMotion(root.querySelector('.lgx-card'), root);
+}
+/* one pointer lens, one shared glass/border path and four damped edge springs; taps leave a ripple */
+function lgxMotion(card, root){
+  const svg = root.querySelector('.lgx-rim'), rim = svg.querySelector('.lgx-wave'), clip = svg.querySelector('clipPath path');
+  const surface = card.querySelector('.lgx-surface'), lens = root.querySelector('.lgx-lens');
+  const P = LGX.PAD, amount = 0.9, strength = 0.9, diameter = 32;
+  const enabled = !lgxReduced();
+  const rippleNodes = [...svg.querySelectorAll('.lgx-ripple')], rippleCircles = rippleNodes.map(n=> [...n.querySelectorAll('circle')]);
+  const waves = rippleNodes.map(()=> null); let nextWave = 0;
+  const edges = Array.from({ length:4 }, ()=> ({ value:0, velocity:0, target:0, center:0 }));
+  const pointer = { x:0, y:0, tx:0, ty:0, vis:0, tvis:0, init:false };
+  let width = 1, height = 1, radius = 28, raf = 0, last = 0, inView = true, contact = null, hasPointer = false;
+  const r3 = n=> Number(n.toFixed(2));
+  const p = pt=> r3(pt.x + P) + ' ' + r3(pt.y + P);
+  const bend = (at, length, e)=> e.value * Math.exp(-((at - e.center) ** 2) / (2*55*55)) * lgxSmooth((at - radius)/26) * lgxSmooth((length - radius - at)/26);
+  function draw(){
+    let d = 'M' + p({ x:radius, y:0 });
+    const curve = (pt, length)=>{
+      const count = Math.max(12, Math.min(90, Math.ceil(length/12))), step = 1/count;
+      const tan = t=>{ const a = pt(t - .001), b = pt(t + .001); return { x:(b.x - a.x)/.002, y:(b.y - a.y)/.002 }; };
+      for(let i=0;i<count;i++){
+        const t = i*step, a = pt(t), b = pt(t + step), ta = tan(t), tb = tan(t + step);
+        d += ' C' + p({ x:a.x + ta.x*step/3, y:a.y + ta.y*step/3 }) + ' ' + p({ x:b.x - tb.x*step/3, y:b.y - tb.y*step/3 }) + ' ' + p(b);
+      }
+    };
+    curve(t=>{ const x = radius + t*(width - 2*radius); return { x, y:-bend(x, width, edges[0]) }; }, width - 2*radius);
+    d += ' Q' + p({ x:width, y:0 }) + ' ' + p({ x:width, y:radius });
+    curve(t=>{ const y = radius + t*(height - 2*radius); return { x:width + bend(y, height, edges[1]), y }; }, height - 2*radius);
+    d += ' Q' + p({ x:width, y:height }) + ' ' + p({ x:width - radius, y:height });
+    curve(t=>{ const x = width - radius - t*(width - 2*radius); return { x, y:height + bend(x, width, edges[2]) }; }, width - 2*radius);
+    d += ' Q' + p({ x:0, y:height }) + ' ' + p({ x:0, y:height - radius });
+    curve(t=>{ const y = height - radius - t*(height - 2*radius); return { x:-bend(y, height, edges[3]), y }; }, height - 2*radius);
+    d += ' Q' + p({ x:0, y:0 }) + ' ' + p({ x:radius, y:0 }) + ' Z';
+    rim.setAttribute('d', d); clip.setAttribute('d', d);
+    const cp = `path("${d}")`; surface.style.webkitClipPath = cp; surface.style.clipPath = cp;
+  }
+  function targets(){
+    [{ at:pointer.x, out:-pointer.y, len:width }, { at:pointer.y, out:pointer.x - width, len:height }, { at:pointer.x, out:pointer.y - height, len:width }, { at:pointer.y, out:-pointer.x, len:height }]
+      .forEach(({ at, out, len }, i)=>{
+        const e = edges[i];
+        if(hasPointer && at > radius && at < len - radius && Math.abs(out) < 75){ e.center = at; e.target = Math.max(-12, Math.min(22, 12 + out*.8)) * lgxSmooth(1 - Math.abs(out)/75) * amount; }
+        else e.target = 0;
+      });
+  }
+  const clearRipples = ()=>{ waves.fill(null); rippleNodes.forEach(n=> n.style.opacity = '0'); };
+  const locate = ev=>{ const b = card.getBoundingClientRect(); return { x:(ev.clientX - b.left)*width/b.width, y:(ev.clientY - b.top)*height/b.height }; };
+  function ripple(ev){
+    if(!enabled || !inView || document.hidden || ev.button !== 0 || !ev.isPrimary) return;
+    if(ev.target instanceof Element && ev.target.closest(LGX.CONTROL)) return;
+    const pt = locate(ev); if(pt.x < 0 || pt.x > width || pt.y < 0 || pt.y > height) return;
+    const slot = nextWave++ % waves.length;
+    waves[slot] = { ...pt, age:0, reach:Math.max(100, Math.min(270, width*.3)) };
+    rippleNodes[slot].setAttribute('transform', `translate(${pt.x + P} ${pt.y + P})`); rippleNodes[slot].style.opacity = '0';
+    wake();
+  }
+  function drawRipples(dt){
+    waves.forEach((w, i)=>{
+      if(!w) return; w.age += dt;
+      const pr = Math.min(1, w.age/LGX.RIPPLE), rr = 18 + w.reach*(1 - (1 - pr)**2);
+      rippleNodes[i].style.opacity = String(Math.min(1, strength*.8*lgxSmooth(w.age/.09)*(1 - pr)**1.4));
+      rippleCircles[i].forEach(c=> c.setAttribute('r', String(r3(rr))));
+      if(pr === 1){ waves[i] = null; rippleNodes[i].style.opacity = '0'; }
+    });
+  }
+  function tick(now){
+    raf = 0;
+    if(!enabled || !inView || document.hidden){ last = 0; return; }
+    const dt = Math.min(.05, Math.max(.001, (now - (last || now - 16.67))/1000)); last = now;
+    const follow = 1 - Math.exp(-18*dt), fade = 1 - Math.exp(-16*dt);
+    pointer.x += (pointer.tx - pointer.x)*follow; pointer.y += (pointer.ty - pointer.y)*follow; pointer.vis += (pointer.tvis - pointer.vis)*fade;
+    targets();
+    const steps = Math.ceil(dt/(1/120)), h = dt/steps;
+    for(let s=0;s<steps;s++) for(const e of edges){ e.velocity += (-260*(e.value - e.target) - 18*e.velocity)*h; e.value += e.velocity*h; if(Math.abs(e.value) > 29){ e.value = Math.sign(e.value)*29; e.velocity = 0; } }
+    draw(); drawRipples(dt);
+    lens.style.transform = `translate3d(${r3(pointer.x - diameter/2)}px,${r3(pointer.y - diameter/2)}px,0)`; lens.style.opacity = String(r3(pointer.vis));
+    const unsettled = edges.some(e=> Math.abs(e.value - e.target) > .015 || Math.abs(e.velocity) > .05) || Math.abs(pointer.x - pointer.tx) + Math.abs(pointer.y - pointer.ty) > .1 || Math.abs(pointer.vis - pointer.tvis) > .002 || waves.some(Boolean);
+    if(unsettled) wake(); else { edges.forEach(e=>{ e.value = e.target; e.velocity = 0; }); draw(); pointer.vis = pointer.tvis; lens.style.opacity = String(pointer.vis); last = 0; }
+  }
+  function wake(){ if(enabled && inView && !document.hidden && !raf) raf = requestAnimationFrame(tick); }
+  function reset(now){
+    hasPointer = false; contact = null; pointer.tvis = 0; edges.forEach(e=> e.target = 0);
+    if(now){ cancelAnimationFrame(raf); raf = 0; last = 0; pointer.vis = 0; pointer.init = false; clearRipples(); edges.forEach(e=>{ e.value = 0; e.velocity = 0; }); lens.style.opacity = '0'; draw(); }
+    else wake();
+  }
+  function update(ev){
+    if(!enabled || !inView || document.hidden) return;
+    const pt = locate(ev);
+    if(!(pt.x > -75 && pt.x < width + 75 && pt.y > -75 && pt.y < height + 75)){ if(hasPointer) reset(); return; }
+    const control = ev.target instanceof Element && !!ev.target.closest(LGX.CONTROL);
+    if(!pointer.init){ pointer.x = pt.x; pointer.y = pt.y; pointer.init = true; }
+    pointer.tx = pt.x; pointer.ty = pt.y; pointer.tvis = control ? .18 : 1; hasPointer = true; wake();
+  }
+  const move = ev=>{ if(ev.pointerType === 'touch' && ev.pointerId !== contact) return; update(ev); };
+  const down = ev=>{
+    ripple(ev);
+    if(ev.pointerType !== 'touch'){ update(ev); return; }
+    if(ev.target instanceof Element && ev.target.closest(LGX.CONTROL)) return;
+    const pt = locate(ev); if(pt.x < -24 || pt.x > width + 24 || pt.y < -24 || pt.y > height + 24) return;
+    contact = ev.pointerId; update(ev);
+  };
+  const release = ev=>{ if(ev.type === 'pointercancel'){ reset(true); return; } if(ev.pointerId === contact) reset(); };
+  function resize(){
+    width = Math.max(1, card.offsetWidth); height = Math.max(1, card.offsetHeight);
+    radius = Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius) || 28, width/2, height/2);
+    svg.setAttribute('viewBox', `0 0 ${width + P*2} ${height + P*2}`);
+    reset(true);
+  }
+  new ResizeObserver(resize).observe(card); resize();
+  new IntersectionObserver(([e])=>{ inView = e.isIntersecting; if(!inView) reset(true); }).observe(card);
+  if(!enabled) return;
+  window.addEventListener('pointermove', move, { passive:true });
+  window.addEventListener('pointerdown', down, { passive:true });
+  window.addEventListener('pointerup', release, { passive:true });
+  window.addEventListener('pointercancel', release, { passive:true });
+  document.addEventListener('pointerout', ev=>{ if(!ev.relatedTarget) reset(); }, { passive:true });
+  window.addEventListener('scroll', ()=>{ if(hasPointer || waves.some(Boolean)) reset(true); }, { passive:true, capture:true });
+  window.addEventListener('blur', ()=> reset(true));
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) reset(true); });
+}
+/* WebGL glass lettering: the footer photo is drawn behind the letters so they refract it; HTML lettering stays if WebGL or the library can't load */
+async function lgxWordmark(host, sceneEl){
+  if(!host || host.dataset.started) return; host.dataset.started = '1';
+  let THREE, TextGeometry, FontLoader;
+  try{
+    THREE = await import('three');
+    ({ TextGeometry } = await import('three/addons/geometries/TextGeometry.js'));
+    ({ FontLoader } = await import('three/addons/loaders/FontLoader.js'));
+  }catch(e){ console.warn('glass wordmark: three.js not available, keeping HTML lettering', e); return; }
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'low-power' }); }
+  catch(e){ return; }
+  const reduced = lgxReduced(), depth = .3, intensity = 1;
+  host.dataset.renderer = 'webgl';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75)); renderer.setClearColor(0, 0); renderer.toneMapping = THREE.NoToneMapping;
+  host.appendChild(renderer.domElement); renderer.domElement.setAttribute('aria-hidden','true');
+  const font = new FontLoader().parse(LGX_TYPEFACE);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#3f4a40');
+  const camera = new THREE.PerspectiveCamera(28, 1, .1, 100);
+  const material = new THREE.MeshPhysicalMaterial({ color:'white', metalness:0, roughness:.015, transmission:1, thickness:.95, ior:1.5, clearcoat:0, envMapIntensity:.62, attenuationColor:'white', attenuationDistance:Infinity });
+  const group = new THREE.Group(), letters = []; let advance = 0;
+  for(const ch of LGX.word){
+    if(ch === ' '){ advance += .32; continue; }
+    const g = new TextGeometry(ch, { font, size:1, depth, curveSegments:18, bevelEnabled:true, bevelSegments:8, bevelSize:.035, bevelThickness:.065 });
+    g.computeBoundingBox(); const size = g.boundingBox.getSize(new THREE.Vector3());
+    const m = new THREE.Mesh(g, material); m.position.set(advance, -.5, 0); advance += size.x + .045; letters.push(m); group.add(m);
+  }
+  group.position.x = -advance/2;
+  const pivot = new THREE.Group(); pivot.rotation.x = -.055; pivot.add(group); scene.add(pivot);
+  const colorTarget = new THREE.WebGLRenderTarget(1, 1, { type:THREE.HalfFloatType, samples:2 });
+  const maskTarget = new THREE.WebGLRenderTarget(1, 1, { samples:2 });
+  const maskMaterial = new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
+  const composite = new THREE.Scene();
+  const quadMaterial = new THREE.ShaderMaterial({
+    uniforms:{ color:{ value:colorTarget.texture }, mask:{ value:maskTarget.texture } },
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:'uniform sampler2D color; uniform sampler2D mask; varying vec2 vUv;\nvoid main(){gl_FragColor=vec4(texture2D(color,vUv).rgb,texture2D(mask,vUv).r);\n#include <colorspace_fragment>\n}',
+    transparent:true, depthWrite:false, depthTest:false });
+  composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMaterial));
+  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), black = new THREE.Color(0);
+  let frame = 0, photo = null, photograph = null;
+  const backdrop = document.createElement('canvas'), ctx = backdrop.getContext('2d');
+  const shade = getComputedStyle(document.querySelector('#originFoot .lgx-shade')).backgroundColor;
+  function render(){
+    if(frame) return;
+    frame = requestAnimationFrame(()=>{
+      frame = 0;
+      renderer.setRenderTarget(colorTarget); renderer.render(scene, camera);
+      const bg = scene.background; scene.background = black; scene.overrideMaterial = maskMaterial;
+      renderer.setRenderTarget(maskTarget); renderer.render(scene, camera);
+      scene.background = bg; scene.overrideMaterial = null;
+      renderer.setRenderTarget(null); renderer.render(composite, quadCamera);
+    });
+  }
+  // the exact crop of the footer photo that sits behind the lettering, so the glass bends what is really there
+  function sampleBackdrop(){
+    if(!photograph || !photo) return;
+    const box = host.getBoundingClientRect(), ground = sceneEl.getBoundingClientRect();
+    const cover = Math.max(ground.width/photograph.naturalWidth, ground.height/photograph.naturalHeight);
+    backdrop.width = Math.max(1, Math.round(box.width*1.5)); backdrop.height = Math.max(1, Math.round(box.height*1.5));
+    ctx.setTransform(1.5, 0, 0, 1.5, 0, 0);
+    ctx.drawImage(photograph, (ground.width - photograph.naturalWidth*cover)*.5 - box.x + ground.x, (ground.height - photograph.naturalHeight*cover)*.4 - box.y + ground.y, photograph.naturalWidth*cover, photograph.naturalHeight*cover);
+    ctx.globalAlpha = .45; ctx.fillStyle = shade; ctx.fillRect(0, 0, box.width, box.height); ctx.globalAlpha = 1; // lighter than the page shade: glass reads brighter than what is around it
+    photo.needsUpdate = true;
+  }
+  const src = (getComputedStyle(sceneEl).backgroundImage.match(/url\("?([^")]+)"?\)/) || [])[1] || 'brand/origin-cherry-sm.jpg';
+  new THREE.TextureLoader().load(src, tex=>{
+    photograph = tex.image; tex.colorSpace = THREE.SRGBColorSpace; tex.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromEquirectangular(tex).texture; pmrem.dispose();
+    photo = new THREE.CanvasTexture(backdrop); photo.colorSpace = THREE.SRGBColorSpace; scene.background = photo;
+    sampleBackdrop(); render();
+  }, undefined, render);
+  function resize(){
+    const { width, height } = host.getBoundingClientRect(); if(!width || !height) return;
+    renderer.setSize(width, height); const dpr = renderer.getPixelRatio();
+    colorTarget.setSize(Math.round(width*dpr), Math.round(height*dpr)); maskTarget.setSize(Math.round(width*dpr), Math.round(height*dpr));
+    camera.aspect = width/height;
+    camera.position.set(0, .035, Math.max(2.9, advance/(2*Math.tan(THREE.MathUtils.degToRad(14))*camera.aspect))*1.04 + depth + .15);
+    camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); sampleBackdrop(); render();
+  }
+  new ResizeObserver(resize).observe(host); resize();
+  // letters settle in one after another (expo out), then the lettering tilts a little toward a mouse
+  if(!reduced){
+    const t0 = performance.now(), dur = 1400, stag = 65, ease = t=> t >= 1 ? 1 : 1 - Math.pow(2, -10*t);
+    letters.forEach(l=>{ l.rotation.y = -.27*intensity; l.rotation.x = .12*intensity; l.position.z = -.5*intensity; });
+    const step = now=>{
+      let busy = false;
+      letters.forEach((l, i)=>{ const t = Math.max(0, (now - t0 - i*stag)/dur), k = ease(Math.min(1, t)); l.rotation.y = -.27*intensity*(1-k); l.rotation.x = .12*intensity*(1-k); l.position.z = -.5*intensity*(1-k); if(t < 1) busy = true; });
+      render(); if(busy) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    let tx = 0, ty = -.055, ticking = 0;
+    const settle = ()=>{ ticking = 0; pivot.rotation.y += (tx - pivot.rotation.y)*.12; pivot.rotation.x += (ty - pivot.rotation.x)*.12; render(); if(Math.abs(tx - pivot.rotation.y) + Math.abs(ty - pivot.rotation.x) > .0005) ticking = requestAnimationFrame(settle); };
+    host.addEventListener('pointermove', ev=>{ if(ev.pointerType !== 'mouse') return; const b = host.getBoundingClientRect(); tx = ((ev.clientX - b.x)/b.width - .5)*.18*intensity; ty = -.055 + ((ev.clientY - b.y)/b.height - .5)*.16*intensity; if(!ticking) ticking = requestAnimationFrame(settle); });
+    host.addEventListener('pointerleave', ()=>{ tx = 0; ty = -.055; if(!ticking) ticking = requestAnimationFrame(settle); });
+  }
 }
 
 /* ---------- board ---------- */
@@ -18414,6 +18798,7 @@ async function watchShopOrders(){
   await loadSharedLineRelayUrl();
   renderShell();
   renderAll();
+  try{ initLgxFooter(); }catch(e){ console.error('glass footer failed', e); }
   playHeroIntro();
   setupVideoPausing();
 
