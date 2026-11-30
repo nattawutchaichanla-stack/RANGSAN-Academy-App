@@ -3048,6 +3048,15 @@
   .idb-comm-pdf{ margin-left:auto; border:1px solid rgba(243,237,224,.35); background:transparent; color:#F3EDE0; font:inherit; font-size:11.5px; font-weight:600; padding:5px 12px; min-height:30px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .idb-comm .t{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   #rsPrintHost{ display:none; }
+  .ms-step{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 260px; }
+  .ms-arr{ flex:none; width:42px; height:42px; border-radius:50%; border:1px solid rgba(239,232,214,.35); background:rgba(255,255,255,.06); color:#EFE8D6; font:inherit; font-size:22px; line-height:1; cursor:pointer; }
+  .ms-arr:disabled{ opacity:.3; cursor:default; }
+  .ms-lb{ flex:1; min-width:120px; text-align:center; color:#EFE8D6; }
+  .ms-lb b{ display:block; font-size:15px; } .ms-lb span{ display:block; font-size:11.5px; color:#F3D58C; }
+  .ms-now{ flex:none; border:0; border-radius:999px; background:#DCA73D; color:#1D1810; font:inherit; font-size:12px; font-weight:700; padding:8px 12px; min-height:36px; cursor:pointer; }
+  .cs-hist > div[data-csym]{ cursor:pointer; }
+  .cs-hist > div[data-csym]:not(.cur):hover{ background:#FBF5E8; }
+  .cs-row2{ align-items:center; }
   @media (max-width:560px){
     .cs-doc{ padding:14px; }
     .cs-kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -9075,12 +9084,24 @@ function renderTeachPlanner(){
 /* ---------- product sales closed by an instructor — every product, every sale ---------- */
 let __ps = { who:null, per:'month', open:{} };
 function openProductSales(who){
-  __ps = { who: who && who !== 'all' ? who : null, per:'month', open:{} };
+  __ps = { who: who && who !== 'all' ? who : null, per:'month', off:0, open:{} };
   renderProductSales(); openModal('psOverlay');
 }
-function psRange(per){
+// ‹ month › stepper: off 0 = this month (latest), -1 = last month, … back RS_MONTH_BACK months
+const RS_MONTH_BACK = 24;
+function rsMonthStep(off, key){
+  const t = new Date(), d = new Date(t.getFullYear(), t.getMonth()+off, 1);
+  const sub = off === 0 ? 'ล่าสุด · ถึงวันนี้' : `ย้อนหลัง ${-off} เดือน`;
+  return `<div class="ms-step">
+    <button type="button" class="ms-arr" data-${key}="${off-1}" ${off <= -RS_MONTH_BACK ? 'disabled' : ''} aria-label="เดือนก่อนหน้า">‹</button>
+    <div class="ms-lb"><b>${d.toLocaleDateString('th-TH',{ month:'long', year:'numeric' })}</b><span>${sub}</span></div>
+    <button type="button" class="ms-arr" data-${key}="${off+1}" ${off >= 0 ? 'disabled' : ''} aria-label="เดือนถัดไป">›</button>
+    ${off < 0 ? `<button type="button" class="ms-now" data-${key}="0">↻ ล่าสุด</button>` : ''}
+  </div>`;
+}
+function psRange(per, off){
   const t = new Date(); t.setHours(0,0,0,0);
-  if(per === 'last'){ const s = new Date(t.getFullYear(), t.getMonth()-1, 1), e = new Date(t.getFullYear(), t.getMonth(), 0); return { from:idbIso(s), to:idbIso(e), label: s.toLocaleDateString('th-TH',{month:'long',year:'numeric'}) }; }
+  if(per === 'month' && off < 0){ const s = new Date(t.getFullYear(), t.getMonth()+off, 1), e = new Date(t.getFullYear(), t.getMonth()+off+1, 0); return { from:idbIso(s), to:idbIso(e), label: s.toLocaleDateString('th-TH',{month:'long',year:'numeric'}) }; }
   if(per === 'range'){ const m = (window._idash && window._idash.months) || 6; const R = idbRanges(m); return { from:R.from, to:R.to, label:`${m} เดือนล่าสุด` }; }
   const s = new Date(t.getFullYear(), t.getMonth(), 1); return { from:idbIso(s), to:idbIso(t), label: s.toLocaleDateString('th-TH',{month:'long',year:'numeric'}) + ' (ถึงวันนี้)' };
 }
@@ -9092,7 +9113,7 @@ function psCollect(who, from, to){
 }
 function renderProductSales(){
   const body = document.getElementById('psBody'); if(!body) return;
-  const S = __ps, team = state.instructors || [], R = psRange(S.per);
+  const S = __ps, team = state.instructors || [], R = psRange(S.per, S.off||0);
   const rows = psCollect(S.who, R.from, R.to);
   const cats = idbProdCats();
   const total = rows.reduce((t,r)=> t + r.total, 0), qty = rows.reduce((t,r)=> t + r.qty, 0);
@@ -9112,7 +9133,8 @@ function renderProductSales(){
       <button type="button" data-psw="" class="${!S.who?'on':''}">ทั้งทีม</button>
       ${team.map(n=> `<button type="button" data-psw="${idbEsc(n)}" class="${S.who===n?'on':''}">${idbAvatar(n, 20)}${idbEsc(nm(n))}</button>`).join('')}
     </div>
-    <div class="tp-seg" style="margin:10px 0 4px;">${[['month','เดือนนี้'],['last','เดือนที่แล้ว'],['range','ช่วงในภาพรวม']].map(([v,l])=> `<button type="button" data-psp="${v}" class="${S.per===v?'on':''}">${l}</button>`).join('')}</div>
+    <div class="tp-seg" style="margin:10px 0 8px;">${[['month','รายเดือน'],['range','ช่วงในภาพรวม']].map(([v,l])=> `<button type="button" data-psp="${v}" class="${S.per===v?'on':''}">${l}</button>`).join('')}</div>
+    ${S.per === 'month' ? rsMonthStep(S.off||0, 'psm') : ''}
     <p class="ps-period">${idbEsc(R.label)} · ${S.who ? idbEsc(nm(S.who)) : 'ทั้งทีม'}</p>
     ${rows.length ? `
     <div class="ps-sum">
@@ -9142,6 +9164,7 @@ function renderProductSales(){
     <p class="hint" style="margin:10px 0 0;">นับจากสินค้าที่ขายในคลาส (ตอนยืนยันสอน) + ขายหน้าร้าน ตามชื่อผู้ขาย</p>`;
   body.querySelectorAll('[data-psw]').forEach(b=> b.onclick = ()=>{ S.who = b.dataset.psw || null; S.open = {}; renderProductSales(); });
   body.querySelectorAll('[data-psp]').forEach(b=> b.onclick = ()=>{ S.per = b.dataset.psp; S.open = {}; renderProductSales(); });
+  body.querySelectorAll('[data-psm]').forEach(b=> b.onclick = ()=>{ S.off = Math.max(-RS_MONTH_BACK, Math.min(0, Number(b.dataset.psm))); S.open = {}; renderProductSales(); });
   body.querySelectorAll('[data-pso]').forEach(b=> b.onclick = ()=>{ const k = b.dataset.pso; S.open[k] = !S.open[k]; renderProductSales(); });
 }
 
@@ -9183,7 +9206,7 @@ function commStatementHTML(who, ym){
   const per = {}; [...classes.flatMap(c=> c.items), ...sales.flatMap(s=> s.items)].forEach(it=>{ const p = per[it.name] || (per[it.name] = { n:it.name, q:0, v:0 }); p.q += it.qty; p.v += it.total; });
   const prods = Object.values(per).sort((a,b)=> b.v - a.v);
   // last 6 months, for the history strip
-  const hist = []; for(let i=5;i>=0;i--){ const s = new Date(Y, M-1-i, 1), e = new Date(Y, M-i, 0); if(s > t0) continue; const f = idbIso(s), tt = idbIso(e < t0 ? e : t0); const k = commCalc(who, f, tt, LT, LW); hist.push({ lb: s.toLocaleDateString('th-TH',{ month:'short', year:'2-digit' }), cur: idbIso(s) === from, ...k }); }
+  const hist = []; for(let i=5;i>=0;i--){ const s = new Date(Y, M-1-i, 1), e = new Date(Y, M-i, 0); if(s > t0) continue; const f = idbIso(s), tt = idbIso(e < t0 ? e : t0); const k = commCalc(who, f, tt, LT, LW); hist.push({ lb: s.toLocaleDateString('th-TH',{ month:'short', year:'2-digit' }), cur: idbIso(s) === from, ym: `${s.getFullYear()}-${String(s.getMonth()+1).padStart(2,'0')}`, ...k }); }
   const hmx = Math.max(1, ...hist.map(h=> h.own.total));
   const status = !C.on ? `<span class="cs-pill off">ปิดระบบค่าคอมอยู่</span>`
     : K.unlocked ? `<span class="cs-pill ok">✓ ปลดล็อกค่าคอมแล้ว</span>`
@@ -9215,7 +9238,7 @@ function commStatementHTML(who, ym){
     </section>
     <section class="cs-sec">
       <h3>ย้อนหลัง ${hist.length} เดือน</h3>
-      <div class="cs-hist">${hist.map(h=> `<div class="${h.cur ? 'cur' : ''}"><b>${h.unlocked ? bt(h.amount) : '—'}</b><span class="bar"><i style="height:${Math.max(3, h.own.total/hmx*100).toFixed(1)}%;background:${h.unlocked ? '#2F8550' : '#D9CBB0'}"></i></span><em>${idbEsc(h.lb)}</em><small>${idbCompact(h.own.total)}</small></div>`).join('')}</div>
+      <div class="cs-hist">${hist.map(h=> `<div class="${h.cur ? 'cur' : ''}" data-csym="${h.ym}" title="ดูเดือน ${idbEsc(h.lb)}"><b>${h.unlocked ? bt(h.amount) : '—'}</b><span class="bar"><i style="height:${Math.max(3, h.own.total/hmx*100).toFixed(1)}%;background:${h.unlocked ? '#2F8550' : '#D9CBB0'}"></i></span><em>${idbEsc(h.lb)}</em><small>${idbCompact(h.own.total)}</small></div>`).join('')}</div>
       <p class="cs-note">ตัวเลขบนแท่ง = ค่าคอมที่ได้ · ใต้แท่ง = ยอดขายของฉัน · สีเขียว = เดือนที่ปลดล็อกค่าคอม</p>
     </section>
     <section class="cs-sec">
@@ -9236,22 +9259,24 @@ function commStatementHTML(who, ym){
     </footer>
   </article>`;
 }
+function csOff(ym){ const [y,m] = ym.split('-').map(Number), t = new Date(); return (y - t.getFullYear())*12 + (m - 1 - t.getMonth()); }
 function renderCommStatement(){
   const body = document.getElementById('commBody'); if(!body) return;
   const S = __cs, team = state.instructors || [];
-  const t = new Date(); const months = [];
-  for(let i=0;i<12;i++){ const d = new Date(t.getFullYear(), t.getMonth()-i, 1); months.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, d.toLocaleDateString('th-TH', { month:'long', year:'numeric' })]); }
+  const t = new Date();
   body.innerHTML = `
     <div class="cs-ctl">
       <div class="ps-who">${team.map(n=> `<button type="button" data-csw="${idbEsc(n)}" class="${S.who===n?'on':''}">${idbAvatar(n, 20)}${idbEsc(n.replace('อาจารย์','อ.'))}</button>`).join('')}</div>
       <div class="cs-row2">
-        <select class="pill" id="csMonth" aria-label="เดือน">${months.map(([v,l])=> `<option value="${v}" ${v===S.ym?'selected':''}>${l}</option>`).join('')}</select>
+        ${rsMonthStep(csOff(S.ym), 'csm')}
         <button type="button" class="btn" id="csPrint">📄 บันทึกเป็น PDF</button>
       </div>
     </div>
     <div class="cs-paper" id="csPaper">${S.who ? commStatementHTML(S.who, S.ym) : '<p class="hint">ยังไม่มีรายชื่อผู้สอน</p>'}</div>`;
   body.querySelectorAll('[data-csw]').forEach(b=> b.onclick = ()=>{ S.who = b.dataset.csw; renderCommStatement(); });
-  document.getElementById('csMonth').onchange = e=>{ S.ym = e.target.value; renderCommStatement(); };
+  const go = off=>{ const d = new Date(t.getFullYear(), t.getMonth() + Math.max(-RS_MONTH_BACK, Math.min(0, off)), 1); S.ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; renderCommStatement(); };
+  body.querySelectorAll('[data-csm]').forEach(b=> b.onclick = ()=> go(Number(b.dataset.csm)));
+  body.querySelectorAll('#csPaper [data-csym]').forEach(el=> el.onclick = ()=>{ if(el.dataset.csym !== S.ym){ S.ym = el.dataset.csym; renderCommStatement(); } });
   document.getElementById('csPrint').onclick = ()=> printCommStatement();
 }
 function printCommStatement(){
