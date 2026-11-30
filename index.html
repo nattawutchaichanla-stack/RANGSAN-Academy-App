@@ -3135,6 +3135,28 @@
   .kx-goal-h{ display:flex; align-items:center; gap:12px; padding:6px 6px 10px; }
   .kx-goal-h b{ flex:1; min-width:0; font-size:15.5px; font-weight:600; color:#1C1C1C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kx-ic{ position:relative; flex:none; width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .kx-ic-img{ width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
+  .kx-ic-emo{ font-size:21px; line-height:1; } .kx-ic.big .kx-ic-emo{ font-size:28px; } .kx-ic.sm .kx-ic-emo{ font-size:20px; }
+  /* icon picker in the target settings (dark sheet) */
+  .goal-ic{ flex:none; width:42px; height:42px; display:grid; place-items:center; padding:0; border:0; border-radius:12px; background:#fff; cursor:pointer; overflow:hidden; box-shadow:0 0 0 2px transparent; }
+  .goal-ic.on{ box-shadow:0 0 0 2px #DCA73D; }
+  .goal-ic svg{ width:22px; height:22px; } .goal-ic .kx-ic-emo{ font-size:21px; }
+  .goal-chk-row{ display:flex; align-items:center; gap:10px; }
+  .ic-pick{ margin-top:10px; padding:12px; border-radius:14px; background:rgba(0,0,0,.25); border:1px solid rgba(239,232,214,.18); }
+  .ic-h{ margin:0 0 8px; font-size:12px; font-weight:700; color:#F3D58C; }
+  .ic-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:6px; margin-bottom:12px; }
+  .ic-opt{ height:40px; display:grid; place-items:center; padding:0; border:0; border-radius:10px; background:#fff; cursor:pointer; }
+  .ic-opt svg{ width:21px; height:21px; }
+  .ic-opt.on{ box-shadow:0 0 0 3px #DCA73D; }
+  .ic-cols{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .ic-col{ width:30px; height:30px; padding:0; border-radius:50%; border:2px solid rgba(255,255,255,.7); cursor:pointer; }
+  .ic-col.on{ box-shadow:0 0 0 3px #DCA73D; }
+  .ic-more{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .ic-emo{ display:flex; align-items:center; gap:6px; color:#EFE8D6; font-size:12.5px; }
+  .ic-emo input{ width:64px; min-height:38px; text-align:center; font-size:18px; }
+  .ic-up span, .ic-reset{ display:inline-flex; align-items:center; min-height:38px; padding:0 12px; border-radius:999px; border:1px solid rgba(239,232,214,.4); background:transparent; color:#EFE8D6; font:inherit; font-size:12.5px; cursor:pointer; }
+  .ic-up span{ background:#DCA73D; color:#1D1810; border-color:#DCA73D; font-weight:700; }
+  .ic-msg{ margin:8px 0 0; min-height:1em; font-size:12px; color:#F6B4A2; }
   .kx-ic svg{ width:22px; height:22px; }
   .kx-ic.big{ width:54px; height:54px; border-radius:16px; } .kx-ic.big svg{ width:28px; height:28px; }
   .kx-ic.sm{ width:42px; height:42px; border-radius:50%; background:#F1F1F1; box-shadow:none; }
@@ -8974,9 +8996,10 @@ function openGoalSettings(){
   const short = n=> String(n||'').replace(/^คอร์ส\s*\d+\s*:\s*/,'').replace(/\s*\(.*?\)\s*$/,'');
   const refSel = r=> r.src === 'courseId' ? `<select class="pill" data-k="ref">${courses.map(c=> `<option value="${idbEsc(c.id)}" ${c.id===r.ref?'selected':''}>${idbEsc(short(c.name))}</option>`).join('')}</select>`
     : r.src === 'productCat' ? `<select class="pill" data-k="ref">${cats.length ? cats.map(c=> `<option ${c===r.ref?'selected':''}>${idbEsc(c)}</option>`).join('') : '<option value="">ยังไม่มีหมวดสินค้า</option>'}</select>` : '';
+  let openPick = null; // which row's icon picker is open: a row index or 'comm'
   const readComm = ()=>{
     const on = document.getElementById('commOn'); if(!on) return comm;
-    return { on: on.checked, threshold: Number(document.getElementById('commThr').value.replace(/[^\d]/g,''))||0,
+    return { icon: comm.icon || '', color: comm.color || '', on: on.checked, threshold: Number(document.getElementById('commThr').value.replace(/[^\d]/g,''))||0,
       rate: Math.round((parseFloat(document.getElementById('commRate').value.replace(',','.'))||0)*100)/100, mode: document.getElementById('commMode').value === 'each' ? 'each' : 'team' };
   };
   const draw = ()=>{
@@ -8984,17 +9007,20 @@ function openGoalSettings(){
       <p class="hint" style="margin-top:0;">เป้าต่อเดือน ใช้ร่วมกันทั้งทีม · ทุกคนเห็นความคืบหน้าในหน้าภาพรวม (นับจากคลาสที่ยืนยันสอนแล้ว + ขายสินค้าในคลาส/หน้าร้าน)</p>
       <div class="goal-rows">${rows.map((r,i)=> `
         <div class="goal-row" data-i="${i}">
-          <div class="goal-r1"><input class="pill" data-k="label" value="${idbEsc(r.label)}" placeholder="ชื่อเป้า เช่น คอร์สเครื่องชง" aria-label="ชื่อเป้า">
+          <div class="goal-r1"><button type="button" class="goal-ic${openPick === i ? ' on' : ''}" data-icfor="${i}" aria-label="เลือกไอคอนของเป้านี้" style="color:${cxTargetIcon({ ...r, id:r.id || 'x' })[1]}">${kxIcon(cxTargetIcon({ ...r, id:r.id || 'x' })[0])}</button><input class="pill" data-k="label" value="${idbEsc(r.label)}" placeholder="ชื่อเป้า เช่น คอร์สเครื่องชง" aria-label="ชื่อเป้า">
             <button type="button" class="goal-del" data-del="${i}" aria-label="ลบเป้านี้">✕</button></div>
           <div class="goal-r2">
             <select class="pill" data-k="src" aria-label="นับจาก">${IDB_TARGET_SRC.map(s=> `<option value="${s[0]}" ${s[0]===r.src?'selected':''}>${s[1]}</option>`).join('')}</select>
             ${refSel(r)}
             <label class="goal-amt"><span>฿</span><input class="pill" data-k="amount" type="text" inputmode="numeric" value="${r.amount ? fmt(r.amount) : ''}" placeholder="0" aria-label="ยอดเป้าต่อเดือน"><em>/เดือน</em></label>
           </div>
+          ${openPick === i ? (()=>{ const d = cxDefaultIcon(r); return kxIconPickerHTML(r.icon, r.color, d[0], d[1]); })() : ''}
         </div>`).join('')}</div>
       <button type="button" class="btn small ghost" id="goalAddBtn" style="margin-top:4px;">＋ เพิ่มเป้า</button>
       <div class="goal-comm">
-        <label class="goal-chk"><input type="checkbox" id="commOn" ${comm.on ? 'checked' : ''}> <b>💰 ค่าคอม</b> เมื่อยอดขายเดือนนั้นถึงที่กำหนด</label>
+        <div class="goal-chk-row"><button type="button" class="goal-ic${openPick === 'comm' ? ' on' : ''}" data-icfor="comm" aria-label="เลือกไอคอนของการ์ดค่าคอม" style="color:${comm.color || '#2DA44E'}">${kxIcon(comm.icon || 'coin')}</button>
+        <label class="goal-chk"><input type="checkbox" id="commOn" ${comm.on ? 'checked' : ''}> <b>💰 ค่าคอม</b> เมื่อยอดขายเดือนนั้นถึงที่กำหนด</label></div>
+        ${openPick === 'comm' ? kxIconPickerHTML(comm.icon, comm.color, 'coin', '#2DA44E') : ''}
         <div class="goal-r2">
           <label class="goal-amt" style="flex:1 1 55%;"><span>ถึง ฿</span><input class="pill" id="commThr" type="text" inputmode="numeric" value="${fmt(comm.threshold||0)}" aria-label="ยอดขั้นต่ำ"></label>
           <label class="goal-amt" style="flex:1 1 30%;"><span>ได้</span><input class="pill" id="commRate" type="text" inputmode="decimal" value="${comm.rate}" aria-label="เปอร์เซ็นต์ค่าคอม"><em>% ของยอด</em></label>
@@ -9021,14 +9047,33 @@ function openGoalSettings(){
     // keep the commission inputs across redraws (adding/removing a target row redraws the sheet)
     ['commOn','commThr','commRate','commMode'].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('change', ()=> Object.assign(comm, readComm())); });
     const thrEl = document.getElementById('commThr'); thrEl.addEventListener('blur', ()=>{ const n = Number(thrEl.value.replace(/[^\d]/g,''))||0; thrEl.value = n ? fmt(n) : ''; });
-    body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ rows.splice(Number(b.dataset.del), 1); draw(); });
+    body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ rows.splice(Number(b.dataset.del), 1); openPick = null; draw(); });
+    // icon picker
+    body.querySelectorAll('[data-icfor]').forEach(b=> b.onclick = ()=>{ Object.assign(comm, readComm()); const k = b.dataset.icfor === 'comm' ? 'comm' : Number(b.dataset.icfor); openPick = openPick === k ? null : k; draw(); });
+    const pick = body.querySelector('.ic-pick');
+    if(pick){
+      const obj = openPick === 'comm' ? comm : rows[openPick];
+      const redraw = ()=>{ if(openPick === 'comm') Object.assign(comm, readComm(), { icon:comm.icon, color:comm.color }); draw(); };
+      pick.querySelectorAll('[data-ic]').forEach(b=> b.onclick = ()=>{ obj.icon = b.dataset.ic; redraw(); });
+      pick.querySelectorAll('[data-col]').forEach(b=> b.onclick = ()=>{ obj.color = b.dataset.col; redraw(); });
+      const emo = pick.querySelector('[data-emo]');
+      emo.addEventListener('change', ()=>{ const v = emo.value.trim(); if(v){ obj.icon = 'emoji:' + [...v].slice(0, 2).join(''); redraw(); } });
+      pick.querySelector('[data-up]').addEventListener('change', async e=>{
+        const f = e.target.files && e.target.files[0]; const m = pick.querySelector('[data-icmsg]');
+        try{ m.textContent = 'กำลังย่อรูป…'; obj.icon = 'img:' + await kxIconFromFile(f); redraw(); }
+        catch(err){ m.textContent = err.message || String(err); }
+      });
+      pick.querySelector('[data-icreset]').onclick = ()=>{ delete obj.icon; delete obj.color; if(openPick === 'comm'){ comm.icon = ''; comm.color = ''; } redraw(); };
+    }
     document.getElementById('goalAddBtn').onclick = ()=>{ rows.push({ id:'t_' + Date.now().toString(36), label:'', src:'total', ref:'', amount:0 }); draw(); const ins = body.querySelectorAll('[data-k="label"]'); if(ins.length) ins[ins.length-1].focus(); };
     document.getElementById('goalSaveBtn').onclick = async (e)=>{
       const msg = document.getElementById('goalMsg');
       const clean = rows.map(r=>{
         let label = String(r.label||'').trim();
         if(!label){ label = r.src === 'courseId' ? short((courses.find(c=> c.id === r.ref)||{}).name || 'คอร์ส') : r.src === 'productCat' ? (r.ref || 'สินค้า') : (IDB_TARGET_SRC.find(s=> s[0]===r.src)||['',''])[1]; }
-        return { id: r.id || ('t_' + Math.random().toString(36).slice(2,8)), label, src: r.src, ref: r.ref || '', amount: Math.round(Number(r.amount)||0) };
+        const o = { id: r.id || ('t_' + Math.random().toString(36).slice(2,8)), label, src: r.src, ref: r.ref || '', amount: Math.round(Number(r.amount)||0) };
+        if(r.icon) o.icon = r.icon; if(r.color) o.color = r.color;
+        return o;
       });
       const cm = readComm();
       if(cm.on && (!(cm.threshold > 0) || !(cm.rate > 0) || cm.rate > 100)){ msg.textContent = '⚠️ ใส่ยอดขั้นต่ำและ % ค่าคอมให้ถูกต้อง'; return; }
@@ -9469,6 +9514,78 @@ function printCommStatement(who, ym){
   setTimeout(()=>{ try{ window.print(); }catch(e){ alert('เปิดหน้าพิมพ์ไม่ได้: ' + e.message); } setTimeout(()=>{ if(document.documentElement.classList.contains('rs-printing') && !matchMedia('print').matches) done(); }, 1500); }, 60);
 }
 
+/* ---------- goal icons the admin picks in the target settings: a built-in line icon, an emoji, or an uploaded picture ---------- */
+const KX_ICON_LIB = {
+  cup:['แก้วกาแฟ','<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>'],
+  bean:['เมล็ดกาแฟ','<ellipse cx="12" cy="12" rx="6.5" ry="8.5" transform="rotate(35 12 12)"/><path d="M8.6 17.4c2.6-1.6 3.2-3.5 3.2-5.4s.6-3.8 3.6-5.4"/>'],
+  machine:['เครื่องชง','<rect x="4" y="3.5" width="16" height="5" rx="1.5"/><path d="M6 8.5v11h12v-11"/><path d="M9.5 12h5v3.2a2.5 2.5 0 0 1-5 0Z"/><path d="M8 19.5h8"/>'],
+  grinder:['เครื่องบด','<path d="M7 3.5h10l-2 5H9Z"/><rect x="6" y="8.5" width="12" height="7" rx="1.5"/><path d="M8 15.5v5h8v-5M18 11h2.5"/>'],
+  milk:['นม','<path d="M9 2.5h6M9.5 2.5v3L7 9v11.5h10V9l-2.5-3.5v-3"/><path d="M7 13h10"/>'],
+  leaf:['ใบไม้','<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 9-8"/>'],
+  box:['กล่องสินค้า','<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4Z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>'],
+  bag:['ถุงช้อปปิ้ง','<path d="M5.5 8h13l-1 12.5h-11Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'],
+  store:['หน้าร้าน','<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 11.5v9h14v-9M10 20.5v-5h4v5"/>'],
+  tag:['ป้ายราคา','<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9Z"/><circle cx="8.5" cy="8.5" r="1.5"/>'],
+  cap:['คอร์สเรียน','<path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11"/>'],
+  book:['หนังสือ','<path d="M4 4.5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 4.5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/>'],
+  users:['ทีม/ผู้เรียน','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.8 3.5 2.8 3.5 5.7"/>'],
+  spark:['เวิร์กช็อป','<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8Z"/><path d="M18.5 16v4M16.5 18h4"/>'],
+  chart:['กราฟยอด','<path d="M4 19.5h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="4" width="3" height="13" rx="1"/>'],
+  coin:['เหรียญ','<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.5-.9-1.5-1.4-2.6-1.4-1.6 0-2.7.8-2.7 2s1.1 1.7 2.7 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.3-.6-2.8-1.5M12 6.4v1.5M12 16.1v1.5"/>'],
+  target:['เป้าหมาย','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'],
+  trophy:['ถ้วยรางวัล','<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4M16 5.5h3.5a3 3 0 0 1-3.6 4M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5Z"/>'],
+  star:['ดาว','<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z"/>'],
+  heart:['หัวใจ','<path d="M12 20s-7.5-4.4-7.5-10a4.3 4.3 0 0 1 7.5-2.9A4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/>'],
+  flame:['ไฟแรง','<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.9 3.2-5.6 3.9-9.8 2.6 1.6 4 3.6 4.2 6 .9-.6 1.5-1.6 1.6-2.8 1.9 1.7 3.3 4 3.3 6.6 0 3.6-2.6 6.2-6.5 6.2Z"/>'],
+  bolt:['พลังงาน','<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z"/>'],
+  gift:['ของขวัญ','<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8C10 4 6.5 4.5 7 6.5S12 8 12 8ZM12 8c2-4 5.5-3.5 5-1.5S12 8 12 8Z"/>'],
+  calendar:['ปฏิทิน','<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/>'],
+};
+const KX_ICON_COLORS = ['#2DA44E','#3F6FD8','#E07A1F','#9A5BD6','#D64545','#C9A227','#1F9AA5','#8A5E0E','#161616'];
+// spec: 'name' / 'svg:name' (built-in), 'emoji:☕', 'img:data:…' (uploaded)
+function kxIcon(spec){
+  const s = String(spec || 'chart');
+  if(s.startsWith('img:')) return `<img class="kx-ic-img" src="${idbEsc(s.slice(4))}" alt="">`;
+  if(s.startsWith('emoji:')) return `<span class="kx-ic-emo">${idbEsc(s.slice(6))}</span>`;
+  const n = s.replace(/^svg:/,'');
+  if(typeof CX_ICON !== 'undefined' && CX_ICON[n]) return CX_ICON[n];
+  const lib = KX_ICON_LIB[n] || KX_ICON_LIB.chart;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${lib[1]}</svg>`;
+}
+// a square picture, cropped to the centre and kept small so it travels with the targets
+function kxIconFromFile(file){
+  return new Promise((res, rej)=>{
+    if(!file || !/^image\//.test(file.type)) return rej(new Error('เลือกไฟล์รูปภาพนะครับ'));
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = ()=>{
+      const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+      const k = Math.max(S/im.naturalWidth, S/im.naturalHeight), w = im.naturalWidth*k, h = im.naturalHeight*k;
+      c.getContext('2d').drawImage(im, (S - w)/2, (S - h)/2, w, h);
+      URL.revokeObjectURL(url);
+      let out = c.toDataURL('image/png'); if(out.length > 60000) out = c.toDataURL('image/jpeg', .85);
+      res(out);
+    };
+    im.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('เปิดรูปนี้ไม่ได้')); };
+    im.src = url;
+  });
+}
+function kxIconPickerHTML(cur, col, defSpec, defCol){
+  const isLib = n=> String(cur||defSpec).replace(/^svg:/,'') === n && !/^(img|emoji):/.test(cur||'');
+  const emo = /^emoji:/.test(cur||'') ? cur.slice(6) : '';
+  return `<div class="ic-pick">
+    <p class="ic-h">ไอคอน</p>
+    <div class="ic-grid">${Object.entries(KX_ICON_LIB).map(([n,[t]])=> `<button type="button" class="ic-opt${isLib(n) ? ' on' : ''}" data-ic="svg:${n}" title="${t}" aria-label="${t}" style="color:${col || defCol}">${kxIcon('svg:'+n)}</button>`).join('')}</div>
+    <p class="ic-h">สี</p>
+    <div class="ic-cols">${KX_ICON_COLORS.map(c=> `<button type="button" class="ic-col${(col||defCol) === c ? ' on' : ''}" data-col="${c}" style="background:${c}" aria-label="สี ${c}"></button>`).join('')}</div>
+    <div class="ic-more">
+      <label class="ic-emo"><span>อีโมจิ</span><input class="pill" data-emo maxlength="4" value="${idbEsc(emo)}" placeholder="☕" aria-label="ใส่อีโมจิ"></label>
+      <label class="ic-up"><input type="file" accept="image/*" data-up hidden><span>📷 อัปโหลดรูปเอง</span></label>
+      <button type="button" class="ic-reset" data-icreset>ใช้ค่าเริ่มต้น</button>
+    </div>
+    <p class="ic-msg" data-icmsg></p>
+  </div>`;
+}
+
 /* ---------- "ค่าคอมของฉัน" — commission app view (home + detail), printable statement behind the PDF button ---------- */
 window._cx = window._cx || { who:null, off:0, sel:'comm', detail:false };
 const CX_ICON = {
@@ -9488,13 +9605,20 @@ const CX_ICON = {
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/></svg>',
 };
-function cxTargetIcon(t){
+function cxDefaultIcon(t){
   if(t.src === 'total' || t.src === 'course') return ['chart','#2DA44E'];
   if(t.src === 'product' || t.src === 'productCat') return ['box','#E07A1F'];
   const c = courseById(t.ref) || {}; const n = c.name || '';
   if(/เครื่องชง|เครื่องบด/.test(n)) return ['machine','#3F6FD8'];
   if(/workshop|group class|brew/i.test(n)) return ['spark','#9A5BD6'];
   return ['cap','#3F6FD8'];
+}
+// the admin's own icon/colour wins; a course row borrows the icon of the target set up for that course
+function cxTargetIcon(t){
+  const d = cxDefaultIcon(t);
+  let own = t.icon || t.color ? t : null;
+  if(!own && t.src === 'courseId' && !t.id){ try{ own = idbTargetList().find(x=> x.src === 'courseId' && x.ref === t.ref && (x.icon || x.color)) || null; }catch(e){} }
+  return own ? [own.icon || d[0], own.color || d[1]] : d;
 }
 function cxMonth(off){
   const t = new Date(); t.setHours(0,0,0,0);
@@ -9557,11 +9681,11 @@ function renderCommX(){
   const daysTxt = M.cur ? (M.left ? `เหลือ ${M.left} วัน` : 'วันสุดท้ายของเดือน') : 'จบเดือนแล้ว';
   // goal cards: commission unlock first, then the team's sales targets
   const gauge = C.mode === 'each' ? K.own.total : K.team;
-  const goals = [{ id:'comm', ic:'coin', col:'#2DA44E', title:'ปลดล็อกค่าคอม', a:gauge, T:C.threshold, sub: C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม' }];
+  const goals = [{ id:'comm', ic:C.icon || 'coin', col:C.color || '#2DA44E', title:'ปลดล็อกค่าคอม', a:gauge, T:C.threshold, sub: C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม' }];
   idbTargetList().forEach(t=>{ const [ic,col] = cxTargetIcon(t); goals.push({ id:t.id, t, ic, col, title:t.label, a: idbTargetActual(t, LT, M.from, M.to), T:Number(t.amount)||0, mine: idbTargetActual(t, LW, M.from, M.to) }); });
   const gcard = g=>{ const pct = g.T ? g.a/g.T*100 : 0, done = pct >= 100;
     return `<button type="button" class="kx-goal${S.sel === g.id ? ' sel' : ''}" data-kx-sel="${idbEsc(g.id)}">
-      <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${CX_ICON[g.ic]}</span><b>${idbEsc(g.title)}</b><span class="kx-chev">${CX_ICON.chev}</span></div>
+      <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${kxIcon(g.ic)}</span><b>${idbEsc(g.title)}</b><span class="kx-chev">${CX_ICON.chev}</span></div>
       <div class="kx-goal-b">
         <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${idbBaht(g.T)}</span></div>
         <div class="kx-prog"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${done ? '#2DA44E' : g.col}"></i></div>
@@ -9601,7 +9725,7 @@ function renderCommX(){
     : pct >= 100 ? 'ทีมทำถึงเป้าแล้ว เยี่ยมมาก 🎉' : M.cur ? `ต้องทำเฉลี่ยวันละ ${idbBaht((g.T - g.a)/Math.max(1, M.left + 1))} 💪` : `ทำได้ ${pct.toFixed(0)}% ของเป้า`;
   const detail = `<section class="kx-pane kx-detail">
     <header class="kx-dtop"><button type="button" class="kx-ib kx-back" data-kx-back aria-label="กลับ">${CX_ICON.back}</button><h3>รายละเอียด</h3><span class="kx-ib ghost"></span></header>
-    <div class="kx-dh"><span class="kx-ic big" style="color:${g.col}">${CX_ICON[g.ic]}</span>
+    <div class="kx-dh"><span class="kx-ic big" style="color:${g.col}">${kxIcon(g.ic)}</span>
       ${chg === null ? '' : `<div class="kx-chg"><span class="${chg >= 0 ? 'up' : 'down'}"><i>${CX_ICON.up}</i>${chg >= 0 ? '+' : ''}${chg.toFixed(1)}%</span><small>เทียบ ${idbEsc(hist[hist.length-2].H.long)}</small></div>`}</div>
     <h2 class="kx-dt">${isComm ? `ค่าคอม ${idbEsc(M.shortY)}` : idbEsc(g.title)}</h2>
     <p class="kx-ds">${subtitle}</p>
@@ -9621,7 +9745,7 @@ function renderCommX(){
       </div>
     </div>
     <h4 class="kx-tx-h">${isComm ? 'ค่าคอมมาจากไหน' : 'ยอดที่ฉันทำในเป้านี้'}</h4>
-    ${tx.length ? `<ul class="kx-tx">${tx.slice(0, 40).map(r=> `<li><span class="kx-ic sm" style="color:${r.col}">${CX_ICON[r.ic]}${r.c !== undefined && r.c ? '<i class="ok">' + CX_ICON.up + '</i>' : ''}</span>
+    ${tx.length ? `<ul class="kx-tx">${tx.slice(0, 40).map(r=> `<li><span class="kx-ic sm" style="color:${r.col}">${kxIcon(r.ic)}${r.c !== undefined && r.c ? '<i class="ok">' + CX_ICON.up + '</i>' : ''}</span>
         <div class="m"><b>${idbEsc(r.t)}</b><span>${idbEsc(r.s)}</span></div>
         <div class="r">${r.c !== undefined ? `<b>${r.c === null ? '—' : r.c ? '+' + idbBaht(r.c) : idbBaht(0)}</b><span>ยอด ${idbBaht(r.v)}</span>` : `<b>+${idbBaht(r.v)}</b>`}</div></li>`).join('')}</ul>${tx.length > 40 ? `<p class="kx-more">และอีก ${tx.length-40} รายการ</p>` : ''}` : `<p class="kx-empty">ยังไม่มีรายการในเดือนนี้</p>`}
     <div class="kx-fab-pad"></div>
