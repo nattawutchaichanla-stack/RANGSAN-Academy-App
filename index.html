@@ -2256,6 +2256,12 @@
   .rs-chk{ display:flex; align-items:center; gap:8px; font-size:13px; margin-top:12px; }
   .rs-chk input{ width:18px; height:18px; accent-color:#DCA73D; }
   .cd-box{ width:min(560px,100%) !important; }
+  .ap-box{ background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.14); border-radius:14px; padding:6px 12px; margin:4px 0 6px; }
+  .ap-r{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed rgba(239,232,214,.14); font-size:13.5px; }
+  .ap-r:last-child{ border-bottom:0; } .ap-r span{ flex:1; color:rgba(239,232,214,.8); } .ap-r b{ font-variant-numeric:tabular-nums; }
+  .ap-r i{ font-style:normal; font-weight:800; width:20px; text-align:center; } .ap-r i.y{ color:#7FD49A; } .ap-r i.n{ color:#F08A7E; }
+  .ap-r.tot span{ color:#EFE8D6; font-weight:700; } .ap-r.tot b{ font-size:18px; color:#F2C66D; }
+  .ap-warn{ font-size:12.5px; color:#F2C66D; margin:6px 0 0; line-height:1.5; }
   .cd-box .btn.ghost, .cd-box .btn.ghost:hover, .cd-box .btn.ghost:focus{ color:#EFE8D6 !important; border-color:rgba(239,232,214,.45) !important; background:transparent !important; }
   .cd-list{ display:flex; flex-direction:column; gap:10px; margin-top:6px; }
   .cd-card{ background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.14); border-radius:16px; padding:12px; }
@@ -3153,6 +3159,24 @@
   .pdf-ini{ width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; background:#231B10; color:#F3D58C; font-weight:700; font-size:18px; }
 
   /* ค่าคอมของฉัน — light finance-app view */
+  .kx-apbar{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:8px 0 2px; position:relative; z-index:1; }
+  .kx-ap{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; line-height:1.3; text-align:left; }
+  .kx-ap.live{ background:rgba(0,0,0,.06); color:#6B6B70; } .kx-ap.none{ background:rgba(0,0,0,.05); color:#8A8A90; }
+  .kx-ap.pend{ background:#FFF1D6; color:#8A5A00; } .kx-ap.ok{ background:#DDF3E4; color:#1F6B3D; }
+  .kx-ap.paid{ background:#D9E8FF; color:#1F4F9E; } .kx-ap.warn{ background:#FFE1DC; color:#A3271A; }
+  .kx-apb{ all:unset; cursor:pointer; font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.12); color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.25); }
+  .kx-apb.go{ background:#fff; color:#161616; box-shadow:none; } .kx-apb.pay{ background:#1F6B3D; color:#fff; box-shadow:none; }
+  .kx-apb:focus-visible{ outline:2px solid #3F6FD8; outline-offset:2px; }
+  .kx-apnote{ margin:6px 0 0; font-size:12.5px; color:rgba(255,255,255,.75); text-align:center; position:relative; z-index:1; }
+  .kx-aplist{ list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .kx-aplist button{ all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; border-radius:16px; background:#fff; }
+  .kx-aplist button.on{ box-shadow:0 0 0 2px #161616; }
+  .kx-aplist .n{ font-weight:700; font-size:14px; } .kx-aplist .a{ margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums; }
+  .kx-aplist .kx-ap{ flex-basis:100%; justify-content:flex-start; width:max-content; max-width:100%; }
+  .idb-ap{ all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; margin:6px 0 8px; padding:8px 12px; border-radius:12px; background:#FFF1D6; color:#8A5A00; font-size:13px; font-weight:700; }
+  .idb-ap:hover{ background:#FFE8BC; }
+  .cs-ap{ margin:6px 0 0; font-size:12px; font-weight:700; display:inline-block; padding:4px 10px; border-radius:999px; }
+  .cs-ap.ok{ background:#DDF3E4; color:#1F6B3D; } .cs-ap.no{ background:#FFF1D6; color:#8A5A00; }
   #cxView{ position:fixed; inset:0; z-index:80; display:none; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; background:#E7E7E8; opacity:0; transition:opacity .22s ease; color:#161616; }
   #cxView.open{ opacity:1; }
   html.kx-lock, html.kx-lock body{ overflow:hidden; }
@@ -9027,7 +9051,102 @@ function idbCommHTML(ctx, LT, from, to, off){
   const meLine = !meX || C.mode !== 'team' || off ? ''
     : meX.v < (C.personal||0) ? `<p class="m">${idbEsc(nm(meX.n))} ยังขาด <b>${idbBaht(C.personal - meX.v)}</b> ถึงขั้นต่ำ ${idbBaht(C.personal)}${teamTotal < C.threshold ? ` · ถ้าถึงทั้งคู่จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b>` : ''}</p>`
     : teamTotal < C.threshold ? `<p class="m">${idbEsc(nm(meX.n))} ถึงขั้นต่ำแล้ว · ถ้าทีมถึงเป้าจะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
-  return `<div class="idb-comm">${head}${meLine}<ul>${list}</ul></div>`;
+  let apLine = '';
+  if(currentUser === ADMIN_NAME){ try{ // the oldest of the last 3 finished months that still has someone to approve
+    for(const o of [-3,-2,-1]){ const pend = commApprPendingFor(o); if(!pend.length) continue;
+      apLine = `<button type="button" class="idb-ap" data-comm-appr="${idbEsc(pend[0].w)}" data-comm-off="${o}">📝 ค่าคอม ${idbEsc(cxMonth(o).long)} รออนุมัติ ${pend.length} คน · ${pend.map(x=> idbEsc(x.w.replace('อาจารย์','อ.'))).join(', ')} →</button>`; break; }
+  }catch(e){ console.error(e); } }
+  return `<div class="idb-comm">${head}${apLine}${meLine}<ul>${list}</ul></div>`;
+}
+/* ---------- commission approval: the admin checks and approves each instructor's month before paying it ----------
+   shared_comm_approvals = { "YYYY-MM|อาจารย์X": { status:'approved'|'paid', amount, own, team, rate, approvedBy, approvedAt, paidBy?, paidAt?, note? } }
+   The approved amount is a snapshot: if the month's numbers change afterwards the app flags it for a re-check. */
+let commApprovals = {};
+async function loadCommApprovals(){
+  try{ const r = await window.storage.get('shared_comm_approvals', true); commApprovals = r && r.value ? (JSON.parse(r.value) || {}) : {}; }
+  catch(e){ console.error('comm approvals load failed, keeping existing', e); }
+}
+async function saveCommApproval(key, rec){
+  // read-modify-write so two admins on two devices don't erase each other's entries
+  let cur = {};
+  try{ const r = await window.storage.get('shared_comm_approvals', true); cur = r && r.value ? (JSON.parse(r.value) || {}) : {}; }catch(e){ cur = Object.assign({}, commApprovals); }
+  if(rec) cur[key] = rec; else delete cur[key];
+  await window.storage.set('shared_comm_approvals', JSON.stringify(cur), true);
+  commApprovals = cur;
+}
+const commApprKey = (ym, who)=> `${ym}|${who}`;
+// state of one instructor-month: 'live' (month not over), 'none' (nothing to pay), 'pending', 'approved', 'paid', 'changed'
+function commApprState(who, ym, K, cur){
+  const rec = commApprovals[commApprKey(ym, who)] || null;
+  const amt = Math.round(K.amount || 0);
+  if(rec){ const changed = Math.abs(Math.round(rec.amount||0) - amt) >= 1; return { st: changed ? 'changed' : rec.status, rec, amt }; }
+  if(cur) return { st:'live', rec:null, amt };
+  if(!(amt > 0)) return { st:'none', rec:null, amt };
+  return { st:'pending', rec:null, amt };
+}
+function commApprDate(iso){ try{ return new Date(iso).toLocaleDateString('th-TH',{ day:'numeric', month:'short', year:'2-digit' }); }catch(e){ return ''; } }
+function commApprPill(A){
+  const by = n=> String(n||'').replace('อาจารย์','อ.');
+  switch(A.st){
+    case 'live': return `<span class="kx-ap live">⏳ รอสิ้นเดือนจึงอนุมัติได้</span>`;
+    case 'none': return `<span class="kx-ap none">ไม่มีค่าคอมต้องโอน</span>`;
+    case 'pending': return `<span class="kx-ap pend">📝 รอตรวจ/อนุมัติ</span>`;
+    case 'approved': return `<span class="kx-ap ok">✓ อนุมัติแล้ว ${idbBaht(A.rec.amount)} · ${idbEsc(by(A.rec.approvedBy))} ${commApprDate(A.rec.approvedAt)}</span>`;
+    case 'paid': return `<span class="kx-ap paid">💸 โอนแล้ว ${idbBaht(A.rec.amount)} · ${commApprDate(A.rec.paidAt)}</span>`;
+    case 'changed': return `<span class="kx-ap warn">⚠️ ยอดเปลี่ยนหลังอนุมัติ · อนุมัติไว้ ${idbBaht(A.rec.amount)} ตอนนี้ ${idbBaht(A.amt)}</span>`;
+  }
+  return '';
+}
+// admin: how many instructors still need approving for a finished month
+function commApprPendingFor(off){
+  const M = cxMonth(off), LT = idbLedger(null);
+  return (state.instructors||[]).map(w=>{ const K = commCalc(w, M.from, M.to, LT, idbLedger(w)); return { w, A: commApprState(w, M.ym, K, M.cur) }; })
+    .filter(x=> x.A.st === 'pending' || x.A.st === 'changed');
+}
+function openCommApprove(who, M, K){
+  if(currentUser !== ADMIN_NAME){ alert(`การอนุมัติค่าคอมทำได้เฉพาะ ${ADMIN_NAME}`); return; }
+  const A = commApprState(who, M.ym, K, M.cur), C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
+  const nm = who.replace('อาจารย์','อ.');
+  const row = (l, v, ok)=> `<div class="ap-r"><span>${l}</span><b>${v}</b>${ok === undefined ? '' : `<i class="${ok ? 'y' : 'n'}">${ok ? '✓' : '✗'}</i>`}</div>`;
+  const { ov, close } = rsSmallModal(`<h3>✓ อนุมัติค่าคอม</h3>
+    <p class="cl-hint">${idbEsc(nm)} · ${idbEsc(M.long)} — ตรวจตัวเลขให้ถูกต้องก่อนกดอนุมัติ</p>
+    <div class="ap-box">
+      ${C.mode === 'each' ? row(`ยอดของฉัน (เป้า ${idbBaht(C.threshold)})`, idbBaht(K.own.total), K.own.total >= C.threshold)
+        : row(`ยอดทั้งทีม (เป้า ${idbBaht(C.threshold)})`, idbBaht(K.team), K.teamOk) + (C.personal > 0 ? row(`ยอดของ${idbEsc(nm)} (ขั้นต่ำ ${idbBaht(C.personal)})`, idbBaht(K.own.total), K.ownOk) : row(`ยอดของ${idbEsc(nm)}`, idbBaht(K.own.total)))}
+      ${row('อัตราค่าคอม', rt)}
+      <div class="ap-r tot"><span>ค่าคอมที่ต้องโอน</span><b>${idbBaht(A.amt)}</b></div>
+    </div>
+    ${A.st === 'changed' ? `<p class="ap-warn">⚠️ เคยอนุมัติไว้ ${idbBaht(A.rec.amount)} — ตัวเลขเปลี่ยนไปหลังอนุมัติ กดอนุมัติใหม่เพื่อยืนยันยอดล่าสุด</p>` : ''}
+    <label class="rs-f">หมายเหตุ (ถ้ามี)<input type="text" id="apNote" maxlength="200" placeholder="เช่น หักยอดคืนสินค้า 1 รายการ" value="${idbEsc(A.rec && A.rec.note || '')}"></label>
+    <label class="rs-chk"><input type="checkbox" id="apChk"> ตรวจรายการขายและตัวเลขแล้ว ถูกต้อง</label>
+    <div class="cl-acts" style="margin-top:12px; gap:8px; display:flex; flex-wrap:wrap;">
+      <button type="button" class="btn small ghost" id="apPdf">📄 ดูใบสรุป PDF</button>
+      <button type="button" class="btn small" id="apGo" disabled>✓ อนุมัติ ${idbBaht(A.amt)}</button>
+    </div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  const chk = ov.querySelector('#apChk'), go = ov.querySelector('#apGo');
+  chk.onchange = ()=>{ go.disabled = !chk.checked; };
+  ov.querySelector('#apPdf').onclick = ()=>{ close(); exportCommPdf(who, M.ym); };
+  go.onclick = async ()=>{
+    go.disabled = true; go.textContent = 'กำลังบันทึก…';
+    try{
+      await saveCommApproval(commApprKey(M.ym, who), { status:'approved', amount:A.amt, own:Math.round(K.own.total), team:Math.round(K.team), rate:C.rate,
+        approvedBy:currentUser, approvedAt:new Date().toISOString(), note: ov.querySelector('#apNote').value.trim() });
+      close(); flashSaved(`อนุมัติค่าคอม ${nm} ${idbBaht(A.amt)} แล้ว ✓`); renderCommX(); try{ renderDashboard(); }catch(e){}
+    }catch(e){ console.error(e); go.disabled = false; go.textContent = `✓ อนุมัติ ${idbBaht(A.amt)}`; alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); }
+  };
+}
+async function commApprSetPaid(who, M, paid){
+  const key = commApprKey(M.ym, who), rec = commApprovals[key]; if(!rec) return;
+  if(paid && !confirm(`ยืนยันว่าโอนค่าคอม ${who.replace('อาจารย์','อ.')} ${idbBaht(rec.amount)} แล้ว?`)) return;
+  const next = Object.assign({}, rec, paid ? { status:'paid', paidBy:currentUser, paidAt:new Date().toISOString() } : { status:'approved', paidBy:undefined, paidAt:undefined });
+  try{ await saveCommApproval(key, next); flashSaved(paid ? 'บันทึกว่าโอนแล้ว ✓' : 'ยกเลิกสถานะโอนแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
+  renderCommX(); try{ renderDashboard(); }catch(e){}
+}
+async function commApprUndo(who, M){
+  if(!confirm('ยกเลิกการอนุมัติค่าคอมเดือนนี้?')) return;
+  try{ await saveCommApproval(commApprKey(M.ym, who), null); flashSaved('ยกเลิกการอนุมัติแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
+  renderCommX(); try{ renderDashboard(); }catch(e){}
 }
 let sharedTargets = null; // { items:[…], updatedBy, updatedAt } — null until the admin saves once, then the defaults above apply
 async function loadSharedTargets(){
@@ -9561,7 +9680,12 @@ function commStatementHTML(who, ym){
   const gauge = C.mode === 'each' ? ownT : K.team, gp = Math.min(100, gauge/(C.threshold||1)*100);
   return `<article class="cs-doc">
     <header class="cs-head">
-      <div><p class="cs-brand">RANGSAN ACADEMY</p><h2>ใบสรุปค่าคอมมิชชั่น</h2><p class="cs-sub">${idbEsc(mName)}${done ? '' : ' · ข้อมูลถึงวันนี้'}</p></div>
+      <div><p class="cs-brand">RANGSAN ACADEMY</p><h2>ใบสรุปค่าคอมมิชชั่น</h2><p class="cs-sub">${idbEsc(mName)}${done ? '' : ' · ข้อมูลถึงวันนี้'}</p>${(()=>{ const A = commApprState(who, ym, K, !done);
+        const by = n=> String(n||'').replace('อาจารย์','อ.');
+        return A.st === 'approved' ? `<p class="cs-ap ok">✓ อนุมัติแล้ว ${bt(A.rec.amount)} · โดย ${idbEsc(by(A.rec.approvedBy))} ${commApprDate(A.rec.approvedAt)}</p>`
+          : A.st === 'paid' ? `<p class="cs-ap ok">💸 โอนแล้ว ${bt(A.rec.amount)} · ${commApprDate(A.rec.paidAt)} (อนุมัติโดย ${idbEsc(by(A.rec.approvedBy))})</p>`
+          : A.st === 'changed' ? `<p class="cs-ap no">⚠️ ยอดเปลี่ยนหลังอนุมัติ — รอตรวจใหม่</p>`
+          : A.st === 'pending' ? `<p class="cs-ap no">ร่าง · ยังไม่อนุมัติ</p>` : ''; })()}</div>
       <div class="cs-who">${idbAvatar(who, 44)}<div><b>${idbEsc(nm)}</b><span>ผู้สอน</span></div></div>
     </header>
     <section class="cs-cond">
@@ -9784,12 +9908,13 @@ function cxEnsureShell(){
   return ov;
 }
 function openCommStatement(who){ openCommX(who); }
-function openCommX(who){
+function openCommX(who, opts){
   const team = state.instructors || [], S = window._cx;
   S.who = team.includes(who) ? who : (team.includes(currentUser) ? currentUser : (team[0] || null));
-  S.off = 0; S.sel = 'comm'; S.detail = false;
+  S.off = (typeof opts === 'object' && opts && Number.isFinite(opts.off)) ? opts.off : 0; S.sel = 'comm'; S.detail = false;
   const ov = cxEnsureShell(); ov.style.display = 'block'; document.documentElement.classList.add('kx-lock');
-  renderCommX(); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
+  renderCommX();
+  loadCommApprovals().then(()=>{ if(ov.style.display !== 'none') renderCommX(); }); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
 }
 function closeCommX(){
   const ov = document.getElementById('cxView'); if(!ov) return;
@@ -9803,6 +9928,8 @@ function renderCommX(){
   const M = cxMonth(S.off), LT = idbLedger(null), LW = idbLedger(S.who);
   const K = commCalc(S.who, M.from, M.to, LT, LW), C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
   const nm = S.who.replace('อาจารย์','อ.'), isMe = S.who === currentUser, isAdmin = currentUser === ADMIN_NAME;
+  const AP = commApprState(S.who, M.ym, K, M.cur);
+  const apAll = isAdmin && !M.cur ? team.map(w=>{ const k = w === S.who ? K : commCalc(w, M.from, M.to, LT, idbLedger(w)); return { w, A: commApprState(w, M.ym, k, false) }; }) : [];
   const money = v=>{ const r = Math.round(v); const [a] = fmt(r).split('.'); return `฿${a}<span class="dec">.00</span>`; };
   const daysTxt = M.cur ? (M.left ? `เหลือ ${M.left} วัน` : 'วันสุดท้ายของเดือน') : 'จบเดือนแล้ว';
   // goal cards: commission unlock first, then the team's sales targets
@@ -9827,6 +9954,11 @@ function renderCommX(){
       <p class="kx-cap">ค่าคอมที่ได้ (${rt})</p>
       <p class="kx-bal">${money(K.amount)}</p>
       <p class="kx-hint">${!C.on ? 'ปิดระบบค่าคอมอยู่' : K.unlocked ? `✓ ปลดล็อกแล้ว · ยอดของฉัน ${idbBaht(K.own.total)}` : K.teamOk && !K.ownOk ? `ทีมถึงแล้ว · ยอดของฉันยังขาด ${idbBaht(K.ownMin - K.own.total)}` : `ยังไม่ปลดล็อก · ถ้าถึงเงื่อนไข ≈ ${idbBaht(K.potential)}`}</p>
+      <div class="kx-apbar">${commApprPill(AP)}${isAdmin ? (
+          AP.st === 'pending' || AP.st === 'changed' ? `<button type="button" class="kx-apb go" data-kx-appr>✓ ตรวจและอนุมัติ</button>`
+          : AP.st === 'approved' ? `<button type="button" class="kx-apb pay" data-kx-paid="1">💸 โอนแล้ว</button><button type="button" class="kx-apb" data-kx-unappr>ยกเลิก</button>`
+          : AP.st === 'paid' ? `<button type="button" class="kx-apb" data-kx-paid="0">ยกเลิกสถานะโอน</button>` : '') : ''}</div>
+      ${AP.rec && AP.rec.note ? `<p class="kx-apnote">📝 ${idbEsc(AP.rec.note)}</p>` : ''}
       <div class="kx-acts">
         <button type="button" data-kx-off="${S.off-1}" ${S.off <= -RS_MONTH_BACK ? 'disabled' : ''}><span>${CX_ICON.prev}</span>เดือนก่อน</button>
         <button type="button" data-kx-off="${S.off+1}" ${S.off >= 0 ? 'disabled' : ''}><span>${CX_ICON.next}</span>${S.off >= -1 ? 'ล่าสุด' : 'เดือนถัดไป'}</button>
@@ -9834,6 +9966,8 @@ function renderCommX(){
         <button type="button" data-kx-pdf><span>${CX_ICON.pdf}</span>PDF</button>
       </div>
     </div>
+    ${isAdmin && !M.cur ? `<div class="kx-sec-h"><h2>อนุมัติค่าคอม ${idbEsc(M.short)}</h2><span>${apAll.filter(x=> x.A.st === 'pending' || x.A.st === 'changed').length ? `รอ ${apAll.filter(x=> x.A.st === 'pending' || x.A.st === 'changed').length} คน` : 'ครบแล้ว'}</span></div>
+    <ul class="kx-aplist">${apAll.map(x=> `<li><button type="button" data-kx-who="${idbEsc(x.w)}" class="${x.w === S.who ? 'on' : ''}">${idbAvatar(x.w, 26)}<span class="n">${idbEsc(x.w.replace('อาจารย์','อ.'))}</span><span class="a">${idbBaht(x.A.amt)}</span>${commApprPill(x.A)}</button></li>`).join('')}</ul>` : ''}
     <div class="kx-sec-h"><h2>เป้าของทีม</h2>${M.cur ? `<span>${daysTxt}</span>` : `<button type="button" data-kx-off="0">กลับเดือนล่าสุด ${CX_ICON.chev}</button>`}</div>
     <div class="kx-goals">${goals.map(gcard).join('')}</div>
   </section>`;
@@ -9889,6 +10023,9 @@ function renderCommX(){
   wrap.querySelectorAll('[data-kx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderCommX(); });
   wrap.querySelectorAll('[data-kx-ps]').forEach(b=> b.onclick = ()=>{ openProductSales(S.who); __ps.off = S.off; renderProductSales(); });
   wrap.querySelectorAll('[data-kx-pdf]').forEach(b=> b.onclick = ()=> exportCommPdf(S.who, M.ym));
+  wrap.querySelectorAll('[data-kx-appr]').forEach(b=> b.onclick = ()=> openCommApprove(S.who, M, K));
+  wrap.querySelectorAll('[data-kx-paid]').forEach(b=> b.onclick = ()=> commApprSetPaid(S.who, M, b.dataset.kxPaid === '1'));
+  wrap.querySelectorAll('[data-kx-unappr]').forEach(b=> b.onclick = ()=> commApprUndo(S.who, M));
 }
 
 /* ---------- commission statement → real PDF file (iPad home-screen apps can't print, so the file is built here) ---------- */
@@ -10434,6 +10571,7 @@ function idbBind(box, ctx, animate){
   const ge = box.querySelector('[data-goaledit]'); if(ge) ge.onclick = ()=> openGoalSettings();
   const po = box.querySelector('[data-psopen]'); if(po) po.onclick = ()=> openProductSales(S.who);
   const cp = box.querySelector('[data-commpdf]'); if(cp) cp.onclick = ()=> openCommStatement(S.who && S.who !== 'all' ? S.who : null);
+  const ca = box.querySelector('[data-comm-appr]'); if(ca) ca.onclick = ()=> openCommX(ca.dataset.commAppr, { off: Number(ca.dataset.commOff) || -1 });
   const gq = box.querySelector('[data-goqueue]');
   if(gq) gq.onclick = ()=>{ try{ bkFilter.q = ctx.who || ''; bkFilter.date = ''; }catch(e){} switchTab('log'); };
 
@@ -13110,7 +13248,7 @@ const ALL_SHARED_STORAGE_KEYS = [
   'shared_teaching_bookings', 'shared_busy_days', 'shared_instructor_photos', 'shared_instructor_pins',
   'shared_admin_pin', 'shared_retail_products', 'shared_standalone_sales',
   'shared_stock_movements', 'shared_eval_form_url', 'shared_qc_lots',
-  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets', 'shared_teach_plan',
+  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets', 'shared_teach_plan', 'shared_comm_approvals',
 ];
 async function exportAllData(){
   if(currentUser !== ADMIN_NAME){
@@ -17634,6 +17772,7 @@ async function refreshAllSharedData(){
     loadSharedLineRelayUrl(),
     loadSharedGcal(),
     loadSharedTargets(),
+    loadCommApprovals(),
     loadSharedTeachPlan(),
     loadQcLots(),
     loadCustomCategories(),
@@ -17686,6 +17825,7 @@ async function silentBackgroundSync(){
         loadSharedLineRelayUrl(),
         loadSharedGcal(),
         loadSharedTargets(),
+        loadCommApprovals(),
         loadSharedTeachPlan(),
         loadQcLots(),
         loadCustomCategories(),
