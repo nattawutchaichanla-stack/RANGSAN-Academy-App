@@ -3156,7 +3156,9 @@
   .cs-pdf .cs-kpis{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
   .cs-pdf .cs-head{ flex-direction:row !important; } .cs-pdf .cs-who{ text-align:right !important; }
   .cs-pdf{ background:#fff !important; }
-  .pdf-ini{ width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; background:#231B10; color:#F3D58C; font-weight:700; font-size:18px; }
+  .pdf-ph{ display:block; width:100%; height:100%; border-radius:50%; background-size:cover; background-position:center 20%; background-repeat:no-repeat; }
+  .cs-who .idb-av{ box-sizing:border-box; border:3px solid #C9A24A; }
+  .pdf-ini{ width:100%; height:100%; border-radius:50%; display:inline-grid; place-items:center; background:#231B10; color:#F3D58C; font-weight:700; font-size:18px; }
 
   /* ค่าคอมของฉัน — light finance-app view */
   /* approval tracker in the dark card */
@@ -9834,7 +9836,7 @@ function commStatementHTML(who, ym){
           : A.st === 'paid' ? `<p class="cs-ap ok">💸 โอนแล้ว ${bt(A.rec.amount)} · ${commApprDate(A.rec.paidAt)} (อนุมัติโดย ${idbEsc(by(A.rec.approvedBy))})</p>`
           : A.st === 'changed' ? `<p class="cs-ap no">⚠️ ยอดเปลี่ยนหลังอนุมัติ — รอตรวจใหม่</p>`
           : A.st === 'pending' ? `<p class="cs-ap no">ร่าง · ยังไม่อนุมัติ</p>` : ''; })()}</div>
-      <div class="cs-who">${idbAvatar(who, 44)}<div><b>${idbEsc(nm)}</b><span>ผู้สอน</span></div></div>
+      <div class="cs-who">${idbAvatar(who, 64)}<div><b>${idbEsc(nm)}</b><span>ผู้สอน</span></div></div>
     </header>
     <section class="cs-cond">
       <div class="cs-cond-t"><span>เงื่อนไข: ${idbEsc(cond)}</span>${status}</div>
@@ -10235,8 +10237,19 @@ async function exportCommPdf(who, ym){
     const W = 740;
     host = document.createElement('div'); host.id = 'rsPdfHost'; host.style.cssText = `position:fixed; left:-12000px; top:0; width:${W}px; z-index:-1; pointer-events:none;`;
     host.innerHTML = commStatementHTML(who, ym);
-    // avatars come from other sites and would taint the canvas — swap them for a plain initial
-    host.querySelectorAll('img').forEach(img=>{ const s = document.createElement('span'); s.className = 'pdf-ini'; s.textContent = (rsInitial(nm) || '•'); img.replaceWith(s); });
+    // instructor photos: keep them (as data URLs, painted as a cover background so they don't stretch);
+    // a photo hosted elsewhere is fetched first — if that's blocked it would taint the canvas, so it falls back to the initial
+    const toData = async src=>{
+      if(/^data:image\//.test(src)) return src;
+      try{ const r = await fetch(src, { mode:'cors' }); if(!r.ok) return ''; const bl = await r.blob();
+        return await new Promise((ok, no)=>{ const fr = new FileReader(); fr.onload = ()=> ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(bl); }); }
+      catch(e){ return ''; }
+    };
+    for(const img of [...host.querySelectorAll('img')]){
+      const d = await toData(img.getAttribute('src') || ''), sp = document.createElement('span');
+      if(d){ sp.className = 'pdf-ph'; sp.style.backgroundImage = `url("${d}")`; } else { sp.className = 'pdf-ini'; sp.textContent = rsInitial(who) || '•'; }
+      img.replaceWith(sp);
+    }
     document.body.appendChild(host);
     try{ await document.fonts.ready; }catch(e){}
     const doc = host.firstElementChild; doc.classList.add('cs-pdf');
