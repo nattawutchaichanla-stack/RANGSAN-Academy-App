@@ -12858,6 +12858,7 @@ function busyOn(dateStr, instructor){
   return sharedBusy.filter(x=> x.date === dateStr && (!instructor || x.who === BUSY_ALL || x.who === instructor));
 }
 // round avatar(s) for a busy entry — the instructor's photo (or initial), or every instructor for "ทั้งทีม"
+let holSectionOpen = false; // 'วันหยุดบริษัท' list folded behind its button too
 let busySectionOpen = false; // the whole 'วันไม่ว่าง / กิจกรรม' list starts folded behind its button
 const busyOpenIds = new Set(); // which 'วันไม่ว่าง' rows are expanded (kept across re-renders)
 function busyAvatarHTML(x, size){
@@ -14538,7 +14539,16 @@ function renderLogTab(){
     upAll.filter(x=> x.kind === 'holiday').forEach(x=>{ const k = x.groupId || x.id; (hg[k] = hg[k] || []).push(x); });
     const hols = Object.entries(hg).map(([k, arr])=> ({ k, title: arr[0].title, start: arr[0].date, end: arr[arr.length-1].date, n: arr.length, createdBy: arr[0].createdBy }));
     if(!up.length && !hols.length){ box.innerHTML = ''; return; }
-    const holHTML = hols.length ? `<h3 style="margin:0 0 10px; font-size:14px; color:var(--ink);">🏖 วันหยุดบริษัท</h3>
+    const enD = d=> new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+    const h0 = hols[0];
+    const holHTML = hols.length ? `<div class="busy-head">
+        <button type="button" class="busy-sec-btn${holSectionOpen ? ' open' : ''}" id="holSecBtn" aria-expanded="${holSectionOpen}" aria-controls="holSecBody">
+          <span class="bsb-ic" aria-hidden="true">🏖</span>
+          <span class="bsb-txt"><b>Company Holidays</b><small>${holSectionOpen ? 'Tap to hide' : `Next: ${enD(h0.start)}${h0.end !== h0.start ? ' – ' + enD(h0.end) : ''} · ${idbEsc(h0.title || 'Holiday')}`}</small></span>
+          <span class="bsb-n">${hols.length}</span><span class="bsb-chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div id="holSecBody"${holSectionOpen ? '' : ' hidden'}>
       <div class="busy-list" style="margin-bottom:14px;">${hols.map(h=>{
         const canDel = currentUser === ADMIN_NAME || currentUser === h.createdBy;
         return `<div class="busy-row hol-row">
@@ -14546,10 +14556,11 @@ function renderLogTab(){
           <div class="busy-main"><div class="busy-title">${h.title}</div>
             <div class="busy-meta">🗓️ ${thDateRange(h.start, h.end)}${h.n>1?` · ${h.n} วัน`:''} · ปิดรับสอนทั้งทีม</div></div>
           ${canDel ? `<button type="button" class="busy-del" data-hol-group="${h.k}" aria-label="ลบ">✕</button>` : ''}
-        </div>`; }).join('')}</div>` : '';
+        </div>`; }).join('')}</div></div>` : '';
+    const bindHolSec = ()=>{ const b = document.getElementById('holSecBtn'); if(b) b.onclick = ()=>{ holSectionOpen = !holSectionOpen; renderBusyList(); }; };
     if(!up.length){
       box.innerHTML = gcalBarHTML() + holHTML + `<div style="margin:0 0 14px; border-top:1px dashed var(--line);"></div>`;
-      bindHolDel(box); bindGcalBar(box); return;
+      bindHolDel(box); bindGcalBar(box); bindHolSec(); return;
     }
     const nx = up[0], nxD = new Date(nx.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
     box.innerHTML = gcalBarHTML() + holHTML + `<div class="busy-head">
@@ -14577,6 +14588,7 @@ function renderLogTab(){
       <div style="margin:14px 0; border-top:1px dashed var(--line);"></div>`;
     bindGcalBar(box);
     document.getElementById('busySecBtn').onclick = ()=>{ busySectionOpen = !busySectionOpen; renderBusyList(); };
+    bindHolSec();
     box.querySelectorAll('.busy-row.fold').forEach(row=>{
       row.addEventListener('click', e=>{
         if(e.target.closest('.busy-del')) return;
