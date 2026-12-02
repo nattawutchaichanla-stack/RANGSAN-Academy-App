@@ -2255,6 +2255,22 @@
   .rs-f input, .rs-f select{ font:inherit; font-size:16px; padding:10px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
   .rs-chk{ display:flex; align-items:center; gap:8px; font-size:13px; margin-top:12px; }
   .rs-chk input{ width:18px; height:18px; accent-color:#DCA73D; }
+  .cd-box{ width:min(560px,100%) !important; }
+  .cd-box .btn.ghost, .cd-box .btn.ghost:hover, .cd-box .btn.ghost:focus{ color:#EFE8D6 !important; border-color:rgba(239,232,214,.45) !important; background:transparent !important; }
+  .cd-list{ display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+  .cd-card{ background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.14); border-radius:16px; padding:12px; }
+  .cd-card.done{ opacity:.7; }
+  .cd-top{ display:flex; align-items:flex-start; gap:12px; }
+  .cd-av{ flex:none; border-radius:50%; background-size:cover; background-position:center top; box-shadow:0 0 0 2px #DCA73D; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+  .cd-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .cd-main b{ font-size:15px; } .cd-main small{ font-size:12.5px; color:rgba(239,232,214,.75); line-height:1.45; }
+  .cd-main small.cd-moved{ color:#F2C66D; }
+  .cd-tag{ flex:none; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
+  .cd-acts{ display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; }
+  .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
+  .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
+  .cd-dim{ color:rgba(239,232,214,.55); font-size:12px; }
+  .cd-warn{ margin-top:12px; font-size:13px; line-height:1.6; color:#F2C66D; }
   .reg-confirm-btn{ all:unset; cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:700; padding:7px 14px; border-radius:999px;
     background:#DCA73D; color:#1A0F08; box-shadow:0 2px 6px rgba(0,0,0,.18); }
   .reg-confirm-btn.is-late{ background:#C8553D !important; color:#fff !important; }
@@ -14778,21 +14794,16 @@ function renderLogTab(){
       box.innerHTML = (hl.length || own.length) ? `<div class="chl-h">วันหยุดเดือนนี้</div>${hl.join('')}${own.join('')}` : '';
       box.style.display = (hl.length || own.length) ? '' : 'none';
     }catch(e){}
-    document.querySelectorAll('#calGrid .cal-chip[data-instructor]').forEach(chip=>{
-      chip.style.cursor = 'pointer';
-      chip.onclick = (e)=>{
-        e.stopPropagation();
-        const booking = {
-          courseId: chip.dataset.course,
-          date: chip.dataset.date,
-          note: chip.dataset.note
-        };
-        openInstructorProfile(chip.dataset.instructor, booking);
-      };
-    });
+    // a day with classes opens the day sheet (all classes, even when they overlap · move a class to another day);
+    // an empty day still opens a new booking
     document.querySelectorAll('#calGrid .cal-cell[data-cell-date]').forEach(cell=>{
       cell.style.cursor = 'pointer';
-      cell.onclick = ()=> openBookingModalPrefilled(cell.dataset.cellDate);
+      const d = cell.dataset.cellDate, has = (byDate[d] || []).length > 0;
+      cell.onclick = ()=> has ? openCalDay(d) : openBookingModalPrefilled(d);
+      cell.querySelectorAll('.cal-chip[data-instructor], .tap-avatar-stack').forEach(ch=>{
+        ch.style.cursor = 'pointer'; ch.dataset.tapWired = '1';
+        ch.onclick = e=>{ e.stopPropagation(); openCalDay(d); };
+      });
     });
     setupRotatingAvatars();
   };
@@ -17433,6 +17444,110 @@ function playHeroIntro(){
 // auto-advances on its own when the browser's animation engine cooperates, and tapping the stack
 // ALSO immediately forces the next instructor to the front — a plain click handler with no timer
 // dependency at all, so it works reliably even on devices where the automatic side doesn't animate.
+/* ---------- calendar day sheet: every class on a day (works when classes overlap) + move a class to another day ---------- */
+function calDayGroups(dateStr){
+  const list = (sharedBookings||[]).filter(b=> b.date === dateStr);
+  const g = {};
+  list.forEach(b=>{ const k = `${b.courseId}__${b.instructor||'ยังไม่ระบุ'}__${b.startTime||''}`; (g[k] = g[k] || []).push(b); });
+  return Object.values(g).sort((a,b)=> (a[0].startTime||'').localeCompare(b[0].startTime||'') || String(a[0].instructor||'').localeCompare(String(b[0].instructor||'')));
+}
+function calThDate(d, long){ return new Date(d+'T00:00:00').toLocaleDateString('th-TH', long ? {weekday:'long', day:'numeric', month:'long', year:'numeric'} : {weekday:'short', day:'numeric', month:'short'}); }
+function calAvatar(name, size){
+  const ph = name && instructorPhotos[name];
+  const ini = String(name||'?').replace('อาจารย์','').trim().slice(0,1) || '?';
+  return ph ? `<span class="cd-av" style="width:${size}px;height:${size}px;background-image:url('${ph}')"></span>`
+            : `<span class="cd-av no" style="width:${size}px;height:${size}px;background:${typeof instructorColorCal === 'function' ? instructorColorCal(name) : '#165028'}">${cbEsc(ini)}</span>`;
+}
+function openCalDay(dateStr){
+  const groups = calDayGroups(dateStr);
+  if(!groups.length){ openBookingModalPrefilled(dateStr); return; }
+  const n = groups.reduce((s,g)=> s + g.length, 0);
+  const busy = (typeof busyOn === 'function' ? busyOn(dateStr) : []);
+  const notes = busy.map(x=> `<div class="cd-busy">${x.kind === 'holiday' ? '🏖' : '🚫'} ${cbEsc(x.who === BUSY_ALL ? 'ทั้งทีม' : String(x.who||'').replace('อาจารย์','อ.'))} · ${cbEsc(x.title || (x.kind === 'holiday' ? 'วันหยุด' : 'ไม่ว่าง'))}</div>`).join('');
+  const cards = groups.map((g, i)=>{
+    const b = g[0], c = courseById(b.courseId);
+    const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+    const taught = g.every(x=> x.taught);
+    const time = b.startTime ? `${b.startTime}–${addMinutesToTime(b.startTime, courseDurationMin(b.courseId) || 90)} น.` : 'ทั้งวัน';
+    const names = g.map(x=> cbEsc(x.customerName || x.customerNameEn || 'ลูกค้า')).join(', ');
+    return `<div class="cd-card${taught ? ' done' : ''}">
+      <div class="cd-top">${calAvatar(who || 'ยังไม่ระบุ', 46)}
+        <div class="cd-main"><b>${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คอร์ส')}</b>
+          <small>${who ? '👤 ' + cbEsc(who) : '👤 ยังไม่ระบุผู้สอน'} · ⏰ ${time}</small>
+          <small>👥 ${g.length} คน · ${names}</small>
+          ${g.some(x=> x.dateMovedFrom) ? `<small class="cd-moved">↪ ย้ายมาจาก ${cbEsc(calThDate(g.find(x=> x.dateMovedFrom).dateMovedFrom))}</small>` : ''}</div>
+        ${taught ? '<span class="cd-tag">สอนแล้ว</span>' : ''}</div>
+      <div class="cd-acts">
+        ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
+        ${taught ? '' : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
+      </div></div>`;
+  }).join('');
+  const { ov, close } = rsSmallModal(`<h3>📅 ${cbEsc(calThDate(dateStr, true))}</h3>
+    <p class="cl-hint">${groups.length} คลาส · ${n} คน</p>${notes}
+    <div class="cd-list">${cards}</div>
+    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="cdAdd">＋ จองคิววันนี้</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  ov.querySelectorAll('[data-cd-prof]').forEach(btn=> btn.onclick = ()=>{ const b = groups[+btn.dataset.cdProf][0]; close(); openInstructorProfile(b.instructor, { courseId:b.courseId, date:b.date, note:b.note }); });
+  ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
+  ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
+}
+function openCalMove(fromDate, group){
+  const b = group[0], c = courseById(b.courseId);
+  const timed = !!CB_TIMED[b.courseId];
+  const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+  const { ov, close } = rsSmallModal(`<button type="button" class="cd-back" id="cmBack">‹ กลับ</button>
+    <h3>📅 ย้ายวันสอน</h3>
+    <p class="cl-hint">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')}${who ? ' · ' + cbEsc(who) : ''} · จาก ${cbEsc(calThDate(fromDate))}${b.startTime ? ' ' + b.startTime + ' น.' : ''}</p>
+    <label class="rs-f">ย้ายไปวันที่<input type="date" id="cmDate" value="${fromDate}" min="${new Date(Date.now() + 7*3600e3).toISOString().slice(0,10)}"></label>
+    ${timed ? `<label class="rs-f">รอบเวลา<select id="cmTime">${CB_TIMED[b.courseId].map(t=>`<option ${b.startTime===t?'selected':''}>${t}</option>`).join('')}</select></label>` : ''}
+    <div class="rs-f" style="gap:2px;">ผู้เรียนที่ย้าย
+      ${group.map((x, i)=> `<label class="rs-chk" style="margin-top:6px;"><input type="checkbox" data-cm-i="${i}" ${x.taught ? 'disabled' : 'checked'}> ${cbEsc(x.customerName || x.customerNameEn || 'ลูกค้า')}${x.customerPhone ? ` <span class="cd-dim">· ${cbEsc(x.customerPhone)}</span>` : ''}${x.taught ? ' <span class="cd-dim">(สอนแล้ว)</span>' : ''}</label>`).join('')}
+    </div>
+    <div id="cmWarn" class="cd-warn"></div>
+    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small" id="cmSave">ย้ายวัน</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  const di = ov.querySelector('#cmDate'), ti = ov.querySelector('#cmTime'), warn = ov.querySelector('#cmWarn');
+  const picked = ()=> [...ov.querySelectorAll('[data-cm-i]')].filter(x=> x.checked && !x.disabled).map(x=> group[+x.dataset.cmI]);
+  const check = ()=>{
+    const d = di.value; const out = [];
+    if(d){
+      const moving = new Set(picked());
+      const dd = new Date(d+'T00:00:00');
+      if(dd.getDay() === 1) out.push('⚠️ วันจันทร์ร้านปิด');
+      const hol = holidayOn(d); if(hol) out.push(`⚠️ วันหยุดบริษัท: ${hol.title || ''}`);
+      busyOn(d).filter(x=> x.kind !== 'holiday').forEach(x=>{ if(x.who === BUSY_ALL) out.push(`⚠️ ทั้งทีมไม่ว่าง: ${x.title || ''}`); else if(who && x.who === who) out.push(`⚠️ ${who.replace('อาจารย์','อ.')} ไม่ว่างวันนั้น: ${x.title || ''}`); });
+      const others = (sharedBookings||[]).filter(x=> x.date === d && !moving.has(x));
+      const sameWho = who ? others.filter(x=> x.instructor === who && (x.courseId !== b.courseId || (x.startTime||'') !== ((ti ? ti.value : b.startTime)||''))) : [];
+      if(sameWho.length) out.push(`⚠️ ${who.replace('อาจารย์','อ.')} มีสอนวันนั้นแล้ว ${sameWho.length} คิว`);
+      const same = others.filter(x=> x.courseId === b.courseId && (x.instructor||'') === (b.instructor||'') && (x.startTime||'') === ((ti ? ti.value : b.startTime)||''));
+      if(same.length) out.push(`ℹ️ จะรวมกับคลาสเดียวกันที่มีอยู่ ${same.length} คน`);
+      else if(others.length) out.push(`ℹ️ วันนั้นมีคิวอื่นอยู่ ${others.length} คิว`);
+      if(!out.length) out.push('✓ วันนั้นว่าง');
+    }
+    warn.innerHTML = out.map(t=> `<div>${cbEsc(t)}</div>`).join('');
+  };
+  di.onchange = check; if(ti) ti.onchange = check; ov.querySelectorAll('[data-cm-i]').forEach(x=> x.onchange = check); check();
+  ov.querySelector('#cmBack').onclick = ()=> openCalDay(fromDate);
+  ov.querySelector('#cmSave').onclick = async (e)=>{
+    const d = di.value, t = ti ? ti.value : (b.startTime || '');
+    const list = picked();
+    if(!d){ alert('กรุณาเลือกวันที่'); return; }
+    if(!list.length){ alert('เลือกผู้เรียนอย่างน้อย 1 คน'); return; }
+    if(d === fromDate && t === (b.startTime||'')){ close(); return; }
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'กำลังย้าย…';
+    list.forEach(x=>{
+      if(!x.dateMovedFrom) x.dateMovedFrom = x.date;
+      x.date = d; if(timed) x.startTime = t;
+      x.movedBy = currentUser || ''; x.movedAt = new Date().toISOString();
+      delete x.calledAt; delete x.calledBy; // new date → needs a new reminder call
+    });
+    await saveSharedBookings();
+    try{ renderLogTab(); }catch(err){}
+    flashSaved(`ย้ายไป ${calThDate(d)} แล้ว ${list.length} คน ✓`);
+    if(calDayGroups(fromDate).length) openCalDay(fromDate); else close();
+  };
+}
+
 function setupRotatingAvatars(){
   document.querySelectorAll('.tap-avatar-stack[data-frames]').forEach(el=>{
     if(el.dataset.tapWired) return;
