@@ -14551,11 +14551,11 @@ function renderLogTab(){
       box.innerHTML = gcalBarHTML() + holHTML + `<div style="margin:0 0 14px; border-top:1px dashed var(--line);"></div>`;
       bindHolDel(box); bindGcalBar(box); return;
     }
-    const nx = up[0], nxD = new Date(nx.date+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'});
+    const nx = up[0], nxD = new Date(nx.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
     box.innerHTML = gcalBarHTML() + holHTML + `<div class="busy-head">
         <button type="button" class="busy-sec-btn${busySectionOpen ? ' open' : ''}" id="busySecBtn" aria-expanded="${busySectionOpen}" aria-controls="busySecBody">
           <span class="bsb-ic" aria-hidden="true">🚫</span>
-          <span class="bsb-txt"><b>วันไม่ว่าง / กิจกรรม</b><small>${busySectionOpen ? 'แตะเพื่อซ่อน · แตะรูปอาจารย์เพื่อดูรายละเอียด' : `ถัดไป: ${nxD} · ${idbEsc(nx.title || 'มีกิจกรรม')}`}</small></span>
+          <span class="bsb-txt"><b>Unavailable / Activities</b><small>${busySectionOpen ? 'Tap to hide · tap a photo for details' : `Next: ${nxD} · ${idbEsc(nx.title || 'Activity')}`}</small></span>
           <span class="bsb-n">${up.length}</span><span class="bsb-chev" aria-hidden="true">›</span>
         </button>
         <button type="button" class="btn small ghost" id="busyToLineBtn">📣 ส่งเข้ากลุ่ม LINE</button>
