@@ -3231,6 +3231,25 @@
   .kxs-pri:disabled{ opacity:.28; cursor:default; } .kxs-pri:not(:disabled):active{ transform:scale(.98); }
   .kxs-pri.pay{ background:#2DA44E; } .kxs-pri.danger{ background:#E5484D; }
   .kxs-sec{ display:block; width:100%; height:48px; margin-top:8px; border:0; border-radius:999px; background:#F2F2F4; color:#161616; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .kxs-hint{ margin:14px 0 0; font-size:12.5px; color:#8A8A90; text-align:center; }
+  .kxsl{ position:relative; height:64px; margin-top:10px; border-radius:999px; background:#EDEEF0; overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:pan-y;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.08); }
+  .kxsl-fill{ position:absolute; left:0; top:0; bottom:0; width:64px; border-radius:999px; background:#4CD964; }
+  .kxsl.pay .kxsl-fill{ background:#34C759; }
+  .kxsl-t{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-left:56px; font-size:15.5px; font-weight:700; color:#3A3A3F; pointer-events:none;
+    background:linear-gradient(90deg, #3A3A3F 0%, #3A3A3F 40%, #A0A0A6 50%, #3A3A3F 60%, #3A3A3F 100%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation:kxslShine 2.4s linear infinite; }
+  @keyframes kxslShine{ from{ background-position:120% 0; } to{ background-position:-100% 0; } }
+  .kxsl-k{ position:absolute; left:4px; top:4px; width:56px; height:56px; border-radius:50%; border:0; padding:0; background:#fff; color:#2DA44E; cursor:grab; touch-action:none;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,.18), 0 1px 1px rgba(0,0,0,.08); }
+  .kxsl-k svg{ width:26px; height:26px; }
+  .kxsl.drag .kxsl-k{ cursor:grabbing; box-shadow:0 6px 16px rgba(0,0,0,.22); }
+  .kxsl.anim .kxsl-k, .kxsl.anim .kxsl-fill{ transition:transform .28s cubic-bezier(.2,.9,.3,1.2), width .28s cubic-bezier(.2,.9,.3,1.2); }
+  .kxsl.anim .kxsl-t{ transition:opacity .2s; }
+  .kxsl.done .kxsl-fill{ width:100% !important; }
+  .kxsl.done .kxsl-k{ color:#2DA44E; }
+  .kxsl-k:focus-visible{ outline:3px solid #3F6FD8; outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce){ .kxsl-t{ animation:none; -webkit-text-fill-color:#3A3A3F; } }
   .kxs-t{ margin:8px 40px 6px 0; font-size:19px; } .kxs-p{ margin:0 0 6px; font-size:14px; color:#555; line-height:1.55; }
   .idb-ap{ all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; margin:6px 0 8px; padding:8px 12px; border-radius:12px; background:#FFF1D6; color:#8A5A00; font-size:13px; font-weight:700; }
   .idb-ap:hover{ background:#FFE8BC; }
@@ -9193,12 +9212,39 @@ function kxSheet(html){
   ov.querySelector('.kxs-x').onclick = close;
   return { ov, box: ov.querySelector('.kxs'), close };
 }
-function kxConfirm(title, text, label, tone){
+/* slide-to-confirm (iOS-switch look): drag the white knob to the end to confirm.
+   onDone() returns a promise; if it throws, the knob springs back. Arrow-right / Enter also confirm from the keyboard. */
+function kxSlideHTML(label, tone){
+  return `<div class="kxsl ${tone || ''}" data-kxsl><span class="kxsl-fill" aria-hidden="true"></span><span class="kxsl-t">${label}</span>
+    <button type="button" class="kxsl-k" role="slider" aria-label="${label.replace(/<[^>]+>/g,'')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+}
+function kxSlideBind(root, onDone){
+  const el = root.querySelector('[data-kxsl]'); if(!el) return;
+  const k = el.querySelector('.kxsl-k'), fill = el.querySelector('.kxsl-fill'), t = el.querySelector('.kxsl-t');
+  let x = 0, sx = 0, drag = false, busy = false;
+  const max = ()=> el.clientWidth - k.offsetWidth - 8;
+  const set = (v, anim)=>{ x = Math.max(0, Math.min(max(), v)); el.classList.toggle('anim', !!anim);
+    k.style.transform = `translateX(${x}px)`; fill.style.width = `${x + k.offsetWidth + 8}px`; t.style.opacity = String(Math.max(0, 1 - x/(max()*0.6)));
+    k.setAttribute('aria-valuenow', String(Math.round(x/max()*100))); };
+  const finish = async ()=>{
+    if(busy) return; busy = true; set(max(), true); el.classList.add('done'); k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    try{ await onDone(); }catch(e){ console.error(e); el.classList.remove('done'); k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; set(0, true); busy = false; }
+  };
+  k.addEventListener('pointerdown', e=>{ if(busy) return; drag = true; const m = new DOMMatrixReadOnly(getComputedStyle(k).transform); set(m.m41 || 0, false); sx = e.clientX - x; k.setPointerCapture(e.pointerId); el.classList.add('drag'); e.preventDefault(); });
+  k.addEventListener('pointermove', e=>{ if(drag) set(e.clientX - sx, false); });
+  const up = ()=>{ if(!drag) return; drag = false; el.classList.remove('drag'); if(x >= max()*0.86) finish(); else set(0, true); };
+  k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up);
+  k.addEventListener('keydown', e=>{ if(e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' '){ e.preventDefault(); finish(); } });
+  set(0, false);
+}
+function kxConfirm(title, text, label, tone, slide){
   return new Promise(res=>{
     const { box, close } = kxSheet(`<h3 class="kxs-t">${title}</h3><p class="kxs-p">${text}</p>
-      <button type="button" class="kxs-pri ${tone || ''}" data-y>${label}</button><button type="button" class="kxs-sec" data-n>ไม่ใช่ตอนนี้</button>`);
+      ${slide ? kxSlideHTML(label, tone) : `<button type="button" class="kxs-pri ${tone || ''}" data-y>${label}</button>`}<button type="button" class="kxs-sec" data-n>ไม่ใช่ตอนนี้</button>`);
     let done = false; const fin = v=>{ if(done) return; done = true; close(); res(v); };
-    box.querySelector('[data-y]').onclick = ()=> fin(true); box.querySelector('[data-n]').onclick = ()=> fin(false);
+    if(slide) kxSlideBind(box, async ()=>{ await new Promise(r=> setTimeout(r, 260)); fin(true); });
+    else box.querySelector('[data-y]').onclick = ()=> fin(true);
+    box.querySelector('[data-n]').onclick = ()=> fin(false);
     box.querySelector('.kxs-x').addEventListener('click', ()=> fin(false));
     box.parentElement.addEventListener('click', e=>{ if(e.target === box.parentElement) fin(false); });
   });
@@ -9221,23 +9267,21 @@ function openCommApprove(who, M, K){
     <ul class="kxs-list">${rows}</ul>
     <button type="button" class="kxs-link" data-ap-pdf>📄 เปิดใบสรุป PDF เพื่อตรวจรายการ</button>
     <label class="kxs-field"><span>หมายเหตุ</span><input type="text" id="apNote" maxlength="200" placeholder="ไม่บังคับ เช่น หักยอดคืนสินค้า" value="${idbEsc(A.rec && A.rec.note || '')}"></label>
-    <label class="kxs-check"><input type="checkbox" id="apChk"><span class="bx" aria-hidden="true"></span><span>ตรวจรายการขายและตัวเลขแล้ว ถูกต้อง</span></label>
-    <button type="button" class="kxs-pri" id="apGo" disabled>อนุมัติ ${idbBaht(A.amt)}</button>`);
-  const chk = box.querySelector('#apChk'), go = box.querySelector('#apGo');
-  chk.onchange = ()=>{ go.disabled = !chk.checked; };
+    <p class="kxs-hint">ตรวจตัวเลขให้ถูกต้อง แล้วเลื่อนเพื่ออนุมัติ</p>
+    ${kxSlideHTML(`เลื่อนเพื่ออนุมัติ ${idbBaht(A.amt)}`)}`);
   box.querySelector('[data-ap-pdf]').onclick = ()=>{ close(); exportCommPdf(who, M.ym); };
-  go.onclick = async ()=>{
-    go.disabled = true; go.textContent = 'กำลังบันทึก…';
+  kxSlideBind(box, async ()=>{
     try{
       await saveCommApproval(commApprKey(M.ym, who), { status:'approved', amount:A.amt, own:Math.round(K.own.total), team:Math.round(K.team), rate:C.rate,
         approvedBy:currentUser, approvedAt:new Date().toISOString(), note: box.querySelector('#apNote').value.trim() });
-      close(); flashSaved(`อนุมัติค่าคอม ${nm} ${idbBaht(A.amt)} แล้ว ✓`); renderCommX(); try{ renderDashboard(); }catch(e){}
-    }catch(e){ console.error(e); go.disabled = false; go.textContent = `อนุมัติ ${idbBaht(A.amt)}`; alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); }
-  };
+    }catch(e){ alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); throw e; }
+    await new Promise(r=> setTimeout(r, 380));
+    close(); flashSaved(`อนุมัติค่าคอม ${nm} ${idbBaht(A.amt)} แล้ว ✓`); renderCommX(); try{ renderDashboard(); }catch(e){}
+  });
 }
 async function commApprSetPaid(who, M, paid){
   const key = commApprKey(M.ym, who), rec = commApprovals[key]; if(!rec) return;
-  const ok = paid ? await kxConfirm('บันทึกว่าโอนแล้ว', `โอนค่าคอม <b>${idbBaht(rec.amount)}</b> ให้ ${idbEsc(commApprBy(who))} เรียบร้อยแล้ว?`, `ยืนยัน โอนแล้ว ${idbBaht(rec.amount)}`, 'pay')
+  const ok = paid ? await kxConfirm('บันทึกว่าโอนแล้ว', `โอนค่าคอม <b>${idbBaht(rec.amount)}</b> ให้ ${idbEsc(commApprBy(who))} เรียบร้อยแล้ว?`, `เลื่อนเพื่อยืนยันโอน ${idbBaht(rec.amount)}`, 'pay', true)
     : await kxConfirm('ยกเลิกสถานะโอน', 'กลับไปเป็น "อนุมัติแล้ว · รอโอน"', 'ยกเลิกสถานะโอน', 'danger');
   if(!ok) return;
   const next = Object.assign({}, rec, paid ? { status:'paid', paidBy:currentUser, paidAt:new Date().toISOString() } : { status:'approved' });
