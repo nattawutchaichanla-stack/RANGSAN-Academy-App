@@ -3156,6 +3156,94 @@
   .cs-pdf .cs-kpis{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
   .cs-pdf .cs-head{ flex-direction:row !important; } .cs-pdf .cs-who{ text-align:right !important; }
   .cs-pdf{ background:#fff !important; }
+  /* ---------- commission report PDF (business-report layout) ---------- */
+  #rsPdfHost .rp-page{ position:relative; width:794px; height:1123px; overflow:hidden; background:#fff; box-sizing:border-box; color:#18241B;
+    font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; font-size:13px; line-height:1.45; margin:0 0 20px; }
+  #rsPdfHost .rp-page:not(.rp-cover){ padding:112px 48px 0; }
+  #rsPdfHost .rp-page img{ display:block; }
+  .rp-bgart{ position:absolute; left:0; top:0; width:794px; height:1123px; }
+  .rp-coverart{ position:absolute; left:0; top:0; width:794px; height:640px; }
+  .rp-brand{ display:flex; align-items:center; gap:8px; font-family:'Manrope',sans-serif; font-weight:800; font-size:12.5px; letter-spacing:.14em; color:#123F22; }
+  .rp-hex{ width:16px; height:16px; border-radius:4px; border:3.5px solid #1F6B35; transform:rotate(45deg); box-sizing:border-box; display:inline-block; margin-right:2px; }
+  .rp-cv-l{ position:absolute; left:52px; top:46px; width:372px; }
+  .rp-cv-l h1{ margin:62px 0 0; font-family:'Manrope',sans-serif; font-weight:800; font-size:54px; line-height:.98; letter-spacing:-.02em; color:#123F22; }
+  .rp-sp{ margin:14px 0 0; font-family:'Manrope',sans-serif; font-size:15px; font-weight:600; letter-spacing:.3em; color:#18241B; white-space:nowrap; }
+  .rp-rule{ display:block; width:56px; height:4px; background:#1F6B35; margin:22px 0 18px; border-radius:2px; }
+  .rp-th{ margin:0; font-size:15px; color:#4A5A4D; line-height:1.55; } .rp-th b{ color:#18241B; font-size:17px; }
+  .rp-name{ margin-top:22px; display:flex; flex-direction:column; } .rp-name b{ font-size:26px; line-height:1.2; color:#123F22; } .rp-name span{ font-size:12.5px; color:#6B7A6E; }
+  .rp-pill{ margin-top:22px; display:flex; width:max-content; box-sizing:border-box; align-items:center; gap:10px; height:36px; padding:0 6px 0 18px; border-radius:999px; background:#1F6B35; color:#fff; font-weight:700; font-size:13.5px; }
+  .rp-pill img{ width:26px; height:26px; }
+  .rp-pill.wait{ background:#fff; color:#1F6B35; border:2px solid #1F6B35; padding-left:16px; height:34px; }
+  .rp-band{ position:absolute; left:52px; top:570px; margin:0; color:#fff; font-size:12px; font-weight:600; letter-spacing:.02em; }
+  .rp-cv-b{ position:absolute; left:48px; right:48px; top:666px; }
+  .rp-title{ margin:0 0 18px; } .rp-title h2{ margin:0; font-family:'Manrope',sans-serif; font-weight:800; font-size:26px; letter-spacing:.01em; color:#123F22; line-height:1.1; }
+  .rp-title i{ display:block; width:44px; height:4px; border-radius:2px; background:#3E9A4A; margin:8px 0 6px; } .rp-title p{ margin:0; color:#6B7A6E; font-size:13px; }
+  .rp-title.sm h2{ font-size:21px; } .rp-title.sm{ margin-bottom:14px; }
+  .rp-kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .rp-kpi{ border:1.5px solid #E3EBDF; border-radius:18px; padding:16px 10px 14px; text-align:center; display:flex; flex-direction:column; align-items:center; background:#fff; }
+  .rp-kpi img{ width:58px; height:58px; margin-bottom:8px; }
+  .rp-kpi b{ font-family:'Manrope','IBM Plex Sans Thai',sans-serif; font-weight:800; font-size:22px; color:#123F22; letter-spacing:-.01em; }
+  .rp-kpi span{ font-size:12.5px; color:#4A5A4D; font-weight:600; margin-top:2px; } .rp-kpi small{ font-size:11px; color:#6B7A6E; margin-top:3px; min-height:16px; }
+  .rp-kpi em{ font-style:normal; font-weight:700; } .rp-kpi em.up, .rp-big em.up{ color:#2F8A3E; } .rp-kpi em.dn, .rp-big em.dn{ color:#C0392B; }
+  .rp-kpi.hl{ background:linear-gradient(160deg,#2B7C3F,#123F22); border-color:#123F22; } .rp-kpi.hl b{ color:#fff; font-size:24px; } .rp-kpi.hl span{ color:rgba(255,255,255,.9); } .rp-kpi.hl small{ color:rgba(255,255,255,.75); }
+  .rp-kpi.hl em.up{ color:#B9E8A0; } .rp-kpi.hl em.dn{ color:#FFC2B8; }
+  .rp-cond{ margin-top:16px; background:#EEF5EA; border-radius:18px; padding:16px 20px 12px; }
+  .rp-cond-h{ display:flex; align-items:center; gap:12px; margin-bottom:6px; } .rp-cond-h img{ width:40px; height:40px; }
+  .rp-cond-h div{ flex:1; display:flex; flex-direction:column; } .rp-cond-h b{ font-size:15px; color:#123F22; } .rp-cond-h span{ font-size:12.5px; color:#4A5A4D; }
+  .rp-cond-h em{ font-style:normal; font-weight:700; font-size:12.5px; padding:5px 12px; border-radius:999px; } .rp-cond-h em.ok{ background:#1F6B35; color:#fff; } .rp-cond-h em.no{ background:#FFF1D6; color:#8A5A00; }
+  .rp-g{ display:grid; grid-template-columns:90px 300px 1fr; align-items:center; gap:14px; padding:6px 0; } .rp-g span{ font-size:12.5px; color:#4A5A4D; font-weight:600; }
+  .rp-g img{ width:300px; height:10px; } .rp-g b{ text-align:right; font-size:15px; color:#123F22; } .rp-g b small{ color:#6B7A6E; font-weight:500; font-size:12px; }
+  .rp-ph{ position:absolute; left:48px; right:132px; top:34px; display:flex; align-items:center; justify-content:space-between; }
+  .rp-who-s{ display:flex; align-items:center; gap:10px; } .rp-who-s img{ width:44px; height:44px; border-radius:50%; box-shadow:0 0 0 2px #CFE3C4; }
+  .rp-who-s div{ display:flex; flex-direction:column; text-align:right; order:-1; } .rp-who-s b{ font-size:14px; color:#123F22; } .rp-who-s span{ font-size:11.5px; color:#6B7A6E; }
+  .rp-card{ border:1.5px solid #E3EBDF; border-radius:18px; padding:14px 14px 8px; background:#fff; }
+  .rp-ov{ display:flex; gap:16px; margin-bottom:28px; } .rp-chart{ width:530px; box-sizing:border-box; }
+  .rp-leg{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:#6B7A6E; margin:0 0 2px 6px; } .rp-leg i{ width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:8px; }
+  .rp-leg i.a{ background:#1F6B35; margin-left:0; } .rp-leg i.b{ background:#C4DDB6; }
+  .rp-side{ flex:1; display:flex; flex-direction:column; gap:12px; }
+  .rp-big{ background:linear-gradient(160deg,#2B7C3F,#123F22); color:#fff; border-radius:18px; padding:18px 16px; display:flex; flex-direction:column; }
+  .rp-big span{ font-size:12.5px; opacity:.85; } .rp-big b{ font-family:'Manrope','IBM Plex Sans Thai',sans-serif; font-weight:800; font-size:28px; margin:4px 0 2px; } .rp-big small{ font-size:11.5px; color:rgba(255,255,255,.85); }
+  .rp-big em{ font-style:normal; font-weight:700; } .rp-big em.up{ color:#B9E8A0; }
+  .rp-mini{ display:flex; align-items:center; gap:12px; border:1.5px solid #E3EBDF; border-radius:16px; padding:12px 14px; } .rp-mini img{ width:40px; height:40px; }
+  .rp-mini b{ display:block; font-family:'Manrope',sans-serif; font-weight:800; font-size:22px; color:#123F22; line-height:1.1; } .rp-mini span{ font-size:12px; color:#6B7A6E; }
+  .rp-bd{ display:flex; gap:26px; align-items:center; }
+  .rp-donut{ position:relative; width:230px; height:230px; flex:none; } .rp-donut img{ width:230px; height:230px; }
+  .rp-donut img.ic{ position:absolute; left:93px; top:93px; width:44px; height:44px; }
+  .rp-bdl{ flex:1; min-width:0; }
+  .rp-bdr{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #E3EBDF; }
+  .rp-bdr > i{ width:12px; height:12px; border-radius:4px; flex:none; }
+  .rp-bdr .m{ flex:1; min-width:0; display:flex; flex-direction:column; } .rp-bdr .m b{ font-size:13.5px; } .rp-bdr .m span{ font-size:11.5px; color:#6B7A6E; }
+  .rp-bdr .r{ width:84px; text-align:right; display:flex; flex-direction:column; } .rp-bdr .r b{ font-size:15px; color:#123F22; } .rp-bdr .r span{ font-size:11.5px; color:#6B7A6E; }
+  .rp-bdr .c{ width:78px; text-align:right; font-weight:700; color:#1F6B35; font-size:13.5px; display:flex; flex-direction:column; } .rp-bdr .c span{ font-size:10.5px; color:#6B7A6E; font-weight:500; }
+  .rp-bdt{ display:flex; align-items:center; gap:12px; padding:12px 0 0; font-weight:700; } .rp-bdt span{ flex:1; color:#4A5A4D; } .rp-bdt b{ width:120px; text-align:right; font-size:15px; } .rp-bdt b.c{ width:78px; color:#1F6B35; }
+  .rp-empty{ margin:6px 0 0; padding:14px; border-radius:14px; background:#F5F8F3; color:#6B7A6E; text-align:center; font-size:12.5px; }
+  .rp-sec{ margin-bottom:22px; }
+  .rp-sec-h{ display:flex; align-items:center; gap:12px; margin-bottom:8px; } .rp-sec-h img{ width:34px; height:34px; }
+  .rp-sec-h h3{ margin:0; font-family:'Manrope','IBM Plex Sans Thai',sans-serif; font-weight:800; font-size:17px; color:#123F22; letter-spacing:.02em; } .rp-sec-h h3 small{ font-size:12px; color:#6B7A6E; font-weight:600; }
+  .rp-sec-h p{ margin:0; font-size:12px; color:#6B7A6E; }
+  .rp-tbl{ width:100%; border-collapse:collapse; font-size:13px; }
+  .rp-tbl th{ text-align:left; font-size:11.5px; font-weight:700; color:#1F6B35; padding:8px; border-bottom:2px solid #1F6B35; background:#F3F8F0; }
+  .rp-tbl td{ padding:7px 8px; border-bottom:1px solid #E3EBDF; vertical-align:middle; }
+  .rp-tbl .r{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .rp-tbl .b{ font-weight:700; color:#123F22; } .rp-tbl .nw{ white-space:nowrap; width:1%; }
+  .rp-date{ display:inline-block; min-width:62px; box-sizing:border-box; text-align:center; white-space:nowrap; background:#EEF5EA; color:#4A5A4D; border-radius:8px; padding:3px 8px; font-weight:600; font-size:11px; }
+  .rp-date b{ font-weight:800; font-size:14px; color:#123F22; }
+  .rp-no{ display:inline-flex; width:24px; height:24px; border-radius:50%; background:#EEF5EA; color:#1F6B35; font-weight:800; font-size:12px; align-items:center; justify-content:center; }
+  .rp-appr{ margin:6px 0 24px; }
+  .rp-appr-b{ display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:16px; align-items:end; }
+  .rp-sig{ display:flex; flex-direction:column; align-items:center; text-align:center; } .rp-sig img{ width:84px; height:84px; margin-bottom:12px; }
+  .rp-sigbox{ display:block; width:84px; height:84px; margin-bottom:12px; }
+  .rp-sig i{ display:block; width:100%; height:1.5px; background:#18241B; margin-bottom:8px; } .rp-sig b{ font-size:14px; color:#123F22; } .rp-sig span{ font-size:11.5px; color:#6B7A6E; }
+  .rp-stamp{ border:1.5px dashed #9CC48A; border-radius:18px; padding:16px; display:flex; flex-direction:column; align-items:center; text-align:center; background:#F8FBF6; }
+  .rp-stamp img{ width:52px; height:52px; margin-bottom:8px; } .rp-stamp b{ font-size:15px; color:#123F22; } .rp-stamp span{ font-size:12px; color:#4A5A4D; } .rp-stamp em{ font-size:11.5px; color:#6B7A6E; margin-top:4px; }
+  .rp-stamp.ok{ border-style:solid; border-color:#1F6B35; background:#EEF5EA; }
+  .rp-close{ position:relative; margin:0 -48px; height:190px; } .rp-close > img{ width:794px; height:190px; }
+  .rp-close > div{ position:absolute; left:400px; right:48px; top:26px; color:#fff; }
+  .rp-close h3{ margin:0; font-family:'Manrope',sans-serif; font-weight:800; font-size:36px; letter-spacing:.02em; line-height:1; }
+  .rp-close p{ margin:10px 0 0; font-size:14px; line-height:1.55; } .rp-close small{ display:block; margin-top:14px; font-size:10.5px; color:rgba(255,255,255,.75); line-height:1.5; }
+  .rp-thx{ margin:4px 0 0; padding:12px 16px; border-radius:14px; background:#1F6B35; color:#fff; font-weight:700; font-size:13px; text-align:center; }
+  .rp-foot{ position:absolute; left:120px; right:48px; bottom:22px; display:flex; align-items:baseline; gap:6px; font-size:11px; color:#6B7A6E; }
+  .rp-foot span:first-child{ flex:1; } .rp-foot b{ font-family:'Manrope',sans-serif; font-weight:800; font-size:16px; color:#123F22; }
+  .rp-foot.cv{ left:48px; }
   .pdf-ph{ display:block; width:100%; height:100%; border-radius:50%; background-size:cover; background-position:center 20%; background-repeat:no-repeat; }
   .cs-who .idb-av{ box-sizing:border-box; border:3px solid #C9A24A; }
   .pdf-ini{ width:100%; height:100%; border-radius:50%; display:inline-grid; place-items:center; background:#231B10; color:#F3D58C; font-weight:700; font-size:18px; }
@@ -10227,6 +10315,318 @@ async function rsSaveToDrive(blob, fileName, ym, who, btn, msg){
     if(msg){ msg.hidden = false; msg.classList.add('bad'); msg.textContent = '⚠️ ' + (e && e.message || e) + ' · ลองใหม่ หรือใช้ปุ่มแชร์แทน'; }
   }
 }
+/* ---------- commission report PDF — "business report" layout (cover · overview · details), A4 portrait, instructor photo ----------
+   Every page is a fixed A4 sheet (794×1123 CSS px). Decorative shapes, the photo frames, icons and charts are painted on
+   <canvas> first and placed as images, because html2canvas can't draw clip-paths; the text stays live HTML on top. */
+const RP = { W:794, H:1123, G1:'#123F22', G2:'#1F6B35', G3:'#3E9A4A', G4:'#8CC56B', T:'#EEF5EA', INK:'#18241B', MUTE:'#6B7A6E', LINE:'#E3EBDF' };
+const RP_ICONS = {
+  wallet:'M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7z M3 7l12-4v4 M16.5 13.5h1.5',
+  cap:'M2 9l10-5 10 5-10 5-10-5z M6 11.2v4.8c3.2 2.2 8.8 2.2 12 0v-4.8 M22 9v5',
+  bag:'M5 8h14l-1.2 12H6.2L5 8z M9 8V6.5a3 3 0 0 1 6 0V8',
+  coin:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z M15 9.6c-.6-1-1.7-1.6-3-1.6-1.8 0-3 .9-3 2.1s1 1.7 3 2c2 .3 3 .9 3 2.1S13.8 16 12 16c-1.4 0-2.5-.6-3-1.6 M12 6.3v11.4',
+  users:'M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z M4.5 21c.8-4 3.7-6.2 7.5-6.2s6.7 2.2 7.5 6.2',
+  cal:'M4 6h16v14H4z M4 10h16 M8 3.5v4 M16 3.5v4',
+  chart:'M4 20V11 M10 20V5 M16 20v-7 M21 20H3',
+  check:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z M8 12.5l2.6 2.6L16.2 9.4',
+  target:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z',
+  receipt:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6 M9 16h3',
+  trend:'M3 17l6-6 4 4 8-8 M15 7h6v6',
+  pin:'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M9.8 9.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z',
+  sign:'M4 19c3-1 5-6 7-6s1 5 3 5 3-3 6-3 M4 22h16',
+  tick:'M5.5 12.5l4.2 4.2L18.5 8',
+  arrow:'M9.5 5.5l6.5 6.5-6.5 6.5'
+};
+// a crisp PNG of an icon (optionally inside a filled or outlined circle)
+function rpIcon(name, o){
+  o = Object.assign({ size:56, color:RP.G2, bg:null, ring:null, stroke:2 }, o||{});
+  const s = 3, c = document.createElement('canvas'); c.width = c.height = o.size*s;
+  const g = c.getContext('2d'); g.scale(s, s);
+  const r = o.size/2;
+  if(o.bg){ g.fillStyle = o.bg; g.beginPath(); g.arc(r, r, r - (o.ring ? 1.5 : 0), 0, Math.PI*2); g.fill(); }
+  if(o.ring){ g.strokeStyle = o.ring; g.lineWidth = 2.2; g.beginPath(); g.arc(r, r, r - 1.6, 0, Math.PI*2); g.stroke(); }
+  const k = (o.bg || o.ring) ? o.size*0.46/24 : o.size/24, off = (o.size - 24*k)/2;
+  g.translate(off, off); g.scale(k, k);
+  g.strokeStyle = o.color; g.lineWidth = o.stroke; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.stroke(new Path2D(RP_ICONS[name] || RP_ICONS.chart));
+  return c.toDataURL('image/png');
+}
+function rpLoadImg(src){ return new Promise(ok=>{ if(!src) return ok(null); const im = new Image(); im.onload = ()=> ok(im); im.onerror = ()=> ok(null); im.src = src; }); }
+async function rpPhotoData(who){
+  const src = (typeof instructorPhotos !== 'undefined' && instructorPhotos && instructorPhotos[who]) || '';
+  if(!src) return '';
+  if(/^data:image\//.test(src)) return src;
+  try{ const r = await fetch(src, { mode:'cors' }); if(!r.ok) return ''; const bl = await r.blob();
+    return await new Promise((ok, no)=>{ const fr = new FileReader(); fr.onload = ()=> ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(bl); }); }
+  catch(e){ return ''; }
+}
+// draw an image "cover"-fitted into the box (x,y,w,h), focused a little above centre (faces)
+function rpCover(g, im, x, y, w, h, fy){
+  const ir = im.width/im.height, br = w/h; let sw, sh, sx, sy;
+  if(ir > br){ sh = im.height; sw = sh*br; sx = (im.width - sw)/2; sy = 0; }
+  else { sw = im.width; sh = sw/br; sx = 0; sy = Math.max(0, (im.height - sh)*(fy == null ? .3 : fy)); }
+  g.drawImage(im, sx, sy, sw, sh, x, y, w, h);
+}
+function rpPoly(g, pts){ g.beginPath(); pts.forEach(([x,y], i)=> i ? g.lineTo(x,y) : g.moveTo(x,y)); g.closePath(); }
+// stand-in when an instructor has no photo: a soft green gradient with the initial
+function rpNoPhoto(g, who, x, y, w, h){
+  const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#2F7D3F'); gr.addColorStop(1, '#0F3A1E');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = `700 ${Math.round(Math.min(w,h)*.42)}px 'IBM Plex Sans Thai', 'Manrope', sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rsInitial(who) || '•', x + w/2, y + h/2);
+}
+function rpCanvas(w, h){ const s = 2, c = document.createElement('canvas'); c.width = w*s; c.height = h*s; const g = c.getContext('2d'); g.scale(s, s); return { c, g }; }
+// cover art: photo behind a white ">" notch with a green chevron stripe, plus the bottom band
+function rpCoverArt(im, who){
+  const { c, g } = rpCanvas(RP.W, 640);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, RP.W, 640);
+  g.save(); rpPoly(g, [[452,0],[RP.W,0],[RP.W,600],[452,600],[566,300]]); g.clip();
+  if(im) rpCover(g, im, 400, 0, RP.W - 400, 600, .25); else rpNoPhoto(g, who, 400, 0, RP.W - 400, 600);
+  const sh = g.createLinearGradient(0, 380, 0, 600); sh.addColorStop(0, 'rgba(10,40,20,0)'); sh.addColorStop(1, 'rgba(10,40,20,.35)'); g.fillStyle = sh; g.fillRect(400, 0, RP.W, 600);
+  g.restore();
+  g.fillStyle = RP.G2; rpPoly(g, [[420,0],[452,0],[566,300],[452,600],[420,600],[534,300]]); g.fill();
+  g.fillStyle = RP.G3; rpPoly(g, [[RP.W - 150,600],[RP.W,450],[RP.W,600]]); g.fill();
+  g.fillStyle = RP.G1; rpPoly(g, [[0,560],[330,560],[370,600],[0,600]]); g.fill();
+  g.fillStyle = RP.G2; rpPoly(g, [[330,560],[452,560],[452,600],[370,600]]); g.fill();
+  return c.toDataURL('image/jpeg', .92);
+}
+// header/footer ornaments for content pages + a round photo for the corner
+function rpPageArt(){
+  const { c, g } = rpCanvas(RP.W, RP.H);
+  g.fillStyle = RP.G2; rpPoly(g, [[RP.W - 120,0],[RP.W,0],[RP.W,90]]); g.fill();
+  g.fillStyle = RP.G4; rpPoly(g, [[RP.W - 44,0],[RP.W,0],[RP.W,34]]); g.fill();
+  g.fillStyle = RP.G2; rpPoly(g, [[0,RP.H - 70],[0,RP.H],[96,RP.H]]); g.fill();
+  g.fillStyle = RP.G1; g.fillRect(0, RP.H - 8, RP.W, 8);
+  return c.toDataURL('image/png');
+}
+function rpRound(im, who, size, ring){
+  const { c, g } = rpCanvas(size, size);
+  g.save(); g.beginPath(); g.arc(size/2, size/2, size/2 - (ring ? 3 : 0), 0, Math.PI*2); g.clip();
+  if(im) rpCover(g, im, 0, 0, size, size, .2); else rpNoPhoto(g, who, 0, 0, size, size);
+  g.restore();
+  if(ring){ g.strokeStyle = ring; g.lineWidth = 3.5; g.beginPath(); g.arc(size/2, size/2, size/2 - 2, 0, Math.PI*2); g.stroke(); }
+  return c.toDataURL('image/png');
+}
+// closing band on the last page: photo in a slanted frame + green panel
+function rpClosingArt(im, who){
+  const w = RP.W, h = 190, { c, g } = rpCanvas(w, h);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.save(); rpPoly(g, [[0,0],[430,0],[340,h],[0,h]]); g.clip();
+  if(im) rpCover(g, im, 0, 0, 430, h, .18); else rpNoPhoto(g, who, 0, 0, 430, h);
+  g.restore();
+  g.fillStyle = RP.G2; rpPoly(g, [[430,0],[w,0],[w,h],[340,h]]); g.fill();
+  g.fillStyle = RP.G1; rpPoly(g, [[560,h],[w,h - 120],[w,h]]); g.fill();
+  g.fillStyle = RP.G4; rpPoly(g, [[400,0],[430,0],[340,h],[310,h]]); g.fill();
+  return c.toDataURL('image/jpeg', .92);
+}
+// bar chart of my sales for the last months (green = month the commission unlocked), commission above each bar
+function rpBarChart(hist, w, h){
+  const { c, g } = rpCanvas(w, h);
+  const L = 56, R = 10, T = 30, B = 46, cw = w - L - R, ch = h - T - B;
+  const mx = Math.max(1, ...hist.map(x=> x.own.total)), step = rpNiceStep(mx/4), top = Math.max(step*4, Math.ceil(mx/step)*step);
+  g.font = `500 11px 'IBM Plex Sans Thai','Manrope',sans-serif`; g.textBaseline = 'middle';
+  for(let i=0;i<=4;i++){ const y = T + ch - ch*i/4; g.strokeStyle = i ? '#EDF2EA' : '#C9D6C3'; g.lineWidth = 1; g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
+    if(mx > 1){ g.fillStyle = RP.MUTE; g.textAlign = 'right'; g.fillText(idbCompact(top*i/4), L - 10, y); } }
+  const n = hist.length, slot = cw/n, bw = Math.min(46, slot*.52);
+  hist.forEach((x, i)=>{
+    const bh = Math.max(3, x.own.total/top*ch), bx = L + slot*i + (slot - bw)/2, by = T + ch - bh;
+    const gr = g.createLinearGradient(0, by, 0, by + bh);
+    if(x.unlocked){ gr.addColorStop(0, x.cur ? '#2F8A3E' : RP.G3); gr.addColorStop(1, x.cur ? RP.G1 : RP.G2); } else { gr.addColorStop(0, '#CFE3C4'); gr.addColorStop(1, '#B5D2A6'); }
+    g.fillStyle = gr; rpRoundRect(g, bx, by, bw, bh, Math.min(8, bw/2)); g.fill();
+    g.textAlign = 'center'; g.fillStyle = x.cur ? RP.G1 : RP.MUTE; g.font = `${x.cur ? 700 : 500} 12px 'IBM Plex Sans Thai','Manrope',sans-serif`;
+    g.fillText(x.lb, bx + bw/2, T + ch + 16);
+    g.font = `600 11px 'IBM Plex Sans Thai','Manrope',sans-serif`; g.fillStyle = x.unlocked ? RP.G2 : '#9AA79C';
+    g.fillText(x.unlocked ? idbBaht(x.amount) : '—', bx + bw/2, by - 12);
+    g.font = `500 10.5px 'IBM Plex Sans Thai','Manrope',sans-serif`; g.fillStyle = RP.MUTE; g.fillText(idbCompact(x.own.total), bx + bw/2, T + ch + 32);
+  });
+  return c.toDataURL('image/png');
+}
+function rpNiceStep(v){ const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), n = v/p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10)*p; }
+function rpRoundRect(g, x, y, w, h, r){ r = Math.min(r, h/2, w/2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.arcTo(x, y, x + r, y, r); g.closePath(); }
+// donut of where my sales came from
+function rpDonut(parts, total, size, cols){
+  const { c, g } = rpCanvas(size, size), cx = size/2, cy = size/2, R = size/2 - 6, r = R*0.58;
+  if(!total){ g.strokeStyle = '#E3EBDF'; g.lineWidth = R - r; g.beginPath(); g.arc(cx, cy, (R + r)/2, 0, Math.PI*2); g.stroke(); }
+  let a = -Math.PI/2;
+  parts.forEach((p, i)=>{ const sw = p.v/total*Math.PI*2; g.fillStyle = cols[i % cols.length];
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a, a + sw); g.closePath(); g.fill();
+    if(sw > .28){ const m = a + sw/2, tx = cx + Math.cos(m)*(R + r)/2, ty = cy + Math.sin(m)*(R + r)/2;
+      g.fillStyle = i < 3 ? '#fff' : RP.G1; g.font = `700 12px 'IBM Plex Sans Thai','Manrope',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(`${Math.round(p.v/total*100)}%`, tx, ty); }
+    a += sw; });
+  // gaps between slices
+  a = -Math.PI/2; g.strokeStyle = '#fff'; g.lineWidth = 3;
+  parts.forEach(p=>{ const x = cx + Math.cos(a)*R, y = cy + Math.sin(a)*R; g.beginPath(); g.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); g.lineTo(x, y); g.stroke(); a += p.v/total*Math.PI*2; });
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2); g.fill();
+  g.strokeStyle = RP.LINE; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r - 8, 0, Math.PI*2); g.stroke();
+  return c.toDataURL('image/png');
+}
+function rpGauge(pct, ok){
+  const w = 300, h = 10, { c, g } = rpCanvas(w, h);
+  g.fillStyle = '#E6EFE2'; rpRoundRect(g, 0, 0, w, h, 5); g.fill();
+  const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, ok ? RP.G3 : '#E0B45A'); gr.addColorStop(1, ok ? RP.G1 : '#B8862A');
+  g.fillStyle = gr; rpRoundRect(g, 0, 0, Math.max(h, w*Math.min(1, pct)), h, 5); g.fill();
+  return c.toDataURL('image/png');
+}
+
+function commReportData(who, ym){
+  const [Y, M] = ym.split('-').map(Number);
+  const ms = new Date(Y, M-1, 1), me = new Date(Y, M, 0), t0 = new Date(); t0.setHours(0,0,0,0);
+  const from = idbIso(ms), to = idbIso(me < t0 ? me : t0), done = me < t0;
+  const LT = idbLedger(null), LW = idbLedger(who);
+  const K = commCalc(who, from, to, LT, LW), C = K.C;
+  const classes = LW.classes.filter(c=> c.date >= from && c.date <= to).sort((a,b)=> a.date.localeCompare(b.date));
+  const sales = LW.sales.filter(s=> s.date >= from && s.date <= to);
+  const byCourse = {}; classes.forEach(c=>{ const k = pfxShortCourse(c.course); const r = byCourse[k] || (byCourse[k] = { n:k, cls:0, st:0, v:0 }); r.cls++; r.st += c.students; r.v += c.course$; });
+  const prodCls = classes.reduce((t,c)=> t + c.product$, 0), prodShop = sales.reduce((t,s)=> t + s.total, 0);
+  const parts = Object.values(byCourse).sort((a,b)=> b.v - a.v).map(r=> ({ label:r.n, kind:'คอร์ส', sub:`${r.cls} คลาส · ${r.st} คน`, v:r.v }));
+  if(prodCls) parts.push({ label:'ขายสินค้าในคลาส', kind:'สินค้า', sub:'', v:prodCls });
+  if(prodShop) parts.push({ label:'ขายสินค้าหน้าร้าน', kind:'สินค้า', sub:`${sales.length} บิล`, v:prodShop });
+  const per = {}; [...classes.flatMap(c=> c.items), ...sales.flatMap(s=> s.items)].forEach(it=>{ const p = per[it.name] || (per[it.name] = { n:it.name, q:0, v:0 }); p.q += it.qty; p.v += it.total; });
+  const prods = Object.values(per).sort((a,b)=> b.v - a.v);
+  const hist = []; for(let i=5;i>=0;i--){ const s = new Date(Y, M-1-i, 1), e = new Date(Y, M-i, 0); if(s > t0) continue; const f = idbIso(s), tt = idbIso(e < t0 ? e : t0); const k = commCalc(who, f, tt, LT, LW); hist.push({ lb: s.toLocaleDateString('th-TH',{ month:'short', year:'2-digit' }), cur: f === from, ...k }); }
+  const prev = hist.length > 1 && hist[hist.length-1].cur ? hist[hist.length-2] : null;
+  const students = classes.reduce((t,c)=> t + c.students, 0);
+  const A = commApprState(who, ym, K, !done);
+  return { who, ym, Y, M, ms, from, to, done, K, C, classes, sales, parts, prods, hist, prev, students, A,
+    nm: String(who).replace('อาจารย์','อ.'), mName: ms.toLocaleDateString('th-TH', { month:'long', year:'numeric' }), rt: `${String(C.rate).replace(/\.0+$/,'')}%` };
+}
+const rpDelta = (cur, prev)=>{ if(!prev) return ''; const d = (cur - prev)/Math.abs(prev)*100; if(!isFinite(d)) return '';
+  return `<em class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</em>`; };
+const rpPageHead = (D, title, sub, art, avatar)=> `<img class="rp-bgart" src="${art}" alt="">
+  <header class="rp-ph"><div class="rp-brand"><span class="rp-hex"></span>RANGSAN ACADEMY</div>
+    <div class="rp-who-s"><img src="${avatar}" alt=""><div><b>${idbEsc(D.nm)}</b><span>${idbEsc(D.mName)}</span></div></div></header>
+  ${title ? `<div class="rp-title"><h2>${title}</h2><i></i>${sub ? `<p>${sub}</p>` : ''}</div>` : ''}`;
+const rpFoot = (n, N)=> `<footer class="rp-foot"><span>ใบสรุปค่าคอมมิชชั่น · RANGSAN Academy</span><b>${String(n).padStart(2,'0')}</b><span>/ ${String(N).padStart(2,'0')}</span></footer>`;
+
+// build every page as HTML (tables flow onto extra pages as needed); returns page elements inside host
+async function commReportPages(host, D){
+  const bt = v=> idbBaht(Math.round(v)), K = D.K, C = D.C, ownT = K.own.total;
+  const photo = await rpPhotoData(D.who), im = await rpLoadImg(photo);
+  const coverArt = rpCoverArt(im, D.who), pageArt = rpPageArt(), avatar = rpRound(im, D.who, 88, '#fff'), avatarG = rpRound(im, D.who, 120, RP.G3);
+  const cols = [RP.G1, RP.G2, RP.G3, RP.G4, '#B9D99F', '#6E8F5E', '#A7B89C'];
+  const A = D.A, by = n=> String(n||'').replace('อาจารย์','อ.');
+  const stTxt = A.st === 'paid' ? `โอนแล้ว · ${commApprDate(A.rec.paidAt)}` : A.st === 'approved' ? `อนุมัติแล้ว · ${commApprDate(A.rec.approvedAt)}`
+    : A.st === 'changed' ? 'ยอดเปลี่ยน · รอตรวจใหม่' : A.st === 'pending' ? 'ร่าง · รออนุมัติ' : A.st === 'live' ? 'ข้อมูลถึงวันนี้' : 'ไม่มียอดต้องโอน';
+  const stOk = A.st === 'paid' || A.st === 'approved';
+  const condTxt = C.mode === 'each' ? `ยอดขายของผู้สอนถึง ${bt(C.threshold)} → ได้ ${D.rt}` : `ทีมถึง ${bt(C.threshold)}${C.personal ? ` · ตัวเองถึง ${bt(C.personal)}` : ''} → ได้ ${D.rt} ของยอดตัวเอง`;
+  const gauge = C.mode === 'each' ? ownT : K.team;
+  const P = D.prev;
+  const kpi = (ic, lbl, val, sub, delta, hl)=> `<div class="rp-kpi${hl ? ' hl' : ''}"><img src="${rpIcon(ic, hl ? { color:'#fff', ring:'rgba(255,255,255,.55)', size:58 } : { color:RP.G2, ring:'#CFE3C4', bg:'#fff', size:58 })}" alt="">
+    <b>${val}</b><span>${lbl}</span><small>${sub || ''}${delta ? ' ' + delta : ''}</small></div>`;
+  const pages = [];
+  // ---- page 1: cover + key highlights + condition
+  pages.push(`<section class="rp-page rp-cover">
+    <img class="rp-coverart" src="${coverArt}" alt="">
+    <div class="rp-cv-l">
+      <div class="rp-brand"><span class="rp-hex"></span>RANGSAN ACADEMY</div>
+      <h1>COMMISSION<br>REPORT</h1>
+      <p class="rp-sp">S T A T E M E N T</p>
+      <i class="rp-rule"></i>
+      <p class="rp-th">ใบสรุปค่าคอมมิชชั่น<br><b>ประจำเดือน${idbEsc(D.mName)}</b></p>
+      <div class="rp-name"><b>${idbEsc(D.nm)}</b><span>ผู้สอน · RANGSAN Academy</span></div>
+      <div class="rp-pill${stOk ? '' : ' wait'}"><span>${idbEsc(stTxt)}</span><img src="${rpIcon(stOk ? 'tick' : 'arrow', { bg: stOk ? '#fff' : RP.G2, color: stOk ? RP.G2 : '#fff', size:26, stroke:3.2 })}" alt=""></div>
+    </div>
+    <p class="rp-band">◉ RANGSAN Academy · ประชาราษฎร์สาย 1</p>
+    <div class="rp-cv-b">
+      <div class="rp-title sm"><h2>KEY HIGHLIGHTS</h2><i></i><p>สรุปตัวเลขสำคัญของเดือน${P ? ` · เทียบ ${idbEsc(P.lb)}` : ''}</p></div>
+      <div class="rp-kpis">
+        ${kpi('wallet', 'ยอดขายของฉัน', bt(ownT), '', P ? rpDelta(ownT, P.own.total) : '')}
+        ${kpi('cap', 'ค่าคอร์ส', bt(K.own.course), `${D.classes.length} คลาส · ${D.students} คน`, '')}
+        ${kpi('bag', 'ขายสินค้า', bt(K.own.product), D.sales.length ? `${D.sales.length} บิลหน้าร้าน` : '', '')}
+        ${kpi('coin', `ค่าคอมที่ได้ (${D.rt})`, bt(K.amount), K.unlocked ? 'ปลดล็อกแล้ว' : (ownT ? `ถ้าถึงเงื่อนไข ≈ ${bt(K.potential)}` : 'ยังไม่มียอด'), P && K.unlocked && P.unlocked ? rpDelta(K.amount, P.amount) : '', true)}
+      </div>
+      <div class="rp-cond">
+        <div class="rp-cond-h"><img src="${rpIcon('target', { color:'#fff', bg:RP.G2, size:40 })}" alt=""><div><b>เงื่อนไขค่าคอม</b><span>${idbEsc(condTxt)}</span></div>
+          <em class="${K.unlocked ? 'ok' : 'no'}">${!C.on ? 'ปิดระบบค่าคอม' : K.unlocked ? '✓ ปลดล็อกแล้ว' : D.done ? 'ไม่ถึงเงื่อนไข' : 'ยังไม่ถึงเงื่อนไข'}</em></div>
+        <div class="rp-g"><span>${C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม'}</span><img src="${rpGauge(gauge/(C.threshold||1), gauge >= C.threshold)}" alt=""><b>${bt(gauge)} <small>/ ${bt(C.threshold)}</small></b></div>
+        ${C.mode !== 'each' && C.personal ? `<div class="rp-g"><span>ยอดของฉัน</span><img src="${rpGauge(ownT/C.personal, K.ownOk)}" alt=""><b>${bt(ownT)} <small>/ ${bt(C.personal)}</small></b></div>` : ''}
+      </div>
+    </div>
+  </section>`);
+  // ---- page 2: overview chart + breakdown donut + performance strip
+  const pTot = D.parts.reduce((t,p)=> t + p.v, 0);
+  pages.push(`<section class="rp-page">${rpPageHead(D, 'FINANCIAL OVERVIEW', 'ยอดขายของฉันย้อนหลัง · ตัวเลขบนแท่ง = ค่าคอมที่ได้', pageArt, avatar)}
+    <div class="rp-ov">
+      <div class="rp-card rp-chart"><div class="rp-leg"><i class="a"></i>เดือนที่ได้ค่าคอม <i class="b"></i>ยังไม่ปลดล็อก</div><img src="${rpBarChart(D.hist, 500, 300)}" alt="" style="width:500px;height:300px"></div>
+      <div class="rp-side">
+        <div class="rp-big"><span>ค่าคอมเดือนนี้</span><b>${bt(K.amount)}</b>${P && K.unlocked && P.unlocked ? `<small>${rpDelta(K.amount, P.amount)} เทียบ ${idbEsc(P.lb)}</small>` : `<small>${K.unlocked ? 'ปลดล็อกแล้ว' : 'ยังไม่ปลดล็อก'}</small>`}</div>
+        <div class="rp-mini"><img src="${rpIcon('cal', { color:RP.G2, bg:RP.T, size:40 })}" alt=""><div><b>${D.classes.length}</b><span>คลาสที่สอน</span></div></div>
+        <div class="rp-mini"><img src="${rpIcon('users', { color:RP.G2, bg:RP.T, size:40 })}" alt=""><div><b>${D.students}</b><span>ผู้เรียน</span></div></div>
+      </div>
+    </div>
+    <div class="rp-title"><h2>REVENUE BREAKDOWN</h2><i></i><p>ยอดขายของฉันมาจากส่วนไหนบ้าง</p></div>
+    <div class="rp-bd">
+      <div class="rp-donut"><img src="${rpDonut(D.parts, pTot, 230, cols)}" alt=""><img class="ic" src="${rpIcon('chart', { color:RP.G2, size:44, stroke:2.2 })}" alt=""></div>
+      <div class="rp-bdl">${D.parts.length ? D.parts.map((p, i)=> `<div class="rp-bdr"><i style="background:${cols[i % cols.length]}"></i>
+          <div class="m"><b>${idbEsc(p.label)}</b><span>${idbEsc(p.kind)}${p.sub ? ' · ' + idbEsc(p.sub) : ''}</span></div>
+          <div class="r"><b>${pTot ? (p.v/pTot*100).toFixed(0) : 0}%</b><span>${bt(p.v)}</span></div>
+          <div class="c">${K.unlocked ? '+' + bt(p.v*K.rate) : '—'}<span>ค่าคอม</span></div></div>`).join('')
+        : '<p class="rp-empty">เดือนนี้ยังไม่มียอดขาย</p>'}
+        <div class="rp-bdt"><span>รวม</span><b>${bt(ownT)}</b><b class="c">${bt(K.amount)}</b></div>
+      </div>
+    </div>
+    ${rpFoot(2, 0)}
+  </section>`);
+  // ---- page 3+: classes, products, approval (flowing)
+  const flow = [];
+  flow.push({ title:'CLASSES TAUGHT', sub:`คลาสที่ยืนยันสอนแล้ว ${D.classes.length} คลาส · ${D.students} คน`, ic:'cal',
+    head:'<tr><th>วันที่</th><th>คอร์ส</th><th class="r">คน</th><th class="r">ค่าคอร์ส</th><th class="r">สินค้าในคลาส</th></tr>',
+    rows: D.classes.map(c=> `<tr><td class="nw"><span class="rp-date"><b>${new Date(c.date+'T00:00:00').getDate()}</b> ${new Date(c.date+'T00:00:00').toLocaleDateString('th-TH',{ month:'short' })}</span></td><td>${idbEsc(pfxShortCourse(c.course))}</td><td class="r">${c.students}</td><td class="r b">${bt(c.course$)}</td><td class="r">${c.product$ ? bt(c.product$) : '—'}</td></tr>`),
+    empty:'ยังไม่มีคลาสที่ยืนยันสอนในเดือนนี้' });
+  flow.push({ title:'PRODUCTS SOLD', sub:`สินค้าที่ปิดการขาย ${D.prods.length} รายการ`, ic:'bag',
+    head:'<tr><th>#</th><th>สินค้า</th><th class="r">ชิ้น</th><th class="r">ยอดขาย</th></tr>',
+    rows: D.prods.map((p, i)=> `<tr><td class="nw"><span class="rp-no">${i+1}</span></td><td>${idbEsc(p.n)}</td><td class="r">${fmt(p.q)}</td><td class="r b">${bt(p.v)}</td></tr>`),
+    empty:'เดือนนี้ยังไม่มีการขายสินค้า' });
+  const appr = `<div class="rp-appr">
+      <div class="rp-title sm"><h2>APPROVAL</h2><i></i><p>การตรวจและอนุมัติก่อนโอน</p></div>
+      <div class="rp-appr-b">
+        <div class="rp-sig"><img src="${avatarG}" alt=""><i></i><b>${idbEsc(D.nm)}</b><span>ผู้สอน</span></div>
+        <div class="rp-stamp ${stOk ? 'ok' : ''}"><img src="${rpIcon(stOk ? 'check' : 'receipt', { color: stOk ? '#fff' : RP.G2, bg: stOk ? RP.G2 : RP.T, size:52 })}" alt="">
+          <b>${idbEsc(stTxt)}</b><span>${stOk ? `ยอด ${bt(A.rec.amount)} · โดย ${idbEsc(by(A.rec.approvedBy))}` : `ยอดค่าคอม ${bt(K.amount)}`}</span>${A.rec && A.rec.note ? `<em>“${idbEsc(A.rec.note)}”</em>` : ''}</div>
+        <div class="rp-sig"><span class="rp-sigbox"></span><i></i><b>${idbEsc(by(A.rec && A.rec.approvedBy || ADMIN_NAME))}</b><span>ผู้อนุมัติ</span></div>
+      </div></div>`;
+  const closing = `<div class="rp-close"><img src="${rpClosingArt(im, D.who)}" alt=""><div><h3>THANK YOU</h3><p>ขอบคุณสำหรับความตั้งใจสอน<br>และทุกยอดขายในเดือนนี้</p><small>พิมพ์เมื่อ ${new Date().toLocaleString('th-TH',{ dateStyle:'medium', timeStyle:'short' })} · ยอดนับจากคลาสที่ยืนยันสอนแล้ว + ขายสินค้า</small></div></div>`;
+  // place pages 1–2 first, then flow the rest by measuring
+  host.innerHTML = pages.join('');
+  const limit = RP.H - 70;
+  const newPage = (cont)=>{ const s = document.createElement('section'); s.className = 'rp-page';
+    s.innerHTML = rpPageHead(D, '', '', pageArt, avatar) + '<div class="rp-flow"></div>';
+    host.appendChild(s); return s.querySelector('.rp-flow'); };
+  const over = el=> el.getBoundingClientRect().bottom - el.closest('.rp-page').getBoundingClientRect().top > limit;
+  let body = newPage(), first = true;
+  for(const b of flow){
+    const mk = (cont)=>{ const sec = document.createElement('div'); sec.className = 'rp-sec';
+      sec.innerHTML = `<div class="rp-sec-h"><img src="${rpIcon(b.ic, { color:'#fff', bg:RP.G2, size:34 })}" alt=""><div><h3>${b.title}${cont ? ' <small>(ต่อ)</small>' : ''}</h3><p>${idbEsc(b.sub)}</p></div></div>`
+        + (b.rows.length ? `<table class="rp-tbl"><thead>${b.head}</thead><tbody></tbody></table>` : `<p class="rp-empty">${b.empty}</p>`);
+      body.appendChild(sec); return sec; };
+    let sec = mk(false);
+    if(over(sec) && !first){ sec.remove(); body = newPage(); sec = mk(false); }
+    first = false;
+    if(!b.rows.length) continue;
+    let tb = sec.querySelector('tbody');
+    for(const r of b.rows){
+      tb.insertAdjacentHTML('beforeend', r);
+      if(over(tb.lastElementChild)){ tb.lastElementChild.remove(); const had = tb.children.length > 0; if(!had) sec.remove(); body = newPage(); sec = mk(had); tb = sec.querySelector('tbody'); tb.insertAdjacentHTML('beforeend', r); }
+    }
+  }
+  body.insertAdjacentHTML('beforeend', appr);
+  if(over(body.lastElementChild)){ const last = body.lastElementChild; last.remove(); body = newPage(); body.appendChild(last); }
+  // the closing band only goes where it fits — it never gets a page of its own
+  body.insertAdjacentHTML('beforeend', closing);
+  if(over(body.lastElementChild)){ body.lastElementChild.remove();
+    body.insertAdjacentHTML('beforeend', `<p class="rp-thx">THANK YOU · ขอบคุณสำหรับความตั้งใจสอนและทุกยอดขายในเดือนนี้</p>`); }
+  // pin the closing band to the bottom of the last page when there's room for it
+  const cl = host.querySelector('.rp-close');
+  if(cl){ const pg = cl.closest('.rp-page'), prevEl = cl.previousElementSibling, top = pg.getBoundingClientRect().top;
+    const used = prevEl ? prevEl.getBoundingClientRect().bottom - top : 0;
+    if(used + 16 < RP.H - 52 - 190){ cl.style.cssText = 'position:absolute; left:0; right:0; bottom:52px; margin:0;'; pg.appendChild(cl); } }
+  const all = [...host.querySelectorAll('.rp-page')];
+  all.forEach((p, i)=>{ const f = p.querySelector('.rp-foot'); if(f) f.remove(); if(i) p.insertAdjacentHTML('beforeend', rpFoot(i + 1, all.length)); });
+  // the cover gets its own slim footer
+  all[0].insertAdjacentHTML('beforeend', `<footer class="rp-foot cv"><span>${idbEsc(D.nm)} · ${idbEsc(D.mName)}</span><b>01</b><span>/ ${String(all.length).padStart(2,'0')}</span></footer>`);
+  return all;
+}
+
 async function exportCommPdf(who, ym){
   if(!who || !ym) return;
   const nm = String(who).replace('อาจารย์','อ.'), fileName = `ค่าคอม-${nm}-${ym}.pdf`;
@@ -10234,50 +10634,22 @@ async function exportCommPdf(who, ym){
   let host = null;
   try{
     await Promise.all([rsLoadLib(RS_H2C), rsLoadLib(RS_JSPDF)]);
-    const W = 740;
-    host = document.createElement('div'); host.id = 'rsPdfHost'; host.style.cssText = `position:fixed; left:-12000px; top:0; width:${W}px; z-index:-1; pointer-events:none;`;
-    host.innerHTML = commStatementHTML(who, ym);
-    // instructor photos: keep them (as data URLs, painted as a cover background so they don't stretch);
-    // a photo hosted elsewhere is fetched first — if that's blocked it would taint the canvas, so it falls back to the initial
-    const toData = async src=>{
-      if(/^data:image\//.test(src)) return src;
-      try{ const r = await fetch(src, { mode:'cors' }); if(!r.ok) return ''; const bl = await r.blob();
-        return await new Promise((ok, no)=>{ const fr = new FileReader(); fr.onload = ()=> ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(bl); }); }
-      catch(e){ return ''; }
-    };
-    for(const img of [...host.querySelectorAll('img')]){
-      const d = await toData(img.getAttribute('src') || ''), sp = document.createElement('span');
-      if(d){ sp.className = 'pdf-ph'; sp.style.backgroundImage = `url("${d}")`; } else { sp.className = 'pdf-ini'; sp.textContent = rsInitial(who) || '•'; }
-      img.replaceWith(sp);
-    }
+    host = document.createElement('div'); host.id = 'rsPdfHost'; host.style.cssText = `position:fixed; left:-12000px; top:0; width:${RP.W}px; z-index:-1; pointer-events:none;`;
     document.body.appendChild(host);
     try{ await document.fonts.ready; }catch(e){}
-    const doc = host.firstElementChild; doc.classList.add('cs-pdf');
-    const scale = 2;
-    const canvas = await window.html2canvas(doc, { scale, backgroundColor:'#FFFFFF', useCORS:true, logging:false, windowWidth:W });
-    // page breaks fall between rows/sections, never through a line of text
-    const top0 = doc.getBoundingClientRect().top, totalH = doc.offsetHeight, pageH = Math.floor(W*277/190);
-    const cands = [];
-    // never right under a section title or a table's header row, so a heading always travels with its first rows
-    doc.querySelectorAll('tbody tr, .cs-cond, .cs-kpis, .cs-stack, .cs-hist, .cs-note, .cs-head').forEach(e=> cands.push(e.getBoundingClientRect().bottom - top0 + 2));
-    doc.querySelectorAll('.cs-sec, .cs-foot').forEach(e=> cands.push(e.getBoundingClientRect().top - top0 - 6));
-    const pages = []; let y = 0;
-    while(y < totalH - 4){
-      let end = Math.min(totalH, y + pageH);
-      if(end < totalH){ const c = cands.filter(v=> v > y + pageH*0.45 && v <= y + pageH).sort((a,b)=> b-a)[0]; if(c) end = c; }
-      pages.push([y, end]); y = end;
-    }
+    try{ await Promise.all(['800 20px Manrope','700 20px "IBM Plex Sans Thai"','500 20px "IBM Plex Sans Thai"'].map(f=> document.fonts.load(f, 'ABC กขค'))); }catch(e){}
+    const D = commReportData(who, ym);
+    const pageEls = await commReportPages(host, D);
+    await Promise.all([...host.querySelectorAll('img')].map(im=> im.decode ? im.decode().catch(()=>{}) : null));
     const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', compress:true });
-    let firstImg = ''; const pageImgs = [];
-    pages.forEach(([a,b], i)=>{
+    let firstImg = ''; const pageImgs = []; const pages = pageEls;
+    for(let i = 0; i < pageEls.length; i++){
+      const cv = await window.html2canvas(pageEls[i], { scale:2, backgroundColor:'#FFFFFF', useCORS:true, logging:false, width:RP.W, height:RP.H, windowWidth:RP.W });
+      const img = cv.toDataURL('image/jpeg', 0.9); cv.width = cv.height = 0;
+      if(!i) firstImg = img; pageImgs.push(img);
       if(i) pdf.addPage();
-      const c = document.createElement('canvas'); c.width = W*scale; c.height = Math.ceil((b-a)*scale);
-      const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height);
-      g.drawImage(canvas, 0, Math.round(a*scale), W*scale, Math.round((b-a)*scale), 0, 0, W*scale, Math.round((b-a)*scale));
-      const img = c.toDataURL('image/jpeg', 0.92); if(!i) firstImg = img; pageImgs.push(img);
-      pdf.addImage(img, 'JPEG', 10, 10, 190, (b-a)*190/W);
-      pdf.setFontSize(8); pdf.setTextColor(150); pdf.text(`${i+1} / ${pages.length}`, 200, 290, { align:'right' });
-    });
+      pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+    }
     pdf.setProperties({ title: fileName.replace('.pdf','') });
     const blob = pdf.output('blob'); const file = new File([blob], fileName, { type:'application/pdf' });
     const url = URL.createObjectURL(blob);
