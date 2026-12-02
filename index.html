@@ -2573,16 +2573,30 @@
   .busy-more{ animation:busyIn .18s ease-out; }
   @keyframes busyIn{ from{ opacity:0; transform:translateY(-3px); } to{ opacity:1; transform:none; } }
   .busy-head{ display:flex; align-items:center; gap:10px; margin:0 0 10px; }
-  .busy-sec-btn{ all:unset; box-sizing:border-box; flex:1; min-width:0; display:flex; align-items:center; gap:12px; padding:10px 14px; min-height:56px; border-radius:16px; cursor:pointer;
-    background:#F6E9E4; border:1px solid #EBCFC6; -webkit-tap-highlight-color:transparent; transition:background .15s, box-shadow .15s; }
-  .busy-sec-btn:hover{ background:#F3E1DA; } .busy-sec-btn:active{ transform:scale(.99); }
-  .busy-sec-btn:focus-visible{ outline:2px solid #7A2E1F; outline-offset:2px; }
-  .busy-sec-btn .bsb-ic{ flex:none; width:36px; height:36px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 1px 3px rgba(122,46,31,.15); }
+  /* glossy "aqua" pill — green glass rim, milky body, bright top shine */
+  .busy-sec-btn{ all:unset; box-sizing:border-box; position:relative; overflow:hidden; flex:1; min-width:0; display:flex; align-items:center; gap:12px;
+    padding:10px 22px 10px 12px; min-height:62px; border-radius:999px; cursor:pointer; isolation:isolate; -webkit-tap-highlight-color:transparent;
+    border:3px solid #0C8A3C;
+    background:linear-gradient(180deg, #F3F8F2 0%, #CFE2D1 18%, #A7C9AD 42%, #93BC9B 55%, #B5D6BC 74%, #E6F3E9 90%, #FAFDFB 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -10px 16px rgba(12,138,60,.28), inset 0 8px 10px rgba(255,255,255,.35), 0 6px 14px rgba(10,80,36,.22), 0 1px 0 rgba(255,255,255,.8);
+    transition:transform .12s, box-shadow .15s, filter .15s; }
+  .busy-sec-btn::before{ content:""; position:absolute; z-index:0; left:3.5%; right:3.5%; top:5%; height:46%; border-radius:999px; pointer-events:none;
+    background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.55) 45%, rgba(255,255,255,.08) 100%); }
+  .busy-sec-btn::after{ content:""; position:absolute; z-index:0; left:12%; right:12%; bottom:6%; height:22%; border-radius:999px; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%); }
+  .busy-sec-btn > *{ position:relative; z-index:1; }
+  .busy-sec-btn:hover{ filter:brightness(1.03) saturate(1.05); }
+  .busy-sec-btn:active{ transform:scale(.985); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 -4px 10px rgba(12,138,60,.35), inset 0 6px 12px rgba(10,80,36,.18), 0 2px 6px rgba(10,80,36,.2); }
+  .busy-sec-btn:focus-visible{ outline:3px solid rgba(12,138,60,.45); outline-offset:3px; }
+  .busy-sec-btn.open{ border-color:#0A6F31; }
+  .busy-sec-btn .bsb-ic{ flex:none; width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff 0%, #F2F7F3 60%, #DCEBE0 100%); display:flex; align-items:center; justify-content:center; font-size:19px;
+    box-shadow:0 0 0 2px rgba(12,138,60,.55), 0 2px 5px rgba(10,80,36,.25); }
   .busy-sec-btn .bsb-txt{ flex:1; min-width:0; display:flex; flex-direction:column; }
-  .busy-sec-btn .bsb-txt b{ font-size:14.5px; color:#3A1A12; }
-  .busy-sec-btn .bsb-txt small{ font-size:12px; color:#8A5A4E; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .busy-sec-btn .bsb-n{ flex:none; min-width:26px; height:26px; padding:0 8px; box-sizing:border-box; border-radius:999px; background:#7A2E1F; color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-  .busy-sec-btn .bsb-chev{ flex:none; font-size:22px; color:#7A2E1F; transform:rotate(90deg); transition:transform .2s; line-height:1; }
+  .busy-sec-btn .bsb-txt b{ font-size:15px; color:#0B3A1E; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+  .busy-sec-btn .bsb-txt small{ font-size:12px; font-weight:600; color:#1F5A33; text-shadow:0 1px 0 rgba(255,255,255,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .busy-sec-btn .bsb-n{ flex:none; min-width:28px; height:28px; padding:0 9px; box-sizing:border-box; border-radius:999px; color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, #3FBF6E 0%, #12943F 55%, #0B7A33 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(10,80,36,.35); }
+  .busy-sec-btn .bsb-chev{ flex:none; font-size:24px; font-weight:700; color:#0C7A36; transform:rotate(90deg); transition:transform .2s; line-height:1; text-shadow:0 1px 0 rgba(255,255,255,.7); }
   .busy-sec-btn.open .bsb-chev{ transform:rotate(-90deg); }
   #busySecBody{ animation:busyIn .18s ease-out; }
   @media (max-width:560px){ .busy-head{ flex-direction:column; align-items:stretch; } .busy-head #busyToLineBtn{ align-self:flex-end; } }
