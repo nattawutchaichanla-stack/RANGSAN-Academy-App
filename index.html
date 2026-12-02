@@ -2598,6 +2598,18 @@
     background:linear-gradient(180deg, #3FBF6E 0%, #12943F 55%, #0B7A33 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(10,80,36,.35); }
   .busy-sec-btn .bsb-chev{ flex:none; font-size:24px; font-weight:700; color:#0C7A36; transform:rotate(90deg); transition:transform .2s; line-height:1; text-shadow:0 1px 0 rgba(255,255,255,.7); }
   .busy-sec-btn.open .bsb-chev{ transform:rotate(-90deg); }
+  /* light-red glass variant (Company Holidays) */
+  .busy-sec-btn.red{ border-color:#E0485A;
+    background:linear-gradient(180deg, #FFF6F6 0%, #FCDCDD 18%, #F6B9BD 42%, #F2A6AB 55%, #F8C6CA 74%, #FDEBEC 90%, #FFFBFB 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -10px 16px rgba(224,72,90,.26), inset 0 8px 10px rgba(255,255,255,.35), 0 6px 14px rgba(150,30,45,.18), 0 1px 0 rgba(255,255,255,.8); }
+  .busy-sec-btn.red:active{ box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 -4px 10px rgba(224,72,90,.32), inset 0 6px 12px rgba(150,30,45,.15), 0 2px 6px rgba(150,30,45,.18); }
+  .busy-sec-btn.red.open{ border-color:#C93347; }
+  .busy-sec-btn.red:focus-visible{ outline-color:rgba(224,72,90,.45); }
+  .busy-sec-btn.red .bsb-ic{ background:radial-gradient(circle at 35% 30%, #fff 0%, #FFF5F5 60%, #F8E0E2 100%); box-shadow:0 0 0 2px rgba(224,72,90,.55), 0 2px 5px rgba(150,30,45,.22); }
+  .busy-sec-btn.red .bsb-txt b{ color:#5E1420; }
+  .busy-sec-btn.red .bsb-txt small{ color:#8A2A38; }
+  .busy-sec-btn.red .bsb-n{ background:linear-gradient(180deg, #FF7A88 0%, #E0485A 55%, #C3364A 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(150,30,45,.35); }
+  .busy-sec-btn.red .bsb-chev{ color:#C93347; }
   #busySecBody{ animation:busyIn .18s ease-out; }
   @media (max-width:560px){ .busy-head{ flex-direction:column; align-items:stretch; } .busy-head #busyToLineBtn{ align-self:flex-end; } }
   .busy-date{ flex:none; font-size:12.5px; font-weight:700; color:#7A2E1F; min-width:72px; }
@@ -14542,7 +14554,7 @@ function renderLogTab(){
     const enD = d=> new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
     const h0 = hols[0];
     const holHTML = hols.length ? `<div class="busy-head">
-        <button type="button" class="busy-sec-btn${holSectionOpen ? ' open' : ''}" id="holSecBtn" aria-expanded="${holSectionOpen}" aria-controls="holSecBody">
+        <button type="button" class="busy-sec-btn red${holSectionOpen ? ' open' : ''}" id="holSecBtn" aria-expanded="${holSectionOpen}" aria-controls="holSecBody">
           <span class="bsb-ic" aria-hidden="true">🏖</span>
           <span class="bsb-txt"><b>Company Holidays</b><small>${holSectionOpen ? 'Tap to hide' : `Next: ${enD(h0.start)}${h0.end !== h0.start ? ' – ' + enD(h0.end) : ''} · ${idbEsc(h0.title || 'Holiday')}`}</small></span>
           <span class="bsb-n">${hols.length}</span><span class="bsb-chev" aria-hidden="true">›</span>
