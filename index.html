@@ -2557,6 +2557,23 @@
   .cal-busy-team{ position:absolute; inset:26px 4px 20px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
   .cal-busy-team .cal-chip-name{ font-size:10px; font-weight:700; color:#7A2E1F; }
   .busy-row{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:#F6E9E4; border:1px solid #EBCFC6; }
+  .busy-row.fold{ cursor:pointer; padding:8px 12px; -webkit-tap-highlight-color:transparent; transition:background .15s;
+    display:grid; grid-template-columns:100px 112px minmax(0,1fr) auto; grid-template-areas:"ico date main del"; column-gap:12px; align-items:center; }
+  .busy-row.fold .busy-ico{ grid-area:ico; justify-self:start; } .busy-row.fold .busy-date{ grid-area:date; min-width:0; }
+  .busy-row.fold .busy-main{ grid-area:main; } .busy-row.fold .busy-del{ grid-area:del; }
+  @media (max-width:560px){
+    .busy-row.fold{ grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ico date del" "ico main del"; row-gap:1px; }
+    .busy-row.fold .busy-date{ font-size:12px; }
+  }
+  .busy-row.fold.open{ background:#F3E1DA; }
+  .busy-ico{ all:unset; position:relative; flex:none; display:inline-flex; cursor:pointer; border-radius:999px; }
+  .busy-ico:focus-visible{ outline:2px solid #7A2E1F; outline-offset:2px; }
+  .busy-chev{ position:absolute; right:-4px; bottom:-3px; width:18px; height:18px; border-radius:50%; background:#7A2E1F; color:#fff; font-size:13px; line-height:17px; text-align:center; font-weight:700; box-shadow:0 0 0 2px #F6E9E4; transform:rotate(90deg); transition:transform .2s; }
+  .busy-row.open .busy-chev{ transform:rotate(-90deg); }
+  .busy-more{ animation:busyIn .18s ease-out; }
+  @keyframes busyIn{ from{ opacity:0; transform:translateY(-3px); } to{ opacity:1; transform:none; } }
+  .busy-tip{ font-size:11.5px; font-weight:500; color:var(--muted, #8A7F74); margin-left:6px; white-space:nowrap; }
+  @media (max-width:560px){ .busy-tip{ display:block; margin:2px 0 0; } }
   .busy-date{ flex:none; font-size:12.5px; font-weight:700; color:#7A2E1F; min-width:72px; }
   .busy-main{ flex:1; min-width:0; }
   .busy-title{ font-size:14px; font-weight:700; color:#3A1A12; }
@@ -12815,6 +12832,7 @@ function busyOn(dateStr, instructor){
   return sharedBusy.filter(x=> x.date === dateStr && (!instructor || x.who === BUSY_ALL || x.who === instructor));
 }
 // round avatar(s) for a busy entry — the instructor's photo (or initial), or every instructor for "ทั้งทีม"
+const busyOpenIds = new Set(); // which 'วันไม่ว่าง' rows are expanded (kept across re-renders)
 function busyAvatarHTML(x, size){
   size = size || 34;
   const one = (name, extra)=>{
@@ -14507,23 +14525,34 @@ function renderLogTab(){
       bindHolDel(box); bindGcalBar(box); return;
     }
     box.innerHTML = gcalBarHTML() + holHTML + `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px;">
-        <h3 style="margin:0; font-size:14px; color:var(--ink);">🚫 วันไม่ว่าง / กิจกรรม</h3>
+        <h3 style="margin:0; font-size:14px; color:var(--ink);">🚫 วันไม่ว่าง / กิจกรรม <small class="busy-tip">แตะไอคอนเพื่อดูรายละเอียด</small></h3>
         <button type="button" class="btn small ghost" id="busyToLineBtn">📣 ส่งเข้ากลุ่ม LINE</button>
       </div>
       <div class="busy-list">${up.map(x=>{
         const d = new Date(x.date+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'});
         const canDelete = currentUser === ADMIN_NAME || currentUser === x.createdBy || currentUser === x.who;
-        return `<div class="busy-row">
-          ${busyAvatarHTML(x, 40)}
+        const open = busyOpenIds.has(x.id);
+        return `<div class="busy-row fold${open ? ' open' : ''}" data-busy-row="${x.id}">
+          <button type="button" class="busy-ico" data-busy-tog="${x.id}" aria-expanded="${open}" aria-label="ดูรายละเอียด ${idbEsc(x.title || 'กิจกรรม')}">${busyAvatarHTML(x, 40)}<span class="busy-chev" aria-hidden="true">›</span></button>
           <div class="busy-date">${d}</div>
           <div class="busy-main"><div class="busy-title">${x.title || 'มีกิจกรรม'}</div>
-            <div class="busy-meta">${x.who === BUSY_ALL ? '👥 ทั้งทีม · ปิดรับสอน' : '👤 '+x.who}${x.from ? ` · ${x.from}–${x.to||''}` : ' · ทั้งวัน'}</div>
-            ${x.decoy && courseById(x.decoy.courseId) ? `<div class="busy-decoy">👁 ลูกค้าเห็นเป็น: ${courseById(x.decoy.courseId).name.replace(/^คอร์ส\s*\d+:\s*/,'')} · ${x.decoy.instructor}</div>` : ''}</div>
+            <div class="busy-more"${open ? '' : ' hidden'}><div class="busy-meta">${x.who === BUSY_ALL ? '👥 ทั้งทีม · ปิดรับสอน' : '👤 '+x.who}${x.from ? ` · ${x.from}–${x.to||''}` : ' · ทั้งวัน'}</div>
+            ${x.decoy && courseById(x.decoy.courseId) ? `<div class="busy-decoy">👁 ลูกค้าเห็นเป็น: ${courseById(x.decoy.courseId).name.replace(/^คอร์ส\s*\d+:\s*/,'')} · ${x.decoy.instructor}</div>` : ''}</div></div>
           ${canDelete ? `<button type="button" class="busy-del" data-busy-id="${x.id}" aria-label="ลบ">✕</button>` : ''}
         </div>`;
       }).join('')}</div>
       <div style="margin:14px 0; border-top:1px dashed var(--line);"></div>`;
     bindGcalBar(box);
+    box.querySelectorAll('.busy-row.fold').forEach(row=>{
+      row.addEventListener('click', e=>{
+        if(e.target.closest('.busy-del')) return;
+        const id = row.dataset.busyRow, open = !row.classList.contains('open');
+        row.classList.toggle('open', open);
+        row.querySelector('.busy-more').hidden = !open;
+        row.querySelector('.busy-ico').setAttribute('aria-expanded', String(open));
+        if(open) busyOpenIds.add(id); else busyOpenIds.delete(id);
+      });
+    });
     const toLine = document.getElementById('busyToLineBtn');
     if(toLine) toLine.onclick = async ()=>{
       const msg = buildBusySummaryForLine(14);
