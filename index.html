@@ -3087,7 +3087,7 @@
   .cs-who b{ display:block; font-size:15px; } .cs-who span{ color:#6E604A; font-size:11.5px; }
   .cs-cond{ margin-top:14px; padding:12px 14px; border-radius:12px; background:#F6EEDC; }
   .cs-cond-t{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-weight:600; }
-  .cs-cond p{ margin:6px 0 0; color:#5A4C35; } .cs-cond p b{ font-family:'IBM Plex Mono', monospace; color:#231B10; }
+  .cs-cond p{ margin:6px 0 0; color:#5A4C35; } .cs-cond p b{ font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; font-variant-numeric:tabular-nums; font-weight:600; color:#231B10; }
   .cs-pill{ padding:3px 10px; border-radius:999px; font-size:11.5px; white-space:nowrap; }
   .cs-pill.ok{ background:#DDEFE2; color:#1F6B3B; } .cs-pill.no{ background:#F7DCD3; color:#9A3A22; } .cs-pill.off{ background:#E7E2D6; color:#5A4C35; }
   .cs-gbar{ position:relative; height:8px; margin-top:8px; border-radius:999px; background:#E5D9BF; overflow:hidden; }
@@ -3095,7 +3095,7 @@
   .cs-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; }
   .cs-kpis div{ padding:10px 12px; border-radius:12px; border:1px solid #E5D9BF; min-width:0; }
   .cs-kpis span{ display:block; color:#6E604A; font-size:11px; }
-  .cs-kpis b{ display:block; margin-top:2px; font-family:'IBM Plex Mono', monospace; font-size:16px; white-space:nowrap; }
+  .cs-kpis b{ display:block; margin-top:2px; font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; font-variant-numeric:tabular-nums; font-weight:600; font-size:16px; white-space:nowrap; }
   .cs-kpis small{ display:block; color:#6E604A; font-size:10.5px; margin-top:2px; }
   .cs-kpis .hl{ background:#231B10; border-color:#231B10; color:#FFF8E6; }
   .cs-kpis .hl span, .cs-kpis .hl small{ color:rgba(255,248,230,.75); } .cs-kpis .hl b{ color:#F3D58C; font-size:19px; }
@@ -3107,17 +3107,17 @@
   .cs-tbl th{ text-align:left; font-weight:600; color:#6E604A; font-size:11px; padding:5px 6px; border-bottom:1px solid #D9CBB0; background:transparent !important; }
   .cs-tbl td{ padding:6px; border-bottom:1px solid #EFE6D3; vertical-align:top; color:#231B10; }
   .cs-tbl td small{ display:block; color:#7A6C55; font-size:10.5px; }
-  .cs-tbl .r{ text-align:right; font-family:'IBM Plex Mono', monospace; white-space:nowrap; }
+  .cs-tbl .r{ text-align:right; font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
   .cs-tbl .b{ font-weight:700; } .cs-tbl .nw{ white-space:nowrap; }
   .cs-tbl tfoot td{ font-weight:700; border-top:2px solid #231B10; border-bottom:0; }
   .cs-tbl .dot{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:6px; vertical-align:middle; }
   .cs-hist{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; align-items:end; }
   .cs-hist > div{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; border-radius:10px; }
   .cs-hist > div.cur{ background:#F6EEDC; }
-  .cs-hist b{ font-family:'IBM Plex Mono', monospace; font-size:11px; white-space:nowrap; }
+  .cs-hist b{ font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; font-variant-numeric:tabular-nums; font-weight:600; font-size:11px; white-space:nowrap; }
   .cs-hist .bar{ position:relative; width:22px; height:70px; display:flex; align-items:flex-end; }
   .cs-hist .bar i{ width:100%; border-radius:5px 5px 2px 2px; }
-  .cs-hist em{ font-style:normal; font-size:11px; color:#231B10; } .cs-hist small{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:#7A6C55; }
+  .cs-hist em{ font-style:normal; font-size:11px; color:#231B10; } .cs-hist small{ font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; font-variant-numeric:tabular-nums; font-weight:600; font-size:10px; color:#7A6C55; }
   .cs-note, .cs-empty{ color:#7A6C55; font-size:11px; margin:6px 0 0; }
   .cs-foot{ display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:28px; break-inside:avoid; }
   .cs-foot > div span{ display:block; height:34px; border-bottom:1px solid #231B10; }
@@ -7951,7 +7951,7 @@ function openInstructorProfile(name, booking){
   regDayFilter = (booking && booking.date) ? booking.date : null; // list only the class day that was tapped
   if(typeof openProfileX === 'function'){ try{ openProfileX(name, booking); return; }catch(e){ console.error('profile screen failed, falling back to popup', e); try{ closeProfileX(); const o = document.getElementById('profX'); if(o) o.style.display = 'none'; }catch(_){} } }
   const photo = instructorPhotos[name];
-  const initial = (name||'').replace('อาจารย์','').trim().charAt(0) || '?';
+  const initial = rsInitial(name) || '?';
   const idx = state.instructors.indexOf(name);
   const color = ['#165028','#542B0D','#8F5A26'][idx>=0 ? idx%3 : 0];
   const kpi = instructorKPI(name);
@@ -8798,11 +8798,13 @@ function idbPills(name, value, opts, label){
 function idbTile(cls, title, action, body, extra){
   return `<section class="idb-tile ${cls}" ${extra||''}>${title||action ? `<header class="idb-th">${title?`<h3>${title}</h3>`:'<span></span>'}${action||''}</header>` : ''}${body}</section>`;
 }
+// first letter for an avatar: skip the title and a leading Thai vowel (เ แ โ ใ ไ), so "อาจารย์โจ" → "จ", not "โ"
+function rsInitial(name){ const t = String(name||'').replace(/^(อาจารย์|อ\.)\s*/,'').trim().replace(/^[เแโใไ]+/,''); return t.charAt(0) || ''; }
 function idbAvatar(name, size){
   const photo = (typeof instructorPhotos!=='undefined' && instructorPhotos) ? instructorPhotos[name] : '';
   const idx = (state.instructors||[]).indexOf(name);
   const color = ['#165028','#542B0D','#8F5A26'][idx>=0 ? idx%3 : 0];
-  const ini = (name||'').replace('อาจารย์','').trim().charAt(0) || '?';
+  const ini = rsInitial(name) || '?';
   return `<span class="idb-av" style="width:${size}px;height:${size}px;background:${color};font-size:${Math.round(size*.42)}px;">${photo ? `<img src="${photo}" alt="" loading="lazy">` : ini}</span>`;
 }
 const IDB_TEAM_ICON = '<svg viewBox="0 0 24 24" width="58%" height="58%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.4c2.4.2 4.1 1.8 4.6 4.6"/></svg>';
@@ -10234,7 +10236,7 @@ async function exportCommPdf(who, ym){
     host = document.createElement('div'); host.id = 'rsPdfHost'; host.style.cssText = `position:fixed; left:-12000px; top:0; width:${W}px; z-index:-1; pointer-events:none;`;
     host.innerHTML = commStatementHTML(who, ym);
     // avatars come from other sites and would taint the canvas — swap them for a plain initial
-    host.querySelectorAll('img').forEach(img=>{ const s = document.createElement('span'); s.className = 'pdf-ini'; s.textContent = (nm.replace('อ.','').trim()[0] || '•'); img.replaceWith(s); });
+    host.querySelectorAll('img').forEach(img=>{ const s = document.createElement('span'); s.className = 'pdf-ini'; s.textContent = (rsInitial(nm) || '•'); img.replaceWith(s); });
     document.body.appendChild(host);
     try{ await document.fonts.ready; }catch(e){}
     const doc = host.firstElementChild; doc.classList.add('cs-pdf');
@@ -10243,7 +10245,8 @@ async function exportCommPdf(who, ym){
     // page breaks fall between rows/sections, never through a line of text
     const top0 = doc.getBoundingClientRect().top, totalH = doc.offsetHeight, pageH = Math.floor(W*277/190);
     const cands = [];
-    doc.querySelectorAll('tr, .cs-cond, .cs-kpis, .cs-stack, .cs-hist, .cs-note, .cs-sec, .cs-head').forEach(e=> cands.push(e.getBoundingClientRect().bottom - top0 + 2));
+    // never right under a section title or a table's header row, so a heading always travels with its first rows
+    doc.querySelectorAll('tbody tr, .cs-cond, .cs-kpis, .cs-stack, .cs-hist, .cs-note, .cs-head').forEach(e=> cands.push(e.getBoundingClientRect().bottom - top0 + 2));
     doc.querySelectorAll('.cs-sec, .cs-foot').forEach(e=> cands.push(e.getBoundingClientRect().top - top0 - 6));
     const pages = []; let y = 0;
     while(y < totalH - 4){
@@ -10987,7 +10990,7 @@ function renderProfileX(){
   const team = state.instructors||[]; const d = pfxData(name); S._d = d;
   const photo = (typeof instructorPhotos!=='undefined' && instructorPhotos) ? instructorPhotos[name] : '';
   const idx = team.indexOf(name); const color = ['#165028','#542B0D','#8F5A26'][idx>=0 ? idx%3 : 0];
-  const ini = (name||'').replace('อาจารย์','').trim().charAt(0) || '?';
+  const ini = rsInitial(name) || '?';
   const st = pfxStatus(d);
   const now = new Date(); const dayNames = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
   const isMe = name === currentUser;
@@ -12882,7 +12885,7 @@ function drawAvatar(ctx, img, name, cx, cy, r, ring){
     ctx.fillStyle = ['#165028','#8F5A26','#2E5E8C','#7A2E1F','#5B4B8A'][idx % 5]; ctx.fillRect(cx-r, cy-r, 2*r, 2*r);
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.round(r*0.95)}px "Noto Serif Thai", serif`;
-    ctx.fillText(String(name||'?').replace('อาจารย์','').trim().charAt(0) || '?', cx, cy+1);
+    ctx.fillText(rsInitial(name) || '?', cx, cy+1);
   }
   ctx.restore();
 }
@@ -13064,7 +13067,7 @@ async function buildMonthInfographic(y, m){
       const g2 = ctx.createLinearGradient(phX, phY, phX, phY+phH); g2.addColorStop(0, '#2E5E3A'); g2.addColorStop(1, '#0B2A15');
       ctx.fillStyle = g2; ctx.fillRect(phX, phY, phW, phH);
       ctx.fillStyle = '#DCA73D'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `110px ${HEAD}`;
-      ctx.fillText(String(name).replace('อาจารย์','').trim().charAt(0) || '?', phX + phW/2, phY + phH/2 + 6);
+      ctx.fillText(rsInitial(name) || '?', phX + phW/2, phY + phH/2 + 6);
     }
     // gentle fade at the bottom of the photo
     const fade = ctx.createLinearGradient(0, phY+phH-70, 0, phY+phH); fade.addColorStop(0, 'rgba(11,42,21,0)'); fade.addColorStop(1, 'rgba(11,42,21,.45)');
@@ -13181,7 +13184,7 @@ function busyAvatarHTML(x, size){
   size = size || 34;
   const one = (name, extra)=>{
     const photo = (typeof instructorPhotos !== 'undefined' && instructorPhotos) ? instructorPhotos[name] : '';
-    const init = String(name||'?').replace('อาจารย์','').trim().charAt(0) || '?';
+    const init = rsInitial(name) || '?';
     const palette = ['#165028','#8F5A26','#2E5E8C','#7A2E1F','#5B4B8A','#3F7D4E'];
     let h = 0; for(const ch of String(name)) h = (h*31 + ch.charCodeAt(0)) >>> 0;
     const bg = photo ? `background:#ddd url('${photo}') center/cover` : `background:${palette[h % palette.length]}`;
@@ -14160,7 +14163,7 @@ function showLoginScreen(){
   const names = (state && state.instructors) ? state.instructors : ['อาจารย์ตั้ม','อาจารย์แสตมป์','อาจารย์โจ'];
   picker.innerHTML = names.map((name,idx)=>{
     const photo = instructorPhotos[name];
-    const initial = name.replace('อาจารย์','').trim().charAt(0) || '?';
+    const initial = rsInitial(name) || '?';
     const color = INSTRUCTOR_COLORS[idx%3];
     const hasPin = !!instructorPins[name];
     return `
@@ -14768,7 +14771,7 @@ function renderLogTab(){
     const myIdx = state.instructors.indexOf(currentUser);
     const myColor = ['#165028','#542B0D','#8F5A26'][myIdx>=0 ? myIdx%3 : 0];
     const myPhoto = instructorPhotos[currentUser];
-    const myInitial = currentUser.replace('อาจารย์','').trim().charAt(0) || '?';
+    const myInitial = rsInitial(currentUser) || '?';
     const myKpi = instructorKPI(currentUser);
     const myLevel = 1 + Math.floor(myKpi.sessions/3);
     const avatarEl = document.getElementById('myProfileAvatar');
@@ -14782,7 +14785,7 @@ function renderLogTab(){
   const photoRow = document.getElementById('instructorPhotoRow');
   photoRow.innerHTML = state.instructors.map((name,idx)=>{
     const photo = instructorPhotos[name];
-    const initial = name.replace('อาจารย์','').trim().charAt(0) || '?';
+    const initial = rsInitial(name) || '?';
     const color = ['#165028','#542B0D','#8F5A26'][idx%3];
     return `
     <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
@@ -15163,7 +15166,7 @@ function renderLogTab(){
       if(distinctInstructors.length === 1){
         const name = distinctInstructors[0];
         const photo = instructorPhotos[name];
-        const initial = name.replace('อาจารย์','').trim().charAt(0) || '?';
+        const initial = rsInitial(name) || '?';
         const content = photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : initial;
         return `<div class="ac-header-avatar" style="background:${instructorColor(name)};">${content}</div>`;
       }
@@ -15175,12 +15178,12 @@ function renderLogTab(){
       const cycleS = n * 5;
       const framesJson = JSON.stringify(distinctInstructors.map(name=>{
         const photo = instructorPhotos[name];
-        const initial = name.replace('อาจารย์','').trim().charAt(0) || '?';
+        const initial = rsInitial(name) || '?';
         return { name, color: instructorColor(name), content: photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : initial };
       })).replace(/"/g,'&quot;');
       const layers = distinctInstructors.map((name, i)=>{
         const photo = instructorPhotos[name];
-        const initial = name.replace('อาจารย์','').trim().charAt(0) || '?';
+        const initial = rsInitial(name) || '?';
         const content = photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : initial;
         const delay = i * 5;
         return `<div class="ac-header-avatar ac-avatar-layer" data-layer-idx="${i}" style="background:${instructorColor(name)}; animation-duration:${cycleS}s; animation-delay:-${delay}s;">${content}</div>`;
@@ -15218,7 +15221,7 @@ function renderLogTab(){
     })() : '';
 
     const rows = bookings.map(b=>{
-      const initial = (b.instructor||'?').replace('อาจารย์','').trim().charAt(0) || '?';
+      const initial = rsInitial(b.instructor) || '?';
       const color = instructorColor(b.instructor);
       const photo = instructorPhotos[b.instructor];
       const avatarContent = photo
@@ -17742,7 +17745,7 @@ function calDayGroups(dateStr){
 function calThDate(d, long){ return new Date(d+'T00:00:00').toLocaleDateString('th-TH', long ? {weekday:'long', day:'numeric', month:'long', year:'numeric'} : {weekday:'short', day:'numeric', month:'short'}); }
 function calAvatar(name, size){
   const ph = name && instructorPhotos[name];
-  const ini = String(name||'?').replace('อาจารย์','').trim().slice(0,1) || '?';
+  const ini = rsInitial(name) || '?';
   return ph ? `<span class="cd-av" style="width:${size}px;height:${size}px;background-image:url('${ph}')"></span>`
             : `<span class="cd-av no" style="width:${size}px;height:${size}px;background:${typeof instructorColorCal === 'function' ? instructorColorCal(name) : '#165028'}">${cbEsc(ini)}</span>`;
 }
@@ -17884,7 +17887,7 @@ function playInstructorShowcase(){
     const showSlide = ()=>{
       const name = names[idx];
       const photo = instructorPhotos[name];
-      const initial = (name||'?').replace('อาจารย์','').trim().charAt(0) || '?';
+      const initial = rsInitial(name) || '?';
       photoWrap.innerHTML = photo ? `<img src="${photo}">` : initial;
       // restart the slide-in animation on every change
       photoWrap.style.animation = 'none'; void photoWrap.offsetWidth; photoWrap.style.animation = '';
