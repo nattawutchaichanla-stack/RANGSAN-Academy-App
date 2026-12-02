@@ -3159,20 +3159,79 @@
   .pdf-ini{ width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; background:#231B10; color:#F3D58C; font-weight:700; font-size:18px; }
 
   /* ค่าคอมของฉัน — light finance-app view */
-  .kx-apbar{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:8px 0 2px; position:relative; z-index:1; }
-  .kx-ap{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; line-height:1.3; text-align:left; }
-  .kx-ap.live{ background:rgba(0,0,0,.06); color:#6B6B70; } .kx-ap.none{ background:rgba(0,0,0,.05); color:#8A8A90; }
-  .kx-ap.pend{ background:#FFF1D6; color:#8A5A00; } .kx-ap.ok{ background:#DDF3E4; color:#1F6B3D; }
-  .kx-ap.paid{ background:#D9E8FF; color:#1F4F9E; } .kx-ap.warn{ background:#FFE1DC; color:#A3271A; }
-  .kx-apb{ all:unset; cursor:pointer; font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.12); color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.25); }
-  .kx-apb.go{ background:#fff; color:#161616; box-shadow:none; } .kx-apb.pay{ background:#1F6B3D; color:#fff; box-shadow:none; }
-  .kx-apb:focus-visible{ outline:2px solid #3F6FD8; outline-offset:2px; }
-  .kx-apnote{ margin:6px 0 0; font-size:12.5px; color:rgba(255,255,255,.75); text-align:center; position:relative; z-index:1; }
-  .kx-aplist{ list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:6px; }
-  .kx-aplist button{ all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; border-radius:16px; background:#fff; }
-  .kx-aplist button.on{ box-shadow:0 0 0 2px #161616; }
-  .kx-aplist .n{ font-weight:700; font-size:14px; } .kx-aplist .a{ margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums; }
-  .kx-aplist .kx-ap{ flex-basis:100%; justify-content:flex-start; width:max-content; max-width:100%; }
+  /* approval tracker in the dark card */
+  .kx-st{ position:relative; z-index:1; margin:14px auto 0; max-width:340px; }
+  .kx-st ol{ list-style:none; margin:0; padding:0; display:flex; align-items:flex-start; justify-content:center; }
+  .kx-st li{ display:flex; flex-direction:column; align-items:center; gap:5px; width:64px; }
+  .kx-st li.ln{ flex:1; width:auto; height:2px; margin-top:12px; background:rgba(255,255,255,.18); border-radius:2px; }
+  .kx-st li .d{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;
+    background:rgba(255,255,255,.08); color:rgba(255,255,255,.55); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22); }
+  .kx-st li em{ font-style:normal; font-size:11px; color:rgba(255,255,255,.55); white-space:nowrap; }
+  .kx-st li.done .d{ background:#2DA44E; color:#fff; box-shadow:none; } .kx-st li.done em{ color:rgba(255,255,255,.85); }
+  .kx-st li.now .d{ background:#fff; color:#161616; box-shadow:0 0 0 4px rgba(255,255,255,.16); } .kx-st li.now em{ color:#fff; font-weight:700; }
+  .kx-st li.warn .d{ background:#F5A524; color:#161616; box-shadow:0 0 0 4px rgba(245,165,36,.22); } .kx-st li.warn em{ color:#F7C266; font-weight:700; }
+  .kx-st li.ln.on{ background:#2DA44E; }
+  .kx-st.s-live{ opacity:.6; }
+  .kx-st-cap{ margin:10px 0 0; font-size:12px; color:rgba(255,255,255,.72); line-height:1.45; }
+  .kx-st.s-changed .kx-st-cap{ color:#F7C266; }
+  .kx-st.none .kx-st-cap{ margin-top:0; }
+  .kx-st-note{ margin:4px 0 0; font-size:12px; font-style:italic; color:rgba(255,255,255,.6); }
+  .kx-st-acts{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:12px; }
+  .kx-st-btn{ border:0; font:inherit; font-size:13.5px; font-weight:700; height:40px; padding:0 20px; border-radius:999px; background:#fff; color:#161616; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .kx-st-btn.pay{ background:#2DA44E; color:#fff; }
+  .kx-st-btn:active{ transform:scale(.97); }
+  .kx-st-link{ border:0; background:none; font:inherit; font-size:12.5px; color:rgba(255,255,255,.6); text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:6px 2px; }
+  /* admin overview for the month */
+  .kx-apg{ background:#fff; border-radius:22px; padding:6px; margin-bottom:4px; }
+  .kx-apg-h{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:12px 12px 14px; border-bottom:1px solid #F0F0F0; margin-bottom:4px; }
+  .kx-apg-h span{ display:block; font-size:12px; color:#8A8A90; } .kx-apg-h b{ font-size:22px; font-weight:800; color:#161616; letter-spacing:-.01em; }
+  .kx-apg-h .r{ text-align:right; min-width:130px; }
+  .kx-apg-bar{ position:relative; height:6px; border-radius:6px; background:#EFEFF1; overflow:hidden; margin-top:6px; }
+  .kx-apg-bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; } .kx-apg-bar i.a{ background:#A6DDB7; } .kx-apg-bar i.p{ background:#2DA44E; }
+  .kx-apr{ display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; font:inherit; color:inherit; text-align:left; padding:10px; border-radius:16px; cursor:pointer; }
+  .kx-apr:hover{ background:#F6F6F7; } .kx-apr.on{ background:#F1F1F2; }
+  .kx-apr .m{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .kx-apr .m b{ font-size:14.5px; }
+  .kx-apr .s{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B70; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kx-apr .s i{ flex:none; width:7px; height:7px; border-radius:50%; background:#C7C7CC; }
+  .kx-apr .s.pend i{ background:#F5A524; } .kx-apr .s.ok i{ background:#2DA44E; } .kx-apr .s.paid i{ background:#3F6FD8; } .kx-apr .s.warn i{ background:#E5484D; } .kx-apr .s.warn{ color:#B42318; }
+  .kx-apr .v{ font-weight:700; font-variant-numeric:tabular-nums; } .kx-apr .c{ color:#B0B0B5; display:flex; } .kx-apr .c svg{ width:16px; height:16px; }
+  /* sheet */
+  .kxs-ov{ position:fixed; inset:0; z-index:95; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,0); transition:background .22s; }
+  .kxs-ov.open{ background:rgba(0,0,0,.38); }
+  .kxs{ position:relative; width:100%; max-width:520px; max-height:92vh; overflow:auto; background:#fff; color:#161616; border-radius:28px 28px 0 0; padding:14px 20px calc(env(safe-area-inset-bottom) + 20px);
+    transform:translateY(100%); transition:transform .26s cubic-bezier(.2,.8,.2,1); box-shadow:0 -10px 40px rgba(0,0,0,.18); }
+  .kxs-ov.open .kxs{ transform:none; }
+  @media (min-width:900px){ .kxs-ov{ align-items:center; } .kxs{ border-radius:28px; padding-bottom:22px; transform:translateY(24px) scale(.98); opacity:0; transition:transform .22s, opacity .22s; } .kxs-ov.open .kxs{ opacity:1; } .kxs-grab{ display:none !important; } }
+  .kxs-grab{ display:block; width:40px; height:5px; border-radius:5px; background:#E2E2E5; margin:0 auto 8px; }
+  .kxs-x{ position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; border:0; background:#F2F2F4; color:#444; font-size:14px; cursor:pointer; }
+  .kxs-who{ display:flex; align-items:center; gap:12px; margin:6px 40px 0 0; }
+  .kxs-who b{ display:block; font-size:16px; } .kxs-who span{ font-size:13px; color:#8A8A90; }
+  .kxs-cap{ margin:18px 0 0; font-size:13px; color:#8A8A90; text-align:center; }
+  .kxs-amt{ margin:2px 0 14px; font-size:38px; font-weight:800; text-align:center; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .kxs-warn{ margin:-6px 0 12px; padding:10px 12px; border-radius:14px; background:#FFF4E5; color:#8A5A00; font-size:13px; text-align:center; }
+  .kxs-list{ list-style:none; margin:0; padding:4px 14px; background:#F6F6F7; border-radius:18px; }
+  .kxs-list li{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #EAEAEC; }
+  .kxs-list li:last-child{ border-bottom:0; }
+  .kxs-list .i{ flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; background:#E9E9EC; color:#555; }
+  .kxs-list .i.y{ background:#DDF3E4; color:#1F7A3D; } .kxs-list .i.n{ background:#FDE3E3; color:#B42318; }
+  .kxs-list .m{ flex:1; min-width:0; } .kxs-list .m b{ display:block; font-size:14px; font-weight:600; } .kxs-list .m span{ font-size:12px; color:#8A8A90; }
+  .kxs-list .v{ font-size:15px; font-variant-numeric:tabular-nums; }
+  .kxs-link{ display:block; margin:10px auto 2px; border:0; background:none; font:inherit; font-size:13px; font-weight:600; color:#3F6FD8; cursor:pointer; padding:6px; }
+  .kxs-field{ display:block; margin-top:12px; } .kxs-field span{ display:block; font-size:12.5px; color:#8A8A90; margin:0 0 6px 4px; }
+  .kxs-field input{ box-sizing:border-box; width:100%; font:inherit; font-size:16px; padding:12px 14px; border-radius:14px; border:0; background:#F6F6F7; color:#161616; outline:none; }
+  .kxs-field input:focus{ box-shadow:0 0 0 2px #161616; }
+  .kxs-check{ position:relative; display:flex; align-items:center; gap:12px; margin:14px 0 4px; padding:12px 14px; border-radius:14px; background:#F6F6F7; font-size:14px; cursor:pointer; }
+  .kxs-check input{ position:absolute; opacity:0; pointer-events:none; }
+  .kxs-check .bx{ flex:none; width:24px; height:24px; border-radius:8px; box-shadow:inset 0 0 0 2px #C7C7CC; background:#fff; display:flex; align-items:center; justify-content:center; transition:background .15s; }
+  .kxs-check input:checked + .bx{ background:#161616; box-shadow:none; }
+  .kxs-check input:checked + .bx::after{ content:"✓"; color:#fff; font-size:14px; font-weight:800; }
+  .kxs-check input:focus-visible + .bx{ outline:2px solid #3F6FD8; outline-offset:2px; }
+  .kxs-pri{ display:block; width:100%; height:54px; margin-top:14px; border:0; border-radius:999px; background:#161616; color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; transition:opacity .15s, transform .1s; }
+  .kxs-pri:disabled{ opacity:.28; cursor:default; } .kxs-pri:not(:disabled):active{ transform:scale(.98); }
+  .kxs-pri.pay{ background:#2DA44E; } .kxs-pri.danger{ background:#E5484D; }
+  .kxs-sec{ display:block; width:100%; height:48px; margin-top:8px; border:0; border-radius:999px; background:#F2F2F4; color:#161616; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .kxs-t{ margin:8px 40px 6px 0; font-size:19px; } .kxs-p{ margin:0 0 6px; font-size:14px; color:#555; line-height:1.55; }
   .idb-ap{ all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; margin:6px 0 8px; padding:8px 12px; border-radius:12px; background:#FFF1D6; color:#8A5A00; font-size:13px; font-weight:700; }
   .idb-ap:hover{ background:#FFE8BC; }
   .cs-ap{ margin:6px 0 0; font-size:12px; font-weight:700; display:inline-block; padding:4px 10px; border-radius:999px; }
@@ -9085,66 +9144,109 @@ function commApprState(who, ym, K, cur){
   return { st:'pending', rec:null, amt };
 }
 function commApprDate(iso){ try{ return new Date(iso).toLocaleDateString('th-TH',{ day:'numeric', month:'short', year:'2-digit' }); }catch(e){ return ''; } }
-function commApprPill(A){
-  const by = n=> String(n||'').replace('อาจารย์','อ.');
-  switch(A.st){
-    case 'live': return `<span class="kx-ap live">⏳ รอสิ้นเดือนจึงอนุมัติได้</span>`;
-    case 'none': return `<span class="kx-ap none">ไม่มีค่าคอมต้องโอน</span>`;
-    case 'pending': return `<span class="kx-ap pend">📝 รอตรวจ/อนุมัติ</span>`;
-    case 'approved': return `<span class="kx-ap ok">✓ อนุมัติแล้ว ${idbBaht(A.rec.amount)} · ${idbEsc(by(A.rec.approvedBy))} ${commApprDate(A.rec.approvedAt)}</span>`;
-    case 'paid': return `<span class="kx-ap paid">💸 โอนแล้ว ${idbBaht(A.rec.amount)} · ${commApprDate(A.rec.paidAt)}</span>`;
-    case 'changed': return `<span class="kx-ap warn">⚠️ ยอดเปลี่ยนหลังอนุมัติ · อนุมัติไว้ ${idbBaht(A.rec.amount)} ตอนนี้ ${idbBaht(A.amt)}</span>`;
-  }
-  return '';
-}
-// admin: how many instructors still need approving for a finished month
+const commApprBy = n=> String(n||'').replace('อาจารย์','อ.');
+// admin: who still needs approving for a finished month
 function commApprPendingFor(off){
   const M = cxMonth(off), LT = idbLedger(null);
   return (state.instructors||[]).map(w=>{ const K = commCalc(w, M.from, M.to, LT, idbLedger(w)); return { w, A: commApprState(w, M.ym, K, M.cur) }; })
     .filter(x=> x.A.st === 'pending' || x.A.st === 'changed');
 }
+// one-line status text + dot colour for lists
+function commApprLine(A){
+  switch(A.st){
+    case 'live': return { c:'live', t:'สรุปได้หลังสิ้นเดือน' };
+    case 'none': return { c:'none', t:'ไม่มีค่าคอมต้องโอน' };
+    case 'pending': return { c:'pend', t:'รอตรวจและอนุมัติ' };
+    case 'approved': return { c:'ok', t:`อนุมัติแล้ว · ${commApprBy(A.rec.approvedBy)} ${commApprDate(A.rec.approvedAt)}` };
+    case 'paid': return { c:'paid', t:`โอนแล้ว · ${commApprDate(A.rec.paidAt)}` };
+    case 'changed': return { c:'warn', t:`ยอดเปลี่ยนหลังอนุมัติ (เดิม ${idbBaht(A.rec.amount)})` };
+  }
+  return { c:'none', t:'' };
+}
+// 3-step tracker inside the dark commission card: ตรวจยอด → อนุมัติ → โอนแล้ว
+function commApprSteps(A, isAdmin){
+  if(A.st === 'none') return `<div class="kx-st none"><p class="kx-st-cap">เดือนนี้ไม่มีค่าคอมต้องโอน</p></div>`;
+  const lv = { live:0, pending:1, changed:1, approved:2, paid:3 }[A.st] || 0;
+  const steps = ['ตรวจยอด','อนุมัติ','โอนแล้ว'].map((t, i)=>{
+    const n = i + 1, cls = (A.st === 'paid' || lv > n) ? 'done' : lv === n ? (A.st === 'changed' ? 'warn' : 'now') : '';
+    return (i ? `<li class="ln${lv > i || A.st === 'paid' ? ' on' : ''}" aria-hidden="true"></li>` : '') + `<li class="${cls}"><span class="d">${cls === 'done' ? '✓' : cls === 'warn' ? '!' : n}</span><em>${t}</em></li>`; }).join('');
+  const cap = A.st === 'live' ? 'กดอนุมัติได้หลังสิ้นเดือน'
+    : A.st === 'pending' ? (isAdmin ? 'ตรวจตัวเลขให้ถูกต้อง แล้วกดอนุมัติ' : 'รอแอดมินตรวจและอนุมัติ')
+    : A.st === 'changed' ? `⚠️ ยอดเปลี่ยนหลังอนุมัติ · เดิม ${idbBaht(A.rec.amount)} → ตอนนี้ ${idbBaht(A.amt)}`
+    : A.st === 'approved' ? `อนุมัติ ${idbBaht(A.rec.amount)} · ${idbEsc(commApprBy(A.rec.approvedBy))} ${commApprDate(A.rec.approvedAt)} · รอโอน`
+    : `โอนแล้ว ${idbBaht(A.rec.amount)} · ${commApprDate(A.rec.paidAt)}`;
+  const act = !isAdmin ? ''
+    : A.st === 'pending' || A.st === 'changed' ? `<button type="button" class="kx-st-btn" data-kx-appr>${A.st === 'changed' ? 'ตรวจใหม่และอนุมัติ' : 'ตรวจและอนุมัติ'}</button>`
+    : A.st === 'approved' ? `<button type="button" class="kx-st-btn pay" data-kx-paid="1">บันทึกว่าโอนแล้ว</button><button type="button" class="kx-st-link" data-kx-unappr>ยกเลิกอนุมัติ</button>`
+    : A.st === 'paid' ? `<button type="button" class="kx-st-link" data-kx-paid="0">ยกเลิกสถานะโอน</button>` : '';
+  return `<div class="kx-st s-${A.st}"><ol>${steps}</ol><p class="kx-st-cap">${cap}</p>${A.rec && A.rec.note ? `<p class="kx-st-note">“${idbEsc(A.rec.note)}”</p>` : ''}${act ? `<div class="kx-st-acts">${act}</div>` : ''}</div>`;
+}
+// a light bottom sheet (centred card on iPad) that lives inside the commission view
+function kxSheet(html){
+  const host = document.getElementById('cxView') || document.body;
+  let ov = document.getElementById('kxSheet');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'kxSheet'; ov.className = 'kxs-ov'; host.appendChild(ov); }
+  ov.innerHTML = `<div class="kxs" role="dialog" aria-modal="true"><span class="kxs-grab" aria-hidden="true"></span><button type="button" class="kxs-x" aria-label="ปิด">✕</button>${html}</div>`;
+  ov.style.display = 'flex'; requestAnimationFrame(()=> ov.classList.add('open'));
+  const close = ()=>{ ov.classList.remove('open'); setTimeout(()=>{ if(!ov.classList.contains('open')) ov.style.display = 'none'; }, 220); };
+  ov.onclick = e=>{ if(e.target === ov) close(); };
+  ov.querySelector('.kxs-x').onclick = close;
+  return { ov, box: ov.querySelector('.kxs'), close };
+}
+function kxConfirm(title, text, label, tone){
+  return new Promise(res=>{
+    const { box, close } = kxSheet(`<h3 class="kxs-t">${title}</h3><p class="kxs-p">${text}</p>
+      <button type="button" class="kxs-pri ${tone || ''}" data-y>${label}</button><button type="button" class="kxs-sec" data-n>ไม่ใช่ตอนนี้</button>`);
+    let done = false; const fin = v=>{ if(done) return; done = true; close(); res(v); };
+    box.querySelector('[data-y]').onclick = ()=> fin(true); box.querySelector('[data-n]').onclick = ()=> fin(false);
+    box.querySelector('.kxs-x').addEventListener('click', ()=> fin(false));
+    box.parentElement.addEventListener('click', e=>{ if(e.target === box.parentElement) fin(false); });
+  });
+}
 function openCommApprove(who, M, K){
   if(currentUser !== ADMIN_NAME){ alert(`การอนุมัติค่าคอมทำได้เฉพาะ ${ADMIN_NAME}`); return; }
   const A = commApprState(who, M.ym, K, M.cur), C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
-  const nm = who.replace('อาจารย์','อ.');
-  const row = (l, v, ok)=> `<div class="ap-r"><span>${l}</span><b>${v}</b>${ok === undefined ? '' : `<i class="${ok ? 'y' : 'n'}">${ok ? '✓' : '✗'}</i>`}</div>`;
-  const { ov, close } = rsSmallModal(`<h3>✓ อนุมัติค่าคอม</h3>
-    <p class="cl-hint">${idbEsc(nm)} · ${idbEsc(M.long)} — ตรวจตัวเลขให้ถูกต้องก่อนกดอนุมัติ</p>
-    <div class="ap-box">
-      ${C.mode === 'each' ? row(`ยอดของฉัน (เป้า ${idbBaht(C.threshold)})`, idbBaht(K.own.total), K.own.total >= C.threshold)
-        : row(`ยอดทั้งทีม (เป้า ${idbBaht(C.threshold)})`, idbBaht(K.team), K.teamOk) + (C.personal > 0 ? row(`ยอดของ${idbEsc(nm)} (ขั้นต่ำ ${idbBaht(C.personal)})`, idbBaht(K.own.total), K.ownOk) : row(`ยอดของ${idbEsc(nm)}`, idbBaht(K.own.total)))}
-      ${row('อัตราค่าคอม', rt)}
-      <div class="ap-r tot"><span>ค่าคอมที่ต้องโอน</span><b>${idbBaht(A.amt)}</b></div>
-    </div>
-    ${A.st === 'changed' ? `<p class="ap-warn">⚠️ เคยอนุมัติไว้ ${idbBaht(A.rec.amount)} — ตัวเลขเปลี่ยนไปหลังอนุมัติ กดอนุมัติใหม่เพื่อยืนยันยอดล่าสุด</p>` : ''}
-    <label class="rs-f">หมายเหตุ (ถ้ามี)<input type="text" id="apNote" maxlength="200" placeholder="เช่น หักยอดคืนสินค้า 1 รายการ" value="${idbEsc(A.rec && A.rec.note || '')}"></label>
-    <label class="rs-chk"><input type="checkbox" id="apChk"> ตรวจรายการขายและตัวเลขแล้ว ถูกต้อง</label>
-    <div class="cl-acts" style="margin-top:12px; gap:8px; display:flex; flex-wrap:wrap;">
-      <button type="button" class="btn small ghost" id="apPdf">📄 ดูใบสรุป PDF</button>
-      <button type="button" class="btn small" id="apGo" disabled>✓ อนุมัติ ${idbBaht(A.amt)}</button>
-    </div>`);
-  ov.querySelector('.cl-box').classList.add('cd-box');
-  const chk = ov.querySelector('#apChk'), go = ov.querySelector('#apGo');
+  const nm = commApprBy(who);
+  const row = (ic, l, sub, v, ok)=> `<li><span class="i ${ok === undefined ? '' : ok ? 'y' : 'n'}">${ok === undefined ? ic : ok ? '✓' : '✕'}</span><div class="m"><b>${l}</b>${sub ? `<span>${sub}</span>` : ''}</div><b class="v">${v}</b></li>`;
+  const rows = (C.mode === 'each'
+      ? row('', 'ยอดขายของฉัน', `เป้า ${idbBaht(C.threshold)}`, idbBaht(K.own.total), K.own.total >= C.threshold)
+      : row('', 'ยอดทั้งทีม', `เป้า ${idbBaht(C.threshold)}`, idbBaht(K.team), K.teamOk)
+        + row(C.personal > 0 ? '' : '฿', `ยอดของ ${idbEsc(nm)}`, C.personal > 0 ? `ขั้นต่ำ ${idbBaht(C.personal)}` : '', idbBaht(K.own.total), C.personal > 0 ? K.ownOk : undefined))
+    + row('%', 'อัตราค่าคอม', `${rt} ของยอด ${idbEsc(nm)}`, rt);
+  const { box, close } = kxSheet(`
+    <div class="kxs-who">${idbAvatar(who, 48)}<div><b>${idbEsc(nm)}</b><span>ค่าคอม ${idbEsc(M.long)}</span></div></div>
+    <p class="kxs-cap">ยอดที่ต้องโอน</p>
+    <p class="kxs-amt">${idbBaht(A.amt)}</p>
+    ${A.st === 'changed' ? `<p class="kxs-warn">ยอดเปลี่ยนไปหลังอนุมัติ — เดิม ${idbBaht(A.rec.amount)} · ตอนนี้ ${idbBaht(A.amt)}</p>` : ''}
+    <ul class="kxs-list">${rows}</ul>
+    <button type="button" class="kxs-link" data-ap-pdf>📄 เปิดใบสรุป PDF เพื่อตรวจรายการ</button>
+    <label class="kxs-field"><span>หมายเหตุ</span><input type="text" id="apNote" maxlength="200" placeholder="ไม่บังคับ เช่น หักยอดคืนสินค้า" value="${idbEsc(A.rec && A.rec.note || '')}"></label>
+    <label class="kxs-check"><input type="checkbox" id="apChk"><span class="bx" aria-hidden="true"></span><span>ตรวจรายการขายและตัวเลขแล้ว ถูกต้อง</span></label>
+    <button type="button" class="kxs-pri" id="apGo" disabled>อนุมัติ ${idbBaht(A.amt)}</button>`);
+  const chk = box.querySelector('#apChk'), go = box.querySelector('#apGo');
   chk.onchange = ()=>{ go.disabled = !chk.checked; };
-  ov.querySelector('#apPdf').onclick = ()=>{ close(); exportCommPdf(who, M.ym); };
+  box.querySelector('[data-ap-pdf]').onclick = ()=>{ close(); exportCommPdf(who, M.ym); };
   go.onclick = async ()=>{
     go.disabled = true; go.textContent = 'กำลังบันทึก…';
     try{
       await saveCommApproval(commApprKey(M.ym, who), { status:'approved', amount:A.amt, own:Math.round(K.own.total), team:Math.round(K.team), rate:C.rate,
-        approvedBy:currentUser, approvedAt:new Date().toISOString(), note: ov.querySelector('#apNote').value.trim() });
+        approvedBy:currentUser, approvedAt:new Date().toISOString(), note: box.querySelector('#apNote').value.trim() });
       close(); flashSaved(`อนุมัติค่าคอม ${nm} ${idbBaht(A.amt)} แล้ว ✓`); renderCommX(); try{ renderDashboard(); }catch(e){}
-    }catch(e){ console.error(e); go.disabled = false; go.textContent = `✓ อนุมัติ ${idbBaht(A.amt)}`; alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); }
+    }catch(e){ console.error(e); go.disabled = false; go.textContent = `อนุมัติ ${idbBaht(A.amt)}`; alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); }
   };
 }
 async function commApprSetPaid(who, M, paid){
   const key = commApprKey(M.ym, who), rec = commApprovals[key]; if(!rec) return;
-  if(paid && !confirm(`ยืนยันว่าโอนค่าคอม ${who.replace('อาจารย์','อ.')} ${idbBaht(rec.amount)} แล้ว?`)) return;
-  const next = Object.assign({}, rec, paid ? { status:'paid', paidBy:currentUser, paidAt:new Date().toISOString() } : { status:'approved', paidBy:undefined, paidAt:undefined });
+  const ok = paid ? await kxConfirm('บันทึกว่าโอนแล้ว', `โอนค่าคอม <b>${idbBaht(rec.amount)}</b> ให้ ${idbEsc(commApprBy(who))} เรียบร้อยแล้ว?`, `ยืนยัน โอนแล้ว ${idbBaht(rec.amount)}`, 'pay')
+    : await kxConfirm('ยกเลิกสถานะโอน', 'กลับไปเป็น "อนุมัติแล้ว · รอโอน"', 'ยกเลิกสถานะโอน', 'danger');
+  if(!ok) return;
+  const next = Object.assign({}, rec, paid ? { status:'paid', paidBy:currentUser, paidAt:new Date().toISOString() } : { status:'approved' });
+  if(!paid){ delete next.paidBy; delete next.paidAt; }
   try{ await saveCommApproval(key, next); flashSaved(paid ? 'บันทึกว่าโอนแล้ว ✓' : 'ยกเลิกสถานะโอนแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
   renderCommX(); try{ renderDashboard(); }catch(e){}
 }
 async function commApprUndo(who, M){
-  if(!confirm('ยกเลิกการอนุมัติค่าคอมเดือนนี้?')) return;
+  if(!await kxConfirm('ยกเลิกการอนุมัติ', `ค่าคอม ${idbEsc(commApprBy(who))} ${idbEsc(M.long)} จะกลับไปเป็น "รอตรวจ"`, 'ยกเลิกอนุมัติ', 'danger')) return;
   try{ await saveCommApproval(commApprKey(M.ym, who), null); flashSaved('ยกเลิกการอนุมัติแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
   renderCommX(); try{ renderDashboard(); }catch(e){}
 }
@@ -9954,11 +10056,7 @@ function renderCommX(){
       <p class="kx-cap">ค่าคอมที่ได้ (${rt})</p>
       <p class="kx-bal">${money(K.amount)}</p>
       <p class="kx-hint">${!C.on ? 'ปิดระบบค่าคอมอยู่' : K.unlocked ? `✓ ปลดล็อกแล้ว · ยอดของฉัน ${idbBaht(K.own.total)}` : K.teamOk && !K.ownOk ? `ทีมถึงแล้ว · ยอดของฉันยังขาด ${idbBaht(K.ownMin - K.own.total)}` : `ยังไม่ปลดล็อก · ถ้าถึงเงื่อนไข ≈ ${idbBaht(K.potential)}`}</p>
-      <div class="kx-apbar">${commApprPill(AP)}${isAdmin ? (
-          AP.st === 'pending' || AP.st === 'changed' ? `<button type="button" class="kx-apb go" data-kx-appr>✓ ตรวจและอนุมัติ</button>`
-          : AP.st === 'approved' ? `<button type="button" class="kx-apb pay" data-kx-paid="1">💸 โอนแล้ว</button><button type="button" class="kx-apb" data-kx-unappr>ยกเลิก</button>`
-          : AP.st === 'paid' ? `<button type="button" class="kx-apb" data-kx-paid="0">ยกเลิกสถานะโอน</button>` : '') : ''}</div>
-      ${AP.rec && AP.rec.note ? `<p class="kx-apnote">📝 ${idbEsc(AP.rec.note)}</p>` : ''}
+      ${commApprSteps(AP, isAdmin)}
       <div class="kx-acts">
         <button type="button" data-kx-off="${S.off-1}" ${S.off <= -RS_MONTH_BACK ? 'disabled' : ''}><span>${CX_ICON.prev}</span>เดือนก่อน</button>
         <button type="button" data-kx-off="${S.off+1}" ${S.off >= 0 ? 'disabled' : ''}><span>${CX_ICON.next}</span>${S.off >= -1 ? 'ล่าสุด' : 'เดือนถัดไป'}</button>
@@ -9966,8 +10064,16 @@ function renderCommX(){
         <button type="button" data-kx-pdf><span>${CX_ICON.pdf}</span>PDF</button>
       </div>
     </div>
-    ${isAdmin && !M.cur ? `<div class="kx-sec-h"><h2>อนุมัติค่าคอม ${idbEsc(M.short)}</h2><span>${apAll.filter(x=> x.A.st === 'pending' || x.A.st === 'changed').length ? `รอ ${apAll.filter(x=> x.A.st === 'pending' || x.A.st === 'changed').length} คน` : 'ครบแล้ว'}</span></div>
-    <ul class="kx-aplist">${apAll.map(x=> `<li><button type="button" data-kx-who="${idbEsc(x.w)}" class="${x.w === S.who ? 'on' : ''}">${idbAvatar(x.w, 26)}<span class="n">${idbEsc(x.w.replace('อาจารย์','อ.'))}</span><span class="a">${idbBaht(x.A.amt)}</span>${commApprPill(x.A)}</button></li>`).join('')}</ul>` : ''}
+    ${isAdmin && !M.cur ? (()=>{ const due = apAll.filter(x=> x.A.amt > 0), tot = due.reduce((t,x)=> t + x.A.amt, 0);
+      const ok = due.filter(x=> x.A.st === 'approved' || x.A.st === 'paid').length, paid = due.filter(x=> x.A.st === 'paid').length;
+      return `<div class="kx-sec-h"><h2>อนุมัติค่าคอม ${idbEsc(M.short)}</h2><span>${due.length ? (ok === due.length ? (paid === due.length ? 'โอนครบแล้ว ✓' : 'อนุมัติครบแล้ว') : `รอ ${due.length - ok} คน`) : 'ไม่มียอดต้องโอน'}</span></div>
+      <div class="kx-apg">
+        <div class="kx-apg-h"><div><span>รวมต้องโอน</span><b>${idbBaht(tot)}</b></div><div class="r"><span>อนุมัติ ${ok}/${due.length} · โอน ${paid}/${due.length}</span>
+          <div class="kx-apg-bar"><i class="a" style="width:${due.length ? ok/due.length*100 : 0}%"></i><i class="p" style="width:${due.length ? paid/due.length*100 : 0}%"></i></div></div></div>
+        ${apAll.map(x=>{ const L = commApprLine(x.A); return `<button type="button" class="kx-apr${x.w === S.who ? ' on' : ''}" data-kx-who="${idbEsc(x.w)}">${idbAvatar(x.w, 36)}
+          <span class="m"><b>${idbEsc(commApprBy(x.w))}</b><span class="s ${L.c}"><i></i>${idbEsc(L.t)}</span></span>
+          <span class="v">${x.A.amt > 0 ? idbBaht(x.A.amt) : '—'}</span><span class="c" aria-hidden="true">${CX_ICON.chev}</span></button>`; }).join('')}
+      </div>`; })() : ''}
     <div class="kx-sec-h"><h2>เป้าของทีม</h2>${M.cur ? `<span>${daysTxt}</span>` : `<button type="button" data-kx-off="0">กลับเดือนล่าสุด ${CX_ICON.chev}</button>`}</div>
     <div class="kx-goals">${goals.map(gcard).join('')}</div>
   </section>`;
