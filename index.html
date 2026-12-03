@@ -3277,14 +3277,14 @@
   .kx-apg-h span{ display:block; font-size:12px; color:#8A8A90; } .kx-apg-h b{ font-size:22px; font-weight:800; color:#161616; letter-spacing:-.01em; }
   .kx-apg-h .r{ text-align:right; min-width:130px; }
   .kx-apg-bar{ position:relative; height:6px; border-radius:6px; background:#EFEFF1; overflow:hidden; margin-top:6px; }
-  .kx-apg-bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; } .kx-apg-bar i.a{ background:#A6DDB7; } .kx-apg-bar i.p{ background:#2DA44E; }
+  .kx-apg-bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; } .kx-apg-bar i.c{ background:#D7E7FB; } .kx-apg-bar i.a{ background:#A6DDB7; } .kx-apg-bar i.p{ background:#2DA44E; }
   .kx-apr{ display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; font:inherit; color:inherit; text-align:left; padding:10px; border-radius:16px; cursor:pointer; }
   .kx-apr:hover{ background:#F6F6F7; } .kx-apr.on{ background:#F1F1F2; }
   .kx-apr .m{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .kx-apr .m b{ font-size:14.5px; }
   .kx-apr .s{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B70; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kx-apr .s i{ flex:none; width:7px; height:7px; border-radius:50%; background:#C7C7CC; }
-  .kx-apr .s.pend i{ background:#F5A524; } .kx-apr .s.ok i{ background:#2DA44E; } .kx-apr .s.paid i{ background:#3F6FD8; } .kx-apr .s.warn i{ background:#E5484D; } .kx-apr .s.warn{ color:#B42318; }
+  .kx-apr .s.pend i{ background:#F5A524; } .kx-apr .s.conf i{ background:#8B5CF6; } .kx-apr .s.ok i{ background:#2DA44E; } .kx-apr .s.paid i{ background:#3F6FD8; } .kx-apr .s.warn i{ background:#E5484D; } .kx-apr .s.warn{ color:#B42318; }
   .kx-apr .v{ font-weight:700; font-variant-numeric:tabular-nums; } .kx-apr .c{ color:#B0B0B5; display:flex; } .kx-apr .c svg{ width:16px; height:16px; }
   /* sheet */
   .kxs-ov{ position:fixed; inset:0; z-index:95; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,0); transition:background .22s; }
@@ -3299,6 +3299,8 @@
   .kxs-who b{ display:block; font-size:16px; } .kxs-who span{ font-size:13px; color:#8A8A90; }
   .kxs-cap{ margin:18px 0 0; font-size:13px; color:#8A8A90; text-align:center; }
   .kxs-amt{ margin:2px 0 14px; font-size:38px; font-weight:800; text-align:center; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .kxs-ok{ margin:-6px 0 12px; padding:10px 12px; border-radius:14px; background:#E9F7EE; color:#1F6B3D; font-size:13px; font-weight:600; text-align:center; line-height:1.5; }
+  .kxs-ok span{ font-weight:500; color:#3A6B4C; }
   .kxs-warn{ margin:-6px 0 12px; padding:10px 12px; border-radius:14px; background:#FFF4E5; color:#8A5A00; font-size:13px; text-align:center; }
   .kxs-list{ list-style:none; margin:0; padding:4px 14px; background:#F6F6F7; border-radius:18px; }
   .kxs-list li{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #EAEAEC; }
@@ -3343,6 +3345,7 @@
   .kxs-t{ margin:8px 40px 6px 0; font-size:19px; } .kxs-p{ margin:0 0 6px; font-size:14px; color:#555; line-height:1.55; }
   .idb-ap{ all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; margin:6px 0 8px; padding:8px 12px; border-radius:12px; background:#FFF1D6; color:#8A5A00; font-size:13px; font-weight:700; }
   .idb-ap:hover{ background:#FFE8BC; }
+  .idb-ap.me{ background:#EDE7FE; color:#5B3DB5; } .idb-ap.me:hover{ background:#E2D9FD; }
   .cs-ap{ margin:6px 0 0; font-size:12px; font-weight:700; display:inline-block; padding:4px 10px; border-radius:999px; }
   .cs-ap.ok{ background:#DDF3E4; color:#1F6B3D; } .cs-ap.no{ background:#FFF1D6; color:#8A5A00; }
   #cxView{ position:fixed; inset:0; z-index:80; display:none; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; background:#E7E7E8; opacity:0; transition:opacity .22s ease; color:#161616; }
@@ -9189,10 +9192,13 @@ function idbCommHTML(ctx, LT, from, to, off){
     : meX.v < (C.personal||0) ? `<p class="m">${idbEsc(nm(meX.n))} ยังขาด <b>${idbBaht(C.personal - meX.v)}</b> ถึงขั้นต่ำ ${idbBaht(C.personal)}${teamTotal < C.threshold ? ` · ถ้าถึงทั้งคู่จะได้ ≈ <b>${idbBaht(meX.v*rate)}</b>` : ''}</p>`
     : teamTotal < C.threshold ? `<p class="m">${idbEsc(nm(meX.n))} ถึงขั้นต่ำแล้ว · ถ้าทีมถึงเป้าจะได้ ≈ <b>${idbBaht(meX.v*rate)}</b> (จากยอดตอนนี้)</p>` : '';
   let apLine = '';
-  if(currentUser === ADMIN_NAME){ try{ // the oldest of the last 3 finished months that still has someone to approve
-    for(const o of [-3,-2,-1]){ const pend = commApprPendingFor(o); if(!pend.length) continue;
-      apLine = `<button type="button" class="idb-ap" data-comm-appr="${idbEsc(pend[0].w)}" data-comm-off="${o}">📝 ค่าคอม ${idbEsc(cxMonth(o).long)} รออนุมัติ ${pend.length} คน · ${pend.map(x=> idbEsc(x.w.replace('อาจารย์','อ.'))).join(', ')} →</button>`; break; }
-  }catch(e){ console.error(e); } }
+  try{ // the oldest of the last 3 finished months that still needs something — the instructor's own confirmation first, then accounting's approval
+    const myOff = (state.instructors||[]).includes(currentUser) ? [-3,-2,-1].find(o=> commApprPendingFor(o, 'confirm').some(x=> x.w === currentUser)) : undefined;
+    if(myOff !== undefined){ const x = commApprPendingFor(myOff, 'confirm').find(x=> x.w === currentUser);
+      apLine += `<button type="button" class="idb-ap me" data-comm-appr="${idbEsc(currentUser)}" data-comm-off="${myOff}">✍️ ค่าคอม ${idbEsc(cxMonth(myOff).long)} ของคุณ ${idbBaht(x.A.amt)} รอคุณยืนยันยอด →</button>`; }
+    if(currentUser === ADMIN_NAME) for(const o of [-3,-2,-1]){ const pend = commApprPendingFor(o, 'admin'); if(!pend.length) continue;
+      apLine += `<button type="button" class="idb-ap" data-comm-appr="${idbEsc(pend[0].w)}" data-comm-off="${o}">📝 ค่าคอม ${idbEsc(cxMonth(o).long)} อาจารย์ยืนยันแล้ว รออนุมัติ ${pend.length} คน · ${pend.map(x=> idbEsc(x.w.replace('อาจารย์','อ.'))).join(', ')} →</button>`; break; }
+  }catch(e){ console.error(e); }
   return `<div class="idb-comm">${head}${apLine}${meLine}<ul>${list}</ul></div>`;
 }
 /* ---------- commission approval: the admin checks and approves each instructor's month before paying it ----------
@@ -9223,41 +9229,47 @@ function commApprState(who, ym, K, cur){
 }
 function commApprDate(iso){ try{ return new Date(iso).toLocaleDateString('th-TH',{ day:'numeric', month:'short', year:'2-digit' }); }catch(e){ return ''; } }
 const commApprBy = n=> String(n||'').replace('อาจารย์','อ.');
-// admin: who still needs approving for a finished month
-function commApprPendingFor(off){
+// who still needs something for a finished month: 'admin' = instructor confirmed, waiting for approval · 'confirm' = waiting for the instructor
+function commApprPendingFor(off, kind){
   const M = cxMonth(off), LT = idbLedger(null);
   return (state.instructors||[]).map(w=>{ const K = commCalc(w, M.from, M.to, LT, idbLedger(w)); return { w, A: commApprState(w, M.ym, K, M.cur) }; })
-    .filter(x=> x.A.st === 'pending' || x.A.st === 'changed');
+    .filter(x=> kind === 'confirm' ? (x.A.st === 'pending' || x.A.st === 'changed') : x.A.st === 'confirmed');
 }
 // one-line status text + dot colour for lists
 function commApprLine(A){
   switch(A.st){
     case 'live': return { c:'live', t:'สรุปได้หลังสิ้นเดือน' };
     case 'none': return { c:'none', t:'ไม่มีค่าคอมต้องโอน' };
-    case 'pending': return { c:'pend', t:'รอตรวจและอนุมัติ' };
+    case 'pending': return { c:'pend', t:'รออาจารย์ยืนยันยอด' };
+    case 'confirmed': return { c:'conf', t:`ยืนยันแล้ว ${commApprDate(A.rec.confirmedAt)} · รออนุมัติ` };
     case 'approved': return { c:'ok', t:`อนุมัติแล้ว · ${commApprBy(A.rec.approvedBy)} ${commApprDate(A.rec.approvedAt)}` };
     case 'paid': return { c:'paid', t:`โอนแล้ว · ${commApprDate(A.rec.paidAt)}` };
-    case 'changed': return { c:'warn', t:`ยอดเปลี่ยนหลังอนุมัติ (เดิม ${idbBaht(A.rec.amount)})` };
+    case 'changed': return { c:'warn', t:`ยอดเปลี่ยน (เดิม ${idbBaht(A.rec.amount)}) · รอยืนยันใหม่` };
   }
   return { c:'none', t:'' };
 }
-// 3-step tracker inside the dark commission card: ตรวจยอด → อนุมัติ → โอนแล้ว
-function commApprSteps(A, isAdmin){
+// 3-step tracker inside the dark commission card: อาจารย์ยืนยัน → บัญชีอนุมัติ → โอนแล้ว
+function commApprSteps(A, isAdmin, isMe){
   if(A.st === 'none') return `<div class="kx-st none"><p class="kx-st-cap">เดือนนี้ไม่มีค่าคอมต้องโอน</p></div>`;
-  const lv = { live:0, pending:1, changed:1, approved:2, paid:3 }[A.st] || 0;
-  const steps = ['ตรวจยอด','อนุมัติ','โอนแล้ว'].map((t, i)=>{
-    const n = i + 1, cls = (A.st === 'paid' || lv > n) ? 'done' : lv === n ? (A.st === 'changed' ? 'warn' : 'now') : '';
-    return (i ? `<li class="ln${lv > i || A.st === 'paid' ? ' on' : ''}" aria-hidden="true"></li>` : '') + `<li class="${cls}"><span class="d">${cls === 'done' ? '✓' : cls === 'warn' ? '!' : n}</span><em>${t}</em></li>`; }).join('');
-  const cap = A.st === 'live' ? 'กดอนุมัติได้หลังสิ้นเดือน'
-    : A.st === 'pending' ? (isAdmin ? 'ตรวจตัวเลขให้ถูกต้อง แล้วกดอนุมัติ' : 'รอแอดมินตรวจและอนุมัติ')
-    : A.st === 'changed' ? `⚠️ ยอดเปลี่ยนหลังอนุมัติ · เดิม ${idbBaht(A.rec.amount)} → ตอนนี้ ${idbBaht(A.amt)}`
-    : A.st === 'approved' ? `อนุมัติ ${idbBaht(A.rec.amount)} · ${idbEsc(commApprBy(A.rec.approvedBy))} ${commApprDate(A.rec.approvedAt)} · รอโอน`
-    : `โอนแล้ว ${idbBaht(A.rec.amount)} · ${commApprDate(A.rec.paidAt)}`;
-  const act = !isAdmin ? ''
-    : A.st === 'pending' || A.st === 'changed' ? `<button type="button" class="kx-st-btn" data-kx-appr>${A.st === 'changed' ? 'ตรวจใหม่และอนุมัติ' : 'ตรวจและอนุมัติ'}</button>`
-    : A.st === 'approved' ? `<button type="button" class="kx-st-btn pay" data-kx-paid="1">บันทึกว่าโอนแล้ว</button><button type="button" class="kx-st-link" data-kx-unappr>ยกเลิกอนุมัติ</button>`
-    : A.st === 'paid' ? `<button type="button" class="kx-st-link" data-kx-paid="0">ยกเลิกสถานะโอน</button>` : '';
-  return `<div class="kx-st s-${A.st}"><ol>${steps}</ol><p class="kx-st-cap">${cap}</p>${A.rec && A.rec.note ? `<p class="kx-st-note">“${idbEsc(A.rec.note)}”</p>` : ''}${act ? `<div class="kx-st-acts">${act}</div>` : ''}</div>`;
+  const lv = { live:0, pending:1, changed:1, confirmed:2, approved:3, paid:4 }[A.st] || 0;
+  const steps = ['อาจารย์ยืนยัน','บัญชีอนุมัติ','โอนแล้ว'].map((t, i)=>{
+    const n = i + 1, cls = lv > n ? 'done' : lv === n ? (A.st === 'changed' ? 'warn' : 'now') : '';
+    return (i ? `<li class="ln${lv > i ? ' on' : ''}" aria-hidden="true"></li>` : '') + `<li class="${cls}"><span class="d">${cls === 'done' ? '✓' : cls === 'warn' ? '!' : n}</span><em>${t}</em></li>`; }).join('');
+  const R = A.rec || {};
+  const cap = A.st === 'live' ? 'ยืนยันยอดได้หลังสิ้นเดือน'
+    : A.st === 'pending' ? (isMe ? 'ตรวจยอดของคุณ แล้วกดยืนยัน เพื่อส่งให้บัญชีอนุมัติ' : 'รออาจารย์ยืนยันยอดก่อน บัญชีจึงอนุมัติได้')
+    : A.st === 'changed' ? `⚠️ ยอดเปลี่ยน · เดิม ${idbBaht(R.amount)} → ตอนนี้ ${idbBaht(A.amt)} · ${isMe ? 'กรุณายืนยันใหม่' : 'รออาจารย์ยืนยันใหม่'}`
+    : A.st === 'confirmed' ? `อาจารย์ยืนยัน ${idbBaht(R.amount)} · ${commApprDate(R.confirmedAt)} · รอบัญชีอนุมัติ`
+    : A.st === 'approved' ? `อนุมัติ ${idbBaht(R.amount)} · ${idbEsc(commApprBy(R.approvedBy))} ${commApprDate(R.approvedAt)} · รอโอน`
+    : `โอนแล้ว ${idbBaht(R.amount)} · ${commApprDate(R.paidAt)}`;
+  const acts = [];
+  if(isMe && (A.st === 'pending' || A.st === 'changed')) acts.push(`<button type="button" class="kx-st-btn" data-kx-conf>${A.st === 'changed' ? 'ยืนยันยอดใหม่' : 'ยืนยันยอดค่าคอม'}</button>`);
+  if(isAdmin && A.st === 'confirmed') acts.push(`<button type="button" class="kx-st-btn" data-kx-appr>ตรวจและอนุมัติ</button>`);
+  if(isMe && A.st === 'confirmed') acts.push(`<button type="button" class="kx-st-link" data-kx-unconf>ยกเลิกการยืนยัน</button>`);
+  if(isAdmin && A.st === 'approved') acts.push(`<button type="button" class="kx-st-btn pay" data-kx-paid="1">บันทึกว่าโอนแล้ว</button><button type="button" class="kx-st-link" data-kx-unappr>ยกเลิกอนุมัติ</button>`);
+  if(isAdmin && A.st === 'paid') acts.push(`<button type="button" class="kx-st-link" data-kx-paid="0">ยกเลิกสถานะโอน</button>`);
+  const notes = [R.cnote ? `อาจารย์: “${idbEsc(R.cnote)}”` : '', R.note ? `บัญชี: “${idbEsc(R.note)}”` : ''].filter(Boolean).join('<br>');
+  return `<div class="kx-st s-${A.st}"><ol>${steps}</ol><p class="kx-st-cap">${cap}</p>${notes ? `<p class="kx-st-note">${notes}</p>` : ''}${acts.length ? `<div class="kx-st-acts">${acts.join('')}</div>` : ''}</div>`;
 }
 // a light bottom sheet (centred card on iPad) that lives inside the commission view
 function kxSheet(html){
@@ -9308,36 +9320,76 @@ function kxConfirm(title, text, label, tone, slide){
     box.parentElement.addEventListener('click', e=>{ if(e.target === box.parentElement) fin(false); });
   });
 }
-function openCommApprove(who, M, K){
-  if(currentUser !== ADMIN_NAME){ alert(`การอนุมัติค่าคอมทำได้เฉพาะ ${ADMIN_NAME}`); return; }
-  const A = commApprState(who, M.ym, K, M.cur), C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
-  const nm = commApprBy(who);
+// the rows of numbers shown on the confirm / approve sheets
+function commApprRows(who, K){
+  const C = K.C, rt = `${String(C.rate).replace(/\.0+$/,'')}%`, nm = commApprBy(who);
   const row = (ic, l, sub, v, ok)=> `<li><span class="i ${ok === undefined ? '' : ok ? 'y' : 'n'}">${ok === undefined ? ic : ok ? '✓' : '✕'}</span><div class="m"><b>${l}</b>${sub ? `<span>${sub}</span>` : ''}</div><b class="v">${v}</b></li>`;
-  const rows = (C.mode === 'each'
+  return (C.mode === 'each'
       ? row('', 'ยอดขายของฉัน', `เป้า ${idbBaht(C.threshold)}`, idbBaht(K.own.total), K.own.total >= C.threshold)
       : row('', 'ยอดทั้งทีม', `เป้า ${idbBaht(C.threshold)}`, idbBaht(K.team), K.teamOk)
         + row(C.personal > 0 ? '' : '฿', `ยอดของ ${idbEsc(nm)}`, C.personal > 0 ? `ขั้นต่ำ ${idbBaht(C.personal)}` : '', idbBaht(K.own.total), C.personal > 0 ? K.ownOk : undefined))
     + row('%', 'อัตราค่าคอม', `${rt} ของยอด ${idbEsc(nm)}`, rt);
+}
+const commApprRefresh = ()=>{ renderCommX(); try{ renderDashboard(); }catch(e){} };
+// step 1 — the instructor checks and confirms their own month
+function openCommConfirm(who, M, K){
+  if(currentUser !== who){ alert('ยืนยันได้เฉพาะยอดของตัวเอง'); return; }
+  const A = commApprState(who, M.ym, K, M.cur), C = K.C;
+  if(!(A.st === 'pending' || A.st === 'changed')) return;
+  const { box, close } = kxSheet(`
+    <div class="kxs-who">${idbAvatar(who, 48)}<div><b>ยืนยันยอดค่าคอม</b><span>${idbEsc(commApprBy(who))} · ${idbEsc(M.long)}</span></div></div>
+    <p class="kxs-cap">ค่าคอมของคุณ</p>
+    <p class="kxs-amt">${idbBaht(A.amt)}</p>
+    ${A.st === 'changed' ? `<p class="kxs-warn">ยอดเปลี่ยนไปจากที่เคยยืนยัน — เดิม ${idbBaht(A.rec.amount)} · ตอนนี้ ${idbBaht(A.amt)}</p>` : ''}
+    <ul class="kxs-list">${commApprRows(who, K)}</ul>
+    <button type="button" class="kxs-link" data-ap-pdf>📄 เปิดใบสรุป PDF เพื่อตรวจรายการ</button>
+    <label class="kxs-field"><span>หมายเหตุถึงบัญชี</span><input type="text" id="cfNote" maxlength="200" placeholder="ไม่บังคับ เช่น มีคลาสที่ยังไม่ได้บันทึก" value=""></label>
+    <p class="kxs-hint">ตรวจรายการคลาสและสินค้าให้ครบ แล้วเลื่อนเพื่อยืนยัน — บัญชีจะอนุมัติการโอนได้หลังคุณยืนยัน</p>
+    ${kxSlideHTML(`เลื่อนเพื่อยืนยันยอด ${idbBaht(A.amt)}`)}`);
+  box.querySelector('[data-ap-pdf]').onclick = ()=>{ close(); exportCommPdf(who, M.ym); };
+  kxSlideBind(box, async ()=>{
+    try{
+      await saveCommApproval(commApprKey(M.ym, who), { status:'confirmed', amount:A.amt, own:Math.round(K.own.total), team:Math.round(K.team), rate:C.rate,
+        confirmedBy:currentUser, confirmedAt:new Date().toISOString(), cnote: box.querySelector('#cfNote').value.trim() });
+    }catch(e){ alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); throw e; }
+    await new Promise(r=> setTimeout(r, 380));
+    close(); flashSaved(`ยืนยันยอดค่าคอม ${idbBaht(A.amt)} แล้ว ✓ ส่งให้บัญชีอนุมัติ`); commApprRefresh();
+  });
+}
+async function commUnconfirm(who, M){
+  const key = commApprKey(M.ym, who), rec = commApprovals[key];
+  if(!rec || rec.status !== 'confirmed' || currentUser !== who) return;
+  if(!await kxConfirm('ยกเลิกการยืนยัน', 'ยอดเดือนนี้จะกลับไปเป็น "รอยืนยัน" — ยืนยันใหม่ได้ทุกเมื่อก่อนบัญชีอนุมัติ', 'ยกเลิกการยืนยัน', 'danger')) return;
+  try{ await saveCommApproval(key, null); flashSaved('ยกเลิกการยืนยันแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
+  commApprRefresh();
+}
+// step 2 — accounting approves (only after the instructor has confirmed)
+function openCommApprove(who, M, K){
+  if(currentUser !== ADMIN_NAME){ alert(`การอนุมัติค่าคอมทำได้เฉพาะ ${ADMIN_NAME}`); return; }
+  const A = commApprState(who, M.ym, K, M.cur), C = K.C, nm = commApprBy(who);
+  if(A.st !== 'confirmed'){ alert('ต้องให้อาจารย์ยืนยันยอดของตัวเองก่อน จึงอนุมัติได้'); return; }
+  const R = A.rec;
   const { box, close } = kxSheet(`
     <div class="kxs-who">${idbAvatar(who, 48)}<div><b>${idbEsc(nm)}</b><span>ค่าคอม ${idbEsc(M.long)}</span></div></div>
     <p class="kxs-cap">ยอดที่ต้องโอน</p>
     <p class="kxs-amt">${idbBaht(A.amt)}</p>
-    ${A.st === 'changed' ? `<p class="kxs-warn">ยอดเปลี่ยนไปหลังอนุมัติ — เดิม ${idbBaht(A.rec.amount)} · ตอนนี้ ${idbBaht(A.amt)}</p>` : ''}
-    <ul class="kxs-list">${rows}</ul>
+    <div class="kxs-ok">✓ ${idbEsc(nm)} ยืนยันยอดแล้ว · ${commApprDate(R.confirmedAt)}${R.cnote ? `<br><span>“${idbEsc(R.cnote)}”</span>` : ''}</div>
+    <ul class="kxs-list">${commApprRows(who, K)}</ul>
     <button type="button" class="kxs-link" data-ap-pdf>📄 เปิดใบสรุป PDF เพื่อตรวจรายการ</button>
-    <label class="kxs-field"><span>หมายเหตุ</span><input type="text" id="apNote" maxlength="200" placeholder="ไม่บังคับ เช่น หักยอดคืนสินค้า" value="${idbEsc(A.rec && A.rec.note || '')}"></label>
-    <p class="kxs-hint">ตรวจตัวเลขให้ถูกต้อง แล้วเลื่อนเพื่ออนุมัติ</p>
+    <label class="kxs-field"><span>หมายเหตุ</span><input type="text" id="apNote" maxlength="200" placeholder="ไม่บังคับ เช่น หักยอดคืนสินค้า" value="${idbEsc(R.note || '')}"></label>
+    <p class="kxs-hint">ตรวจตัวเลขให้ถูกต้อง แล้วเลื่อนเพื่ออนุมัติการโอน</p>
     ${kxSlideHTML(`เลื่อนเพื่ออนุมัติ ${idbBaht(A.amt)}`)}`);
   box.querySelector('[data-ap-pdf]').onclick = ()=>{ close(); exportCommPdf(who, M.ym); };
   kxSlideBind(box, async ()=>{
     try{
-      await saveCommApproval(commApprKey(M.ym, who), { status:'approved', amount:A.amt, own:Math.round(K.own.total), team:Math.round(K.team), rate:C.rate,
-        approvedBy:currentUser, approvedAt:new Date().toISOString(), note: box.querySelector('#apNote').value.trim() });
+      await saveCommApproval(commApprKey(M.ym, who), Object.assign({}, R, { status:'approved', amount:A.amt, own:Math.round(K.own.total), team:Math.round(K.team), rate:C.rate,
+        approvedBy:currentUser, approvedAt:new Date().toISOString(), note: box.querySelector('#apNote').value.trim() }));
     }catch(e){ alert('บันทึกไม่สำเร็จ — เช็คอินเทอร์เน็ตแล้วลองใหม่'); throw e; }
     await new Promise(r=> setTimeout(r, 380));
-    close(); flashSaved(`อนุมัติค่าคอม ${nm} ${idbBaht(A.amt)} แล้ว ✓`); renderCommX(); try{ renderDashboard(); }catch(e){}
+    close(); flashSaved(`อนุมัติค่าคอม ${nm} ${idbBaht(A.amt)} แล้ว ✓`); commApprRefresh();
   });
 }
+// step 3 — mark as transferred (or undo)
 async function commApprSetPaid(who, M, paid){
   const key = commApprKey(M.ym, who), rec = commApprovals[key]; if(!rec) return;
   const ok = paid ? await kxConfirm('บันทึกว่าโอนแล้ว', `โอนค่าคอม <b>${idbBaht(rec.amount)}</b> ให้ ${idbEsc(commApprBy(who))} เรียบร้อยแล้ว?`, `เลื่อนเพื่อยืนยันโอน ${idbBaht(rec.amount)}`, 'pay', true)
@@ -9346,12 +9398,16 @@ async function commApprSetPaid(who, M, paid){
   const next = Object.assign({}, rec, paid ? { status:'paid', paidBy:currentUser, paidAt:new Date().toISOString() } : { status:'approved' });
   if(!paid){ delete next.paidBy; delete next.paidAt; }
   try{ await saveCommApproval(key, next); flashSaved(paid ? 'บันทึกว่าโอนแล้ว ✓' : 'ยกเลิกสถานะโอนแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
-  renderCommX(); try{ renderDashboard(); }catch(e){}
+  commApprRefresh();
 }
+// accounting takes the approval back → the month returns to "instructor confirmed, waiting for approval"
 async function commApprUndo(who, M){
-  if(!await kxConfirm('ยกเลิกการอนุมัติ', `ค่าคอม ${idbEsc(commApprBy(who))} ${idbEsc(M.long)} จะกลับไปเป็น "รอตรวจ"`, 'ยกเลิกอนุมัติ', 'danger')) return;
-  try{ await saveCommApproval(commApprKey(M.ym, who), null); flashSaved('ยกเลิกการอนุมัติแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
-  renderCommX(); try{ renderDashboard(); }catch(e){}
+  if(!await kxConfirm('ยกเลิกการอนุมัติ', `ค่าคอม ${idbEsc(commApprBy(who))} ${idbEsc(M.long)} จะกลับไปเป็น "อาจารย์ยืนยันแล้ว · รออนุมัติ"`, 'ยกเลิกอนุมัติ', 'danger')) return;
+  const key = commApprKey(M.ym, who), rec = commApprovals[key]; if(!rec) return;
+  const next = Object.assign({}, rec, { status: rec.confirmedAt ? 'confirmed' : 'pending' });
+  ['approvedBy','approvedAt','paidBy','paidAt','note'].forEach(k=> delete next[k]);
+  try{ await saveCommApproval(key, rec.confirmedAt ? next : null); flashSaved('ยกเลิกการอนุมัติแล้ว'); }catch(e){ alert('บันทึกไม่สำเร็จ — ลองใหม่'); }
+  commApprRefresh();
 }
 let sharedTargets = null; // { items:[…], updatedBy, updatedAt } — null until the admin saves once, then the defaults above apply
 async function loadSharedTargets(){
@@ -9890,7 +9946,8 @@ function commStatementHTML(who, ym){
         return A.st === 'approved' ? `<p class="cs-ap ok">✓ อนุมัติแล้ว ${bt(A.rec.amount)} · โดย ${idbEsc(by(A.rec.approvedBy))} ${commApprDate(A.rec.approvedAt)}</p>`
           : A.st === 'paid' ? `<p class="cs-ap ok">💸 โอนแล้ว ${bt(A.rec.amount)} · ${commApprDate(A.rec.paidAt)} (อนุมัติโดย ${idbEsc(by(A.rec.approvedBy))})</p>`
           : A.st === 'changed' ? `<p class="cs-ap no">⚠️ ยอดเปลี่ยนหลังอนุมัติ — รอตรวจใหม่</p>`
-          : A.st === 'pending' ? `<p class="cs-ap no">ร่าง · ยังไม่อนุมัติ</p>` : ''; })()}</div>
+          : A.st === 'confirmed' ? `<p class="cs-ap no">อาจารย์ยืนยันแล้ว · รออนุมัติ</p>`
+          : A.st === 'pending' ? `<p class="cs-ap no">ร่าง · รออาจารย์ยืนยัน</p>` : ''; })()}</div>
       <div class="cs-who">${idbAvatar(who, 64)}<div><b>${idbEsc(nm)}</b><span>ผู้สอน</span></div></div>
     </header>
     <section class="cs-cond">
@@ -10160,7 +10217,7 @@ function renderCommX(){
       <p class="kx-cap">ค่าคอมที่ได้ (${rt})</p>
       <p class="kx-bal">${money(K.amount)}</p>
       <p class="kx-hint">${!C.on ? 'ปิดระบบค่าคอมอยู่' : K.unlocked ? `✓ ปลดล็อกแล้ว · ยอดของฉัน ${idbBaht(K.own.total)}` : K.teamOk && !K.ownOk ? `ทีมถึงแล้ว · ยอดของฉันยังขาด ${idbBaht(K.ownMin - K.own.total)}` : `ยังไม่ปลดล็อก · ถ้าถึงเงื่อนไข ≈ ${idbBaht(K.potential)}`}</p>
-      ${commApprSteps(AP, isAdmin)}
+      ${commApprSteps(AP, isAdmin, isMe)}
       <div class="kx-acts">
         <button type="button" data-kx-off="${S.off-1}" ${S.off <= -RS_MONTH_BACK ? 'disabled' : ''}><span>${CX_ICON.prev}</span>เดือนก่อน</button>
         <button type="button" data-kx-off="${S.off+1}" ${S.off >= 0 ? 'disabled' : ''}><span>${CX_ICON.next}</span>${S.off >= -1 ? 'ล่าสุด' : 'เดือนถัดไป'}</button>
@@ -10170,10 +10227,11 @@ function renderCommX(){
     </div>
     ${isAdmin && !M.cur ? (()=>{ const due = apAll.filter(x=> x.A.amt > 0), tot = due.reduce((t,x)=> t + x.A.amt, 0);
       const ok = due.filter(x=> x.A.st === 'approved' || x.A.st === 'paid').length, paid = due.filter(x=> x.A.st === 'paid').length;
-      return `<div class="kx-sec-h"><h2>อนุมัติค่าคอม ${idbEsc(M.short)}</h2><span>${due.length ? (ok === due.length ? (paid === due.length ? 'โอนครบแล้ว ✓' : 'อนุมัติครบแล้ว') : `รอ ${due.length - ok} คน`) : 'ไม่มียอดต้องโอน'}</span></div>
+      const conf = due.filter(x=> ['confirmed','approved','paid'].includes(x.A.st)).length, waitMe = due.filter(x=> x.A.st === 'confirmed').length;
+      return `<div class="kx-sec-h"><h2>อนุมัติค่าคอม ${idbEsc(M.short)}</h2><span>${due.length ? (ok === due.length ? (paid === due.length ? 'โอนครบแล้ว ✓' : 'อนุมัติครบแล้ว') : waitMe ? `รออนุมัติ ${waitMe} คน` : `รออาจารย์ยืนยัน ${due.length - conf} คน`) : 'ไม่มียอดต้องโอน'}</span></div>
       <div class="kx-apg">
-        <div class="kx-apg-h"><div><span>รวมต้องโอน</span><b>${idbBaht(tot)}</b></div><div class="r"><span>อนุมัติ ${ok}/${due.length} · โอน ${paid}/${due.length}</span>
-          <div class="kx-apg-bar"><i class="a" style="width:${due.length ? ok/due.length*100 : 0}%"></i><i class="p" style="width:${due.length ? paid/due.length*100 : 0}%"></i></div></div></div>
+        <div class="kx-apg-h"><div><span>รวมต้องโอน</span><b>${idbBaht(tot)}</b></div><div class="r"><span>ยืนยัน ${conf}/${due.length} · อนุมัติ ${ok}/${due.length} · โอน ${paid}/${due.length}</span>
+          <div class="kx-apg-bar"><i class="c" style="width:${due.length ? conf/due.length*100 : 0}%"></i><i class="a" style="width:${due.length ? ok/due.length*100 : 0}%"></i><i class="p" style="width:${due.length ? paid/due.length*100 : 0}%"></i></div></div></div>
         ${apAll.map(x=>{ const L = commApprLine(x.A); return `<button type="button" class="kx-apr${x.w === S.who ? ' on' : ''}" data-kx-who="${idbEsc(x.w)}">${idbAvatar(x.w, 36)}
           <span class="m"><b>${idbEsc(commApprBy(x.w))}</b><span class="s ${L.c}"><i></i>${idbEsc(L.t)}</span></span>
           <span class="v">${x.A.amt > 0 ? idbBaht(x.A.amt) : '—'}</span><span class="c" aria-hidden="true">${CX_ICON.chev}</span></button>`; }).join('')}
@@ -10234,6 +10292,8 @@ function renderCommX(){
   wrap.querySelectorAll('[data-kx-ps]').forEach(b=> b.onclick = ()=>{ openProductSales(S.who); __ps.off = S.off; renderProductSales(); });
   wrap.querySelectorAll('[data-kx-pdf]').forEach(b=> b.onclick = ()=> exportCommPdf(S.who, M.ym));
   wrap.querySelectorAll('[data-kx-appr]').forEach(b=> b.onclick = ()=> openCommApprove(S.who, M, K));
+  wrap.querySelectorAll('[data-kx-conf]').forEach(b=> b.onclick = ()=> openCommConfirm(S.who, M, K));
+  wrap.querySelectorAll('[data-kx-unconf]').forEach(b=> b.onclick = ()=> commUnconfirm(S.who, M));
   wrap.querySelectorAll('[data-kx-paid]').forEach(b=> b.onclick = ()=> commApprSetPaid(S.who, M, b.dataset.kxPaid === '1'));
   wrap.querySelectorAll('[data-kx-unappr]').forEach(b=> b.onclick = ()=> commApprUndo(S.who, M));
 }
@@ -10474,7 +10534,7 @@ async function commReportPages(host, D){
   const cols = [RP.G1, RP.G2, RP.G3, RP.G4, '#B9D99F', '#6E8F5E', '#A7B89C'];
   const A = D.A, by = n=> String(n||'').replace('อาจารย์','อ.');
   const stTxt = A.st === 'paid' ? `โอนแล้ว · ${commApprDate(A.rec.paidAt)}` : A.st === 'approved' ? `อนุมัติแล้ว · ${commApprDate(A.rec.approvedAt)}`
-    : A.st === 'changed' ? 'ยอดเปลี่ยน · รอตรวจใหม่' : A.st === 'pending' ? 'ร่าง · รออนุมัติ' : A.st === 'live' ? 'ข้อมูลถึงวันนี้' : 'ไม่มียอดต้องโอน';
+    : A.st === 'changed' ? 'ยอดเปลี่ยน · รอยืนยันใหม่' : A.st === 'confirmed' ? `ยืนยันแล้ว · รออนุมัติ` : A.st === 'pending' ? 'ร่าง · รออาจารย์ยืนยัน' : A.st === 'live' ? 'ข้อมูลถึงวันนี้' : 'ไม่มียอดต้องโอน';
   const stOk = A.st === 'paid' || A.st === 'approved';
   const condTxt = C.mode === 'each' ? `ยอดขายของผู้สอนถึง ${bt(C.threshold)} → ได้ ${D.rt}` : `ทีมถึง ${bt(C.threshold)}${C.personal ? ` · ตัวเองถึง ${bt(C.personal)}` : ''} → ได้ ${D.rt} ของยอดตัวเอง`;
   const gauge = C.mode === 'each' ? ownT : K.team;
@@ -10548,10 +10608,10 @@ async function commReportPages(host, D){
   const appr = `<div class="rp-appr">
       <div class="rp-title sm"><h2>APPROVAL</h2><i></i><p>การตรวจและอนุมัติก่อนโอน</p></div>
       <div class="rp-appr-b">
-        <div class="rp-sig"><img src="${avatarG}" alt=""><i></i><b>${idbEsc(D.nm)}</b><span>ผู้สอน</span></div>
+        <div class="rp-sig"><img src="${avatarG}" alt=""><i></i><b>${idbEsc(D.nm)}</b><span>ผู้สอน${A.rec && A.rec.confirmedAt ? ` · ยืนยันยอด ${commApprDate(A.rec.confirmedAt)}` : ''}</span></div>
         <div class="rp-stamp ${stOk ? 'ok' : ''}"><img src="${rpIcon(stOk ? 'check' : 'receipt', { color: stOk ? '#fff' : RP.G2, bg: stOk ? RP.G2 : RP.T, size:52 })}" alt="">
           <b>${idbEsc(stTxt)}</b><span>${stOk ? `ยอด ${bt(A.rec.amount)} · โดย ${idbEsc(by(A.rec.approvedBy))}` : `ยอดค่าคอม ${bt(K.amount)}`}</span>${A.rec && A.rec.note ? `<em>“${idbEsc(A.rec.note)}”</em>` : ''}</div>
-        <div class="rp-sig"><span class="rp-sigbox"></span><i></i><b>${idbEsc(by(A.rec && A.rec.approvedBy || ADMIN_NAME))}</b><span>ผู้อนุมัติ</span></div>
+        <div class="rp-sig"><span class="rp-sigbox"></span><i></i><b>${idbEsc(by(A.rec && A.rec.approvedBy || ADMIN_NAME))}</b><span>ผู้อนุมัติ (บัญชี)${A.rec && A.rec.approvedAt ? ` · ${commApprDate(A.rec.approvedAt)}` : ''}</span></div>
       </div></div>`;
   const closing = `<div class="rp-close"><img src="${rpClosingArt(im, D.who)}" alt=""><div><h3>THANK YOU</h3><p>ขอบคุณสำหรับความตั้งใจสอน<br>และทุกยอดขายในเดือนนี้</p><small>พิมพ์เมื่อ ${new Date().toLocaleString('th-TH',{ dateStyle:'medium', timeStyle:'short' })} · ยอดนับจากคลาสที่ยืนยันสอนแล้ว + ขายสินค้า</small></div></div>`;
   // place pages 1–2 first, then flow the rest by measuring
@@ -11098,7 +11158,7 @@ function idbBind(box, ctx, animate){
   const ge = box.querySelector('[data-goaledit]'); if(ge) ge.onclick = ()=> openGoalSettings();
   const po = box.querySelector('[data-psopen]'); if(po) po.onclick = ()=> openProductSales(S.who);
   const cp = box.querySelector('[data-commpdf]'); if(cp) cp.onclick = ()=> openCommStatement(S.who && S.who !== 'all' ? S.who : null);
-  const ca = box.querySelector('[data-comm-appr]'); if(ca) ca.onclick = ()=> openCommX(ca.dataset.commAppr, { off: Number(ca.dataset.commOff) || -1 });
+  box.querySelectorAll('[data-comm-appr]').forEach(ca=> ca.onclick = ()=> openCommX(ca.dataset.commAppr, { off: Number(ca.dataset.commOff) || -1 }));
   const gq = box.querySelector('[data-goqueue]');
   if(gq) gq.onclick = ()=>{ try{ bkFilter.q = ctx.who || ''; bkFilter.date = ''; }catch(e){} switchTab('log'); };
 
@@ -19881,6 +19941,8 @@ async function watchShopOrders(){
     loadStockMovements(),
     loadQcLots(),
     loadSharedEvalFormUrl(),
+    loadSharedTargets(),   // commission rule + approvals are needed by the first dashboard paint (confirm/approve reminders)
+    loadCommApprovals(),
     loadCurrentUser(),
   ]);
   state = loadedState; __stateRawApplied = __lastRaw.get('academy_state') ?? null;
