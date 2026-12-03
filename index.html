@@ -8310,7 +8310,7 @@ function applyCustomBackgrounds(){
   const layer = (sel, img, z, motion, overlay) => `${sel}::before{ content:''; position:absolute; inset:-8%; z-index:${z}; pointer-events:none;
     background:${overlay ? overlay+', ' : ''}${img} center/cover no-repeat; animation:${ANIM[motion]||'none'}; will-change:transform; }`;
   let css = '';
-  if(u('splash')) css += layer('#splashScreen', u('splash'), -2, bgMotion.splash) + ` #splashVideo{ display:none !important; }`;
+  // the opening screen no longer takes a custom picture/video — it's the plain Rangsan wordmark (Dec 2026)
   if(u('hero')) css += `.hero-x{ overflow:hidden; } ` + layer('.hero-x', u('hero'), -3, bgMotion.hero) + ` .hero-x-video{ display:none; }`;
   if(u('login')) css += layer('#loginScreen', u('login'), -2, bgMotion.login) + ` #loginScreen .login-video{ display:none; }
     #pinModalOverlay .pin-modal-box{ background:linear-gradient(rgba(11,42,21,.78),rgba(11,42,21,.92)), ${u('login')} center/cover no-repeat !important; }`;
@@ -8344,7 +8344,7 @@ function originSetHTML(){
 function renderBgSettings(){
   const list = document.getElementById('bgSettingsList');
   if(!list) return;
-  list.innerHTML = originSetHTML() + BG_SLOTS.map(slot=>{
+  list.innerHTML = originSetHTML() + BG_SLOTS.filter(slot=> slot.key !== 'splash').map(slot=>{ // the opening screen is fixed now
     const raw = customBackgrounds[slot.key];
     const isVid = isBgVideo(raw);
     const img = raw;
@@ -18429,7 +18429,7 @@ document.addEventListener('visibilitychange', ()=>{
 })();
 
 // show this device's cached splash image immediately, before any shared data loads
-try{ const cachedSplash = localStorage.getItem('rangsan_bg_splash'); if(cachedSplash){ customBackgrounds.splash = cachedSplash; bgMotion.splash = localStorage.getItem('rangsan_bg_splash_motion') || 'zoom'; applyCustomBackgrounds(); } }catch(e){}
+try{ localStorage.removeItem('rangsan_bg_splash'); localStorage.removeItem('rangsan_bg_splash_vid'); }catch(e){} // opening screen has no background picture/video any more
 
 // block pinch-zoom gestures that iOS Safari still allows despite the viewport setting
 ['gesturestart','gesturechange','gestureend'].forEach(ev=> document.addEventListener(ev, e=> e.preventDefault(), {passive:false}));
