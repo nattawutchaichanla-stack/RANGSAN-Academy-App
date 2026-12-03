@@ -10152,7 +10152,8 @@ function openCommX(who, opts){
   S.off = (typeof opts === 'object' && opts && Number.isFinite(opts.off)) ? opts.off : 0; S.sel = 'comm'; S.detail = false;
   const ov = cxEnsureShell(); ov.style.display = 'block'; document.documentElement.classList.add('kx-lock');
   renderCommX();
-  loadCommApprovals().then(()=>{ if(ov.style.display !== 'none') renderCommX(); }); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
+  loadCommApprovals().then(()=>{ if(ov.style.display !== 'none') renderCommX(); });
+  rsPdfPrefetch(); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
 }
 function closeCommX(){
   const ov = document.getElementById('cxView'); if(!ov) return;
@@ -10627,31 +10628,52 @@ async function commReportPages(host, D){
   return all;
 }
 
+const rsPdfCache = new Map();
+// fetch the PDF tools quietly in the background so the first PDF doesn't wait for them
+function rsPdfPrefetch(){ if(rsPdfPrefetch.done) return; rsPdfPrefetch.done = true;
+  const go = ()=>{ rsLoadLib(RS_H2C).catch(()=>{ rsPdfPrefetch.done = false; }); rsLoadLib(RS_JSPDF).catch(()=>{ rsPdfPrefetch.done = false; });
+    try{ ['800 20px Manrope','700 20px "IBM Plex Sans Thai"','500 20px "IBM Plex Sans Thai"'].forEach(f=> document.fonts.load(f, 'ABC กขค')); }catch(e){} };
+  (window.requestIdleCallback || ((f)=> setTimeout(f, 800)))(go); }
 async function exportCommPdf(who, ym){
   if(!who || !ym) return;
   const nm = String(who).replace('อาจารย์','อ.'), fileName = `ค่าคอม-${nm}-${ym}.pdf`;
-  let body = pdfSheet(`<div class="pdf-wait"><span class="pdf-spin"></span><p>กำลังสร้าง PDF…</p><small>${idbEsc(nm)} · ${idbEsc(ym)}</small></div>`);
+  let body = pdfSheet(`<div class="pdf-wait"><span class="pdf-spin"></span><p>กำลังสร้าง PDF…</p><small data-pdf-prog>${idbEsc(nm)} · ${idbEsc(ym)}</small></div>`);
+  const prog = t=>{ const el = body.querySelector('[data-pdf-prog]'); if(el) el.textContent = t; };
   let host = null;
   try{
+    const D = commReportData(who, ym);
+    // same numbers + same approval state + same photo → reuse the file made a moment ago (opening it again is instant)
+    const sig = JSON.stringify([who, ym, Math.round(D.K.amount), Math.round(D.K.own.total), Math.round(D.K.team), D.classes.length, D.sales.length, D.prods.length,
+      D.A.st, D.A.rec && [D.A.rec.amount, D.A.rec.approvedAt, D.A.rec.paidAt, D.A.rec.note], ((typeof instructorPhotos !== 'undefined' && instructorPhotos[who]) || '').length]);
+    let made = rsPdfCache.get(sig);
+    if(!made){
+    prog('กำลังเตรียมตัวสร้าง PDF…');
     await Promise.all([rsLoadLib(RS_H2C), rsLoadLib(RS_JSPDF)]);
     host = document.createElement('div'); host.id = 'rsPdfHost'; host.style.cssText = `position:fixed; left:-12000px; top:0; width:${RP.W}px; z-index:-1; pointer-events:none;`;
     document.body.appendChild(host);
     try{ await document.fonts.ready; }catch(e){}
     try{ await Promise.all(['800 20px Manrope','700 20px "IBM Plex Sans Thai"','500 20px "IBM Plex Sans Thai"'].map(f=> document.fonts.load(f, 'ABC กขค'))); }catch(e){}
-    const D = commReportData(who, ym);
+    prog('กำลังจัดหน้า…');
     const pageEls = await commReportPages(host, D);
     await Promise.all([...host.querySelectorAll('img')].map(im=> im.decode ? im.decode().catch(()=>{}) : null));
     const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', compress:true });
-    let firstImg = ''; const pageImgs = []; const pages = pageEls;
+    const pageImgs = [];
     for(let i = 0; i < pageEls.length; i++){
-      const cv = await window.html2canvas(pageEls[i], { scale:2, backgroundColor:'#FFFFFF', useCORS:true, logging:false, width:RP.W, height:RP.H, windowWidth:RP.W });
+      prog(`กำลังสร้างหน้า ${i+1} / ${pageEls.length}`);
+      const pg = pageEls[i];
+      // html2canvas clones the whole app for every page — skipping everything but <head> and this page's own branch cuts most of the wait
+      const keep = el=> el === pg || el.contains(pg) || pg.contains(el) || !!(el.closest && el.closest('head'));
+      const cv = await window.html2canvas(pg, { scale:2, backgroundColor:'#FFFFFF', useCORS:true, logging:false, width:RP.W, height:RP.H, windowWidth:RP.W, ignoreElements: el=> !keep(el) });
       const img = cv.toDataURL('image/jpeg', 0.9); cv.width = cv.height = 0;
-      if(!i) firstImg = img; pageImgs.push(img);
+      pageImgs.push(img);
       if(i) pdf.addPage();
       pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
     }
     pdf.setProperties({ title: fileName.replace('.pdf','') });
-    const blob = pdf.output('blob'); const file = new File([blob], fileName, { type:'application/pdf' });
+    made = { blob: pdf.output('blob'), pageImgs };
+    rsPdfCache.set(sig, made); if(rsPdfCache.size > 6) rsPdfCache.delete(rsPdfCache.keys().next().value);
+    }
+    const { blob, pageImgs } = made; const pages = pageImgs; const file = new File([blob], fileName, { type:'application/pdf' });
     const url = URL.createObjectURL(blob);
     const canShare = !!(navigator.canShare && navigator.canShare({ files:[file] }));
     body = pdfSheet(`<p class="pdf-ok">✓ สร้าง PDF แล้ว</p><p class="pdf-name">${idbEsc(fileName)} · ${pages.length} หน้า</p>
