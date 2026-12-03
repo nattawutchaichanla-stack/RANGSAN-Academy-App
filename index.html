@@ -5464,7 +5464,6 @@ var qrcode = function() {
 <div id="loginScreen" style="display:none;">
   <div class="rs-grain" aria-hidden="true"></div>
   <div class="login-labels rs-k" aria-hidden="true"><span>Rangsan Coffee</span><span>Est. 2021 · Bangkok</span></div>
-  <video class="hero-x-video login-video" src="rangsan-splash.mp4" autoplay muted loop playsinline webkit-playsinline aria-hidden="true" onerror="this.remove()"></video>
   <div class="login-box">
     <div class="login-word" aria-label="Rangsan Academy">Rangsan<sup>ACADEMY</sup></div>
     <p class="login-tag">The Road to Origin.<small>From farm to cup · Rooted in origin</small></p>
@@ -8271,7 +8270,7 @@ function applyBgVideos(){
     }
   };
   // (no video on the home hero any more — a background picture chosen for it still shows)
-  ensure('loginScreen', 'hero-x-video login-video', 'login');
+  // (no video on the login screen any more either — a background picture chosen for it still shows)
   let pv = document.getElementById('pageBgVideo');
   if(bgVideoUrls.page){
     if(!pv){ const w = document.createElement('div'); w.id = 'pageBgVideoWrap'; w.innerHTML = '<video id="pageBgVideo" muted loop playsinline webkit-playsinline aria-hidden="true"></video>'; document.body.prepend(w); pv = document.getElementById('pageBgVideo'); }
