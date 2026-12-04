@@ -2561,6 +2561,12 @@
   .ccl-row{ display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:12px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.14); }
   .ccl-row > span{ flex:1; min-width:0; display:flex; flex-direction:column; } .ccl-row b{ font-size:13.5px; } .ccl-row small{ font-size:11.5px; color:rgba(239,232,214,.6); }
   @media (prefers-reduced-motion: reduce){ .cc-ticket, .cc-badge.now, .ccz.mine rect, .cc-route, .cc-pin, .cc-more, .cc-roominfo{ animation:none !important; } }
+  .cd-who{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; font-size:12px; color:rgba(239,232,214,.7); }
+  .cd-wc{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:3px 10px 3px 3px; border-radius:999px; border:1px solid rgba(239,232,214,.3); color:#EFE8D6; font-size:12px; font-weight:700; }
+  .cd-wc .cd-av{ box-shadow:none !important; font-size:9px; } .cd-wc i{ font-style:normal; font-size:11px; }
+  .cd-wc.on{ background:#DCA73D; border-color:#DCA73D; color:#1A0F08; } .cd-wc.warn:not(.on){ border-color:rgba(242,198,109,.6); } .cd-wc.nofit:not(.on){ opacity:.5; }
+  .cd-wc:active{ transform:scale(.96); } .cd-wc:focus-visible{ outline:2px solid #DCA73D; outline-offset:2px; }
+  .fp-crow + .cd-who{ margin:0 0 6px 48px; }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -18672,7 +18678,7 @@ function fpPanelHTML(groups, sel){
     return `<div class="fp-crow${g.every(x=> x.taught) ? ' done' : ''}">${calAvatar(g[0].instructor && g[0].instructor !== 'ยังไม่ระบุ' ? g[0].instructor : 'ยังไม่ระบุ', 38)}
       <div class="fp-cmain"><b>${cbEsc(fpShort(c))}</b><small>⏰ ${fpTime(g)} · 👤 ${cbEsc(fpWhoShort(g))}${g.every(x=> x.taught) ? ' · ✓ สอนแล้ว' : ''}</small>
       <small class="fp-names">👥 ${g.length} คน · ${g.map(x=> cbEsc(x.customerName || x.customerNameEn || 'ลูกค้า')).join(', ')}</small></div>
-      <button type="button" class="fp-out" data-fp-out="${i}" aria-label="เอาออกจากห้อง">ย้ายออก</button></div>`; };
+      <button type="button" class="fp-out" data-fp-out="${i}" aria-label="เอาออกจากห้อง">ย้ายออก</button></div>${clsWhoChipsHTML(groups, i, 'data-fp-who')}`; };
   const cand = groups.map((g,i)=> i).filter(i=> groups[i][0].room !== room.id && !groups[i].every(x=> x.taught));
   const addRow = i=>{ const g = groups[i], c = courseById(g[0].courseId), cur = roomById(g[0].room);
     return `<button type="button" class="fp-add" data-fp-add="${i}"><span>＋</span><span><b>${cbEsc(fpShort(c))}</b><small>${fpTime(g)} · ${cbEsc(fpWhoShort(g))} · ${g.length} คน${cur ? ` · ตอนนี้อยู่ ${cbEsc(cur.name)}` : ''}</small></span></button>`; };
@@ -19118,6 +19124,7 @@ function fpBind(root, dateStr, groups, refresh){
     F.pick = F.pick === i ? null : i; if(F.pick != null && roomById(g[0].room)) F.sel = g[0].room; refresh(false); });
   root.querySelectorAll('[data-fp-cancel]').forEach(b=> b.onclick = ()=>{ F.pick = null; refresh(false); });
   root.querySelectorAll('[data-fp-out]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpOut, ''));
+  root.querySelectorAll('[data-fp-who]').forEach(b=> b.onclick = ()=> clsSetWho(groups, +b.dataset.fpWho, b.dataset.name, ()=> refresh(true)));
   root.querySelectorAll('[data-fp-add]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpAdd, F.sel));
   root.querySelectorAll('[data-fp-auto]').forEach(b=> b.onclick = async ()=>{ const plan = fpSuggest(groups); const n = Object.keys(plan).length; if(!n) return;
     Object.entries(plan).forEach(([i, rid])=> groups[+i].forEach(x=> bkLive(x).room = rid)); F.pick = null; refresh(true); flashSaved(`จัดห้องให้ ${n} คลาสแล้ว ✓`); await saveSharedBookings(); });
@@ -19170,6 +19177,31 @@ function openRoomEditor(back){
     e.currentTarget.disabled = true; sharedRooms = list; await saveSharedRooms(); flashSaved('บันทึกห้องสอนแล้ว ✓'); back ? back() : close(); };
 }
 
+/* ---- pick the instructor of a class right where the class is shown (day sheet card, room panel) ---- */
+function clsWhoOptions(groups, gi){
+  const g = groups[gi], b = g[0], R = calGroupRange(g);
+  let can = null; try{ can = tplanRules().can[b.courseId]; }catch(e){}
+  return (state.instructors || []).map(name=>{
+    const off = (typeof busyOn === 'function' ? busyOn(b.date, name) : []).filter(x=> x.kind === 'holiday' || x.who === BUSY_ALL || x.who === name);
+    const busy = groups.some((o, j)=> j !== gi && o[0].instructor === name && (()=>{ const Q = calGroupRange(o); return R[0] < Q[1] && Q[0] < R[1]; })());
+    const warn = off.length ? (off[0].title || (off[0].kind === 'holiday' ? 'วันหยุด' : 'ไม่ว่าง')) : busy ? 'สอนคลาสอื่นเวลาเดียวกัน' : '';
+    return { name, on: b.instructor === name, warn, fit: !can || !can.length || can.includes(name) };
+  }).sort((x, y)=> (y.fit - x.fit));
+}
+function clsWhoChipsHTML(groups, gi, attr){
+  const g = groups[gi]; if(g.every(x=> x.taught)) return '';
+  return `<div class="cd-who"><span>👤 ผู้สอน</span>${clsWhoOptions(groups, gi).map(o=> `<button type="button" class="cd-wc${o.on ? ' on' : ''}${o.warn ? ' warn' : ''}${o.fit ? '' : ' nofit'}" ${attr}="${gi}" data-name="${cbEsc(o.name)}" title="${cbEsc(o.warn || (o.fit ? '' : 'ไม่ได้อยู่ในรายชื่อผู้สอนคอร์สนี้'))}">${calAvatar(o.name, 20)}<span>${cbEsc(o.name.replace('อาจารย์','อ.'))}</span>${o.warn ? '<i>⚠️</i>' : ''}</button>`).join('')}</div>`;
+}
+async function clsSetWho(groups, gi, name, redraw){
+  const g = groups[gi]; const cur = g[0].instructor;
+  const next = cur === name ? 'ยังไม่ระบุ' : name; // tap the chosen one again to clear
+  const o = clsWhoOptions(groups, gi).find(x=> x.name === next);
+  g.forEach(x0=>{ const x = bkLive(x0); if(!x.taught) x.instructor = next; });
+  redraw();
+  await saveSharedBookings();
+  try{ renderCalendar(); }catch(e){} try{ const lt = document.getElementById('tab-log'); if(lt && lt.classList.contains('active')) renderLogTab(); }catch(e){}
+  flashSaved(next === 'ยังไม่ระบุ' ? 'เอาผู้สอนออกแล้ว' : o && o.warn ? `⚠️ ${next.replace('อาจารย์','อ.')}: ${o.warn}` : `ผู้สอน: ${next.replace('อาจารย์','อ.')} ✓`);
+}
 function openCalDay(dateStr, keepScroll){
   const groups = calDayGroups(dateStr);
   const ov0 = document.getElementById('rsSmallOv'), bx0 = ov0 && ov0.style.display !== 'none' && ov0.querySelector('.cl-box'), y0 = keepScroll && bx0 ? bx0.scrollTop : 0;
@@ -19190,6 +19222,7 @@ function openCalDay(dateStr, keepScroll){
           <small>👥 ${g.length} คน · ${names}</small>
           ${g.some(x=> x.dateMovedFrom) ? `<small class="cd-moved">↪ ย้ายมาจาก ${cbEsc(calThDate(g.find(x=> x.dateMovedFrom).dateMovedFrom))}</small>` : ''}</div>
         ${taught ? '<span class="cd-tag">สอนแล้ว</span>' : ''}</div>
+      ${clsWhoChipsHTML(groups, i, 'data-cd-who')}
       <div class="cd-rooms"><span>🚪 ห้อง</span>${sharedRooms.map(r=> `<button type="button" class="cd-room${b.room === r.id ? ' on' : ''}" data-cd-room="${i}" data-rid="${r.id}">${cbEsc(r.name)}</button>`).join('')}</div>
       <div class="cd-acts">
         <button type="button" class="btn small ghost" data-cd-link="${i}">🔗 ลิงก์ลูกค้า</button>
@@ -19206,6 +19239,7 @@ function openCalDay(dateStr, keepScroll){
   ov.querySelectorAll('[data-cd-prof]').forEach(btn=> btn.onclick = ()=>{ const b = groups[+btn.dataset.cdProf][0]; close(); openInstructorProfile(b.instructor, { courseId:b.courseId, date:b.date, note:b.note }); });
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
   ov.querySelectorAll('[data-cd-link]').forEach(btn=> btn.onclick = ()=> openClassLinks(groups[+btn.dataset.cdLink]));
+  ov.querySelectorAll('[data-cd-who]').forEach(btn=> btn.onclick = ()=> clsSetWho(groups, +btn.dataset.cdWho, btn.dataset.name, ()=>{ openCalDay(dateStr, true); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); }));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
   if(y0) ov.querySelector('.cl-box').scrollTop = y0;
   fpBind(ov.querySelector('.fp-wrap'), dateStr, groups, (changed)=>{ if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); });
