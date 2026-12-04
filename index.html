@@ -2497,6 +2497,70 @@
     .fp3.full .fp3-main.top .fp-top{ flex:1; min-height:0; width:auto; height:100%; max-width:none; }
   }
   @media (prefers-reduced-motion: reduce){ .fp-pp.new, .fp-top .fpz.sel .fpz-edge, .fp-top .fpz.drop .fpz-fill{ animation:none; } }
+  /* ---- customer "my class" page ---- */
+  .cc-load{ display:flex; flex-direction:column; align-items:center; gap:14px; padding:70px 0; color:#7A6F5E; font-size:14px; }
+  .cc-load span{ width:34px; height:34px; border-radius:50%; border:3px solid #E2D8C3; border-top-color:#165028; animation:ccSpin .8s linear infinite; }
+  @keyframes ccSpin{ to{ transform:rotate(360deg); } }
+  .cc-miss p{ color:#7A6F5E; line-height:1.7; margin:0; } .cc-miss a{ color:#165028; font-weight:700; }
+  .cc-hello{ display:flex; flex-direction:column; align-items:center; text-align:center; margin:4px 0 14px; line-height:1.3; }
+  .cc-hello span{ font-size:13px; color:#7A6F5E; } .cc-hello b{ font-family:'Noto Serif Thai', serif; font-size:24px; color:#0B2A15; }
+  .cc-hello small{ margin-top:4px; font-size:12px; color:#9A8D76; }
+  .cc-tabs{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none; -webkit-overflow-scrolling:touch; } .cc-tabs::-webkit-scrollbar{ display:none; }
+  .cc-tab{ all:unset; box-sizing:border-box; cursor:pointer; flex:none; width:112px; display:flex; flex-direction:column; align-items:center; padding:9px 6px 8px; border-radius:16px; background:#FFFDF8; border:1px solid #E7DECB; color:#0B2A15; text-align:center; transition:transform .15s, background .2s; }
+  .cc-tab b{ font-size:22px; line-height:1; } .cc-tab span{ font-size:11px; color:#7A6F5E; margin-top:2px; } .cc-tab i{ font-style:normal; font-size:10.5px; margin-top:5px; color:#5E7563; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .cc-tab.on{ background:#0B2A15; border-color:#0B2A15; color:#DCA73D; } .cc-tab.on span, .cc-tab.on i{ color:#EFE8D6; } .cc-tab.past{ opacity:.6; } .cc-tab:active{ transform:scale(.96); }
+  .cc-ticket{ position:relative; display:flex; gap:0; margin-bottom:14px; border-radius:22px; overflow:hidden; background:#0B2A15; color:#EFE8D6; box-shadow:0 14px 30px -14px rgba(11,42,21,.55); animation:ccUp .45s ease both; }
+  .cc-ticket::before, .cc-ticket::after{ content:''; position:absolute; left:96px; width:22px; height:22px; border-radius:50%; background:#EFE8D6; transform:translateX(-50%); }
+  .cc-ticket::before{ top:-11px; } .cc-ticket::after{ bottom:-11px; }
+  .cc-date{ flex:none; width:96px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px 8px; background:#DCA73D; color:#1A0F08; border-right:2px dashed rgba(11,42,21,.35); }
+  .cc-date b{ font-family:'Noto Serif Thai', serif; font-size:42px; line-height:1; } .cc-date span{ font-size:12px; font-weight:700; }
+  .cc-tmain{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; padding:16px 16px 16px 20px; }
+  .cc-tmain small{ font-size:11px; letter-spacing:.08em; color:rgba(239,232,214,.6); } .cc-tmain b{ font-size:17px; line-height:1.3; color:#FFFFFF; } .cc-tmain span{ font-size:13px; color:rgba(239,232,214,.85); }
+  .cc-badge{ align-self:flex-start; margin-top:6px; font-size:12px !important; font-weight:800; padding:4px 11px; border-radius:999px; background:rgba(220,167,61,.2); color:#F2C66D !important; }
+  .cc-badge.now{ background:#DCA73D; color:#1A0F08 !important; animation:ccPulse 1.6s ease-in-out infinite; } .cc-badge.soon{ background:rgba(127,212,154,.2); color:#9BE0AF !important; } .cc-badge.done{ background:rgba(239,232,214,.12); color:rgba(239,232,214,.75) !important; }
+  @keyframes ccPulse{ 50%{ box-shadow:0 0 0 6px rgba(220,167,61,.25); } }
+  @keyframes ccUp{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .cc-steps h2, .cc-plan h2, .cc-contact h2{ margin-bottom:10px; }
+  .cc-step{ display:flex; gap:12px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cc-rail{ flex:none; width:40px; display:flex; flex-direction:column; align-items:center; }
+  .cc-ic{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:18px; background:#F4EEDF; border:1px solid #E7DECB; transition:background .2s; }
+  .cc-rail i{ flex:1; width:2px; min-height:14px; margin:4px 0; background:repeating-linear-gradient(#DCA73D 0 4px, transparent 4px 8px); }
+  .cc-sbody{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; padding:2px 0 16px; }
+  .cc-sbody small{ font-size:11px; font-weight:700; letter-spacing:.04em; color:#B07F1E; } .cc-sbody b{ font-size:15px; color:#0B2A15; line-height:1.35; } .cc-sbody > span{ font-size:12.5px; color:#7A6F5E; line-height:1.5; }
+  .cc-more{ display:none; margin-top:8px; } .cc-step.open .cc-more{ display:block; animation:ccUp .25s ease both; } .cc-step.open .cc-ic{ background:#0B2A15; }
+  .cc-step[data-cc-step="day"] .cc-more, .cc-step[data-cc-step="map"] .cc-more{ display:block; }
+  .cc-av{ flex:none; align-self:center; } .cc-av .cd-av{ box-shadow:0 0 0 3px #DCA73D; }
+  .cc-btn{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:999px; background:#0B2A15; color:#EFE8D6 !important; font-size:13px; font-weight:700; text-decoration:none; }
+  .cc-btn.ghost{ background:transparent; color:#165028 !important; border:1.5px solid #BFDCC6; } .cc-btn:active{ transform:scale(.97); }
+  .cc-sub{ margin:-4px 0 12px; font-size:13px; color:#7A6F5E; line-height:1.55; } .cc-sub b{ color:#165028; }
+  .cc-planbox{ display:flex; justify-content:center; }
+  .fp-top.cc-top{ max-width:340px; box-shadow:0 12px 28px -14px rgba(11,42,21,.45), 0 0 0 1px #E7DECB; }
+  .ccz rect{ fill:transparent; stroke:transparent; stroke-width:4; cursor:pointer; transition:fill .2s; } .ccz:hover rect{ fill:rgba(22,80,40,.06); }
+  .ccz.mine rect{ fill:rgba(220,167,61,.16); stroke:#DCA73D; stroke-width:5; animation:ccGlow 2s ease-in-out infinite; }
+  .ccz.sel rect{ stroke:#165028; stroke-width:5; stroke-dasharray:14 9; } .ccz.mine.sel rect{ stroke:#DCA73D; }
+  @keyframes ccGlow{ 50%{ fill:rgba(220,167,61,.28); } }
+  .cc-route{ fill:none; stroke:#DCA73D; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:2 14; animation:ccWalk 1s linear infinite; }
+  @keyframes ccWalk{ to{ stroke-dashoffset:-16; } }
+  .cc-dot{ fill:#DCA73D; stroke:#fff; stroke-width:3; }
+  .cc-layer{ position:absolute; inset:0; pointer-events:none; }
+  .cc-rl{ all:unset; pointer-events:auto; cursor:pointer; position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.94); color:#0B2A15; box-shadow:0 4px 12px rgba(11,42,21,.18); border:1.5px solid #E7DECB; }
+  .cc-rl.mine{ background:#0B2A15; color:#DCA73D; border-color:#DCA73D; } .cc-rl.sel{ box-shadow:0 0 0 3px rgba(22,80,40,.35), 0 4px 12px rgba(11,42,21,.18); }
+  .cc-pin{ position:absolute; transform:translate(-50%,-100%); margin-top:-14px; animation:ccBob 1.6s ease-in-out infinite; }
+  .cc-pin span{ display:block; white-space:nowrap; font-size:11px; font-weight:800; padding:5px 10px; border-radius:10px; background:#DCA73D; color:#1A0F08; box-shadow:0 6px 14px rgba(0,0,0,.25); }
+  .cc-pin::after{ content:''; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; transform:translateX(-50%) rotate(45deg); background:#DCA73D; }
+  @keyframes ccBob{ 50%{ transform:translate(-50%, calc(-100% - 5px)); } }
+  .cc-entry{ position:absolute; transform:translate(-100%,-50%); white-space:nowrap; font-size:10px; font-weight:700; color:#B07F1E; background:rgba(255,253,248,.9); padding:2px 6px; border-radius:6px; }
+  .cc-hint{ text-align:center; font-size:12.5px; color:#9A8D76; margin:12px 0 0; }
+  .cc-roominfo{ margin-top:12px; padding:12px 14px; border-radius:14px; background:#F4EEDF; animation:ccUp .25s ease both; } .cc-roominfo.mine{ background:#FBF1D8; border:1px solid #EBCF8C; }
+  .cc-ri-h{ display:flex; align-items:center; gap:8px; } .cc-ri-h span{ font-size:18px; } .cc-ri-h b{ font-size:14.5px; color:#0B2A15; }
+  .cc-ri-h em{ margin-left:auto; font-style:normal; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
+  .cc-roominfo ul{ margin:8px 0 0; padding-left:20px; font-size:13px; color:#4A5A4E; line-height:1.7; } .cc-roominfo small{ display:block; margin-top:4px; font-size:12px; color:#7A6F5E; }
+  .cc-contact p{ margin:-4px 0 12px; font-size:13px; color:#7A6F5E; }
+  .cc-foot{ text-align:center; font-size:11px; color:#A89A80; margin:6px 0 0; }
+  .ccl-list{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .ccl-row{ display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:12px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.14); }
+  .ccl-row > span{ flex:1; min-width:0; display:flex; flex-direction:column; } .ccl-row b{ font-size:13.5px; } .ccl-row small{ font-size:11.5px; color:rgba(239,232,214,.6); }
+  @media (prefers-reduced-motion: reduce){ .cc-ticket, .cc-badge.now, .ccz.mine rect, .cc-route, .cc-pin, .cc-more, .cc-roominfo{ animation:none !important; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -6672,12 +6736,14 @@ function regNotifyText(b){
     `🗓️ ${dTh}`,
     `⏰ ${time}`,
     `📍 Rangsan ศูนย์จำหน่ายเครื่องชงกาแฟ อุปกรณ์และวัตถุดิบ (ประชาราษฎร์สาย 1)`,
+    ...(b.shareId ? ['', `🔎 ดูวันเรียน ห้องเรียน และผังร้านของคุณ:`, bkShareUrl(b)] : []),
     '',
     'หากต้องการเปลี่ยนแปลงวันเรียน ติดต่อได้ที่ 061 732 1346 ครับ ☕'
   ].join('\n');
 }
 async function regNotifyCustomer(r, btn, bk){
   const b = bk || await regBookingEnsure(r, btn); if(!b) return;
+  try{ await bkEnsureShare(b); }catch(e){} // every message carries the customer's own class page
   const msg = regNotifyText(b);
   const phone = String(b.customerPhone||'').replace(/[^\d+]/g,'');
   const lineId = r && regRowsCache && regRowsCache.lineIdx>=0 ? String(r[regRowsCache.lineIdx]||'').trim() : '';
@@ -19126,6 +19192,7 @@ function openCalDay(dateStr, keepScroll){
         ${taught ? '<span class="cd-tag">สอนแล้ว</span>' : ''}</div>
       <div class="cd-rooms"><span>🚪 ห้อง</span>${sharedRooms.map(r=> `<button type="button" class="cd-room${b.room === r.id ? ' on' : ''}" data-cd-room="${i}" data-rid="${r.id}">${cbEsc(r.name)}</button>`).join('')}</div>
       <div class="cd-acts">
+        <button type="button" class="btn small ghost" data-cd-link="${i}">🔗 ลิงก์ลูกค้า</button>
         ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
         ${taught ? '' : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
       </div></div>`;
@@ -19138,6 +19205,7 @@ function openCalDay(dateStr, keepScroll){
   ov.querySelector('.cl-box').classList.add('cd-box');
   ov.querySelectorAll('[data-cd-prof]').forEach(btn=> btn.onclick = ()=>{ const b = groups[+btn.dataset.cdProf][0]; close(); openInstructorProfile(b.instructor, { courseId:b.courseId, date:b.date, note:b.note }); });
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
+  ov.querySelectorAll('[data-cd-link]').forEach(btn=> btn.onclick = ()=> openClassLinks(groups[+btn.dataset.cdLink]));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
   if(y0) ov.querySelector('.cl-box').scrollTop = y0;
   fpBind(ov.querySelector('.fp-wrap'), dateStr, groups, (changed)=>{ if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); });
@@ -20736,8 +20804,131 @@ async function watchShopOrders(){
   if(fresh.length) rsToast(`🛍 <b>ออเดอร์ใหม่ ${fresh.length} รายการ</b><br>${fresh.slice(0,3).map(o=> `${cbEsc(o.name)} · ${shopMoney(o.total)}`).join('<br>')}`, 9000);
 }
 
+/* ---------- "คลาสของฉัน" — the customer's own page: which day, which room, who teaches, how to get there ----------
+   Opened from a link the team sends (?class=<shareId>). The shareId lives on the booking; the page shows only that
+   customer's own classes (same phone, else same name) — never other learners. */
+const CC_PLACE = 'Rangsan ศูนย์จำหน่ายเครื่องชงกาแฟ อุปกรณ์และวัตถุดิบ (ประชาราษฎร์สาย 1)';
+const CC_MAP = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rangsan ศูนย์จำหน่ายเครื่องชงกาแฟ ประชาราษฎร์สาย 1');
+const CC_PHONE = '061 732 1346';
+const CC_ROOMINFO = {
+  lec: { icon:'🪑', lines:['โต๊ะยาว 8 ที่นั่ง', 'จอทีวีสำหรับสไลด์', 'ซิงก์ล้างอุปกรณ์'] },
+  bar: { icon:'☕', lines:['บาร์ฝึกชงพร้อมเครื่องเอสเพรสโซ', 'เครื่องบดเมล็ดกาแฟ', 'ฝึกลงมือจริงตลอดคลาส'] },
+};
+const CC_ROUTE = { lec:{ d:'M508 583 H464 V430 H330', end:[330,430] }, bar:{ d:'M508 892 H300', end:[300,892] } };
+function bkShareUrl(b){ return b && b.shareId ? `${location.origin}${location.pathname}?class=${b.shareId}` : ''; }
+async function bkEnsureShare(b){
+  const x = bkLive(b); if(!x) return '';
+  if(!x.shareId){ x.shareId = Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-4); b.shareId = x.shareId; await saveSharedBookings(); }
+  return bkShareUrl(x);
+}
+function ccTimeText(b){ return b.startTime ? `${b.startTime}–${addMinutesToTime(b.startTime, courseDurationMin(b.courseId) || 90)} น.` : '10:00–17:00 น. (พักเบรก 13:00–14:00)'; }
+function ccGcal(b){
+  const c = courseById(b.courseId); const d = b.date.replace(/-/g,'');
+  const s = b.startTime || '10:00', e = b.startTime ? addMinutesToTime(b.startTime, courseDurationMin(b.courseId) || 90) : '17:00';
+  const t = x=> x.replace(':','') + '00';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Bangkok'
+    + '&text=' + encodeURIComponent('RANGSAN Academy · ' + (c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คลาสเรียน'))
+    + `&dates=${d}T${t(s)}/${d}T${t(e)}` + '&location=' + encodeURIComponent(CC_PLACE)
+    + '&details=' + encodeURIComponent(`ห้องเรียน: ${(roomById(b.room) || {}).name || 'ทีมงานจะแจ้งก่อนวันเรียน'}\nติดต่อ ${CC_PHONE}`);
+}
+async function startCustomerClass(id){
+  document.body.classList.add('cust-mode');
+  const root = document.createElement('div'); root.id = 'custBook'; root.classList.add('cc-mode'); document.body.appendChild(root);
+  root.innerHTML = `<div class="cb-wrap"><div class="cb-head"><div class="cb-brand">Rangsan</div><div class="cb-sub">ACADEMY · คลาสเรียนของคุณ</div></div><div class="cc-load"><span></span>กำลังโหลดคลาสของคุณ…</div></div>`;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE)); mergeMissingCourses(state);
+  try{ await Promise.all([loadSharedBookings(), loadSharedCancelled(), loadSharedRooms(), loadInstructorPhotos().catch(()=>{})]); }
+  catch(e){ root.querySelector('.cc-load').innerHTML = `โหลดข้อมูลไม่สำเร็จ — ลองเปิดลิงก์อีกครั้ง หรือโทร ${CC_PHONE}`; return; }
+  const me = (sharedBookings||[]).find(b=> b.shareId === id);
+  if(!me || isCancelledKey(me.syncKey)){
+    root.querySelector('.cc-load').outerHTML = `<div class="cb-card cc-miss"><h2>ไม่พบคลาสนี้</h2><p>ลิงก์อาจหมดอายุ หรือคลาสถูกเปลี่ยนแปลง<br>ติดต่อทีมงานได้ที่ <a href="tel:${CC_PHONE.replace(/\s/g,'')}">${CC_PHONE}</a></p></div>`; return; }
+  const digits = s=> String(s||'').replace(/\D/g,'');
+  const ph = digits(me.customerPhone);
+  const mine = (sharedBookings||[]).filter(b=> !isCancelledKey(b.syncKey) && (b === me || (ph.length >= 9 ? digits(b.customerPhone) === ph : (b.customerName || '') === (me.customerName || '') && (me.customerName || ''))))
+    .sort((a,b)=> a.date.localeCompare(b.date) || (a.startTime||'').localeCompare(b.startTime||''));
+  const today = rsLocalYMD();
+  let cur = mine.indexOf(me); const firstUp = mine.findIndex(b=> b.date >= today && !b.taught); if(me.taught && firstUp >= 0) cur = firstUp;
+  let selRoom = null;
+  const draw = ()=>{
+    const b = mine[cur], c = courseById(b.courseId), room = roomById(b.room);
+    const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+    const d = new Date(b.date + 'T00:00:00');
+    const days = Math.round((d - new Date(today + 'T00:00:00')) / 864e5);
+    const badge = b.taught ? '<span class="cc-badge done">✓ เรียนแล้ว</span>' : days === 0 ? '<span class="cc-badge now">วันนี้!</span>' : days === 1 ? '<span class="cc-badge soon">พรุ่งนี้</span>' : days > 1 ? `<span class="cc-badge">อีก ${days} วัน</span>` : '<span class="cc-badge done">ผ่านไปแล้ว</span>';
+    const cname = c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คลาสเรียน';
+    const tabs = mine.length > 1 ? `<div class="cc-tabs" role="tablist">${mine.map((x,i)=>{ const dx = new Date(x.date + 'T00:00:00');
+      return `<button type="button" role="tab" aria-selected="${i === cur}" class="cc-tab${i === cur ? ' on' : ''}${x.taught ? ' past' : ''}" data-cc-i="${i}"><b>${dx.getDate()}</b><span>${dx.toLocaleDateString('th-TH',{month:'short'})}</span><i>${cbEsc(((courseById(x.courseId)||{}).name||'').replace(/^คอร์ส\s*\d+:\s*/,'').replace(/\s*\(.*\)\s*$/,''))}</i></button>`; }).join('')}</div>` : '';
+    const rz = room && room.zone && FP_ZONES[room.zone] ? room.zone : null;
+    const info = rz && CC_ROOMINFO[rz];
+    const avatar = who ? calAvatar(who, 52) : '';
+    const steps = [
+      { k:'day', ic:'🗓️', t:'วันเรียน', v: d.toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'long', year:'numeric'}), s: ccTimeText(b),
+        more: b.taught ? '' : `<a class="cc-btn" href="${ccGcal(b)}" target="_blank" rel="noopener">＋ เพิ่มลงปฏิทิน Google</a>` },
+      { k:'room', ic:'🚪', t:'ห้องเรียน', v: room ? room.name : 'ทีมงานจะแจ้งห้องก่อนวันเรียน', s: info ? info.lines.join(' · ') : (room ? '' : 'ดูผังร้านด้านล่างได้เลย'),
+        more: '<button type="button" class="cc-btn ghost" data-cc-plan>ดูในผังร้าน ↓</button>' },
+      { k:'who', ic:'👩‍🏫', t:'ผู้สอน', v: who || 'ทีมผู้สอน RANGSAN', s: who ? 'RANGSAN Academy' : '', av: avatar },
+      { k:'map', ic:'📍', t:'สถานที่', v: 'Rangsan · ประชาราษฎร์สาย 1', s: 'ศูนย์จำหน่ายเครื่องชงกาแฟ อุปกรณ์และวัตถุดิบ',
+        more: `<a class="cc-btn" href="${CC_MAP}" target="_blank" rel="noopener">เปิดแผนที่ Google Maps</a>` },
+    ];
+    // floor plan with "you are here"
+    const [vx, vy, vw, vh] = FP_TOPVB; const pct = (x,y)=> `left:${(x - vx)/vw*100}%; top:${(y - vy)/vh*100}%;`;
+    const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone] && FP_TOPLAB[r.zone]);
+    const zones = planRooms.map(r=>{ const [x,y,w,h] = FP_ZONES[r.zone].rect; const mineR = r.id === (room && room.id);
+      return `<g class="ccz${mineR ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" role="button" tabindex="0" aria-label="${cbEsc(r.name)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></g>`; }).join('');
+    const route = rz && CC_ROUTE[rz] ? `<path d="${CC_ROUTE[rz].d}" class="cc-route"/><circle cx="${CC_ROUTE[rz].end[0]}" cy="${CC_ROUTE[rz].end[1]}" r="9" class="cc-dot"/>` : '';
+    const labels = planRooms.map(r=>{ const [lx, ly] = FP_TOPLAB[r.zone]; const mineR = r.id === (room && room.id);
+      return `<button type="button" class="cc-rl${mineR ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" style="${pct(lx, ly)}">${mineR ? '⭐ ' : ''}${cbEsc(r.name)}</button>`; }).join('');
+    const pin = rz && CC_ROUTE[rz] ? `<div class="cc-pin" style="${pct(CC_ROUTE[rz].end[0], CC_ROUTE[rz].end[1])}"><span>คุณเรียนที่นี่</span></div>` : '';
+    const entry = `<div class="cc-entry" style="${pct(498, rz === 'bar' ? 930 : 650)}">เข้าจากโซนคาเฟ่ ←</div>`;
+    const sr = selRoom ? roomById(selRoom) : null; const sinfo = sr && CC_ROOMINFO[sr.zone];
+    const roomCard = sr ? `<div class="cc-roominfo${sr.id === (room && room.id) ? ' mine' : ''}"><div class="cc-ri-h"><span>${sinfo ? sinfo.icon : '🚪'}</span><b>${cbEsc(sr.name)}</b>${sr.id === (room && room.id) ? '<em>ห้องของคุณ</em>' : ''}</div>
+      ${sinfo ? `<ul>${sinfo.lines.map(l=> `<li>${cbEsc(l)}</li>`).join('')}</ul>` : ''}${sr.cap ? `<small>รองรับ ${sr.cap} คน</small>` : ''}</div>` : `<p class="cc-hint">👆 แตะห้องในผังเพื่อดูว่ามีอะไรบ้าง</p>`;
+    root.innerHTML = `<div class="cb-wrap">
+      <div class="cb-head"><div class="cb-brand">Rangsan</div><div class="cb-sub">ACADEMY · คลาสเรียนของคุณ</div></div>
+      <div class="cc-hello"><span>สวัสดีครับ</span><b>คุณ${cbEsc(me.customerName || me.customerNameEn || '')}</b>${mine.length > 1 ? `<small>คุณมี ${mine.length} คลาส · แตะเพื่อสลับดู</small>` : ''}</div>
+      ${tabs}
+      <div class="cc-ticket">
+        <div class="cc-date"><span>${d.toLocaleDateString('th-TH',{weekday:'short'})}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString('th-TH',{month:'short', year:'2-digit'})}</span></div>
+        <div class="cc-tmain"><small>คอร์สของคุณ</small><b>${cbEsc(cname)}</b><span>⏰ ${ccTimeText(b)}</span><span>🚪 ${room ? cbEsc(room.name) : 'รอแจ้งห้อง'}</span>${badge}</div>
+      </div>
+      <div class="cb-card cc-steps"><h2>ข้อมูลคลาสเรียน</h2>
+        ${steps.map((st, i)=> `<div class="cc-step" data-cc-step="${st.k}"><div class="cc-rail"><span class="cc-ic">${st.ic}</span>${i < steps.length - 1 ? '<i></i>' : ''}</div>
+          <div class="cc-sbody"><small>${i + 1} · ${st.t}</small><b>${cbEsc(st.v)}</b>${st.s ? `<span>${cbEsc(st.s)}</span>` : ''}${st.more ? `<div class="cc-more">${st.more}</div>` : ''}</div>${st.av ? `<div class="cc-av">${st.av}</div>` : ''}</div>`).join('')}
+      </div>
+      <div class="cb-card cc-plan" id="ccPlan"><h2>ผังห้องเรียน</h2>
+        <p class="cc-sub">${room ? `คลาสของคุณเรียนที่ <b>${cbEsc(room.name)}</b> — เดินตามเส้นสีทองจากโซนคาเฟ่` : 'ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน'}</p>
+        <div class="cc-planbox"><div class="fp-top cc-top"><svg viewBox="${FP_TOPVB.join(' ')}" class="fp-topsvg" role="img" aria-label="ผังห้องเรียน">${fpTopArt()}${zones}${route}</svg><div class="cc-layer">${labels}${pin}${entry}</div></div></div>
+        ${roomCard}
+      </div>
+      <div class="cb-card cc-contact"><h2>ต้องการเปลี่ยนวันเรียน?</h2><p>ติดต่อทีมงานได้เลยครับ</p><a class="cc-btn" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 โทร ${CC_PHONE}</a></div>
+      <p class="cc-foot">RANGSAN Academy · ข้อมูลอัปเดตล่าสุด ${new Date().toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</p>
+    </div>`;
+    root.querySelectorAll('[data-cc-i]').forEach(t=> t.onclick = ()=>{ cur = +t.dataset.ccI; selRoom = null; draw(); });
+    root.querySelectorAll('[data-cc-room]').forEach(el=>{ const go = ()=>{ selRoom = selRoom === el.dataset.ccRoom ? null : el.dataset.ccRoom; const y = scrollY; draw(); scrollTo(0, y); };
+      el.onclick = go; el.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
+    root.querySelectorAll('[data-cc-plan]').forEach(bt=> bt.onclick = ()=>{ selRoom = room ? room.id : null; const y = scrollY; draw(); scrollTo(0, y); const p = document.getElementById('ccPlan'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' }); });
+    root.querySelectorAll('.cc-step').forEach(st=> st.onclick = e=>{ if(e.target.closest('a,button')) return; st.classList.toggle('open'); });
+  };
+  draw();
+  document.title = 'คลาสเรียนของคุณ · RANGSAN Academy';
+}
+/* admin side: send each learner of a class their own link */
+function openClassLinks(group){
+  const c = courseById(group[0].courseId);
+  const { ov, close } = rsSmallModal(`<button type="button" class="cd-back" id="cclBack">‹ กลับ</button><h3>🔗 ลิงก์คลาสของลูกค้า</h3>
+    <p class="cl-hint">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ส่งให้ลูกค้าแต่ละคน — เปิดแล้วเห็นวันเรียน ห้องเรียน ผู้สอน และผังร้าน</p>
+    <div class="ccl-list">${group.map((b,i)=> `<div class="ccl-row"><span><b>${cbEsc(b.customerName || b.customerNameEn || 'ลูกค้า')}</b>${b.customerPhone ? `<small>📞 ${cbEsc(b.customerPhone)}</small>` : ''}</span>
+      <button type="button" class="btn small ghost" data-ccl-view="${i}">👁 ดู</button><button type="button" class="btn small ghost" data-ccl-copy="${i}">คัดลอก</button><button type="button" class="btn small" data-ccl-send="${i}">📩 ส่ง</button></div>`).join('')}</div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  ov.querySelector('#cclBack').onclick = ()=> openCalDay(group[0].date);
+  ov.querySelectorAll('[data-ccl-view]').forEach(bt=> bt.onclick = async ()=>{ const w = window.open('', '_blank'); const u = await bkEnsureShare(group[+bt.dataset.cclView]); if(w) w.location.href = u; else location.href = u; });
+  ov.querySelectorAll('[data-ccl-copy]').forEach(bt=> bt.onclick = async ()=>{ const u = await bkEnsureShare(group[+bt.dataset.cclCopy]);
+    try{ await navigator.clipboard.writeText(u); bt.textContent = 'คัดลอกแล้ว ✓'; }catch(e){ prompt('คัดลอกลิงก์นี้', u); } });
+  ov.querySelectorAll('[data-ccl-send]').forEach(bt=> bt.onclick = async ()=>{ const b = group[+bt.dataset.cclSend]; await bkEnsureShare(b); regNotifyCustomer(null, null, bkLive(b)); });
+}
+
 (async function init(){
   { if(new URLSearchParams(location.search).has('shop')){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startShop(); return; } }
+  { const cl = new URLSearchParams(location.search).get('class'); if(cl){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startCustomerClass(cl); return; } }
   { const bp = new URLSearchParams(location.search).get('book'); if(bp !== null){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startCustomerBooking(bp); return; } }
   // set up the splash screen dismissal FIRST and independently of everything else below —
   // otherwise if the app takes an unusual path early on (e.g. the first-run setup prompt),
