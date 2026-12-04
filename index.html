@@ -2592,6 +2592,86 @@
   .fp-photo.cc-top{ max-width:360px; }
   .fp-photo .ccz.mine rect{ fill:rgba(220,167,61,.08); animation:ccGlowP 2s ease-in-out infinite; } @keyframes ccGlowP{ 50%{ fill:rgba(220,167,61,.2); } }
   @media (prefers-reduced-motion: reduce){ .cc-you-ring{ animation:none; } }
+  /* ---- customer class page v2 (premium) ---- */
+  #custBook.ccx{ background:#EFE8D6; color:#0B2A15; min-height:100vh; padding-bottom:28px; }
+  .ccx-boot{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:24px; text-align:center; background:#0B2A15; color:#EFE8D6; }
+  .ccx-boot h2{ font-family:'Noto Serif Thai', serif; margin:18px 0 0; } .ccx-boot p{ color:rgba(239,232,214,.7); line-height:1.7; margin:10px 0 0; } .ccx-boot a{ color:#DCA73D; font-weight:700; }
+  .ccx-spin{ margin-top:22px; width:30px; height:30px; border-radius:50%; border:3px solid rgba(239,232,214,.15); border-top-color:#DCA73D; animation:ccSpin .8s linear infinite; }
+  .ccx-brand{ font-family:'RS Script', 'Fraunces', serif; color:#DCA73D; font-size:34px; line-height:1; }
+  .ccx-cap{ font:600 10.5px 'Manrope', sans-serif; letter-spacing:.42em; color:rgba(239,232,214,.7); margin-top:4px; }
+  .ccx-hero{ position:relative; max-width:560px; margin:0 auto; padding:18px 18px 16px; color:#EFE8D6; border-radius:0 0 30px 30px; overflow:hidden;
+    background:radial-gradient(120% 70% at 85% 0%, rgba(220,167,61,.22), transparent 55%), radial-gradient(90% 60% at 10% 100%, rgba(46,125,79,.35), transparent 60%), linear-gradient(180deg, #0E3019 0%, #0B2A15 60%, #08200F 100%);
+    box-shadow:0 24px 50px -24px rgba(11,42,21,.7); }
+  .ccx-hero::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.08; background-image:radial-gradient(rgba(255,255,255,.9) .6px, transparent .6px); background-size:4px 4px; }
+  .ccx-top{ position:relative; display:flex; align-items:flex-start; justify-content:space-between; }
+  .ccx-chip{ font:700 10px 'Manrope', sans-serif; letter-spacing:.28em; padding:6px 10px; border-radius:999px; border:1px solid rgba(220,167,61,.5); color:#DCA73D; }
+  .ccx-greet{ position:relative; margin:14px 0 4px; animation:ccUp .5s ease both; }
+  .ccx-greet small{ font-size:12.5px; color:rgba(239,232,214,.65); letter-spacing:.04em; }
+  .ccx-greet h1{ margin:2px 0 4px; font-family:'Noto Serif Thai', serif; font-weight:700; font-size:clamp(26px, 7.6vw, 34px); line-height:1.25; color:#FFF8E8; }
+  .ccx-greet p{ margin:0; font-size:13px; color:rgba(239,232,214,.72); }
+  .ccx-tabs{ position:relative; display:flex; gap:8px; overflow-x:auto; margin:14px -18px 0; padding:2px 18px 2px; scrollbar-width:none; } .ccx-tabs::-webkit-scrollbar{ display:none; }
+  .ccx-tab{ all:unset; box-sizing:border-box; flex:none; width:150px; cursor:pointer; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:9px; align-items:center; padding:8px 11px; border-radius:16px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.14); transition:background .2s, transform .15s; }
+  .ccx-tab b{ grid-row:1; font-family:'Fraunces', serif; font-size:22px; line-height:1; color:#FFF8E8; } .ccx-tab span{ grid-row:2; grid-column:1; font-size:10.5px; color:rgba(239,232,214,.6); }
+  .ccx-tab i{ grid-column:2; grid-row:1 / span 2; font-style:normal; font-size:11.5px; line-height:1.3; color:rgba(239,232,214,.8); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ccx-tab.on{ background:#DCA73D; border-color:#DCA73D; } .ccx-tab.on b, .ccx-tab.on span, .ccx-tab.on i{ color:#1A0F08; } .ccx-tab.past{ opacity:.55; } .ccx-tab:active{ transform:scale(.97); }
+  .ccx-count{ position:relative; margin:16px 0 4px; } .ccx-count small{ font-size:11.5px; letter-spacing:.06em; color:rgba(239,232,214,.65); }
+  .ccx-boxes{ display:flex; gap:8px; margin-top:6px; }
+  .ccx-boxes div{ flex:1; max-width:84px; padding:6px 0 5px; border-radius:14px; text-align:center; background:linear-gradient(180deg, rgba(239,232,214,.1), rgba(239,232,214,.04)); border:1px solid rgba(239,232,214,.14); }
+  .ccx-boxes b{ display:block; font:600 22px 'Fraunces', serif; line-height:1.05; color:#F2C66D; font-variant-numeric:tabular-nums; } .ccx-boxes span{ font-size:10.5px; color:rgba(239,232,214,.65); }
+  .ccx-now, .ccx-done{ display:inline-flex; font-size:13px; font-weight:800; padding:8px 14px; border-radius:999px; } .ccx-now{ background:#DCA73D; color:#1A0F08; animation:ccPulse 1.6s ease-in-out infinite; } .ccx-done{ background:rgba(239,232,214,.1); color:#EFE8D6; }
+  .ccx-stagewrap{ position:relative; height:clamp(300px, 88vw, 430px); margin:6px -18px -6px; container-type:inline-size; }
+  .ccx-stagewrap .fp3-stage{ position:absolute; inset:0; }
+  .ccx-stagewrap .fl{ padding-left:10px; }
+  .ccx-tools{ position:absolute; right:14px; top:8px; display:flex; gap:6px; z-index:3; }
+  .ccx-tools button{ all:unset; cursor:pointer; height:32px; min-width:32px; padding:0 11px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font-size:12px; font-weight:700; color:#EFE8D6;
+    background:rgba(239,232,214,.1); border:1px solid rgba(239,232,214,.2); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  .ccx-tools button:active{ transform:scale(.95); }
+  .ccx-legend{ position:absolute; left:16px; bottom:14px; z-index:3; display:flex; gap:12px; padding:6px 12px; border-radius:999px; font-size:11.5px; color:#EFE8D6; background:rgba(8,32,15,.7); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); pointer-events:none; }
+  .ccx-legend span{ display:inline-flex; align-items:center; gap:6px; } .ccx-legend i{ width:10px; height:10px; border-radius:50%; } .ccx-legend i.me{ background:#DCA73D; box-shadow:0 0 0 2px #fff; }
+  .ccx-pop{ position:absolute; left:14px; right:14px; bottom:52px; z-index:4; display:flex; flex-direction:column; gap:3px; padding:11px 40px 11px 14px; border-radius:16px; background:rgba(255,251,240,.96); color:#0B2A15; box-shadow:0 14px 30px -10px rgba(0,0,0,.5); animation:ccUp .25s ease both; }
+  .ccx-pop.mine{ background:#FFF3D6; } .ccx-pop b{ font-size:13.5px; } .ccx-pop span{ font-size:12px; color:#5E6B5F; line-height:1.5; }
+  .ccx-pop button{ all:unset; cursor:pointer; position:absolute; right:10px; top:9px; width:26px; height:26px; text-align:center; line-height:26px; border-radius:50%; background:rgba(11,42,21,.08); font-size:12px; }
+  .ccx-noroom{ position:absolute; inset:10px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; border:1.5px dashed rgba(239,232,214,.2); border-radius:22px; margin:0 18px; }
+  .ccx-noroom span{ font-size:34px; } .ccx-noroom b{ font-size:15px; } .ccx-noroom small{ color:rgba(239,232,214,.6); }
+  .ccx-body{ max-width:560px; margin:0 auto; padding:18px 16px 0; display:flex; flex-direction:column; gap:14px; }
+  .ccx-pass{ position:relative; border-radius:24px; background:#FFFDF7; box-shadow:0 18px 40px -22px rgba(11,42,21,.45), 0 0 0 1px #E8DFCB; overflow:hidden; animation:ccUp .45s .05s ease both; }
+  .ccx-pass::before{ content:''; position:absolute; left:0; right:0; top:0; height:5px; background:linear-gradient(90deg, #DCA73D, #F2D28A, #DCA73D); }
+  .ccx-pass-h em{ font:700 11.5px 'IBM Plex Sans Thai', sans-serif; font-style:normal; letter-spacing:0; text-transform:none; color:#2E7D4F; }
+  .ccx-pass-h{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:16px 18px 0; font:700 10.5px 'Manrope', sans-serif; letter-spacing:.18em; color:#B07F1E; text-transform:uppercase; }
+  .ccx-pass h2{ margin:6px 18px 12px; font-family:'Noto Serif Thai', serif; font-size:21px; line-height:1.35; color:#0B2A15; }
+  .ccx-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; padding:0 18px 16px; }
+  .ccx-grid small{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.08em; color:#9A8D76; text-transform:uppercase; }
+  .ccx-grid b{ display:flex; align-items:center; gap:7px; margin-top:3px; font-size:14px; line-height:1.35; color:#0B2A15; } .ccx-grid .cd-av{ box-shadow:0 0 0 2px #DCA73D !important; font-size:10px; }
+  .ccx-perf{ position:relative; height:22px; } .ccx-perf i{ position:absolute; left:18px; right:18px; top:50%; border-top:2px dashed #E2D8C3; }
+  .ccx-perf::before, .ccx-perf::after{ content:''; position:absolute; top:0; width:22px; height:22px; border-radius:50%; background:#EFE8D6; box-shadow:inset 0 0 0 1px #E8DFCB; } .ccx-perf::before{ left:-11px; } .ccx-perf::after{ right:-11px; }
+  .ccx-stub{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; padding:8px 18px 18px; }
+  .ccx-stub small{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.08em; color:#9A8D76; } .ccx-stub > div > b{ font-size:15px; } .ccx-stub > div:first-child b{ font:600 26px 'Fraunces', serif; color:#B07F1E; line-height:1; }
+  .ccx-acts{ margin-left:auto; display:flex; gap:8px; }
+  .ccx-btn{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border-radius:999px; background:#0B2A15; color:#F2E9D2 !important; font-size:13px; font-weight:700; text-decoration:none; box-shadow:0 6px 14px -8px rgba(11,42,21,.7); }
+  .ccx-btn.ghost{ background:transparent; color:#165028 !important; box-shadow:inset 0 0 0 1.5px #C9DCCC; } .ccx-btn:active{ transform:scale(.97); }
+  .ccx-card{ border-radius:22px; background:#FFFDF7; padding:16px 18px; box-shadow:0 12px 30px -22px rgba(11,42,21,.4), 0 0 0 1px #E8DFCB; animation:ccUp .45s .1s ease both; }
+  .ccx-h{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px; } .ccx-h h3{ margin:0; font-family:'Noto Serif Thai', serif; font-size:17px; color:#0B2A15; } .ccx-h span{ font-size:12px; color:#9A8D76; }
+  .ccx-agenda{ list-style:none; margin:0; padding:0; }
+  .ccx-agenda li{ position:relative; display:grid; grid-template-columns:46px 14px 1fr; gap:10px; align-items:start; padding-bottom:14px; }
+  .ccx-agenda li:last-child{ padding-bottom:0; } .ccx-agenda li:not(:last-child)::after{ content:''; position:absolute; left:62px; top:16px; bottom:-2px; width:2px; background:#EADFC8; }
+  .ccx-agenda time{ font:600 13px 'IBM Plex Mono', monospace; color:#7A6F5E; padding-top:1px; }
+  .ccx-dot{ width:12px; height:12px; margin-top:4px; border-radius:50%; background:#FFFDF7; box-shadow:inset 0 0 0 3px #DCA73D; z-index:1; }
+  .ccx-agenda b{ display:block; font-size:13.5px; line-height:1.45; color:#0B2A15; font-weight:600; } .ccx-agenda small{ font-size:11.5px; color:#9A8D76; } .ccx-agenda em{ font-style:normal; font-weight:800; color:#B07F1E; }
+  .ccx-agenda li.brk b{ color:#9A8D76; font-weight:500; } .ccx-agenda li.brk .ccx-dot{ box-shadow:inset 0 0 0 3px #D6CDB9; }
+  .ccx-agenda li.live .ccx-dot{ background:#DCA73D; box-shadow:0 0 0 4px rgba(220,167,61,.3); }
+  .ccx-feats{ display:flex; flex-wrap:wrap; gap:8px; }
+  .ccx-feats span{ font-size:12.5px; padding:7px 12px; border-radius:999px; background:#F4EEDF; color:#3E4E42; }
+  .ccx-photo-t{ all:unset; cursor:pointer; margin-top:12px; font-size:13px; font-weight:700; color:#165028; }
+  .ccx-photo{ margin-top:12px; display:flex; justify-content:center; } .ccx-photo .fp-photo.cc-top{ max-width:100%; width:100%; }
+  .ccx-map{ display:flex; gap:14px; align-items:center; padding:12px; }
+  .ccx-mapart{ position:relative; flex:none; width:104px; height:104px; border-radius:16px; overflow:hidden;
+    background:linear-gradient(115deg, transparent 46%, #F7E7BF 46%, #F7E7BF 54%, transparent 54%), linear-gradient(25deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%), repeating-linear-gradient(0deg, #E6EEDF 0 18px, #DDE8D4 18px 19px), #E6EEDF; }
+  .ccx-mpin{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); font-size:30px; filter:drop-shadow(0 4px 4px rgba(0,0,0,.25)); animation:ccMp 1.8s ease-in-out infinite; } @keyframes ccMp{ 50%{ transform:translate(-50%,-62%); } }
+  .ccx-mapinfo h3{ margin:0; font-size:14px; line-height:1.4; } .ccx-mapinfo p{ margin:3px 0 10px; font-size:12.5px; color:#7A6F5E; line-height:1.5; }
+  .ccx-help{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; } .ccx-help h3{ margin:0; font-size:15px; } .ccx-help p{ margin:2px 0 0; font-size:12.5px; color:#7A6F5E; }
+  .ccx-foot{ text-align:center; font-size:11px; color:#A89A80; margin:2px 0 0; }
+  @media (min-width:600px){ .ccx-hero{ margin-top:16px; border-radius:30px; } }
+  @media (prefers-reduced-motion: reduce){ .ccx-greet, .ccx-pass, .ccx-card, .ccx-now, .ccx-mpin, .ccx-pop{ animation:none !important; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -20975,105 +21055,116 @@ function ccGcal(b){
 }
 async function startCustomerClass(id){
   document.body.classList.add('cust-mode');
-  const root = document.createElement('div'); root.id = 'custBook'; root.classList.add('cc-mode'); document.body.appendChild(root);
-  root.innerHTML = `<div class="cb-wrap"><div class="cb-head"><div class="cb-brand">Rangsan</div><div class="cb-sub">ACADEMY · คลาสเรียนของคุณ</div></div><div class="cc-load"><span></span>กำลังโหลดคลาสของคุณ…</div></div>`;
+  const root = document.createElement('div'); root.id = 'custBook'; root.classList.add('cc-mode', 'ccx'); document.body.appendChild(root);
+  root.innerHTML = `<div class="ccx-boot"><div class="ccx-brand">Rangsan</div><div class="ccx-cap">ACADEMY</div><span class="ccx-spin"></span><p>กำลังเตรียมคลาสของคุณ…</p></div>`;
   state = JSON.parse(JSON.stringify(DEFAULT_STATE)); mergeMissingCourses(state);
   try{ await Promise.all([loadSharedBookings(), loadSharedCancelled(), loadSharedRooms(), loadInstructorPhotos().catch(()=>{})]); }
-  catch(e){ root.querySelector('.cc-load').innerHTML = `โหลดข้อมูลไม่สำเร็จ — ลองเปิดลิงก์อีกครั้ง หรือโทร ${CC_PHONE}`; return; }
+  catch(e){ root.innerHTML = `<div class="ccx-boot"><div class="ccx-brand">Rangsan</div><p>โหลดข้อมูลไม่สำเร็จ — ลองเปิดลิงก์อีกครั้ง หรือโทร ${CC_PHONE}</p></div>`; return; }
   const me = (sharedBookings||[]).find(b=> b.shareId === id);
   if(!me || isCancelledKey(me.syncKey)){
-    root.querySelector('.cc-load').outerHTML = `<div class="cb-card cc-miss"><h2>ไม่พบคลาสนี้</h2><p>ลิงก์อาจหมดอายุ หรือคลาสถูกเปลี่ยนแปลง<br>ติดต่อทีมงานได้ที่ <a href="tel:${CC_PHONE.replace(/\s/g,'')}">${CC_PHONE}</a></p></div>`; return; }
+    root.innerHTML = `<div class="ccx-boot"><div class="ccx-brand">Rangsan</div><div class="ccx-cap">ACADEMY</div><h2>ไม่พบคลาสนี้</h2><p>ลิงก์อาจหมดอายุ หรือคลาสถูกเปลี่ยนแปลง<br>ติดต่อทีมงานได้ที่ <a href="tel:${CC_PHONE.replace(/\s/g,'')}">${CC_PHONE}</a></p></div>`; return; }
   const digits = s=> String(s||'').replace(/\D/g,'');
   const ph = digits(me.customerPhone);
   const mine = (sharedBookings||[]).filter(b=> !isCancelledKey(b.syncKey) && (b === me || (ph.length >= 9 ? digits(b.customerPhone) === ph : (b.customerName || '') === (me.customerName || '') && (me.customerName || ''))))
     .sort((a,b)=> a.date.localeCompare(b.date) || (a.startTime||'').localeCompare(b.startTime||''));
   const today = rsLocalYMD();
   let cur = mine.indexOf(me); const firstUp = mine.findIndex(b=> b.date >= today && !b.taught); if(me.taught && firstUp >= 0) cur = firstUp;
-  let selRoom = null;
+  let selRoom = null, showPhoto = false, tick = null;
+  const F = window._fp = window._fp || { seen:{}, seenTop:{}, rot:0, mode:'3d' };
+  const keepY = fn=>{ const y = scrollY; fn(); scrollTo(0, y); };
   const draw = ()=>{
+    if(tick){ clearInterval(tick); tick = null; }
     const b = mine[cur], c = courseById(b.courseId), room = roomById(b.room);
     const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
     const d = new Date(b.date + 'T00:00:00');
-    const days = Math.round((d - new Date(today + 'T00:00:00')) / 864e5);
-    const badge = b.taught ? '<span class="cc-badge done">✓ เรียนแล้ว</span>' : days === 0 ? '<span class="cc-badge now">วันนี้!</span>' : days === 1 ? '<span class="cc-badge soon">พรุ่งนี้</span>' : days > 1 ? `<span class="cc-badge">อีก ${days} วัน</span>` : '<span class="cc-badge done">ผ่านไปแล้ว</span>';
     const cname = c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คลาสเรียน';
-    const tabs = mine.length > 1 ? `<div class="cc-tabs" role="tablist">${mine.map((x,i)=>{ const dx = new Date(x.date + 'T00:00:00');
-      return `<button type="button" role="tab" aria-selected="${i === cur}" class="cc-tab${i === cur ? ' on' : ''}${x.taught ? ' past' : ''}" data-cc-i="${i}"><b>${dx.getDate()}</b><span>${dx.toLocaleDateString('th-TH',{month:'short'})}</span><i>${cbEsc(((courseById(x.courseId)||{}).name||'').replace(/^คอร์ส\s*\d+:\s*/,'').replace(/\s*\(.*\)\s*$/,''))}</i></button>`; }).join('')}</div>` : '';
+    const cshort = cname.replace(/\s*\((.*)\)\s*$/,''), ctag = (cname.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
     const rz = room && room.zone && FP_ZONES[room.zone] ? room.zone : null;
     const info = rz && CC_ROOMINFO[rz];
-    const avatar = who ? calAvatar(who, 52) : '';
-    const steps = [
-      { k:'day', ic:'🗓️', t:'วันเรียน', v: d.toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'long', year:'numeric'}), s: ccTimeText(b),
-        more: b.taught ? '' : `<a class="cc-btn" href="${ccGcal(b)}" target="_blank" rel="noopener">＋ เพิ่มลงปฏิทิน Google</a>` },
-      { k:'room', ic:'🚪', t:'ห้องเรียน', v: room ? room.name : 'ทีมงานจะแจ้งห้องก่อนวันเรียน', s: info ? info.lines.join(' · ') : (room ? '' : 'ดูผังร้านด้านล่างได้เลย'),
-        more: '<button type="button" class="cc-btn ghost" data-cc-plan>ดูในผังร้าน ↓</button>' },
-      { k:'who', ic:'👩‍🏫', t:'ผู้สอน', v: who || 'ทีมผู้สอน RANGSAN', s: who ? 'RANGSAN Academy' : '', av: avatar },
-      { k:'map', ic:'📍', t:'สถานที่', v: 'Rangsan · ประชาราษฎร์สาย 1', s: 'ศูนย์จำหน่ายเครื่องชงกาแฟ อุปกรณ์และวัตถุดิบ',
-        more: `<a class="cc-btn" href="${CC_MAP}" target="_blank" rel="noopener">เปิดแผนที่ Google Maps</a>` },
-    ];
-    // floor plan with "you are here"
-    const [vx, vy, vw, vh] = FP_TOPVB; const pct = (x,y)=> `left:${(x - vx)/vw*100}%; top:${(y - vy)/vh*100}%;`;
-    const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone] && FP_TOPLAB[r.zone]);
-    const zones = planRooms.map(r=>{ const [x,y,w,h] = FP_ZONES[r.zone].rect; const mineR = r.id === (room && room.id);
-      return `<g class="ccz${mineR ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" role="button" tabindex="0" aria-label="${cbEsc(r.name)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></g>`; }).join('');
-    const route = rz && CC_ROUTE[rz] ? `<path d="${CC_ROUTE[rz].d}" class="cc-route"/><circle cx="${CC_ROUTE[rz].end[0]}" cy="${CC_ROUTE[rz].end[1]}" r="9" class="cc-dot"/>` : '';
-    const labels = planRooms.map(r=>{ const [lx, ly] = FP_TOPLAB[r.zone]; const mineR = r.id === (room && room.id);
-      return `<button type="button" class="cc-rl${mineR ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" style="${pct(lx, ly)}">${mineR ? '⭐ ' : ''}${cbEsc(r.name)}</button>`; }).join('');
-    const pin = rz && CC_ROUTE[rz] ? `<div class="cc-pin" style="${pct(CC_ROUTE[rz].end[0], CC_ROUTE[rz].end[1])}"><span>คุณเรียนที่นี่</span></div>` : '';
-    const entry = `<div class="cc-entry" style="${pct(498, rz === 'bar' ? 930 : 650)}">เข้าจากโซนคาเฟ่ ←</div>`;
-    // 3D: the wing with only this customer (gold) and their instructor in it
-    const F = window._fp = window._fp || { seen:{}, seenTop:{}, rot:0, mode:'3d' }; F.sel = selRoom; F.pick = null;
-    let seat = null; const people = [];
+    const start = b.startTime || ((state.schedule||{})[b.courseId] || [['10:00']])[0][0] || '10:00';
+    const startAt = new Date(`${b.date}T${start}:00`);
+    // seat: this learner's place among the class's learners in that room
+    let seat = null, seatNo = null; const people = [];
     if(rz){ const mates = (sharedBookings||[]).filter(x=> x.date === b.date && x.courseId === b.courseId && (x.startTime||'') === (b.startTime||'') && x.room === b.room && !isCancelledKey(x.syncKey))
         .sort((p1, p2)=> String(p1.syncKey || p1.customerName).localeCompare(String(p2.syncKey || p2.customerName)));
-      const seats = FP_ZONES[rz].seats; seat = seats[Math.max(0, mates.indexOf(b)) % seats.length];
+      const seats = FP_ZONES[rz].seats; const k = Math.max(0, mates.indexOf(b)); seat = seats[k % seats.length]; seatNo = (k % seats.length) + 1;
       if(who){ const tp = FP_TEACH[rz]; people.push({ key:`T|${rz}|${who}`, px:tp[0], py:tp[1], who, teacher:true, room:room.id }); }
       people.push({ key:`you|${b.date}|${room.id}`, px:seat[0], py:seat[1], who, you:true, room:room.id }); }
-    const labels3 = planRooms.map(r=>{ const mineR = r.id === (room && room.id);
-      return `<button type="button" class="fl${mineR ? ' ccmine' : ''}${selRoom === r.id ? ' sel' : ''}" data-fp-zone="${r.id}"${mineR ? ' data-fp-anchor="back"' : ''}><span class="fl-t"><b>${mineR ? '⭐ ' : ''}${cbEsc(r.name)}</b><i>${mineR ? 'ห้องของคุณ' : 'แตะดูห้อง'}</i></span></button>`; }).join('')
+    F.sel = selRoom; F.pick = null;
+    const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
+    const labels3 = planRooms.map(r=>{ const m = r.id === (room && room.id);
+      return `<button type="button" class="fl${m ? ' ccmine' : ''}${selRoom === r.id ? ' sel' : ''}" data-fp-zone="${r.id}"${m ? ' data-fp-anchor="back"' : ''}><span class="fl-t"><b>${m ? '⭐ ' : ''}${cbEsc(r.name)}</b><i>${m ? 'ห้องของคุณ' : 'แตะดูห้อง'}</i></span></button>`; }).join('')
       + (seat ? `<div class="cc-pin3" data-fp-at="${seat[0]},${seat[1]},1.45"><span>คุณนั่งตรงนี้</span></div>` : '');
-    const mode3 = window._ccMode === '3d'; // the real render of the rooms first, 3D on request
+    // agenda of the day from the course plan
+    const sched = (state.schedule||{})[b.courseId];
+    const agenda = sched && sched.length && !b.startTime ? sched : [[start, b.startTime ? addMinutesToTime(b.startTime, courseDurationMin(b.courseId) || 90) : '17:00', cshort, false]];
+    const nowHM = new Date().toTimeString().slice(0,5);
+    const isToday = b.date === today;
+    const agendaHTML = agenda.map(([s, e, t, brk])=>{ const live = isToday && nowHM >= s && nowHM < e;
+      return `<li class="${brk ? 'brk' : ''}${live ? ' live' : ''}"><time>${s}</time><span class="ccx-dot"></span><div><b>${cbEsc(t)}</b><small>ถึง ${e} น.${live ? ' · <em>ตอนนี้</em>' : ''}</small></div></li>`; }).join('');
+    const tabs = mine.length > 1 ? `<div class="ccx-tabs" role="tablist">${mine.map((x,i)=>{ const dx = new Date(x.date + 'T00:00:00'); const cx = courseById(x.courseId);
+      return `<button type="button" role="tab" aria-selected="${i === cur}" class="ccx-tab${i === cur ? ' on' : ''}${x.taught ? ' past' : ''}" data-cc-i="${i}"><b>${dx.getDate()}</b><span>${dx.toLocaleDateString('th-TH',{month:'short'})}</span><i>${cbEsc((cx ? cx.name : '').replace(/^คอร์ส\s*\d+:\s*/,'').replace(/\s*\(.*\)\s*$/,''))}</i></button>`; }).join('')}</div>` : '';
     const sr = selRoom ? roomById(selRoom) : null; const sinfo = sr && CC_ROOMINFO[sr.zone];
-    const roomCard = sr ? `<div class="cc-roominfo${sr.id === (room && room.id) ? ' mine' : ''}"><div class="cc-ri-h"><span>${sinfo ? sinfo.icon : '🚪'}</span><b>${cbEsc(sr.name)}</b>${sr.id === (room && room.id) ? '<em>ห้องของคุณ</em>' : ''}</div>
-      ${sinfo ? `<ul>${sinfo.lines.map(l=> `<li>${cbEsc(l)}</li>`).join('')}</ul>` : ''}${sr.cap ? `<small>รองรับ ${sr.cap} คน</small>` : ''}</div>` : `<p class="cc-hint">👆 แตะห้องในผังเพื่อดูว่ามีอะไรบ้าง</p>`;
-    root.innerHTML = `<div class="cb-wrap">
-      <div class="cb-head"><div class="cb-brand">Rangsan</div><div class="cb-sub">ACADEMY · คลาสเรียนของคุณ</div></div>
-      <div class="cc-hello"><span>สวัสดีครับ</span><b>คุณ${cbEsc(me.customerName || me.customerNameEn || '')}</b>${mine.length > 1 ? `<small>คุณมี ${mine.length} คลาส · แตะเพื่อสลับดู</small>` : ''}</div>
+    const roomPop = sr ? `<div class="ccx-pop${sr.id === (room && room.id) ? ' mine' : ''}"><b>${sinfo ? sinfo.icon : '🚪'} ${cbEsc(sr.name)}${sr.id === (room && room.id) ? ' · ห้องของคุณ' : ''}</b><span>${sinfo ? sinfo.lines.map(cbEsc).join(' · ') : ''}${sr.cap ? ` · รองรับ ${sr.cap} คน` : ''}</span><button type="button" data-cc-close aria-label="ปิด">✕</button></div>` : '';
+    root.innerHTML = `
+    <section class="ccx-hero">
+      <div class="ccx-top"><div><div class="ccx-brand">Rangsan</div><div class="ccx-cap">ACADEMY</div></div><span class="ccx-chip">CLASS PASS</span></div>
+      <div class="ccx-greet"><small>สวัสดีครับ</small><h1>คุณ${cbEsc(me.customerName || me.customerNameEn || '')}</h1><p>${b.taught ? 'ขอบคุณที่มาเรียนกับเรา ☕' : 'พร้อมเจอกันที่ RANGSAN Academy'}</p></div>
       ${tabs}
-      <div class="cc-ticket">
-        <div class="cc-date"><span>${d.toLocaleDateString('th-TH',{weekday:'short'})}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString('th-TH',{month:'short', year:'2-digit'})}</span></div>
-        <div class="cc-tmain"><small>คอร์สของคุณ</small><b>${cbEsc(cname)}</b><span>⏰ ${ccTimeText(b)}</span><span>🚪 ${room ? cbEsc(room.name) : 'รอแจ้งห้อง'}</span>${badge}</div>
+      <div class="ccx-count" data-cc-count></div>
+      <div class="ccx-stagewrap">
+        ${rz ? `<div class="fp3-stage"><canvas class="fp3-cv" role="img" aria-label="ห้องเรียนแบบ 3 มิติ ตัวสีทองคือที่นั่งของคุณ"></canvas><div class="fp3-labels">${labels3}</div></div>
+          <div class="ccx-tools"><button type="button" data-cc-whole>${window._ccWhole ? '🔍 ห้องของคุณ' : '⤢ ทั้งหมด'}</button><button type="button" data-cc-rot aria-label="หมุนมุมมอง">⟳</button></div>
+          <div class="ccx-legend"><span><i class="me"></i>คุณ${seatNo ? ` · ที่นั่ง ${seatNo}` : ''}</span>${who ? `<span><i style="background:${fpCol(who, 46, 70)}"></i>${cbEsc(who.replace('อาจารย์','อ.'))}</span>` : ''}</div>${roomPop}`
+             : `<div class="ccx-noroom"><span>🚪</span><b>ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน</b><small>เราจะส่งลิงก์นี้อัปเดตให้อีกครั้ง</small></div>`}
       </div>
-      <div class="cb-card cc-steps"><h2>ข้อมูลคลาสเรียน</h2>
-        ${steps.map((st, i)=> `<div class="cc-step" data-cc-step="${st.k}"><div class="cc-rail"><span class="cc-ic">${st.ic}</span>${i < steps.length - 1 ? '<i></i>' : ''}</div>
-          <div class="cc-sbody"><small>${i + 1} · ${st.t}</small><b>${cbEsc(st.v)}</b>${st.s ? `<span>${cbEsc(st.s)}</span>` : ''}${st.more ? `<div class="cc-more">${st.more}</div>` : ''}</div>${st.av ? `<div class="cc-av">${st.av}</div>` : ''}</div>`).join('')}
-      </div>
-      <div class="cb-card cc-plan" id="ccPlan"><h2>ผังห้องเรียน</h2>
-        <p class="cc-sub">${room ? `คลาสของคุณเรียนที่ <b>${cbEsc(room.name)}</b> — ${mode3 ? 'ตัวสีทองคือที่นั่งของคุณ' : 'วงสีทอง "คุณ" คือที่นั่งของคุณ'}` : 'ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน'}</p>
-        <div class="cc-vtabs"><span class="fseg cc-seg"><button type="button" class="${mode3 ? '' : 'on'}" data-cc-mode="top">ภาพจริง</button><button type="button" class="${mode3 ? 'on' : ''}" data-cc-mode="3d">3D</button></span>${mode3 ? `<span class="cc-vbtns">${room ? `<button type="button" class="cc-rot" data-cc-whole>${window._ccWhole ? '🔍 ห้องของคุณ' : '⤢ ทั้งหมด'}</button>` : ''}<button type="button" class="cc-rot" data-cc-rot aria-label="หมุนมุมมอง">⟳ หมุน</button></span>` : ''}</div>
-        ${mode3 ? `<div class="cc-stagewrap"><div class="fp3-stage"><canvas class="fp3-cv" role="img" aria-label="ห้องเรียนแบบ 3 มิติ"></canvas><div class="fp3-labels">${labels3}</div></div>
-          <div class="cc-leg"><span><i class="me"></i>คุณ</span>${who ? `<span><i style="background:${fpCol(who, 46, 70)}"></i>${cbEsc(who.replace('อาจารย์','อ.'))} (ผู้สอน)</span>` : ''}</div></div>` : ''}
-        <div class="cc-planbox"${mode3 ? ' hidden' : ''}>${fpPhotoCustHTML(b, room, who, selRoom)}</div>
-        ${roomCard}
-      </div>
-      <div class="cb-card cc-contact"><h2>ต้องการเปลี่ยนวันเรียน?</h2><p>ติดต่อทีมงานได้เลยครับ</p><a class="cc-btn" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 โทร ${CC_PHONE}</a></div>
-      <p class="cc-foot">RANGSAN Academy · ข้อมูลอัปเดตล่าสุด ${new Date().toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</p>
+    </section>
+    <div class="ccx-body">
+      <article class="ccx-pass">
+        <div class="ccx-pass-h"><span>${cbEsc(ctag || 'RANGSAN ACADEMY')}</span><em>${b.taught ? '✓ เรียนแล้ว' : '✓ ยืนยันการจองแล้ว'}</em></div>
+        <h2>${cbEsc(cshort)}</h2>
+        <div class="ccx-grid">
+          <div><small>วันที่</small><b>${d.toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short', year:'2-digit'})}</b></div>
+          <div><small>เวลา</small><b>${ccTimeText(b).replace(/\s*\(.*\)/,'')}</b></div>
+          <div><small>ห้องเรียน</small><b>${room ? cbEsc(room.name) : 'รอแจ้ง'}</b></div>
+          <div class="who"><small>ผู้สอน</small><b>${who ? calAvatar(who, 26) + cbEsc(who.replace('อาจารย์','อ.')) : 'ทีมผู้สอน'}</b></div>
+        </div>
+        <div class="ccx-perf"><i></i></div>
+        <div class="ccx-stub"><div><small>ที่นั่ง</small><b>${seatNo || '–'}</b></div><div><small>ผู้เรียน</small><b>${cbEsc(me.customerName || '')}</b></div>
+          <div class="ccx-acts">${b.taught ? '' : `<a class="ccx-btn" href="${ccGcal(b)}" target="_blank" rel="noopener">＋ ปฏิทิน</a>`}<a class="ccx-btn ghost" href="${CC_MAP}" target="_blank" rel="noopener">📍 แผนที่</a></div></div>
+      </article>
+      <section class="ccx-card"><div class="ccx-h"><h3>ตารางวันเรียน</h3><span>${agenda.length} ช่วง</span></div><ol class="ccx-agenda">${agendaHTML}</ol></section>
+      ${room ? `<section class="ccx-card"><div class="ccx-h"><h3>${info ? info.icon : '🚪'} ${cbEsc(room.name)}</h3><span>${room.cap ? `${room.cap} ที่นั่ง` : ''}</span></div>
+        ${info ? `<div class="ccx-feats">${info.lines.map(l=> `<span>${cbEsc(l)}</span>`).join('')}</div>` : ''}
+        <button type="button" class="ccx-photo-t" data-cc-photo>${showPhoto ? 'ซ่อนภาพจริง ▴' : '📷 ดูภาพจริงของห้อง ▾'}</button>
+        ${showPhoto ? `<div class="ccx-photo">${fpPhotoCustHTML(b, room, who, selRoom)}</div>` : ''}</section>` : ''}
+      <section class="ccx-card ccx-map"><div class="ccx-mapart"><span class="ccx-mpin">📍</span></div><div class="ccx-mapinfo"><h3>Rangsan ประชาราษฎร์สาย 1</h3><p>ศูนย์จำหน่ายเครื่องชงกาแฟ อุปกรณ์และวัตถุดิบ</p><a class="ccx-btn" href="${CC_MAP}" target="_blank" rel="noopener">เปิด Google Maps</a></div></section>
+      <section class="ccx-card ccx-help"><div><h3>ต้องการเปลี่ยนวันเรียน?</h3><p>ทีมงานยินดีช่วยครับ</p></div><a class="ccx-btn" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 ${CC_PHONE}</a></section>
+      <p class="ccx-foot">RANGSAN Academy · อัปเดต ${new Date().toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</p>
     </div>`;
-    root.querySelectorAll('[data-cc-i]').forEach(t=> t.onclick = ()=>{ cur = +t.dataset.ccI; selRoom = null; draw(); });
-    root.querySelectorAll('[data-cc-room]').forEach(el=>{ const go = ()=>{ selRoom = selRoom === el.dataset.ccRoom ? null : el.dataset.ccRoom; const y = scrollY; draw(); scrollTo(0, y); };
-      el.onclick = go; el.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
-    root.querySelectorAll('[data-cc-plan]').forEach(bt=> bt.onclick = ()=>{ selRoom = room ? room.id : null; const y = scrollY; draw(); scrollTo(0, y); const p = document.getElementById('ccPlan'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' }); });
-    root.querySelectorAll('.cc-step').forEach(st=> st.onclick = e=>{ if(e.target.closest('a,button')) return; st.classList.toggle('open'); });
-    root.querySelectorAll('[data-cc-mode]').forEach(bt=> bt.onclick = ()=>{ window._ccMode = bt.dataset.ccMode; const y = scrollY; draw(); scrollTo(0, y); });
-    root.querySelectorAll('[data-cc-whole]').forEach(bt=> bt.onclick = ()=>{ window._ccWhole = !window._ccWhole; const y = scrollY; draw(); scrollTo(0, y); });
-    root.querySelectorAll('[data-cc-rot]').forEach(bt=> bt.onclick = ()=>{ F.rot = ((F.rot || 0) + 1) % 4; F.seen['cc' + b.date] = new Set(); const y = scrollY; draw(); scrollTo(0, y); });
-    if(mode3){ const pick = id=>{ selRoom = selRoom === id ? null : id; const y = scrollY; draw(); scrollTo(0, y); };
-      root.querySelectorAll('.cc-stagewrap [data-fp-zone]').forEach(el=> el.onclick = e=>{ e.stopPropagation(); pick(el.dataset.fpZone); });
-      fpMount3D(root.querySelector('.cc-stagewrap'), 'cc' + b.date, [], pick, { people, mine: room ? room.id : null, noTip:true, focus: !window._ccWhole && room ? room.id : null }); }
+    // countdown
+    const cd = root.querySelector('[data-cc-count]');
+    const paint = ()=>{ const ms = startAt - new Date();
+      if(b.taught || ms < -9 * 3600e3){ cd.innerHTML = `<span class="ccx-done">✓ ${b.taught ? 'เรียนจบแล้ว' : 'คลาสผ่านไปแล้ว'}</span>`; return; }
+      if(ms <= 0){ cd.innerHTML = `<span class="ccx-now">● กำลังเรียนอยู่วันนี้</span>`; return; }
+      const dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+      const box = (n, l)=> `<div><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`;
+      cd.innerHTML = `<small>${dd === 0 ? 'วันนี้! เริ่มเรียนในอีก' : 'เริ่มเรียนในอีก'}</small><div class="ccx-boxes">${box(dd,'วัน')}${box(hh,'ชั่วโมง')}${box(mm,'นาที')}</div>`; };
+    paint(); tick = setInterval(()=>{ if(!cd.isConnected){ clearInterval(tick); return; } paint(); }, 30000);
+    root.querySelectorAll('[data-cc-i]').forEach(t=> t.onclick = ()=>{ cur = +t.dataset.ccI; selRoom = null; showPhoto = false; draw(); });
+    const pick = rid=> keepY(()=>{ selRoom = selRoom === rid ? null : rid; draw(); });
+    root.querySelectorAll('.ccx-stagewrap [data-fp-zone]').forEach(el=> el.onclick = e=>{ e.stopPropagation(); pick(el.dataset.fpZone); });
+    root.querySelectorAll('[data-cc-room]').forEach(el=> el.onclick = ()=> pick(el.dataset.ccRoom));
+    root.querySelectorAll('[data-cc-close]').forEach(bt=> bt.onclick = ()=> pick(selRoom));
+    root.querySelectorAll('[data-cc-whole]').forEach(bt=> bt.onclick = ()=> keepY(()=>{ window._ccWhole = !window._ccWhole; draw(); }));
+    root.querySelectorAll('[data-cc-rot]').forEach(bt=> bt.onclick = ()=> keepY(()=>{ F.rot = ((F.rot || 0) + 1) % 4; F.seen['cc' + b.date] = new Set(); draw(); }));
+    root.querySelectorAll('[data-cc-photo]').forEach(bt=> bt.onclick = ()=> keepY(()=>{ showPhoto = !showPhoto; draw(); }));
+    if(rz) fpMount3D(root.querySelector('.ccx-stagewrap'), 'cc' + b.date, [], pick, { people, mine: room.id, noTip:true, focus: !window._ccWhole ? room.id : null });
   };
   draw();
   document.title = 'คลาสเรียนของคุณ · RANGSAN Academy';
 }
+
 /* admin side: send each learner of a class their own link */
 function openClassLinks(group){
   const c = courseById(group[0].courseId);
