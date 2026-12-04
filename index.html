@@ -2695,38 +2695,101 @@
   .reg-dep{ display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(220,167,61,.16); color:#B07F1E; text-decoration:none; }
   @media (prefers-reduced-motion: reduce){ #rsBell.has svg{ animation:none; } }
   .nt-main b em.warn{ color:#F2C66D; }
-  .sv{ margin-bottom:16px; padding:18px; border-radius:24px; color:#EFE8D6; background:radial-gradient(120% 80% at 100% 0%, rgba(220,167,61,.18), transparent 55%), linear-gradient(165deg, #123D24 0%, #0C2E1B 60%, #081F12 100%); box-shadow:0 18px 40px -22px rgba(8,31,18,.7); }
-  .sv-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px; }
-  .sv-head small{ font:700 10.5px 'Manrope', sans-serif; letter-spacing:.24em; color:#DCA73D; } .sv-head h2{ margin:2px 0 0; font-family:'Noto Serif Thai', serif; font-size:22px; color:#FFF8E8; }
-  .sv-set{ all:unset; cursor:pointer; font-size:12.5px; font-weight:700; padding:8px 13px; border-radius:999px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.06); white-space:nowrap; }
-  .sv-kpis{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
-  .sv-k{ padding:12px 13px; border-radius:16px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.12); display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .sv-k small{ font-size:11px; color:rgba(239,232,214,.6); } .sv-k b{ font:600 24px 'Fraunces', serif; color:#FFF8E8; line-height:1.15; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sv-k span{ font-size:11px; color:rgba(239,232,214,.55); } .sv-k.warn{ border-color:rgba(242,178,61,.55); } .sv-k.warn b{ color:#F2C66D; } .sv-k.bad{ border-color:rgba(239,106,88,.6); } .sv-k.bad b{ color:#F7A59A; }
-  .sv-sec{ margin-top:16px; } .sv-sec h3{ margin:0 0 10px; font-size:14.5px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .sv-sec h3 em{ font-style:normal; font-size:12px; padding:1px 8px; border-radius:999px; background:#E0533E; color:#fff; }
-  .sv-sec h3 small{ font-size:11.5px; font-weight:500; color:rgba(239,232,214,.55); }
-  .sv-need{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; }
-  .sv-n{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(239,232,214,.06); border:1px solid rgba(242,178,61,.35); }
-  .sv-n.out{ border-color:rgba(239,106,88,.6); background:rgba(239,106,88,.08); }
-  .sv-ni{ flex:none; font-size:20px; } .sv-nm{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; } .sv-nm b{ font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sv-nm small{ font-size:11.5px; color:rgba(239,232,214,.65); }
-  .sv-add{ all:unset; cursor:pointer; flex:none; font-size:12px; font-weight:800; padding:7px 11px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
-  .sv-bar{ position:relative; height:6px; border-radius:99px; background:rgba(239,232,214,.12); } .sv-bar i{ display:block; height:100%; border-radius:99px; background:#4CC47A; transition:width .4s ease; }
-  .sv-bar.low i{ background:#F2B23D; } .sv-bar.out i{ background:#EF6A58; } .sv-bar b{ position:absolute; top:-3px; width:2px; height:12px; border-radius:2px; background:rgba(239,232,214,.7); }
-  .sv-allok{ margin-top:14px; padding:11px 14px; border-radius:14px; background:rgba(76,196,122,.12); color:#9BE0AF; font-weight:700; font-size:13px; }
-  .sv-more{ margin:8px 0 0; font-size:12px; color:rgba(239,232,214,.6); }
-  .sv-raws{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
-  .sv-raw{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; gap:5px; padding:12px; border-radius:16px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.12); transition:transform .15s, background .2s; }
-  .sv-raw:hover{ background:rgba(239,232,214,.1); } .sv-raw:active{ transform:scale(.98); } .sv-raw.low{ border-color:rgba(242,178,61,.5); } .sv-raw.out{ border-color:rgba(239,106,88,.6); }
-  .sv-ri{ font-size:22px; } .sv-rn{ font-size:12px; color:rgba(239,232,214,.75); line-height:1.35; min-height:2.7em; } .sv-rq{ font-size:12px; color:rgba(239,232,214,.65); } .sv-rq b{ font:600 22px 'Fraunces', serif; color:#FFF8E8; }
-  .sv-rl{ font-size:11px; color:rgba(239,232,214,.6); } .sv-raw.low .sv-rl{ color:#F2C66D; } .sv-raw.out .sv-rl{ color:#F7A59A; }
-  .sv-log{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px dashed rgba(239,232,214,.14); font-size:13px; }
-  .sv-log > div{ flex:1; min-width:0; } .sv-log small{ display:block; font-size:11.5px; color:rgba(239,232,214,.6); line-height:1.45; } .sv-log time{ flex:none; font-size:11.5px; color:rgba(239,232,214,.55); }
   .sv-sh{ margin:14px 0 6px; font-size:12.5px; font-weight:800; color:#F2C66D; } .sv-sh small{ font-weight:500; color:rgba(239,232,214,.55); margin-left:6px; }
   .sv-slist{ max-height:42vh; overflow:auto; }
   .sv-srow{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(239,232,214,.12); font-size:13px; }
   .sv-srow > span{ flex:1; min-width:0; } .sv-srow small{ color:rgba(239,232,214,.5); } .sv-srow em{ flex:none; width:34px; font-style:normal; font-size:11.5px; color:rgba(239,232,214,.6); }
   .sv-srow input{ flex:none; width:76px; font:inherit; font-size:16px; text-align:center; padding:7px 8px; border-radius:10px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
-  @media (max-width:700px){ .sv-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } .sv{ padding:15px; border-radius:20px; } .sv-head{ flex-direction:column; padding-right:50px; } }
+  /* stock overview — StackedList cards */
+  .skl{ --sk-bg:#FFFFFF; --sk-line:#ECE7DC; --sk-mut:#F5F2EA; --sk-ink:#1B1B18; --sk-sub:#8A8578; --sk-ease:cubic-bezier(.32,.72,0,1);
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-bottom:18px; font-family:'IBM Plex Sans Thai','Manrope',sans-serif; color:var(--sk-ink); }
+  .skl [hidden]{ display:none !important; }
+  .skl-card{ position:relative; height:540px; display:flex; flex-direction:column; overflow:hidden; background:var(--sk-bg); border:1px solid var(--sk-line); border-radius:40px; }
+  .skl-top{ flex:none; padding:32px 32px 12px; }
+  .skl-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; }
+  .skl-h h2{ margin:0; display:flex; align-items:center; gap:8px; font-family:inherit; font-size:18px; font-weight:600; letter-spacing:0; line-height:1.2; color:var(--sk-ink); }
+  .skl-chip{ margin-top:2px; padding:4px 8px; border-radius:999px; background:var(--sk-mut); color:var(--sk-sub); font-size:12px; font-weight:400; line-height:1; font-variant-numeric:tabular-nums; }
+  .skl-rb{ all:unset; box-sizing:border-box; flex:none; cursor:pointer; width:36px; height:36px; border-radius:50%; border:1px solid rgba(236,231,220,.9); color:var(--sk-sub); display:grid; place-items:center; transition:background .2s, transform .15s; }
+  .skl-rb:hover{ background:rgba(245,242,234,.6); } .skl-rb:active{ transform:scale(.92); } .skl-rb:focus-visible{ outline:2px solid #C9BFA8; outline-offset:2px; }
+  .skl-search{ position:relative; display:block; margin:0 0 16px; }
+  .skl-search svg{ position:absolute; left:16px; top:50%; transform:translateY(-50%); color:rgba(138,133,120,.6); pointer-events:none; }
+  .skl-search input{ box-sizing:border-box; width:100%; height:44px; margin:0; padding:0 16px 0 44px; border:none; border-radius:16px; background:rgba(245,242,234,.65); font:400 16px 'IBM Plex Sans Thai', sans-serif; color:var(--sk-ink); outline:none; -webkit-appearance:none; appearance:none; transition:box-shadow .2s, background .2s; }
+  .skl-search input::placeholder{ color:rgba(138,133,120,.55); } .skl-search input:focus{ box-shadow:0 0 0 1px var(--sk-line); background:rgba(245,242,234,.85); }
+  .skl-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 32px 100px; scrollbar-width:thin; scrollbar-color:#E3DDCF transparent;
+    -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 118px), transparent calc(100% - 64px)); mask-image:linear-gradient(to bottom, #000 calc(100% - 118px), transparent calc(100% - 64px)); }
+  .skl-row{ all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; padding:16px 0; border-bottom:1px solid rgba(236,231,220,.55); transform-origin:100% 100%; }
+  button.skl-row{ cursor:pointer; -webkit-tap-highlight-color:transparent; } button.skl-row:active{ opacity:.7; } button.skl-row:focus-visible{ outline:2px solid #C9BFA8; outline-offset:2px; border-radius:12px; }
+  .skl-list > .skl-row:first-child{ padding-top:0; }
+  .skl-avw{ position:relative; flex:none; margin-right:16px; display:flex; }
+  .skl-av{ flex:none; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:var(--sk-mut); box-shadow:0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.08); filter:grayscale(.1); transition:filter .3s; }
+  .skl-row:hover .skl-av{ filter:none; }
+  .skl-av img{ width:100%; height:100%; object-fit:cover; display:block; } .skl-av i{ font-style:normal; line-height:1; }
+  .skl-av.t-pm{ background:#FFFCEB; box-shadow:inset 0 0 0 1px #FFEBA5, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
+  .skl-av.t-designer{ background:#F0F7FF; box-shadow:inset 0 0 0 1px #B8DAFF, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
+  .skl-av.t-data{ background:#F3FAF4; box-shadow:inset 0 0 0 1px #C3E6CB, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
+  .skl-av.t-creator{ background:#FCF5FF; box-shadow:inset 0 0 0 1px #E8D1FF, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
+  .skl-avw .cd-av, .skl-sa .cd-av{ background-color:#E9E3D6; }
+  .skl-avw .cd-av{ box-shadow:0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.1); font-size:17px; }
+  .skl-on{ position:absolute; right:0; bottom:0; width:14px; height:14px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 1px 2px rgba(27,27,24,.12); }
+  .skl-on b{ width:8px; height:8px; border-radius:50%; }
+  .skl-on b.s-ok, .skl-st.s-ok i{ background:#22C55E; } .skl-on b.s-low, .skl-st.s-low i{ background:#F59E0B; } .skl-on b.s-out, .skl-st.s-out i{ background:#EF4444; }
+  .skl-mid{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .skl-mid > b{ margin-bottom:6px; font-size:16px; font-weight:600; line-height:1.2; letter-spacing:0; color:var(--sk-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .skl-st{ display:flex; align-items:center; gap:6px; min-width:0; opacity:.85; }
+  .skl-st i{ flex:none; width:6px; height:6px; border-radius:50%; }
+  .skl-st em{ font-style:normal; font-size:14px; font-weight:500; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .skl-st.s-ok{ color:#16A34A; } .skl-st.s-low{ color:#B45309; } .skl-st.s-out{ color:#DC2626; } .skl-st.s-mute{ color:var(--sk-sub); }
+  .skl-badge{ flex:none; display:inline-flex; align-items:center; gap:6px; margin-left:12px; padding:4px 10px; border:1px solid; border-radius:999px; font-size:12px; font-weight:400; line-height:1.3; white-space:nowrap; }
+  .skl-badge span{ overflow:hidden; text-overflow:ellipsis; }
+  .skl-badge.t-pm{ background:#FFFCEB; color:#856404; border-color:#FFEBA5; } .skl-badge.t-designer{ background:#F0F7FF; color:#004085; border-color:#B8DAFF; }
+  .skl-badge.t-data{ background:#F3FAF4; color:#155724; border-color:#C3E6CB; } .skl-badge.t-creator{ background:#FCF5FF; color:#522785; border-color:#E8D1FF; }
+  .skl-empty{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:40px 12px; text-align:center; color:var(--sk-sub); }
+  .skl-empty > span{ width:52px; height:52px; margin-bottom:6px; border-radius:50%; display:grid; place-items:center; background:#F3FAF4; color:#155724; box-shadow:inset 0 0 0 1px #C3E6CB; }
+  .skl-empty b{ font-size:15px; font-weight:600; color:var(--sk-ink); } .skl-empty small{ font-size:13px; line-height:1.45; max-width:260px; }
+  .skl-none{ margin:0; padding:28px 0; text-align:center; font-size:13px; color:var(--sk-sub); }
+  /* floating bar → expands to fill the card */
+  .skl-bar{ position:absolute; z-index:5; left:20px; bottom:20px; width:calc(100% - 40px); height:68px; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden;
+    background:#FFFFFF; border:1px solid var(--sk-line); border-radius:24px; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    transition:left .62s var(--sk-ease), bottom .62s var(--sk-ease), width .62s var(--sk-ease), height .62s var(--sk-ease), border-radius .62s var(--sk-ease); }
+  .skl-bar.open{ left:10px; bottom:10px; width:calc(100% - 20px); height:calc(100% - 20px); border-radius:32px; cursor:default; }
+  .skl-bar:focus-visible{ outline:2px solid #C9BFA8; outline-offset:2px; }
+  .skl-bh{ flex:none; height:66px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 12px; transition:background .2s, border-color .3s; border-bottom:1px solid transparent; }
+  .skl-bar:not(.open) .skl-bh:hover{ background:rgba(245,242,234,.35); } .skl-bar.open .skl-bh{ border-bottom-color:rgba(236,231,220,.6); }
+  .skl-bl{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .skl-bl > div{ min-width:0; }
+  .skl-bi{ flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:#fff; border:1px solid var(--sk-line); color:rgba(138,133,120,.85); box-shadow:0 1px 2px rgba(0,0,0,.02); transition:transform .2s; }
+  .skl-bar:not(.open):hover .skl-bi{ transform:scale(1.05); }
+  .skl-bl h4{ margin:0; font-family:inherit; font-size:16px; font-weight:500; line-height:1.15; letter-spacing:0; color:var(--sk-ink); white-space:nowrap; }
+  .skl-bl p{ margin:4px 0 0; font-size:12px; line-height:1.2; color:var(--sk-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .skl-br{ flex:none; display:flex; align-items:center; gap:12px; }
+  .skl-stack{ display:flex; }
+  .skl-sa{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; position:relative; }
+  .skl-sa + .skl-sa{ margin-left:-12px; }
+  .skl-sa .skl-av, .skl-sa .cd-av{ width:40px !important; height:40px !important; box-shadow:0 0 0 1px #fff, 0 1px 2px rgba(27,27,24,.1) !important; }
+  .skl-sa .cd-av{ font-size:14px; }
+  .skl-sa.more{ background:var(--sk-mut); color:var(--sk-sub); font-size:13px; box-shadow:0 0 0 1px #fff, 0 1px 2px rgba(27,27,24,.08); font-variant-numeric:tabular-nums; }
+  .skl-x{ all:unset; box-sizing:border-box; display:none; width:36px; height:36px; border-radius:12px; place-items:center; cursor:pointer; background:rgba(245,242,234,.75); color:var(--sk-sub); transition:color .2s, transform .15s; }
+  .skl-x:hover{ color:var(--sk-ink); } .skl-x:active{ transform:scale(.9); }
+  .skl-bar.open .skl-x{ display:grid; } .skl-bar.open .skl-stack{ display:none; }
+  .skl-bx{ flex:1; min-height:0; display:flex; flex-direction:column; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .2s, visibility 0s .2s; }
+  .skl-bar.open .skl-bx{ visibility:visible; opacity:1; transform:none; transition:opacity .3s .12s, transform .3s .12s, visibility 0s; }
+  .skl-bx .skl-search{ flex:none; margin:16px 24px 8px; }
+  .skl-bx .skl-search input{ height:40px; border-radius:12px; padding-left:40px; background:rgba(245,242,234,.5); }
+  .skl-bx .skl-search svg{ left:14px; }
+  .skl-blist{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:8px 24px 16px; scrollbar-width:thin; scrollbar-color:#E3DDCF transparent; }
+  .skl-blist > .skl-row:last-of-type{ border-bottom:0; }
+  /* stagger entrance — opacity 0, x 10, y 15, rotate 1 → rest */
+  @keyframes skl-in{ from{ opacity:0; transform:translate(10px, 15px) rotate(1deg); } }
+  .skl-card.anim .skl-list .skl-row{ animation:skl-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(min(var(--i), 12) * 40ms); }
+  .skl-bar.replay.open .skl-blist .skl-row{ animation:skl-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(min(var(--i), 14) * 30ms + 140ms); }
+  @media (max-width:880px){ .skl{ grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:600px){
+    .skl-card{ height:520px; border-radius:32px; } .skl-top{ padding:24px 22px 10px; } .skl-h{ margin-bottom:16px; } .skl-list{ padding:0 22px 96px; }
+    .skl-row{ padding:14px 0; } .skl-avw{ margin-right:14px; } .skl-badge{ margin-left:8px; padding:4px 8px; } .skl-badge span{ max-width:64px; }
+    .skl-bar{ left:14px; bottom:14px; width:calc(100% - 28px); } .skl-bar.open{ left:8px; bottom:8px; width:calc(100% - 16px); height:calc(100% - 16px); border-radius:26px; }
+    .skl-bx .skl-search{ margin:14px 16px 6px; } .skl-blist{ padding:8px 16px 14px; } .skl-sa{ width:36px; height:36px; } .skl-sa .skl-av, .skl-sa .cd-av{ width:36px !important; height:36px !important; }
+  }
+  @media (prefers-reduced-motion: reduce){ .skl-bar, .skl-bx{ transition:none !important; } .skl-row{ animation:none !important; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -8620,6 +8683,7 @@ const MORE_NAV_TABS = ['dashboard','menu','materials','schedule']; // tabs tucke
 const __tabLoadAt = new Map();
 function freshLoad(fn){ const t = __tabLoadAt.get(fn) || 0; if(Date.now() - t < 20000) return Promise.resolve(); __tabLoadAt.set(fn, Date.now()); return Promise.resolve(fn()).catch(()=>{ __tabLoadAt.delete(fn); }); }
 function switchTab(tab){
+  if(tab === 'stock'){ try{ __skl.anim = true; }catch(e){} }
   document.querySelectorAll('#tabs button[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
   const moreBtn = document.getElementById('moreNavBtn');
   if(moreBtn){
@@ -19844,52 +19908,143 @@ async function lowStockCheck(){
   }
   checkMyNotices();
 }
-/* ---- overview at the top of the stock tab ---- */
-function stockOverviewHTML(){
+/* ---- overview at the top of the stock tab: two StackedList cards (ต้องเติม / วัตถุดิบสอน), each with a floating bar that expands to a full list ---- */
+const SKL_IC = {
+  search:'<path d="M17 17l4 4"/><circle cx="11" cy="11" r="7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  gear:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4z"/>',
+  box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+  receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  bean:'<ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)"/><path d="M9 6.5c3 2.5 3 8.5 6 11"/>',
+  leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7"/>',
+  cup:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5v2M11 3v2.5M14 3.5v2"/>',
+  cake:'<path d="M4 20h16v-7H4z"/><path d="M4 15.5c2 1.3 4 1.3 6 0s4-1.3 6 0 3 1 4 .5M12 13V9M12 6.5V6"/>',
+  cap:'<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c3 2.5 8 2.5 11 0V11M21.5 9v5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  bag:'<path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+};
+const sklIcon = (k, s = 16, w = 2)=> `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SKL_IC[k] || ''}</svg>`;
+// the four badge styles of the reference component (pm / designer / data / creator)
+const SKL_TONES = ['pm', 'designer', 'data', 'creator'];
+const SKL_CAT = { 'เมล็ดกาแฟ':['pm','bean','☕'], 'ใบชา/ชาผง':['data','leaf','🍵'], 'ผงชงเครื่องดื่ม':['designer','cup','🥤'],
+  'ครีมเมอร์/นมผง':['designer','cup','🥛'], 'ไส้ขนม':['creator','cake','🍮'], 'เครื่องดื่ม':['pm','cup','☕'] };
+const SKL_RAW = { bean:'pm', milk:'designer', plantmilk:'data', filter:'creator', cups:'designer', docs:'creator' };
+function sklCat(cat){ const c = String(cat || '').trim(); if(SKL_CAT[c]) return SKL_CAT[c];
+  let h = 0; for(const ch of c) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return [SKL_TONES[h % 4], 'bag', '🛍️']; }
+const sklQ = v=> (Math.round((Number(v) || 0) * 100) / 100).toLocaleString('th-TH');
+const sklTone = (v, min)=> v <= 0 ? 'out' : v < min ? 'low' : 'ok';
+// UI state survives re-renders (saves, background syncs)
+const __skl = { open:{ need:false, raw:false }, q:{ need:'', raw:'', needAll:'', rawAll:'' }, anim:true };
+
+function sklBadge(tone, icon, label){ return `<span class="skl-badge t-${tone}">${sklIcon(icon, 12, 1.8)}<span>${cbEsc(label)}</span></span>`; }
+function sklAv(o, size){ // photo, or an emoji tile tinted like its badge
+  return o.photo ? `<span class="skl-av" style="width:${size}px;height:${size}px"><img src="${o.photo}" alt=""></span>`
+                 : `<span class="skl-av t-${o.tone}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px"><i>${o.emoji}</i></span>`; }
+function sklRow(o, i){
+  return `<button type="button" class="skl-row" data-skl-open="${o.ref}" data-skl-s="${cbEsc((o.name + ' ' + o.badge).toLowerCase())}" style="--i:${i}">
+    <span class="skl-avw">${sklAv(o, 48)}${o.dot ? `<span class="skl-on"><b class="s-${o.dot}"></b></span>` : ''}</span>
+    <span class="skl-mid"><b>${cbEsc(o.name)}</b><span class="skl-st s-${o.dot || 'mute'}">${o.dot ? '<i></i>' : ''}<em>${cbEsc(o.status)}</em></span></span>
+    ${sklBadge(o.tone, o.icon, o.badge)}</button>`;
+}
+function sklItems(){
   const prods = retailProducts || [], raws = state.stock || [];
-  const value = prods.reduce((s,p)=> s + (Number(p.cost) || 0) * Math.max(0, Number(p.stock) || 0), 0);
-  const sellValue = prods.reduce((s,p)=> s + (Number(p.price) || 0) * Math.max(0, Number(p.stock) || 0), 0);
-  const out = prods.filter(p=> (Number(p.stock) || 0) <= 0);
-  const low = prods.filter(p=> (Number(p.stock) || 0) > 0 && (Number(p.stock) || 0) < prodMin(p));
-  const rawLow = raws.filter(s=> (Number(s.stock) || 0) < rawMin(s));
-  const bar = (v, min)=>{ const top = Math.max(min * 2.5, v, 1); const pct = Math.min(100, v / top * 100); const tone = v <= 0 ? 'out' : v < min ? 'low' : 'ok';
-    return `<div class="sv-bar ${tone}"><i style="width:${pct}%"></i><b style="left:${Math.min(100, min / top * 100)}%"></b></div>`; };
-  const need = [
-    ...raws.filter(s=> (Number(s.stock) || 0) < rawMin(s)).map((s)=> ({ t:'raw', i:raws.indexOf(s), name:s.item, icon:RAW_ICON[s.key] || '📦', v:Number(s.stock) || 0, min:rawMin(s), unit:s.unit })),
-    ...prods.map((p,i)=> ({ p, i })).filter(x=> (Number(x.p.stock) || 0) < prodMin(x.p)).map(x=> ({ t:'prod', i:x.i, name:x.p.name, icon:'🛍️', v:Number(x.p.stock) || 0, min:prodMin(x.p), unit:'ชิ้น' })),
-  ].sort((a,b)=> (a.v / (a.min || 1)) - (b.v / (b.min || 1)));
-  const fmtq = v=> (Math.round(v * 100) / 100).toLocaleString('th-TH');
-  const rawCards = raws.map((s,i)=>{ const per = rawPerClass(s.key), v = Number(s.stock) || 0, min = rawMin(s); const left = per ? Math.floor(v / per) : null;
-    return `<button type="button" class="sv-raw ${v <= 0 ? 'out' : v < min ? 'low' : ''}" data-sv-raw="${i}"><span class="sv-ri">${RAW_ICON[s.key] || '📦'}</span>
-      <span class="sv-rn">${cbEsc(s.item)}</span><span class="sv-rq"><b>${fmtq(v)}</b> ${cbEsc(s.unit)}</span>${bar(v, min)}
-      <span class="sv-rl">${left == null ? (s.key === 'cups' ? 'อุปกรณ์ใช้ซ้ำ · ไม่ตัดสต๊อก' : 'ไม่ได้ใช้ในคอร์ส') : left <= 0 ? '⛔ ไม่พอสอนคลาสถัดไป' : `พอสอนอีก ~${left} คลาส`}</span></button>`; }).join('');
-  const logs = (state.stockLog || []).filter(l=> l.kind === 'class').slice(0, 4).map(l=>{
-    const d = new Date(l.at); return `<div class="sv-log"><span>🧾</span><div><b>${cbEsc(l.course || 'คลาส')}</b> · ${l.students || 0} คน${l.instructor && l.instructor !== 'ยังไม่ระบุ' ? ' · ' + cbEsc(l.instructor.replace('อาจารย์','อ.')) : ''}
-      <small>${(l.items || []).map(x=> `${(raws.find(s=> s.key === x.key) || {}).item || x.key} −${fmtq(x.qty)} ${x.unit || ''}`).join(' · ')}</small></div><time>${d.toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</time></div>`; }).join('');
-  return `<section class="sv">
-    <div class="sv-head"><div><small>STOCK OVERVIEW</small><h2>ภาพรวมสต๊อก</h2></div><button type="button" class="sv-set" data-sv-settings>⚙️ ตั้งค่าแจ้งเตือน</button></div>
-    <div class="sv-kpis">
-      ${value > 0 ? `<div class="sv-k"><small>มูลค่าสต๊อก (ทุน)</small><b>฿${Math.round(value).toLocaleString('th-TH')}</b><span>ขายได้ ฿${Math.round(sellValue).toLocaleString('th-TH')}</span></div>`
-                  : `<div class="sv-k"><small>มูลค่าสต๊อก (ราคาขาย)</small><b>฿${Math.round(sellValue).toLocaleString('th-TH')}</b><span>ใส่ต้นทุนสินค้าเพื่อดูมูลค่าทุน</span></div>`}
-      <div class="sv-k"><small>สินค้าขาย</small><b>${prods.length}</b><span>รายการ</span></div>
-      <div class="sv-k ${low.length + rawLow.length ? 'warn' : ''}"><small>ใกล้หมด</small><b>${low.length + rawLow.length}</b><span>รวมวัตถุดิบสอน ${rawLow.length}</span></div>
-      <div class="sv-k ${out.length ? 'bad' : ''}"><small>หมดแล้ว</small><b>${out.length}</b><span>สินค้าขาย</span></div>
-    </div>
-    ${need.length ? `<div class="sv-sec"><h3>⚠️ ต้องเติม <em>${need.length}</em></h3><div class="sv-need">${need.slice(0, 12).map(n=> `<div class="sv-n ${n.v <= 0 ? 'out' : ''}"><span class="sv-ni">${n.icon}</span>
-        <div class="sv-nm"><b>${cbEsc(n.name)}</b><small>เหลือ ${fmtq(n.v)} ${cbEsc(n.unit)} · ขั้นต่ำ ${fmtq(n.min)}</small>${bar(n.v, n.min)}</div>
-        <button type="button" class="sv-add" data-sv-in="${n.t}:${n.i}">＋ รับเข้า</button></div>`).join('')}</div>${need.length > 12 ? `<p class="sv-more">และอีก ${need.length - 12} รายการ</p>` : ''}</div>`
-      : `<div class="sv-allok">✓ สต๊อกทุกรายการยังพอ</div>`}
-    <div class="sv-sec"><h3>☕ วัตถุดิบสำหรับสอน <small>ตัดอัตโนมัติเมื่อยืนยันสอนเสร็จ</small></h3><div class="sv-raws">${rawCards}</div></div>
-    ${logs ? `<div class="sv-sec"><h3>🧾 ตัดสต๊อกจากคลาสล่าสุด</h3>${logs}</div>` : ''}
+  const raw = raws.map((s, i)=>{ const v = Number(s.stock) || 0, min = rawMin(s), per = rawPerClass(s.key), t = sklTone(v, min);
+    const left = per ? Math.floor(v / per) : null;
+    return { kind:'raw', ref:'raw:' + i, name:s.item, emoji:RAW_ICON[s.key] || '📦', tone:SKL_RAW[s.key] || 'data', dot:t, v, min, ratio: min ? v / min : 9,
+      status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ${s.unit}${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`,
+      icon: left == null ? 'cap' : 'clock', badge: left == null ? (s.key === 'cups' ? 'ใช้ซ้ำ' : 'ไม่ได้ใช้') : left <= 0 ? 'ไม่พอสอน' : `~${left} คลาส`,
+      needBadge:'วัตถุดิบสอน' }; });
+  const prod = prods.map((p, i)=>{ const v = Number(p.stock) || 0, min = prodMin(p), t = sklTone(v, min), [tone, icon, emoji] = sklCat(p.category);
+    return { kind:'prod', ref:'prod:' + i, name:p.name, photo:p.photo || '', emoji, tone, icon, dot:t, v, min, ratio: min ? v / min : 9,
+      status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ชิ้น${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`, badge: p.category || 'สินค้า' }; });
+  return { raw, prod, raws, prods };
+}
+function stockOverviewHTML(){
+  const { raw, prod, prods } = sklItems();
+  const rank = { out:0, low:1, ok:2 };
+  const need = [...raw.filter(o=> o.dot !== 'ok').map(o=> ({ ...o, badge:o.needBadge, icon:'cap' })), ...prod.filter(o=> o.dot !== 'ok')]
+    .sort((a, b)=> rank[a.dot] - rank[b.dot] || a.ratio - b.ratio);
+  const all = [...raw.map(o=> ({ ...o, badge:o.needBadge, icon:'cap' })), ...prod].sort((a, b)=> rank[a.dot] - rank[b.dot] || a.ratio - b.ratio || a.name.localeCompare(b.name, 'th'));
+  const sellValue = prods.reduce((s, p)=> s + (Number(p.price) || 0) * Math.max(0, Math.min(Number(p.stock) || 0, 998)), 0);
+  const costValue = prods.reduce((s, p)=> s + (Number(p.cost) || 0) * Math.max(0, Math.min(Number(p.stock) || 0, 998)), 0);
+  const val = costValue > 0 ? `ทุน ฿${Math.round(costValue).toLocaleString('th-TH')}` : `มูลค่า ฿${Math.round(sellValue).toLocaleString('th-TH')}`;
+  const logs = (state.stockLog || []).filter(l=> l.kind === 'class');
+  const rawName = k=> ((state.stock || []).find(s=> s.key === k) || {}).item || k;
+  const shortRaw = k=> rawName(k).replace(/\s*\(.*?\)\s*/g, ' ').split(/\s+/).slice(0, 2).join(' ');
+  const logRows = logs.slice(0, 40).map((l, i)=>{ const d = new Date(l.at); const who = l.instructor && l.instructor !== 'ยังไม่ระบุ' ? l.instructor : (l.who || '');
+    return `<div class="skl-row is-log" data-skl-s="${cbEsc(((l.course || '') + ' ' + who).toLowerCase())}" style="--i:${i}">
+      <span class="skl-avw">${calAvatar(who, 48)}</span>
+      <span class="skl-mid"><b>${cbEsc(l.course || 'คลาส')}</b><span class="skl-st s-mute"><em>${l.students || 0} คน${who ? ' · ' + cbEsc(who.replace('อาจารย์', 'อ.')) : ''} · ${(l.items || []).map(x=> `${cbEsc(shortRaw(x.key))} −${sklQ(x.qty)}`).join(', ')}</em></span></span>
+      ${sklBadge('designer', 'cal', isNaN(d) ? '-' : d.toLocaleDateString('th-TH', { day:'numeric', month:'short' }))}</div>`; }).join('');
+  const stack = (list, n)=> `<span class="skl-stack">${list.slice(0, 3).map(o=> `<span class="skl-sa">${o}</span>`).join('')}${n > 3 ? `<span class="skl-sa more">+${n - 3}</span>` : ''}</span>`;
+  const empty = (txt, sub)=> `<div class="skl-empty"><span>${sklIcon('check', 22, 2.4)}</span><b>${txt}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const anim = __skl.anim ? ' anim' : ''; __skl.anim = false;
+  const search = (k, ph)=> `<label class="skl-search">${sklIcon('search', 16)}<input type="text" enterkeyhint="search" data-skl-q="${k}" placeholder="${ph}" value="${cbEsc(__skl.q[k] || '')}" autocomplete="off"></label>`;
+  const card = o=> `<article class="skl-card${anim}" data-skl-card="${o.id}">
+      <div class="skl-top">
+        <div class="skl-h"><h2>${o.title}<span class="skl-chip">${o.count}</span></h2>${o.btn}</div>
+        ${search(o.id, o.ph)}
+      </div>
+      <div class="skl-list" data-skl-list="${o.id}">${o.rows || o.empty}<p class="skl-none" hidden>ไม่พบรายการที่ค้นหา</p></div>
+      <div class="skl-bar${__skl.open[o.id] ? ' open' : ''}" data-skl-bar="${o.id}" role="button" tabindex="0" aria-expanded="${__skl.open[o.id] ? 'true' : 'false'}">
+        <div class="skl-bh">
+          <div class="skl-bl"><span class="skl-bi">${sklIcon(o.barIcon, 20)}</span><div><h4>${o.barTitle}</h4><p>${o.barSub}</p></div></div>
+          <div class="skl-br">${o.barStack}<button type="button" class="skl-x" data-skl-close aria-label="ปิด">${sklIcon('close', 18, 2.5)}</button></div>
+        </div>
+        <div class="skl-bx">${search(o.id + 'All', o.phAll)}<div class="skl-blist" data-skl-list="${o.id}All">${o.barRows}<p class="skl-none" hidden>ไม่พบรายการที่ค้นหา</p></div></div>
+      </div>
+    </article>`;
+  const tile = o=> sklAv(o, 40);
+  return `<section class="skl">
+    ${card({ id:'need', title:'ต้องเติม', count:need.length, ph:'ค้นหาสินค้า / วัตถุดิบ…', phAll:'ค้นหาในคลัง…',
+      btn:`<button type="button" class="skl-rb" data-skl-add aria-label="เพิ่มสินค้า">${sklIcon('plus', 18, 2.5)}</button>`,
+      rows: need.map(sklRow).join(''), empty: empty('สต๊อกทุกรายการยังพอ', 'จะแจ้งเตือนเมื่อต่ำกว่าขั้นต่ำ'),
+      barIcon:'box', barTitle:'คลังทั้งหมด', barSub:`${all.length} รายการ · ${val}`,
+      barStack: stack(all.map(tile), all.length), barRows: all.map(sklRow).join('') })}
+    ${card({ id:'raw', title:'วัตถุดิบสอน', count:raw.length, ph:'ค้นหาวัตถุดิบ…', phAll:'ค้นหาคอร์ส / ผู้สอน…',
+      btn:`<button type="button" class="skl-rb" data-skl-settings aria-label="ตั้งค่าแจ้งเตือน">${sklIcon('gear', 18, 2)}</button>`,
+      rows: raw.map(sklRow).join(''), empty: empty('ยังไม่มีวัตถุดิบ', ''),
+      barIcon:'receipt', barTitle:'ตัดสต๊อกจากคลาส', barSub: logs.length ? `${logs.length} คลาส · ตัดอัตโนมัติเมื่อสอนเสร็จ` : 'ตัดอัตโนมัติเมื่อยืนยันสอนเสร็จ',
+      barStack: stack([...new Set(logs.map(l=> l.instructor && l.instructor !== 'ยังไม่ระบุ' ? l.instructor : l.who || ''))].map(n=> calAvatar(n, 40)), new Set(logs.map(l=> l.instructor || l.who)).size),
+      barRows: logRows || empty('ยังไม่มีคลาสที่ตัดสต๊อก', 'กดยืนยันสอนเสร็จในปฏิทิน แล้วระบบจะตัดให้เอง') })}
   </section>`;
 }
-function bindStockOverview(root){
-  root.querySelectorAll('[data-sv-raw]').forEach(b=> b.onclick = ()=> openRawStockEdit(+b.dataset.svRaw));
-  root.querySelectorAll('[data-sv-in]').forEach(b=> b.onclick = ()=>{ const [t, i] = b.dataset.svIn.split(':');
-    if(t === 'raw') openRawStockEdit(+i, true); else { const p = retailProducts[+i]; if(p) openStockAdjustEvidenceModal(+i, Number(p.stock) || 0, null, null); } });
-  root.querySelectorAll('[data-sv-settings]').forEach(b=> b.onclick = openStockAlertSettings);
+function sklFilter(root, k){
+  const list = root.querySelector(`[data-skl-list="${k}"]`); if(!list) return;
+  const q = (__skl.q[k] || '').trim().toLowerCase(); let shown = 0;
+  list.querySelectorAll('[data-skl-s]').forEach(r=>{ const ok = !q || r.dataset.sklS.includes(q); r.hidden = !ok; if(ok) shown++; });
+  const none = list.querySelector('.skl-none'); if(none) none.hidden = !(q && !shown && list.querySelector('[data-skl-s]'));
 }
-function refreshStockOverview(){ const host = document.getElementById('stockOverview'); if(host){ host.innerHTML = stockOverviewHTML(); bindStockOverview(host); } }
+function sklSetOpen(root, id, open){
+  __skl.open[id] = open;
+  const bar = root.querySelector(`[data-skl-bar="${id}"]`); if(!bar) return;
+  bar.classList.toggle('open', open); bar.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open){ bar.classList.remove('replay'); void bar.offsetWidth; bar.classList.add('replay'); }
+}
+function bindStockOverview(root){
+  root.querySelectorAll('[data-skl-open]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); const [t, i] = b.dataset.sklOpen.split(':');
+    if(t === 'raw') openRawStockEdit(+i, true); else { const p = retailProducts[+i]; if(p) openStockAdjustEvidenceModal(+i, Number(p.stock) || 0, null, null); } });
+  root.querySelectorAll('[data-skl-settings]').forEach(b=> b.onclick = openStockAlertSettings);
+  root.querySelectorAll('[data-skl-add]').forEach(b=> b.onclick = ()=>{ const a = document.getElementById('openProductModalBtn'); if(a) a.click(); else try{ switchTab('stock'); }catch(e){} });
+  root.querySelectorAll('[data-skl-q]').forEach(inp=>{ const k = inp.dataset.sklQ; inp.oninput = ()=>{ __skl.q[k] = inp.value; sklFilter(root, k); }; sklFilter(root, k);
+    inp.onclick = e=> e.stopPropagation(); });
+  root.querySelectorAll('[data-skl-bar]').forEach(bar=>{ const id = bar.dataset.sklBar;
+    bar.onclick = ()=>{ if(!bar.classList.contains('open')) sklSetOpen(root, id, true); };
+    bar.onkeydown = e=>{ if((e.key === 'Enter' || e.key === ' ') && !bar.classList.contains('open') && e.target === bar){ e.preventDefault(); sklSetOpen(root, id, true); }
+      if(e.key === 'Escape' && bar.classList.contains('open') && !document.querySelector('.modal-overlay.open') && !(document.getElementById('rsSmallOv') || {}).offsetParent){ sklSetOpen(root, id, false); bar.focus(); } };
+    const x = bar.querySelector('[data-skl-close]'); if(x) x.onclick = e=>{ e.stopPropagation(); sklSetOpen(root, id, false); }; });
+}
+function refreshStockOverview(animate){
+  const host = document.getElementById('stockOverview'); if(!host) return;
+  // keep scroll positions of the lists across a re-render
+  const sc = {}; host.querySelectorAll('[data-skl-list]').forEach(l=> sc[l.dataset.sklList] = l.scrollTop);
+  if(animate) __skl.anim = true;
+  host.innerHTML = stockOverviewHTML(); bindStockOverview(host);
+  host.querySelectorAll('[data-skl-list]').forEach(l=>{ if(sc[l.dataset.sklList]) l.scrollTop = sc[l.dataset.sklList]; });
+}
 function openRawStockEdit(i, focusAdd){
   const s = state.stock[i]; if(!s) return;
   const per = rawPerClass(s.key);
