@@ -2373,6 +2373,93 @@
   .fp-ed{ display:flex; align-items:center; gap:8px; margin-top:8px; } .fp-pin{ flex:none; width:22px; text-align:center; }
   .fp-ed input{ flex:1; min-width:0; font:inherit; font-size:16px; padding:9px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
   .fp-ed input.fp-cap{ flex:none; width:64px; text-align:center; } .fp-delx{ flex:none; width:44px; }
+  /* ---- ผังห้องสอน 3D component ---- */
+  .fp-wrap{ margin:10px 0 14px; padding:0; border:0; background:none; }
+  .fp3{ --bd:rgba(239,232,214,.12); --tx2:rgba(239,232,214,.66); --tx3:rgba(239,232,214,.44); --ok:#4CC47A; --warn:#F2B23D; --bad:#EF6A58;
+    border:1px solid var(--bd); border-radius:18px; overflow:hidden; background:#0D2B17; color:#EFE8D6; box-shadow:0 18px 40px -18px rgba(0,0,0,.6); }
+  .fp3-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:12px 14px; border-bottom:1px solid var(--bd); }
+  .fp3-title{ margin-right:auto; display:flex; align-items:center; gap:10px; min-width:0; }
+  .fp3-ic{ flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#EFE8D6; color:#0B2A15; }
+  .fp3-title > div{ display:flex; flex-direction:column; min-width:0; line-height:1.25; } .fp3-title b{ font-size:14.5px; }
+  .fp3-title small{ font-size:11.5px; color:var(--tx3); } .fp3-title small.bad{ color:var(--bad); } .fp3-title small.warn{ color:var(--warn); }
+  .fp3-meters{ display:flex; gap:14px; }
+  .fm{ width:124px; line-height:1.2; }
+  .fm-t{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; } .fm-t span{ font-size:10px; font-weight:600; letter-spacing:.06em; color:var(--tx3); }
+  .fm-t b{ font:600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric:tabular-nums; } .fm-t b.ok{ color:var(--ok); } .fm-t b.warn{ color:var(--warn); } .fm-t b.bad{ color:var(--bad); }
+  .fm-bar{ margin-top:5px; height:5px; border-radius:99px; background:rgba(239,232,214,.1); overflow:hidden; }
+  .fm-bar i{ display:block; height:100%; border-radius:99px; background:#DCA73D; transition:width .35s ease; } .fm-bar i.ok{ background:var(--ok); } .fm-bar i.warn{ background:var(--warn); } .fm-bar i.bad{ background:var(--bad); }
+  .fp3-btns{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .fb{ all:unset; box-sizing:border-box; cursor:pointer; height:32px; padding:0 11px; border-radius:9px; border:1px solid var(--bd); background:rgba(239,232,214,.05);
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:700; color:#EFE8D6; white-space:nowrap; }
+  .fb:hover{ background:rgba(239,232,214,.1); } .fb:focus-visible, .fseg button:focus-visible, .fq-it:focus-visible, .fl:focus-visible, .fr:focus-visible{ outline:2px solid #DCA73D; outline-offset:2px; }
+  .fb.on{ background:#EFE8D6; color:#0B2A15; border-color:#EFE8D6; } .fb[disabled]{ opacity:.42; cursor:default; } .fb.sq{ width:32px; padding:0; font-size:14px; }
+  .fseg{ display:inline-flex; height:32px; border:1px solid var(--bd); border-radius:9px; overflow:hidden; background:rgba(239,232,214,.05); }
+  .fseg button{ all:unset; cursor:pointer; padding:0 10px; font:700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--tx2); }
+  .fseg button.on{ background:#EFE8D6; color:#0B2A15; }
+  .fp3-main{ display:flex; flex-direction:column; }
+  .fp3-stagewrap{ order:1; position:relative; height:clamp(270px, 64vw, 430px); container-type:inline-size;
+    background:radial-gradient(ellipse 70% 60% at 50% 45%, rgba(239,232,214,.09), transparent 72%); }
+  .fp3-stagewrap.flat{ height:auto; padding:44px 12px 12px; }
+  .fp3-stage{ position:absolute; inset:0; } .fp3-cv{ display:block; touch-action:manipulation; }
+  .fp3-labels{ position:absolute; inset:0; pointer-events:none; }
+  .fl{ all:unset; box-sizing:border-box; pointer-events:auto; cursor:pointer; position:absolute; transform:translate(-50%,-100%); display:flex; align-items:center; gap:6px;
+    padding:4px 10px 4px 4px; border-radius:999px; background:rgba(13,43,23,.84); border:1px solid rgba(239,232,214,.22); color:#EFE8D6;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:0 8px 18px -6px rgba(0,0,0,.55); white-space:nowrap; transition:box-shadow .2s, background .2s; }
+  .fl:not(:has(.fl-av)){ padding-left:10px; }
+  .fl::after{ content:''; position:absolute; left:50%; bottom:-5px; width:8px; height:8px; transform:translateX(-50%) rotate(45deg); background:inherit; border-right:1px solid rgba(239,232,214,.22); border-bottom:1px solid rgba(239,232,214,.22); }
+  .fl.ok{ border-color:rgba(76,196,122,.8); } .fl.warn{ border-color:var(--warn); } .fl.bad{ background:#B8473A; border-color:#EF6A58; }
+  .fl.sel{ box-shadow:0 0 0 2px #DCA73D, 0 10px 22px -6px rgba(0,0,0,.6); }
+  .fl.drop{ animation:fpDrop 1.4s ease-in-out infinite; }
+  @keyframes fpDrop{ 0%,100%{ box-shadow:0 0 0 0 rgba(220,167,61,.0), 0 8px 18px -6px rgba(0,0,0,.55); } 50%{ box-shadow:0 0 0 4px rgba(220,167,61,.45), 0 8px 18px -6px rgba(0,0,0,.55); } }
+  .fl-av{ display:flex; } .fl-av .cd-av{ box-shadow:0 0 0 2px #0D2B17; font-size:9px; } .fl-av .cd-av + .cd-av{ margin-left:-7px; }
+  .fl-t{ display:flex; flex-direction:column; line-height:1.2; } .fl-t b{ font-size:11px; font-weight:800; } .fl-t i{ font-style:normal; font-size:10px; color:var(--tx2); }
+  .fl.ok .fl-t i{ color:#8FDCA8; } .fl.bad .fl-t i{ color:#FFE1DB; }
+  .fp3-legend{ position:absolute; left:12px; top:10px; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:var(--tx2); pointer-events:none; max-width:60%; }
+  .fp3-legend span{ display:inline-flex; align-items:center; gap:6px; } .fp3-legend i{ width:10px; height:10px; border-radius:3px; }
+  .fp3-stagewrap.picking .fp3-legend{ display:none; }
+  .fp3-rooms{ position:absolute; left:12px; bottom:10px; display:flex; flex-wrap:wrap; gap:6px; max-width:calc(100% - 24px); pointer-events:none; }
+  .fr{ all:unset; box-sizing:border-box; pointer-events:auto; cursor:pointer; width:112px; padding:6px 9px; border-radius:10px; border:1px solid var(--bd); background:rgba(13,43,23,.8); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  .fr.sel{ border-color:#DCA73D; }
+  .fr-t{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:10px; } .fr-t span{ color:var(--tx3); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fr-t b{ font:600 11px ui-monospace, SFMono-Regular, Menlo, monospace; } .fr-t b.ok{ color:var(--ok); } .fr-t b.warn{ color:var(--warn); } .fr-t b.bad{ color:var(--bad); }
+  .fr .fm-bar{ height:4px; margin-top:4px; }
+  .fp3-pick{ position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:4; display:flex; align-items:center; gap:10px; max-width:calc(100% - 20px);
+    padding:5px 5px 5px 14px; border-radius:999px; background:#DCA73D; color:#1A0F08; font-size:12px; box-shadow:0 10px 24px -8px rgba(0,0,0,.6); animation:rpIn .25s ease both; }
+  .fp3-pick > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fp3-pick button{ all:unset; cursor:pointer; flex:none; padding:5px 11px; border-radius:999px; background:rgba(26,15,8,.14); font-weight:800; }
+  .fp3-tip{ position:absolute; z-index:5; width:200px; pointer-events:none; display:flex; flex-direction:column; gap:3px; padding:9px 11px; border-radius:11px;
+    background:#123A20; border:1px solid var(--bd); box-shadow:0 16px 34px -10px rgba(0,0,0,.6); font-size:12px; }
+  .fp3-tip[hidden]{ display:none; } .fp3-tip b{ font-size:12.5px; } .fp3-tip span{ color:var(--tx2); font-size:11px; }
+  .fp3-tip small{ display:flex; align-items:center; gap:6px; font-size:11px; } .fp3-tip small i{ width:8px; height:8px; border-radius:2px; flex:none; }
+  @container (max-width:520px){
+    .fl{ gap:4px; padding:3px 7px 3px 3px; } .fl:not(:has(.fl-av)){ padding-left:7px; } .fl-av .cd-av{ width:16px !important; height:16px !important; } .fl-av .cd-av + .cd-av{ display:none; }
+    .fl-t b{ font-size:9.5px; } .fl-t i{ font-size:9px; } .fp3-rooms{ display:none; } .fp3-legend{ font-size:10px; gap:3px 9px; }
+  }
+  .fp3-queue{ order:2; border-top:1px solid var(--bd); display:flex; flex-direction:column; max-height:260px; }
+  .fq-h{ display:flex; justify-content:space-between; padding:10px 14px 6px; font-size:10.5px; font-weight:700; letter-spacing:.07em; color:var(--tx3); }
+  .fq-h.fq-over{ color:#F7A59A; padding:12px 6px 6px; }
+  .fq-list{ overflow:auto; padding:0 8px 8px; min-height:0; }
+  .fq-it{ all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:9px; font-size:12px; transition:background .15s; }
+  .fq-it:hover{ background:rgba(239,232,214,.05); } .fq-it.none{ background:rgba(239,106,88,.07); }
+  .fq-it.pick{ background:rgba(220,167,61,.16); box-shadow:inset 0 0 0 1px #DCA73D; } .fq-it.done{ opacity:.55; }
+  .fq-dot{ width:12px; height:12px; border-radius:3px; flex:none; }
+  .fq-main{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3; } .fq-main b{ font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fq-main small{ font-size:11px; color:var(--tx3); }
+  .fq-n{ flex:none; font:600 13px ui-monospace, SFMono-Regular, Menlo, monospace; } .fq-n small{ font:500 9.5px inherit; font-family:inherit; color:var(--tx3); margin-left:2px; }
+  .fq-room{ flex:none; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px; background:rgba(76,196,122,.14); color:#8FDCA8; }
+  .fq-room.no{ background:rgba(239,106,88,.15); color:#F7A59A; }
+  .fq-empty{ padding:10px 8px; font-size:12px; color:var(--tx3); }
+  .fp3-side{ order:3; border-top:1px solid var(--bd); padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px; }
+  .fp3.full{ border-radius:20px; }
+  .fp3.full .fp3-stagewrap{ height:min(66vh, 72vw); }
+  @media (min-width:1000px){
+    .fp3.full .fp3-main{ display:grid; grid-template-columns:280px minmax(0,1fr) 330px; height:calc(100vh - 150px); height:calc(100dvh - 150px); }
+    .fp3.full .fp3-queue{ order:0; border-top:0; border-right:1px solid var(--bd); max-height:none; min-height:0; }
+    .fp3.full .fp3-stagewrap{ height:auto; min-height:0; }
+    .fp3.full .fp3-side{ border-top:0; border-left:1px solid var(--bd); overflow:auto; min-height:0; }
+  }
+  .fp3.full .fq-main b{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  @media (max-width:480px){ .fb[data-fp-replay]{ display:none; } .fp3-btns{ gap:5px; } .fp3-meters{ width:100%; } .fm{ flex:1; } }
+  @media (prefers-reduced-motion: reduce){ .fl.drop, .fp3-pick{ animation:none; } .fm-bar i{ transition:none; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -6522,7 +6609,7 @@ async function regEditDate(r, btn, boxId){
     const t = timed ? ov.querySelector('#regNewTime').value : (b.startTime || '');
     if(d === b.date && t === (b.startTime||'')){ close(); return; }
     const list = [b].concat(mv.checked ? others : []);
-    list.forEach(x=>{
+    list.map(bkLive).forEach(x=>{
       if(!x.dateMovedFrom) x.dateMovedFrom = x.date;
       x.date = d; if(timed) x.startTime = t;
       delete x.calledAt; delete x.calledBy; // new date → needs a new reminder call
@@ -13942,6 +14029,15 @@ function queueArraySave(key, getLocal, setLocal, keyOf){
   return st.done;
 }
 const bookingKeyOf = b=> b.syncKey || (b.linkId ? b.linkId + '|' + (b.customerName||'') : null);
+// a sheet that stays open keeps the booking objects it was drawn from; the 15 s background sync swaps in fresh
+// copies, so before changing one, find the live copy (otherwise the change would be saved on an orphan and lost)
+function bkLive(b){
+  if(!b || (sharedBookings||[]).includes(b)) return b;
+  const k = bookingKeyOf(b);
+  return (k && sharedBookings.find(x=> bookingKeyOf(x) === k))
+    || sharedBookings.find(x=> x.date === b.date && x.courseId === b.courseId && (x.customerName||'') === (b.customerName||'') && (x.startTime||'') === (b.startTime||'') && (x.instructor||'') === (b.instructor||''))
+    || b;
+}
 // snapshot the previous stored state before overwriting it, so data can be recovered if a bad write ever happens
 async function backupBeforeSave(storageKey){
   try{
@@ -18370,8 +18466,8 @@ function calGroupRange(g){ const b = g[0]; if(!b.startTime) return [0, 24*60]; c
 const FP_ZONES = {
   lec:     { rect:[52,201,412,488],  badge:[300,388], label:[70,232],  seats:[[235,478],[300,478],[365,478],[425,478],[235,640],[300,640],[365,640],[425,640]] },
   bar:     { rect:[52,701,430,282],  badge:[330,922], label:[70,732],  seats:[[318,726],[378,726],[438,726],[318,880],[378,880],[438,880]] },
-  hall:    { rect:[476,36,404,948],  badge:[680,792], label:[498,70],  seats:[[632,150],[746,150],[637,272],[637,400],[637,432],[637,560],[637,590],[637,718],[733,288],[849,288],[733,352],[849,352],[733,446],[849,446],[733,500],[849,500],[733,610],[849,610],[733,664],[849,664]] },
-  counter: { rect:[884,36,400,686],  badge:[1016,262],label:[902,70],  seats:[[1016,380],[1016,450],[1016,520]] },
+  hall:    { rect:[476,36,404,948],  badge:[680,792], label:[498,70],  seats:[[632,150],[746,150],[637,272],[637,400],[637,432],[637,560],[637,590],[637,718],[733,288],[849,288],[733,353],[849,353],[733,446],[849,446],[733,502],[849,502],[733,608],[849,608],[733,666],[849,666]] },
+  counter: { rect:[884,36,400,686],  badge:[1016,262],label:[902,70],  seats:[[1046,390],[1046,460],[1046,530]] },
   window:  { rect:[884,724,400,260], badge:[1030,770],label:[902,756], seats:[[900,822],[900,888],[1010,822],[1010,888],[1060,822],[1060,888],[1170,822],[1170,888]] },
 };
 function fpChair(x, y, r){ return `<circle cx="${x}" cy="${y}" r="${r||15}" class="fpf-ch"/>`; }
@@ -18463,7 +18559,7 @@ function fpPanelHTML(groups, sel){
   const extra = others.length ? `<div class="fp-extra">${others.map(r=>{ const st = fpZoneState(r, groups);
       return `<button type="button" class="fp-xroom${st.idxs.length ? ' used' : ''}${st.clash ? ' clash' : ''}${sel === r.id ? ' sel' : ''}" data-fp-zone="${r.id}">🚪 ${cbEsc(r.name)} <i>${st.clash ? '⚠️ เวลาชน' : st.idxs.length ? st.peak + ' คน' : 'ว่าง'}</i></button>`; }).join('')}</div>` : '';
   const una = unassigned.length ? `<div class="fp-una"><b>❔ ยังไม่ระบุห้อง ${unassigned.length} คลาส</b> — แตะห้องในผัง แล้วกด ＋ ใส่คลาส</div>` : (groups.length ? '<div class="fp-una ok">✓ ทุกคลาสมีห้องแล้ว</div>' : '');
-  if(!room) return extra + una + `<div class="fp-panel fp-hint">👆 แตะห้องในผังเพื่อดูว่าใครเรียนห้องไหน และจัดคลาสเข้าห้อง</div>`;
+  if(!room) return extra + `<div class="fp-panel fp-hint">👆 แตะห้องในผังเพื่อดูรายละเอียด · หรือแตะคลาสในรายการ แล้วแตะห้องเพื่อวาง</div>`;
   const st = fpZoneState(room, groups);
   const clsRow = i=>{ const g = groups[i], c = courseById(g[0].courseId);
     return `<div class="fp-crow${g.every(x=> x.taught) ? ' done' : ''}">${calAvatar(g[0].instructor && g[0].instructor !== 'ยังไม่ระบุ' ? g[0].instructor : 'ยังไม่ระบุ', 38)}
@@ -18473,32 +18569,359 @@ function fpPanelHTML(groups, sel){
   const cand = groups.map((g,i)=> i).filter(i=> groups[i][0].room !== room.id && !groups[i].every(x=> x.taught));
   const addRow = i=>{ const g = groups[i], c = courseById(g[0].courseId), cur = roomById(g[0].room);
     return `<button type="button" class="fp-add" data-fp-add="${i}"><span>＋</span><span><b>${cbEsc(fpShort(c))}</b><small>${fpTime(g)} · ${cbEsc(fpWhoShort(g))} · ${g.length} คน${cur ? ` · ตอนนี้อยู่ ${cbEsc(cur.name)}` : ''}</small></span></button>`; };
-  return extra + una + `<div class="fp-panel${st.clash ? ' clash' : st.over ? ' over' : ''}">
+  return extra + `<div class="fp-panel${st.clash ? ' clash' : st.over ? ' over' : ''}">
     <div class="fp-ph"><span>🚪 <b>${cbEsc(room.name)}</b>${room.cap ? ` <em>${room.cap} ที่นั่ง</em>` : ''}</span>
       <span class="fp-pill">${st.clash ? '⚠️ มีคลาสเวลาชนกัน' : st.over ? `⚠️ ผู้เรียน ${st.peak} คน เกิน ${room.cap} ที่นั่ง` : st.idxs.length ? `ใช้อยู่ ${st.idxs.length} คลาส` : 'ว่างทั้งวัน'}</span></div>
     ${st.idxs.length ? st.idxs.map(clsRow).join('') : '<div class="fp-empty">ยังไม่มีคลาสในห้องนี้</div>'}
     ${cand.length ? `<div class="fp-addh">ใส่คลาสเข้าห้องนี้</div><div class="fp-adds">${cand.map(addRow).join('')}</div>` : ''}
   </div>`;
 }
+/* ---------- ผังห้องสอน 3D — isometric model of the shop you can watch fill up ----------
+   The shop plan (same coordinates as the 2D drawing, 50 px = 1 unit) is built as boxes: walls, counters,
+   tables, chairs, machines. Learners drop into their seats, coloured by instructor; rooms tint by status
+   (in use / time clash / over capacity). Tap a class in the list, then a room, to place it. */
+const FP_U = 50, FP_PX0 = 40, FP_PY0 = 30, FP_L = 25, FP_W = 19.2;
+const FP_TEACH = { lec:[140,560], bar:[264,800], hall:[715,232], counter:[1047,300], window:[1022,778] };
+const FP_HUE_FIX = { 'อาจารย์ตั้ม':28, 'อาจารย์โจ':214, 'อาจารย์แสตมป์':152 };
+const FP_HUE_MORE = [280, 340, 190, 52, 0];
+function fpHue(name){
+  if(!name || name === 'ยังไม่ระบุ') return null;
+  if(FP_HUE_FIX[name] != null) return FP_HUE_FIX[name];
+  const list = (state && state.instructors) || []; const i = Math.max(0, list.indexOf(name));
+  return FP_HUE_MORE[i % FP_HUE_MORE.length];
+}
+function fpCol(name, l, s){ const h = fpHue(name); return h == null ? `hsl(35 8% ${l || 58}%)` : `hsl(${h} ${s || 62}% ${l || 56}%)`; }
+function fpShade(hex, f){ const n = parseInt(hex.slice(1), 16); let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f);
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return `rgb(${r},${g},${b})`; }
+const FP_MAT = {
+  wall:'#F4EFE6', wood:'#BF8A5E', woodD:'#6F4C35', chair:'#E4D6C1', ctr:'#E2DBCD', ctrw:'#FBF9F4', mach:'#4B4A47', esp:'#383735',
+  grind:'#2C2B29', fridge:'#5A5B5D', tv:'#22313F', ac:'#FFFFFF', glass:'#A9D3E6', sink:'#B9BFBD', pot:'#7B5A41'
+};
+let __fpScene = null;
+function fpScene(){
+  if(__fpScene) return __fpScene;
+  const B = [];
+  const box = (x,y,w,h,z,ht,m,extra)=> B.push(Object.assign({ x:(x - FP_PX0)/FP_U, y:(y - FP_PY0)/FP_U, l:w/FP_U, w:h/FP_U, z:z||0, h:ht, m }, extra||{}));
+  const chair = (cx,cy)=> box(cx-13, cy-13, 26, 26, 0, .44, 'chair', { chair:true });
+  // storage
+  box(190,132,250,46,0,1.5,'wood');
+  // lecture room
+  box(175,262,270,70,0,.9,'ctr'); box(188,272,50,46,.9,.04,'sink'); box(304,264,98,56,.9,.34,'mach');
+  box(96,410,12,96,.55,.7,'tv'); box(42,496,12,104,1.7,.32,'ac');
+  [235,300,365,425].forEach(x=>{ chair(x,478); chair(x,640); });
+  box(182,508,266,100,0,.74,'woodD');
+  // bar lab
+  box(148,706,96,226,0,.9,'wood'); [728,764,800,836,872].forEach(y=> box(184,y-12,24,24,.9,.42,'grind'));
+  box(100,846,44,86,0,1.15,'mach');
+  box(283,752,198,100,0,.9,'wood'); box(296,772,42,44,.9,.4,'mach'); box(346,768,52,52,.9,.46,'esp'); box(404,768,50,52,.9,.46,'esp'); box(458,772,18,56,.9,.3,'mach');
+  // main hall
+  box(486,205,52,262,0,1.7,'wood');
+  chair(632,150); chair(746,150); box(660,112,58,76,0,.74,'wood');
+  [[605,296],[605,456],[605,614]].forEach(([x,y])=>{ chair(637,y-24); chair(637,y+104); box(x,y,64,80,0,.74,'wood'); });
+  [[760,258,125],[760,416,116],[760,578,118]].forEach(([x,y,h])=>{ chair(733,y+30); chair(849,y+30); chair(733,y+h-30); chair(849,y+h-30); box(x,y,62,h,0,.74,'wood'); });
+  // café bar + back kitchen
+  box(1100,64,132,128,0,1.9,'fridge'); box(1102,206,82,166,0,.9,'ctr'); box(1116,224,48,40,.9,.3,'mach'); box(1118,300,50,52,.9,.36,'mach');
+  box(924,246,84,366,0,.98,'ctrw'); box(950,512,52,86,.98,.5,'esp');
+  box(924,614,258,72,0,.98,'ctrw'); box(1038,642,46,36,.98,.24,'mach'); box(1106,640,58,42,.98,.44,'glass');
+  box(1084,388,98,224,0,.9,'ctr'); box(1104,404,60,52,.9,.3,'mach'); box(1102,470,64,66,.9,.36,'mach');
+  // window seats
+  [[925,790],[1085,790]].forEach(([x,y])=>{ chair(x-25,y+32); chair(x-25,y+98); chair(x+85,y+32); chair(x+85,y+98); box(x,y,60,130,0,.74,'wood'); });
+  // plants (pot + foliage drawn round)
+  [[540,508,1.1],[916,690,1.2],[548,890,.8],[826,890,.8],[1132,736,1]].forEach(([x,y,s])=> box(x-14*s, y-14*s, 28*s, 28*s, 0, .5*s, 'pot', { plant:s }));
+  // walls (12 px thick) — glass along the street side
+  const W = [];
+  const hx = (x1,x2,y,glass)=> W.push({ x:(x1 - FP_PX0)/FP_U, y:(y - 6 - FP_PY0)/FP_U, l:(x2 - x1)/FP_U, w:12/FP_U, glass });
+  const vy = (x,y1,y2)=> W.push({ x:(x - 6 - FP_PX0)/FP_U, y:(y1 - FP_PY0)/FP_U, l:12/FP_U, w:(y2 - y1)/FP_U });
+  hx(34,1296,30); vy(40,30,990); vy(1290,30,990);
+  hx(34,110,990); hx(110,470,990,1); hx(470,514,990); hx(514,866,990,1); hx(866,900,990); hx(900,1264,990,1); hx(1264,1296,990);
+  vy(470,30,536); vy(470,630,700); hx(40,378,196); hx(440,476,196); hx(40,490,700); vy(486,860,990); vy(880,30,112); vy(880,860,990); hx(40,108,360);
+  __fpScene = { boxes:B, walls:W };
+  return __fpScene;
+}
+// rotate a box / point for the 4 viewing angles (0 = from the street, like the shop drawing)
+function fpRotBox(b, r){
+  if(r === 1) return { ...b, x:FP_W - (b.y + b.w), y:b.x, l:b.w, w:b.l };
+  if(r === 2) return { ...b, x:FP_L - (b.x + b.l), y:FP_W - (b.y + b.w) };
+  if(r === 3) return { ...b, x:b.y, y:FP_L - (b.x + b.l), l:b.w, w:b.l };
+  return { ...b };
+}
+function fpRotPt(x, y, r){ return r === 1 ? [FP_W - y, x] : r === 2 ? [FP_L - x, FP_W - y] : r === 3 ? [y, FP_L - x] : [x, y]; }
+function fpDims(r){ return r % 2 ? [FP_W, FP_L] : [FP_L, FP_W]; }
+function fpPx(px, py){ return [(px - FP_PX0)/FP_U, (py - FP_PY0)/FP_U]; }
+
+/* people on the plan for one day: learners on seats, the instructor standing at the front */
+function fpPeople(groups){
+  const out = [];
+  sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]).forEach(room=>{
+    const z = FP_ZONES[room.zone]; const st = fpZoneState(room, groups);
+    if(!st.idxs.length) return;
+    // seat learners class by class (the earliest class first); extra learners stand at the edge of the room
+    let k = 0; const seats = z.seats;
+    st.idxs.slice().sort((a,b)=> calGroupRange(groups[a])[0] - calGroupRange(groups[b])[0]).forEach((gi, ci)=>{
+      const g = groups[gi]; const who = g[0].instructor;
+      if(ci === 0){ const tp = FP_TEACH[room.zone]; out.push({ key:`T|${room.id}|${who}`, px:tp[0], py:tp[1], who, teacher:true, gi, room:room.id }); }
+      g.forEach(b=>{ const s = seats[k % seats.length]; const lap = Math.floor(k / seats.length);
+        out.push({ key:`${b.syncKey || b.customerName}|${room.id}`, px:s[0] + lap*22, py:s[1] - lap*22, who, gi, room:room.id, done:!!b.taught, name:b.customerName || b.customerNameEn || 'ลูกค้า' }); k++; });
+    });
+  });
+  return out;
+}
+
+/* ---- renderer ---- */
+function fpMount3D(host, dateStr, groups, onZone){
+  const cv = host.querySelector('canvas.fp3-cv'), stage = host.querySelector('.fp3-stage'), lab = host.querySelector('.fp3-labels'), tip = host.querySelector('.fp3-tip');
+  if(!cv || !stage) return;
+  const F = window._fp; const rot = F.rot || 0; const [L, W] = fpDims(rot);
+  const ctx = cv.getContext('2d');
+  const sc = fpScene();
+  const view = { t:20, ox:0, oy:0, dpr:1, w:0, h:0 };
+  const P = (x,y,z)=> [view.ox + (x - y) * 0.866 * view.t, view.oy + (x + y) * 0.5 * view.t - z * view.t];
+  // zones in this view
+  const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
+  const zones = planRooms.map(room=>{ const [x,y,w,h] = FP_ZONES[room.zone].rect; const rb = fpRotBox({ x:(x - FP_PX0)/FP_U, y:(y - FP_PY0)/FP_U, l:w/FP_U, w:h/FP_U }, rot);
+    return { room, st:fpZoneState(room, groups), b:rb }; });
+  // items to paint
+  const items = [];
+  sc.boxes.forEach(b=> items.push(fpRotBox(b, rot)));
+  sc.walls.forEach(w=>{ const rb = fpRotBox(w, rot); const back = (rb.x < .4 && rb.l < .4) || (rb.y < .4 && rb.w < .4);
+    items.push({ ...rb, z:0, h: w.glass ? .62 : back ? 2.1 : .62, m: w.glass ? 'glass' : 'wall', wall:true, back }); });
+  const now = performance.now();
+  const seen = F.seen[dateStr] = F.seen[dateStr] || new Set();
+  let delay = 0;
+  fpPeople(groups).forEach(p=>{
+    const [ux, uy] = fpPx(p.px, p.py); const [x, y] = fpRotPt(ux, uy, rot);
+    const fresh = !seen.has(p.key); if(fresh) seen.add(p.key);
+    const seatZ = p.teacher ? 0 : .44;
+    items.push({ x:x - .2, y:y - .2, l:.4, w:.4, z:seatZ, h:p.teacher ? 1.25 : .82, person:p, t0: fresh ? now + (delay += 55) : 0 });
+  });
+  // painter's order: Kahn's sort over pairs that overlap on screen (boxes never intersect)
+  const order = (()=>{
+    const n = items.length; const bb = items.map(b=>{ const xs = [b.x - b.y - b.w, b.x + b.l - b.y]; return { x0:Math.min(...xs), x1:Math.max(...xs), y0:(b.x + b.y)*.5 - (b.z + b.h), y1:(b.x + b.l + b.y + b.w)*.5 - b.z }; });
+    const behind = (a,b)=> a.x + a.l <= b.x + 1e-6 || a.y + a.w <= b.y + 1e-6 || a.z + a.h <= b.z + 1e-6;
+    const indeg = new Array(n).fill(0), adj = Array.from({length:n}, ()=> []);
+    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){
+      const A = bb[i], Bq = bb[j]; if(A.x1 <= Bq.x0 || Bq.x1 <= A.x0 || A.y1 <= Bq.y0 || Bq.y1 <= A.y0) continue;
+      const ij = behind(items[i], items[j]), ji = behind(items[j], items[i]);
+      if(ij && !ji){ adj[i].push(j); indeg[j]++; } else if(ji && !ij){ adj[j].push(i); indeg[i]++; }
+    }
+    const depth = b=> b.x + b.l/2 + b.y + b.w/2 + b.z*.01;
+    const ready = []; for(let i = 0; i < n; i++) if(!indeg[i]) ready.push(i);
+    const out = [];
+    while(ready.length){ ready.sort((a,b)=> depth(items[b]) - depth(items[a])); const i = ready.pop(); out.push(items[i]); adj[i].forEach(j=>{ if(--indeg[j] === 0) ready.push(j); }); }
+    if(out.length < n){ const s = new Set(out); items.filter(b=> !s.has(b)).sort((a,b)=> depth(a) - depth(b)).forEach(b=> out.push(b)); }
+    return out;
+  })();
+  const resize = ()=>{
+    const r = stage.getBoundingClientRect(); if(!r.width) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+    const isoW = (L + W) * 0.866, isoH = (L + W) * 0.5 + 2.6;
+    view.t = Math.min((r.width * 0.94) / isoW, (r.height * 0.9) / isoH);
+    view.dpr = dpr; view.w = r.width; view.h = r.height;
+    view.ox = r.width / 2 - ((L - W) / 2) * 0.866 * view.t;
+    view.oy = r.height / 2 - ((L + W) / 2) * 0.5 * view.t + 1.05 * view.t;
+    placeLabels();
+  };
+  const poly = (pts, fill, stroke, lw)=>{ ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); if(fill){ ctx.fillStyle = fill; ctx.fill(); } if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
+  const quad = (x,y,l,w,z)=> [P(x,y,z), P(x+l,y,z), P(x+l,y+w,z), P(x,y+w,z)];
+  const drawBox = (b, alpha)=>{
+    const { x, y, l, w, z, h } = b; const base = FP_MAT[b.m] || '#999999';
+    const A = P(x, y+w, z), Bp = P(x+l, y+w, z), C = P(x+l, y, z);
+    const A2 = P(x, y+w, z+h), B2 = P(x+l, y+w, z+h), C2 = P(x+l, y, z+h), D2 = P(x, y, z+h);
+    const edge = b.wall ? 'rgba(80,70,55,.28)' : 'rgba(40,30,20,.28)';
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    if(b.m === 'glass'){ ctx.globalAlpha = .55; }
+    poly([A, Bp, B2, A2], fpShade(base, -.2), edge, .7);
+    poly([Bp, C, C2, B2], fpShade(base, -.09), edge, .7);
+    poly([A2, B2, C2, D2], b.wall ? '#FFFDF8' : base, edge, .7);
+    if(b.m === 'esp'){ // gold group-head strip + cups
+      const m1 = P(x + l*.2, y + w, z + h*.55), m2 = P(x + l*.8, y + w, z + h*.55);
+      ctx.strokeStyle = '#DCA73D'; ctx.lineWidth = Math.max(1, view.t*.06); ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke();
+    }
+    if(b.m === 'sink'){ poly(quad(x+.08, y+.08, l-.16, w-.16, z+h), '#8E9694'); }
+    if(b.m === 'woodD' && l > 3){ poly(quad(x+.2, y + w*.42, l-.4, w*.16, z+h+.001), '#4A3222'); }
+    if(b.chair){ poly(quad(x+.07, y+.07, l-.14, w-.14, z+h+.001), '#D2C1A8'); }
+    if(b.plant){ const c = P(x + l/2, y + w/2, z + h + .25*b.plant); const r = view.t * .42 * b.plant;
+      ctx.fillStyle = '#5E9E6B'; for(let a = 0; a < 7; a++){ const an = a/7*Math.PI*2; ctx.beginPath(); ctx.ellipse(c[0] + Math.cos(an)*r*.55, c[1] + Math.sin(an)*r*.3, r*.42, r*.26, an, 0, Math.PI*2); ctx.fill(); }
+      ctx.fillStyle = '#79B887'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - r*.15, r*.4, r*.26, 0, 0, Math.PI*2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  };
+  const drawPerson = (it, nowT)=>{
+    const p = it.person; let dz = 0, a = 1;
+    if(it.t0){ const age = Math.min(1, Math.max(0, (nowT - it.t0) / 420)); const e = 1 - Math.pow(1 - age, 3); dz = (1 - e) * 3.2; a = .2 + e*.8; if(age >= 1) it.t0 = 0; }
+    const cx = it.x + .2, cy = it.y + .2, z = it.z + dz;
+    const g = P(cx, cy, it.z); const s = view.t;
+    ctx.globalAlpha = a * .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.24, s*.13, 0, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = a * (p.done ? .55 : 1);
+    const hot = F.hoverRoom === p.room || (F.pick != null && F.pick === p.gi);
+    const k = p.teacher ? 1.3 : 1; const base = P(cx, cy, z);
+    const bodyH = s * .5 * k, bodyW = s * .19 * k;
+    if(p.teacher){ ctx.strokeStyle = '#DCA73D'; ctx.lineWidth = Math.max(1.5, s*.07); ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.3, s*.16, 0, 0, Math.PI*2); ctx.stroke(); }
+    ctx.fillStyle = fpCol(p.who, hot ? 64 : p.teacher ? 46 : 55, p.teacher ? 70 : 60);
+    ctx.beginPath(); ctx.ellipse(base[0], base[1] - bodyH*.5, bodyW, bodyH*.55, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .8; ctx.stroke();
+    ctx.fillStyle = '#F2D9BF'; ctx.beginPath(); ctx.arc(base[0], base[1] - bodyH*1.08, s*.13*k, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3A2A20'; ctx.beginPath(); ctx.arc(base[0], base[1] - bodyH*1.08 - s*.03*k, s*.13*k, Math.PI*1.05, Math.PI*1.95); ctx.fill();
+    ctx.globalAlpha = 1;
+  };
+  let raf = 0, alive = true;
+  const animating = ()=> items.some(it=> it.t0) || F.sel || zones.some(z=> z.st.clash) || F.pick != null;
+  function frame(nowT){
+    raf = 0; if(!cv.isConnected){ alive = false; return; }
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); ctx.clearRect(0, 0, view.w, view.h);
+    // ground shadow + slab
+    poly([P(-1.2,-0.6,-0.5), P(L+1.4,-0.6,-0.5), P(L+1.4,W+1.2,-0.5), P(-1.2,W+1.2,-0.5)], 'rgba(0,0,0,.22)');
+    poly([P(0,W,0), P(L,W,0), P(L,W,-.35), P(0,W,-.35)], '#B9AE98'); poly([P(L,0,0), P(L,W,0), P(L,W,-.35), P(L,0,-.35)], '#CFC5B1');
+    poly(quad(0,0,L,W,0), '#ECE5D7');
+    ctx.strokeStyle = 'rgba(120,105,80,.12)'; ctx.lineWidth = 1;
+    for(let i = 1; i < L; i++){ const a = P(i,0,0), b = P(i,W,0); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+    for(let j = 1; j < W; j++){ const a = P(0,j,0), b = P(L,j,0); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+    // zone floors
+    const pulse = .5 + .5 * Math.sin(nowT / 380);
+    zones.forEach(zn=>{ const { b, st, room } = zn; const q = quad(b.x + .06, b.y + .06, b.l - .12, b.w - .12, .002);
+      const hov = F.hoverRoom === room.id, sel = F.sel === room.id;
+      let fill = null;
+      if(st.clash) fill = `rgba(200,85,61,${.16 + .14*pulse})`; else if(st.over) fill = 'rgba(214,150,30,.24)'; else if(st.idxs.length) fill = 'rgba(46,125,79,.17)';
+      if(hov && !fill) fill = 'rgba(220,167,61,.12)';
+      if(F.pick != null && !st.clash) fill = `rgba(220,167,61,${.08 + .1*pulse})`;
+      if(fill) poly(q, fill);
+      if(sel || st.clash){ ctx.save(); ctx.setLineDash(sel ? [view.t*.5, view.t*.3] : [view.t*.35, view.t*.25]); ctx.lineDashOffset = -nowT / 40;
+        poly(q, null, sel ? '#DCA73D' : '#C8553D', sel ? Math.max(2, view.t*.12) : Math.max(1.5, view.t*.08)); ctx.restore(); }
+      else if(st.idxs.length) poly(q, null, st.over ? 'rgba(201,138,22,.8)' : 'rgba(46,125,79,.65)', Math.max(1, view.t*.06));
+    });
+    // things, back to front
+    order.forEach(it=>{ if(it.person) drawPerson(it, nowT); else drawBox(it); });
+    if(alive && animating()) raf = requestAnimationFrame(frame);
+  }
+  function placeLabels(){
+    if(!lab) return;
+    lab.querySelectorAll('[data-fp-zone]').forEach(el=>{ const zn = zones.find(z=> z.room.id === el.dataset.fpZone); if(!zn) return;
+      const c = P(zn.b.x + zn.b.l/2, zn.b.y + zn.b.w/2, 1.9); el.style.left = c[0] + 'px'; el.style.top = c[1] + 'px'; });
+  }
+  const hitZone = (mx, my)=>{ let hit = null;
+    zones.forEach(zn=>{ const q = quad(zn.b.x, zn.b.y, zn.b.l, zn.b.w, 0); let inside = false;
+      for(let i = 0, j = q.length - 1; i < q.length; j = i++){ const [xi, yi] = q[i], [xj, yj] = q[j]; if((yi > my) !== (yj > my) && mx < (xj - xi) * (my - yi) / (yj - yi) + xi) inside = !inside; }
+      if(inside) hit = zn; });
+    return hit; };
+  const pos = e=>{ const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointermove = e=>{ if(e.pointerType !== 'mouse') return; const [mx,my] = pos(e); const zn = hitZone(mx, my); const id = zn ? zn.room.id : null;
+    cv.style.cursor = zn ? 'pointer' : 'default';
+    if(id !== F.hoverRoom){ F.hoverRoom = id; if(!raf) raf = requestAnimationFrame(frame); }
+    if(tip){ if(zn){ const st = zn.st; tip.innerHTML = `<b>${cbEsc(zn.room.name)}</b><span>${st.clash ? '⚠️ เวลาชนกัน' : st.over ? `⚠️ ${st.peak}/${zn.room.cap} เกินที่นั่ง` : st.idxs.length ? `${st.peak}${zn.room.cap ? '/' + zn.room.cap : ''} คน · ${st.idxs.length} คลาส` : (zn.room.cap ? `ว่าง · ${zn.room.cap} ที่นั่ง` : 'ว่าง')}</span>${st.idxs.map(i=> `<small><i style="background:${fpCol(groups[i][0].instructor)}"></i>${cbEsc(fpShort(courseById(groups[i][0].courseId)))} · ${fpTime(groups[i])}</small>`).join('')}`;
+        tip.style.left = Math.min(mx + 14, view.w - 210) + 'px'; tip.style.top = Math.max(8, my - 20) + 'px'; tip.hidden = false; } else tip.hidden = true; } };
+  cv.onpointerleave = ()=>{ if(tip) tip.hidden = true; if(F.hoverRoom){ F.hoverRoom = null; if(!raf) raf = requestAnimationFrame(frame); } };
+  cv.onclick = e=>{ const [mx,my] = pos(e); const zn = hitZone(mx, my); if(zn) onZone(zn.room.id); };
+  resize();
+  frame(performance.now());
+  if(window.ResizeObserver){ const ro = new ResizeObserver(()=>{ if(!cv.isConnected){ ro.disconnect(); return; } resize(); if(!raf) raf = requestAnimationFrame(frame); }); ro.observe(stage); }
+}
+
+/* ---- auto room plan: biggest class first, room that fits (course type → room), no time clash ---- */
+function fpAffinity(c, room){
+  const n = (c ? c.name : '').toLowerCase();
+  const want = /business|ธุรกิจ|โมเดล/.test(n) ? ['lec','hall'] : /workshop|group|กลุ่ม/.test(n) ? ['hall','lec','window'] : /latte|ลาเต้|espresso|barista|เครื่องชง|บด|บาริสต้า/.test(n) ? ['bar','counter','lec'] : ['lec','hall','window'];
+  const i = want.indexOf(room.zone || ''); return i < 0 ? 0 : 30 - i*10;
+}
+function fpSuggest(groups){
+  const plan = {}; const rooms = sharedRooms.slice();
+  const occ = id=> groups.map((g,i)=> i).filter(i=> (plan[i] || groups[i][0].room) === id);
+  const todo = groups.map((g,i)=> i).filter(i=> !roomById(groups[i][0].room) && !groups[i].every(x=> x.taught)).sort((a,b)=> groups[b].length - groups[a].length);
+  todo.forEach(i=>{ const g = groups[i], R = calGroupRange(g), c = courseById(g[0].courseId);
+    let best = null, bestS = -1e9;
+    rooms.forEach(room=>{ const others = occ(room.id); if(others.some(j=>{ const Q = calGroupRange(groups[j]); return R[0] < Q[1] && Q[0] < R[1]; })) return;
+      const cap = Number(room.cap) || 0; if(cap && g.length > cap) return;
+      const s = fpAffinity(c, room) - (cap ? (cap - g.length) * .6 : 8); if(s > bestS){ bestS = s; best = room; } });
+    if(best) plan[i] = best.id; });
+  return plan;
+}
+
+/* ---- the component ---- */
+function fpQueueHTML(groups, sug){
+  const F = window._fp;
+  const row = i=>{ const g = groups[i], c = courseById(g[0].courseId), room = roomById(g[0].room), taught = g.every(x=> x.taught);
+    return `<button type="button" class="fq-it${F.pick === i ? ' pick' : ''}${taught ? ' done' : ''}${room ? '' : ' none'}" data-fp-pick="${i}">
+      <i class="fq-dot" style="background:${fpCol(g[0].instructor)}"></i>
+      <span class="fq-main"><b>${cbEsc(fpShort(c))}</b><small>${fpTime(g)} · ${cbEsc(fpWhoShort(g))}</small></span>
+      <span class="fq-n">${g.length}<small>คน</small></span>
+      <span class="fq-room${room ? '' : ' no'}">${taught ? '✓ สอนแล้ว' : room ? cbEsc(room.name) : (sug[i] ? `แนะนำ ${cbEsc((roomById(sug[i]) || {}).name || '')}` : 'ไม่มีห้องว่างพอ')}</span></button>`; };
+  const ids = groups.map((g,i)=> i);
+  const placed = ids.filter(i=> roomById(groups[i][0].room)), loose = ids.filter(i=> !roomById(groups[i][0].room));
+  return `<div class="fq-h"><span>คลาสวันนี้ · ${groups.length}</span><span>คน</span></div>
+    <div class="fq-list">${placed.map(row).join('')}
+    ${loose.length ? `<div class="fq-h fq-over"><span>ยังไม่ระบุห้อง · ${loose.length}</span></div>${loose.map(row).join('')}` : ''}
+    ${groups.length ? '' : '<div class="fq-empty">ไม่มีคลาสในวันนี้</div>'}</div>`;
+}
 function fpSectionHTML(dateStr, groups, full){
-  const sel = (window._fpSel && window._fpSel.d === dateStr) ? window._fpSel.z : null;
-  return `<div class="fp-top"><b>🏫 ผังห้องสอน</b><span class="fp-tools">
-      <button type="button" class="fp-tool" data-fp-edit>⚙️ แก้ไขห้อง</button>
-      <button type="button" class="fp-tool" data-fp-full>${full ? '✕ ย่อ' : '⤢ ขยายผัง'}</button></span></div>
-    <div class="fp-body">${fpPlanHTML(groups, sel)}<div class="fp-side">${fpPanelHTML(groups, sel)}</div></div>
-    <div class="fp-legend"><span><i class="lg-used"></i>มีคลาส</span><span><i class="lg-lit"></i>ที่นั่งผู้เรียน</span><span><i class="lg-clash"></i>เวลาชน</span><span><i class="lg-over"></i>เกินที่นั่ง</span><span><i class="lg-free"></i>ว่าง</span></div>`;
+  const F = window._fp = window._fp || { seen:{}, rot:0, mode:(()=>{ try{ return localStorage.getItem('rangsan_fp_mode') || '3d'; }catch(e){ return '3d'; } })() };
+  if(F.d !== dateStr){ F.d = dateStr; F.sel = null; F.pick = null; }
+  const sel = F.sel;
+  const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
+  const states = sharedRooms.map(r=> ({ r, st:fpZoneState(r, groups) }));
+  const assigned = groups.filter(g=> roomById(g[0].room)).length;
+  const capAll = planRooms.reduce((s,r)=> s + (Number(r.cap) || 0), 0);
+  const used = states.reduce((s,x)=> s + x.st.peak, 0);
+  const clashN = states.filter(x=> x.st.clash).length, overN = states.filter(x=> x.st.over).length;
+  const sug = fpSuggest(groups); const sugN = Object.keys(sug).length;
+  const meter = (label, val, text, tone)=> `<div class="fm"><div class="fm-t"><span>${label}</span><b class="${tone || ''}">${text}</b></div><div class="fm-bar"><i class="${tone || ''}" style="width:${Math.min(100, Math.max(0, val))}%"></i></div></div>`;
+  const status = !groups.length ? 'ไม่มีคลาส' : clashN ? `⚠️ มีห้องเวลาชนกัน ${clashN} ห้อง` : overN ? `⚠️ เกินที่นั่ง ${overN} ห้อง` : assigned === groups.length ? `✓ จัดห้องครบ ${groups.length} คลาส` : `จัดแล้ว ${assigned} จาก ${groups.length} คลาส`;
+  const legendWho = [...new Set(groups.map(g=> g[0].instructor).filter(w=> w && w !== 'ยังไม่ระบุ'))];
+  const pickG = F.pick != null ? groups[F.pick] : null;
+  const roomBars = states.filter(x=> x.st.idxs.length && x.r.cap).slice(0, 5).map(x=>{ const p = x.st.peak / x.r.cap; const tone = x.st.clash || p > 1 ? 'bad' : p > .85 ? 'warn' : 'ok';
+    return `<button type="button" class="fr${F.sel === x.r.id ? ' sel' : ''}" data-fp-zone="${x.r.id}"><div class="fr-t"><span>${cbEsc(x.r.name)}</span><b class="${tone}">${x.st.peak}/${x.r.cap}</b></div><div class="fm-bar"><i class="${tone}" style="width:${Math.min(100, p*100)}%"></i></div></button>`; }).join('');
+  const labels = planRooms.map(r=>{ const st = fpZoneState(r, groups); const tone = st.clash ? 'bad' : st.over ? 'warn' : st.idxs.length ? 'ok' : '';
+    const avs = st.idxs.slice(0,2).map(i=>{ const w = groups[i][0].instructor; return calAvatar(w && w !== 'ยังไม่ระบุ' ? w : 'ยังไม่ระบุ', 20); }).join('');
+    return `<button type="button" class="fl ${tone}${F.sel === r.id ? ' sel' : ''}${F.pick != null ? ' drop' : ''}" data-fp-zone="${r.id}">${st.idxs.length ? `<span class="fl-av">${avs}</span>` : ''}<span class="fl-t"><b>${cbEsc(r.name)}</b><i>${st.clash ? 'เวลาชน' : st.idxs.length ? `${st.peak}${r.cap ? '/' + r.cap : ''} คน` : 'ว่าง'}</i></span></button>`; }).join('');
+  const is3d = F.mode !== '2d';
+  return `<div class="fp3${full ? ' full' : ''}">
+    <div class="fp3-head">
+      <div class="fp3-title"><span class="fp3-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+        <div><b>ผังห้องสอน</b><small class="${clashN ? 'bad' : overN ? 'warn' : ''}">${status}</small></div></div>
+      <div class="fp3-meters">${meter('จัดห้องแล้ว', groups.length ? assigned / groups.length * 100 : 0, `${assigned}/${groups.length}`, clashN ? 'bad' : assigned === groups.length && groups.length ? 'ok' : '')}${meter('ที่นั่งใช้', capAll ? used / capAll * 100 : 0, `${used}/${capAll}`, overN ? 'warn' : '')}</div>
+      <div class="fp3-btns">
+        <button type="button" class="fb${sugN ? ' on' : ''}" data-fp-auto ${sugN ? '' : 'disabled'} title="จัดห้องให้คลาสที่ยังไม่มีห้อง">✦ จัดอัตโนมัติ${sugN ? ` (${sugN})` : ''}</button>
+        <span class="fseg"><button type="button" class="${is3d ? 'on' : ''}" data-fp-mode="3d">3D</button><button type="button" class="${is3d ? '' : 'on'}" data-fp-mode="2d">2D</button></span>
+        ${is3d ? '<button type="button" class="fb sq" data-fp-rot title="หมุนมุมมอง" aria-label="หมุนมุมมอง">⟳</button><button type="button" class="fb sq" data-fp-replay title="เล่นใหม่" aria-label="เล่นใหม่">↺</button>' : ''}
+        <button type="button" class="fb sq" data-fp-full title="${full ? 'ย่อ' : 'เต็มจอ'}" aria-label="${full ? 'ย่อ' : 'เต็มจอ'}">${full ? '✕' : '⤢'}</button>
+        <button type="button" class="fb sq" data-fp-edit title="แก้ไขห้อง" aria-label="แก้ไขห้อง">⚙️</button>
+      </div>
+    </div>
+    <div class="fp3-main">
+      <div class="fp3-queue">${fpQueueHTML(groups, sug)}</div>
+      <div class="fp3-stagewrap${is3d ? '' : ' flat'}${pickG ? ' picking' : ''}">
+        ${is3d ? `<div class="fp3-stage"><canvas class="fp3-cv" role="img" aria-label="ผังร้านแบบ 3 มิติ แสดงผู้เรียนในแต่ละห้อง"></canvas><div class="fp3-labels">${labels}</div><div class="fp3-tip" hidden></div></div>`
+               : `<div class="fp3-flat">${fpPlanHTML(groups, sel)}</div>`}
+        ${legendWho.length ? `<div class="fp3-legend">${legendWho.map(w=> `<span><i style="background:${fpCol(w)}"></i>${cbEsc(w.replace('อาจารย์','อ.'))}</span>`).join('')}</div>` : ''}
+        ${roomBars ? `<div class="fp3-rooms">${roomBars}</div>` : ''}
+        ${pickG ? `<div class="fp3-pick"><span>📦 วาง <b>${cbEsc(fpShort(courseById(pickG[0].courseId)))}</b> (${pickG.length} คน) — แตะห้องในผัง</span><button type="button" data-fp-cancel>ยกเลิก</button></div>` : ''}
+      </div>
+      <div class="fp3-side">${fpPanelHTML(groups, sel)}</div>
+    </div>
+  </div>`;
 }
 function fpBind(root, dateStr, groups, refresh){
-  const pick = id=>{ const cur = window._fpSel && window._fpSel.d === dateStr ? window._fpSel.z : null; window._fpSel = { d:dateStr, z: cur === id ? null : id }; refresh(false); };
+  const F = window._fp;
+  const setRoom = async (i, rid)=>{ groups[i].forEach(x0=>{ const x = bkLive(x0); if(rid) x.room = rid; else delete x.room; }); refresh(true); await saveSharedBookings(); };
+  const onZone = id=>{
+    if(F.pick != null){ const i = F.pick; F.pick = null; F.sel = id; if(groups[i] && !groups[i].every(x=> x.taught)) setRoom(i, id); else refresh(false); return; }
+    F.sel = F.sel === id ? null : id; refresh(false); };
   root.querySelectorAll('[data-fp-zone]').forEach(el=>{
-    el.onclick = ()=> pick(el.dataset.fpZone);
-    el.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(el.dataset.fpZone); } };
+    el.onclick = e=>{ e.stopPropagation(); onZone(el.dataset.fpZone); };
+    el.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); onZone(el.dataset.fpZone); } };
   });
-  const setRoom = async (i, rid)=>{ groups[i].forEach(x=>{ if(rid) x.room = rid; else delete x.room; }); refresh(true); await saveSharedBookings(); };
+  root.querySelectorAll('[data-fp-pick]').forEach(b=> b.onclick = ()=>{ const i = +b.dataset.fpPick; const g = groups[i];
+    if(g.every(x=> x.taught)){ F.sel = roomById(g[0].room) ? g[0].room : F.sel; F.pick = null; refresh(false); return; }
+    F.pick = F.pick === i ? null : i; if(F.pick != null && roomById(g[0].room)) F.sel = g[0].room; refresh(false); });
+  root.querySelectorAll('[data-fp-cancel]').forEach(b=> b.onclick = ()=>{ F.pick = null; refresh(false); });
   root.querySelectorAll('[data-fp-out]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpOut, ''));
-  root.querySelectorAll('[data-fp-add]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpAdd, window._fpSel.z));
+  root.querySelectorAll('[data-fp-add]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpAdd, F.sel));
+  root.querySelectorAll('[data-fp-auto]').forEach(b=> b.onclick = async ()=>{ const plan = fpSuggest(groups); const n = Object.keys(plan).length; if(!n) return;
+    Object.entries(plan).forEach(([i, rid])=> groups[+i].forEach(x=> bkLive(x).room = rid)); F.pick = null; refresh(true); flashSaved(`จัดห้องให้ ${n} คลาสแล้ว ✓`); await saveSharedBookings(); });
+  root.querySelectorAll('[data-fp-mode]').forEach(b=> b.onclick = ()=>{ F.mode = b.dataset.fpMode; try{ localStorage.setItem('rangsan_fp_mode', F.mode); }catch(e){} refresh(false); });
+  root.querySelectorAll('[data-fp-rot]').forEach(b=> b.onclick = ()=>{ F.rot = ((F.rot || 0) + 1) % 4; F.seen[dateStr] = new Set(); refresh(false); });
+  root.querySelectorAll('[data-fp-replay]').forEach(b=> b.onclick = ()=>{ F.seen[dateStr] = new Set(); refresh(false); });
   root.querySelectorAll('[data-fp-edit]').forEach(b=> b.onclick = ()=>{ fpCloseFull(); openRoomEditor(()=> openCalDay(dateStr)); });
-  root.querySelectorAll('[data-fp-full]').forEach(b=> b.onclick = ()=>{ if(document.getElementById('fpFullOv')) fpCloseFull(); else openRoomFull(dateStr); });
+  root.querySelectorAll('[data-fp-full]').forEach(b=> b.onclick = ()=>{ if(document.getElementById('fpFullOv')){ fpCloseFull(); openCalDay(dateStr, true); } else openRoomFull(dateStr); });
+  if(F.mode !== '2d') fpMount3D(root, dateStr, groups, onZone);
 }
 function fpCloseFull(){ const f = document.getElementById('fpFullOv'); if(f){ f.remove(); document.documentElement.classList.remove('fp-lock'); } }
 function openRoomFull(dateStr){
@@ -18506,10 +18929,9 @@ function openRoomFull(dateStr){
   if(!ov){ ov = document.createElement('div'); ov.id = 'fpFullOv'; document.body.appendChild(ov); document.documentElement.classList.add('fp-lock'); }
   const groups = calDayGroups(dateStr);
   const y = ov.scrollTop;
-  ov.innerHTML = `<div class="fp-fhead"><b>📅 ${cbEsc(calThDate(dateStr, true))}</b><span>${groups.length} คลาส · ${groups.reduce((s,g)=> s + g.length, 0)} คน</span></div>
-    <div class="fp-wrap full">${fpSectionHTML(dateStr, groups, true)}</div>`;
+  ov.innerHTML = `<div class="fp-fhead"><b>📅 ${cbEsc(calThDate(dateStr, true))}</b><span>${groups.length} คลาส · ${groups.reduce((s,g)=> s + g.length, 0)} คน</span></div>${fpSectionHTML(dateStr, groups, true)}`;
   ov.scrollTop = y;
-  fpBind(ov, dateStr, groups, (changed)=>{ openRoomFull(dateStr); if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); });
+  fpBind(ov, dateStr, groups, (changed)=>{ openRoomFull(dateStr); if(changed) openCalDay(dateStr, true); });
 }
 function fpRefreshSheet(dateStr){
   // redraw only the plan block inside the day sheet (a room tap should not jump the sheet)
@@ -18519,6 +18941,7 @@ function fpRefreshSheet(dateStr){
   host.innerHTML = fpSectionHTML(dateStr, groups, false);
   fpBind(host, dateStr, groups, (changed)=>{ if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); });
 }
+
 function openRoomEditor(back){
   let list = sharedRooms.map(r=> ({...r}));
   const { ov, close } = rsSmallModal(`<button type="button" class="cd-back" id="reBack">‹ กลับ</button><h3>🏫 ห้องสอน</h3>
@@ -18581,7 +19004,7 @@ function openCalDay(dateStr, keepScroll){
   fpBind(ov.querySelector('.fp-wrap'), dateStr, groups, (changed)=>{ if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); });
   ov.querySelectorAll('[data-cd-room]').forEach(btn=> btn.onclick = async ()=>{
     const g = groups[+btn.dataset.cdRoom]; const rid = g[0].room === btn.dataset.rid ? '' : btn.dataset.rid; // tap the chosen room again to clear it
-    g.forEach(x=>{ if(rid) x.room = rid; else delete x.room; });
+    g.forEach(x0=>{ const x = bkLive(x0); if(rid) x.room = rid; else delete x.room; });
     openCalDay(dateStr, true); // redraw at once, save in the background
     await saveSharedBookings();
   });
@@ -18630,7 +19053,7 @@ function openCalMove(fromDate, group){
     if(!list.length){ alert('เลือกผู้เรียนอย่างน้อย 1 คน'); return; }
     if(d === fromDate && t === (b.startTime||'')){ close(); return; }
     const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'กำลังย้าย…';
-    list.forEach(x=>{
+    list.map(bkLive).forEach(x=>{
       if(!x.dateMovedFrom) x.dateMovedFrom = x.date;
       x.date = d; if(timed) x.startTime = t;
       x.movedBy = currentUser || ''; x.movedAt = new Date().toISOString();
