@@ -2533,7 +2533,7 @@
   .cc-btn{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:999px; background:#0B2A15; color:#EFE8D6 !important; font-size:13px; font-weight:700; text-decoration:none; }
   .cc-btn.ghost{ background:transparent; color:#165028 !important; border:1.5px solid #BFDCC6; } .cc-btn:active{ transform:scale(.97); }
   .cc-sub{ margin:-4px 0 12px; font-size:13px; color:#7A6F5E; line-height:1.55; } .cc-sub b{ color:#165028; }
-  .cc-planbox{ display:flex; justify-content:center; }
+  .cc-planbox{ display:flex; justify-content:center; } .cc-planbox[hidden]{ display:none; }
   .fp-top.cc-top{ max-width:340px; box-shadow:0 12px 28px -14px rgba(11,42,21,.45), 0 0 0 1px #E7DECB; }
   .ccz rect{ fill:transparent; stroke:transparent; stroke-width:4; cursor:pointer; transition:fill .2s; } .ccz:hover rect{ fill:rgba(22,80,40,.06); }
   .ccz.mine rect{ fill:rgba(220,167,61,.16); stroke:#DCA73D; stroke-width:5; animation:ccGlow 2s ease-in-out infinite; }
@@ -2567,6 +2567,19 @@
   .cd-wc.on{ background:#DCA73D; border-color:#DCA73D; color:#1A0F08; } .cd-wc.warn:not(.on){ border-color:rgba(242,198,109,.6); } .cd-wc.nofit:not(.on){ opacity:.5; }
   .cd-wc:active{ transform:scale(.96); } .cd-wc:focus-visible{ outline:2px solid #DCA73D; outline-offset:2px; }
   .fp-crow + .cd-who{ margin:0 0 6px 48px; }
+  .cc-vtabs{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .fseg.cc-seg{ border-color:#E2D8C3; background:#F4EEDF; } .fseg.cc-seg button{ color:#7A6F5E; font-family:inherit; font-size:12.5px; padding:0 14px; } .fseg.cc-seg button.on{ background:#0B2A15; color:#DCA73D; }
+  .cc-vbtns{ display:flex; gap:6px; } .cc-rot{ all:unset; cursor:pointer; font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; background:#F4EEDF; color:#165028; }
+  .cc-stagewrap{ position:relative; height:clamp(250px, 74vw, 380px); margin:0 -6px; border-radius:16px; overflow:hidden;
+    background:radial-gradient(ellipse 75% 65% at 50% 45%, #1C4A2B, #0B2A15 80%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); container-type:inline-size; }
+  .cc-stagewrap .fl{ padding-left:10px; } .fl.ccmine{ background:#DCA73D; color:#1A0F08; border-color:#FFF5DC; } .fl.ccmine .fl-t i{ color:#3A2A08; }
+  .cc-pin3{ position:absolute; transform:translate(-50%,-100%); pointer-events:none; animation:ccBob3 1.6s ease-in-out infinite; }
+  .cc-pin3 span{ display:block; white-space:nowrap; font-size:11px; font-weight:800; padding:4px 9px; border-radius:9px; background:#FFFFFF; color:#0B2A15; box-shadow:0 6px 14px rgba(0,0,0,.35); }
+  .cc-pin3::after{ content:''; position:absolute; left:50%; bottom:-4px; width:8px; height:8px; transform:translateX(-50%) rotate(45deg); background:#FFFFFF; }
+  @keyframes ccBob3{ 50%{ transform:translate(-50%, calc(-100% - 4px)); } }
+  .cc-leg{ position:absolute; left:10px; bottom:10px; padding:5px 10px; border-radius:999px; background:rgba(11,42,21,.82); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:rgba(239,232,214,.8); pointer-events:none; }
+  .cc-leg span{ display:inline-flex; align-items:center; gap:5px; } .cc-leg i{ width:10px; height:10px; border-radius:50%; } .cc-leg i.me{ background:#DCA73D; box-shadow:0 0 0 2px #fff; }
+  @media (prefers-reduced-motion: reduce){ .cc-pin3{ animation:none; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -18780,7 +18793,8 @@ function fpPeople(groups){
 }
 
 /* ---- renderer ---- */
-function fpMount3D(host, dateStr, groups, onZone){
+function fpMount3D(host, dateStr, groups, onZone, opt){
+  opt = opt || {}; // customer view: { people:[...], mine:roomId, noTip:true } — no other learners, only their own room lit
   const cv = host.querySelector('canvas.fp3-cv'), stage = host.querySelector('.fp3-stage'), lab = host.querySelector('.fp3-labels'), tip = host.querySelector('.fp3-tip');
   if(!cv || !stage) return;
   const F = window._fp; const rot = F.rot || 0; const [L, W] = fpDims(rot);
@@ -18791,7 +18805,7 @@ function fpMount3D(host, dateStr, groups, onZone){
   // zones in this view
   const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
   const zones = planRooms.map(room=>{ const [x,y,w,h] = FP_ZONES[room.zone].rect; const rb = fpRotBox({ x:(x - FP_PX0)/FP_U, y:(y - FP_PY0)/FP_U, l:w/FP_U, w:h/FP_U }, rot);
-    return { room, st:fpZoneState(room, groups), b:rb }; });
+    return { room, st: opt.people ? { idxs:[], clash:false, over:false, peak:0 } : fpZoneState(room, groups), b:rb }; });
   // items to paint
   const items = [];
   sc.boxes.forEach(b=> items.push(fpRotBox(b, rot)));
@@ -18800,7 +18814,7 @@ function fpMount3D(host, dateStr, groups, onZone){
   const now = performance.now();
   const seen = F.seen[dateStr] = F.seen[dateStr] || new Set();
   let delay = 0;
-  fpPeople(groups).forEach(p=>{
+  (opt.people || fpPeople(groups)).forEach(p=>{
     const [ux, uy] = fpPx(p.px, p.py); const [x, y] = fpRotPt(ux, uy, rot);
     const fresh = !seen.has(p.key); if(fresh) seen.add(p.key);
     const seatZ = p.teacher ? 0 : .44;
@@ -18832,6 +18846,14 @@ function fpMount3D(host, dateStr, groups, onZone){
     view.dpr = dpr; view.w = r.width; view.h = r.height;
     view.ox = r.width / 2 - ((L - W) / 2) * 0.866 * view.t;
     view.oy = r.height / 2 - ((L + W) / 2) * 0.5 * view.t + 1.05 * view.t;
+    const fz = opt.focus && zones.find(z=> z.room.id === opt.focus);
+    if(fz){ // camera on one room (customer view): fit that room plus a margin, the rest of the shop runs off the edges
+      const m = 1.1, b = fz.b, xs = [], ys = [];
+      [[b.x - m, b.y - m], [b.x + b.l + m, b.y - m], [b.x - m, b.y + b.w + m], [b.x + b.l + m, b.y + b.w + m]].forEach(([x, y])=> [0, 2.2].forEach(z=>{ xs.push((x - y) * .866); ys.push((x + y) * .5 - z); }));
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      view.t = Math.min(r.width * .94 / (x1 - x0), r.height * .9 / (y1 - y0));
+      view.ox = r.width / 2 - (x0 + x1) / 2 * view.t; view.oy = r.height / 2 - (y0 + y1) / 2 * view.t;
+    }
     placeLabels();
   };
   const poly = (pts, fill, stroke, lw)=>{ ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); if(fill){ ctx.fillStyle = fill; ctx.fill(); } if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
@@ -18866,10 +18888,13 @@ function fpMount3D(host, dateStr, groups, onZone){
     ctx.globalAlpha = a * .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.24, s*.13, 0, 0, Math.PI*2); ctx.fill();
     ctx.globalAlpha = a * (p.done ? .55 : 1);
     const hot = F.hoverRoom === p.room || (F.pick != null && F.pick === p.gi);
-    const k = p.teacher ? 1.3 : 1; const base = P(cx, cy, z);
+    const bob = p.you ? (Math.sin(nowT / 260) + 1) * .09 : 0;
+    const k = p.teacher ? 1.3 : p.you ? 1.18 : 1; const base = P(cx, cy, z + bob);
     const bodyH = s * .5 * k, bodyW = s * .19 * k;
     if(p.teacher){ ctx.strokeStyle = '#DCA73D'; ctx.lineWidth = Math.max(1.5, s*.07); ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.3, s*.16, 0, 0, Math.PI*2); ctx.stroke(); }
-    ctx.fillStyle = fpCol(p.who, hot ? 64 : p.teacher ? 46 : 55, p.teacher ? 70 : 60);
+    if(p.you){ ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2, s*.08); ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.34, s*.18, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = '#DCA73D'; ctx.lineWidth = Math.max(1.5, s*.06); ctx.beginPath(); ctx.ellipse(g[0], g[1], s*(.42 + .08*Math.sin(nowT/300)), s*(.22 + .04*Math.sin(nowT/300)), 0, 0, Math.PI*2); ctx.stroke(); }
+    ctx.fillStyle = p.you ? '#DCA73D' : fpCol(p.who, hot ? 64 : p.teacher ? 46 : 55, p.teacher ? 70 : 60);
     ctx.beginPath(); ctx.ellipse(base[0], base[1] - bodyH*.5, bodyW, bodyH*.55, 0, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .8; ctx.stroke();
     ctx.fillStyle = '#F2D9BF'; ctx.beginPath(); ctx.arc(base[0], base[1] - bodyH*1.08, s*.13*k, 0, Math.PI*2); ctx.fill(); ctx.stroke();
@@ -18877,7 +18902,7 @@ function fpMount3D(host, dateStr, groups, onZone){
     ctx.globalAlpha = 1;
   };
   let raf = 0, alive = true;
-  const animating = ()=> items.some(it=> it.t0) || F.sel || zones.some(z=> z.st.clash) || F.pick != null;
+  const animating = ()=> items.some(it=> it.t0) || F.sel || zones.some(z=> z.st.clash) || F.pick != null || !!opt.mine;
   function frame(nowT){
     raf = 0; if(!cv.isConnected){ alive = false; return; }
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); ctx.clearRect(0, 0, view.w, view.h);
@@ -18893,6 +18918,11 @@ function fpMount3D(host, dateStr, groups, onZone){
     zones.forEach(zn=>{ const { b, st, room } = zn; const q = quad(b.x + .06, b.y + .06, b.l - .12, b.w - .12, .002);
       const hov = F.hoverRoom === room.id, sel = F.sel === room.id;
       let fill = null;
+      if(opt.mine){ // customer view: their room glows gold, the other is just tappable
+        const me = room.id === opt.mine;
+        poly(q, me ? `rgba(220,167,61,${.16 + .12*pulse})` : hov || sel ? 'rgba(22,80,40,.10)' : null);
+        if(me || sel){ ctx.save(); ctx.setLineDash([view.t*.5, view.t*.3]); ctx.lineDashOffset = -nowT / 40; poly(q, null, me ? '#DCA73D' : '#165028', Math.max(2, view.t*.12)); ctx.restore(); }
+        return; }
       if(st.clash) fill = `rgba(200,85,61,${.16 + .14*pulse})`; else if(st.over) fill = 'rgba(214,150,30,.24)'; else if(st.idxs.length) fill = 'rgba(46,125,79,.17)';
       if(hov && !fill) fill = 'rgba(220,167,61,.12)';
       if(F.pick != null && !st.clash) fill = `rgba(220,167,61,${.08 + .1*pulse})`;
@@ -18908,7 +18938,10 @@ function fpMount3D(host, dateStr, groups, onZone){
   function placeLabels(){
     if(!lab) return;
     lab.querySelectorAll('[data-fp-zone]').forEach(el=>{ const zn = zones.find(z=> z.room.id === el.dataset.fpZone); if(!zn) return;
-      const c = P(zn.b.x + zn.b.l/2, zn.b.y + zn.b.w/2, 1.9); el.style.left = c[0] + 'px'; el.style.top = c[1] + 'px'; });
+      const back = el.dataset.fpAnchor === 'back'; // sit toward the far corner so it doesn't cover the people in the room
+      const c = back ? P(zn.b.x + zn.b.l * .3, zn.b.y + zn.b.w * .25, 2.1) : P(zn.b.x + zn.b.l/2, zn.b.y + zn.b.w/2, 1.9); el.style.left = c[0] + 'px'; el.style.top = c[1] + 'px'; });
+    lab.querySelectorAll('[data-fp-at]').forEach(el=>{ const [px, py, z] = el.dataset.fpAt.split(',').map(Number); const [ux, uy] = fpPx(px, py); const [x, y] = fpRotPt(ux, uy, rot);
+      const c = P(x, y, z || 0); el.style.left = c[0] + 'px'; el.style.top = c[1] + 'px'; });
   }
   const hitZone = (mx, my)=>{ let hit = null;
     zones.forEach(zn=>{ const q = quad(zn.b.x, zn.b.y, zn.b.l, zn.b.w, 0); let inside = false;
@@ -18919,7 +18952,7 @@ function fpMount3D(host, dateStr, groups, onZone){
   cv.onpointermove = e=>{ if(e.pointerType !== 'mouse') return; const [mx,my] = pos(e); const zn = hitZone(mx, my); const id = zn ? zn.room.id : null;
     cv.style.cursor = zn ? 'pointer' : 'default';
     if(id !== F.hoverRoom){ F.hoverRoom = id; if(!raf) raf = requestAnimationFrame(frame); }
-    if(tip){ if(zn){ const st = zn.st; tip.innerHTML = `<b>${cbEsc(zn.room.name)}</b><span>${st.clash ? '⚠️ เวลาชนกัน' : st.over ? `⚠️ ${st.peak}/${zn.room.cap} เกินที่นั่ง` : st.idxs.length ? `${st.peak}${zn.room.cap ? '/' + zn.room.cap : ''} คน · ${st.idxs.length} คลาส` : (zn.room.cap ? `ว่าง · ${zn.room.cap} ที่นั่ง` : 'ว่าง')}</span>${st.idxs.map(i=> `<small><i style="background:${fpCol(groups[i][0].instructor)}"></i>${cbEsc(fpShort(courseById(groups[i][0].courseId)))} · ${fpTime(groups[i])}</small>`).join('')}`;
+    if(tip && !opt.noTip){ if(zn){ const st = zn.st; tip.innerHTML = `<b>${cbEsc(zn.room.name)}</b><span>${st.clash ? '⚠️ เวลาชนกัน' : st.over ? `⚠️ ${st.peak}/${zn.room.cap} เกินที่นั่ง` : st.idxs.length ? `${st.peak}${zn.room.cap ? '/' + zn.room.cap : ''} คน · ${st.idxs.length} คลาส` : (zn.room.cap ? `ว่าง · ${zn.room.cap} ที่นั่ง` : 'ว่าง')}</span>${st.idxs.map(i=> `<small><i style="background:${fpCol(groups[i][0].instructor)}"></i>${cbEsc(fpShort(courseById(groups[i][0].courseId)))} · ${fpTime(groups[i])}</small>`).join('')}`;
         tip.style.left = Math.min(mx + 14, view.w - 210) + 'px'; tip.style.top = Math.max(8, my - 20) + 'px'; tip.hidden = false; } else tip.hidden = true; } };
   cv.onpointerleave = ()=>{ if(tip) tip.hidden = true; if(F.hoverRoom){ F.hoverRoom = null; if(!raf) raf = requestAnimationFrame(frame); } };
   cv.onclick = e=>{ const [mx,my] = pos(e); const zn = hitZone(mx, my); if(zn) onZone(zn.room.id); };
@@ -20913,6 +20946,18 @@ async function startCustomerClass(id){
       return `<button type="button" class="cc-rl${mineR ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" style="${pct(lx, ly)}">${mineR ? '⭐ ' : ''}${cbEsc(r.name)}</button>`; }).join('');
     const pin = rz && CC_ROUTE[rz] ? `<div class="cc-pin" style="${pct(CC_ROUTE[rz].end[0], CC_ROUTE[rz].end[1])}"><span>คุณเรียนที่นี่</span></div>` : '';
     const entry = `<div class="cc-entry" style="${pct(498, rz === 'bar' ? 930 : 650)}">เข้าจากโซนคาเฟ่ ←</div>`;
+    // 3D: the wing with only this customer (gold) and their instructor in it
+    const F = window._fp = window._fp || { seen:{}, seenTop:{}, rot:0, mode:'3d' }; F.sel = selRoom; F.pick = null;
+    let seat = null; const people = [];
+    if(rz){ const mates = (sharedBookings||[]).filter(x=> x.date === b.date && x.courseId === b.courseId && (x.startTime||'') === (b.startTime||'') && x.room === b.room && !isCancelledKey(x.syncKey))
+        .sort((p1, p2)=> String(p1.syncKey || p1.customerName).localeCompare(String(p2.syncKey || p2.customerName)));
+      const seats = FP_ZONES[rz].seats; seat = seats[Math.max(0, mates.indexOf(b)) % seats.length];
+      if(who){ const tp = FP_TEACH[rz]; people.push({ key:`T|${rz}|${who}`, px:tp[0], py:tp[1], who, teacher:true, room:room.id }); }
+      people.push({ key:`you|${b.date}|${room.id}`, px:seat[0], py:seat[1], who, you:true, room:room.id }); }
+    const labels3 = planRooms.map(r=>{ const mineR = r.id === (room && room.id);
+      return `<button type="button" class="fl${mineR ? ' ccmine' : ''}${selRoom === r.id ? ' sel' : ''}" data-fp-zone="${r.id}"${mineR ? ' data-fp-anchor="back"' : ''}><span class="fl-t"><b>${mineR ? '⭐ ' : ''}${cbEsc(r.name)}</b><i>${mineR ? 'ห้องของคุณ' : 'แตะดูห้อง'}</i></span></button>`; }).join('')
+      + (seat ? `<div class="cc-pin3" data-fp-at="${seat[0]},${seat[1]},1.45"><span>คุณนั่งตรงนี้</span></div>` : '');
+    const mode3 = (window._ccMode || '3d') === '3d';
     const sr = selRoom ? roomById(selRoom) : null; const sinfo = sr && CC_ROOMINFO[sr.zone];
     const roomCard = sr ? `<div class="cc-roominfo${sr.id === (room && room.id) ? ' mine' : ''}"><div class="cc-ri-h"><span>${sinfo ? sinfo.icon : '🚪'}</span><b>${cbEsc(sr.name)}</b>${sr.id === (room && room.id) ? '<em>ห้องของคุณ</em>' : ''}</div>
       ${sinfo ? `<ul>${sinfo.lines.map(l=> `<li>${cbEsc(l)}</li>`).join('')}</ul>` : ''}${sr.cap ? `<small>รองรับ ${sr.cap} คน</small>` : ''}</div>` : `<p class="cc-hint">👆 แตะห้องในผังเพื่อดูว่ามีอะไรบ้าง</p>`;
@@ -20929,8 +20974,11 @@ async function startCustomerClass(id){
           <div class="cc-sbody"><small>${i + 1} · ${st.t}</small><b>${cbEsc(st.v)}</b>${st.s ? `<span>${cbEsc(st.s)}</span>` : ''}${st.more ? `<div class="cc-more">${st.more}</div>` : ''}</div>${st.av ? `<div class="cc-av">${st.av}</div>` : ''}</div>`).join('')}
       </div>
       <div class="cb-card cc-plan" id="ccPlan"><h2>ผังห้องเรียน</h2>
-        <p class="cc-sub">${room ? `คลาสของคุณเรียนที่ <b>${cbEsc(room.name)}</b> — เดินตามเส้นสีทองจากโซนคาเฟ่` : 'ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน'}</p>
-        <div class="cc-planbox"><div class="fp-top cc-top"><svg viewBox="${FP_TOPVB.join(' ')}" class="fp-topsvg" role="img" aria-label="ผังห้องเรียน">${fpTopArt()}${zones}${route}</svg><div class="cc-layer">${labels}${pin}${entry}</div></div></div>
+        <p class="cc-sub">${room ? `คลาสของคุณเรียนที่ <b>${cbEsc(room.name)}</b> — ${mode3 ? 'ตัวสีทองคือที่นั่งของคุณ' : 'เดินตามเส้นสีทองจากโซนคาเฟ่'}` : 'ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน'}</p>
+        <div class="cc-vtabs"><span class="fseg cc-seg"><button type="button" class="${mode3 ? 'on' : ''}" data-cc-mode="3d">3D</button><button type="button" class="${mode3 ? '' : 'on'}" data-cc-mode="top">มุมบน</button></span>${mode3 ? `<span class="cc-vbtns">${room ? `<button type="button" class="cc-rot" data-cc-whole>${window._ccWhole ? '🔍 ห้องของคุณ' : '⤢ ทั้งหมด'}</button>` : ''}<button type="button" class="cc-rot" data-cc-rot aria-label="หมุนมุมมอง">⟳ หมุน</button></span>` : ''}</div>
+        ${mode3 ? `<div class="cc-stagewrap"><div class="fp3-stage"><canvas class="fp3-cv" role="img" aria-label="ห้องเรียนแบบ 3 มิติ"></canvas><div class="fp3-labels">${labels3}</div></div>
+          <div class="cc-leg"><span><i class="me"></i>คุณ</span>${who ? `<span><i style="background:${fpCol(who, 46, 70)}"></i>${cbEsc(who.replace('อาจารย์','อ.'))} (ผู้สอน)</span>` : ''}</div></div>` : ''}
+        <div class="cc-planbox"${mode3 ? ' hidden' : ''}><div class="fp-top cc-top"><svg viewBox="${FP_TOPVB.join(' ')}" class="fp-topsvg" role="img" aria-label="ผังห้องเรียน">${fpTopArt()}${zones}${route}</svg><div class="cc-layer">${labels}${pin}${entry}</div></div></div>
         ${roomCard}
       </div>
       <div class="cb-card cc-contact"><h2>ต้องการเปลี่ยนวันเรียน?</h2><p>ติดต่อทีมงานได้เลยครับ</p><a class="cc-btn" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 โทร ${CC_PHONE}</a></div>
@@ -20941,6 +20989,12 @@ async function startCustomerClass(id){
       el.onclick = go; el.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
     root.querySelectorAll('[data-cc-plan]').forEach(bt=> bt.onclick = ()=>{ selRoom = room ? room.id : null; const y = scrollY; draw(); scrollTo(0, y); const p = document.getElementById('ccPlan'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' }); });
     root.querySelectorAll('.cc-step').forEach(st=> st.onclick = e=>{ if(e.target.closest('a,button')) return; st.classList.toggle('open'); });
+    root.querySelectorAll('[data-cc-mode]').forEach(bt=> bt.onclick = ()=>{ window._ccMode = bt.dataset.ccMode; const y = scrollY; draw(); scrollTo(0, y); });
+    root.querySelectorAll('[data-cc-whole]').forEach(bt=> bt.onclick = ()=>{ window._ccWhole = !window._ccWhole; const y = scrollY; draw(); scrollTo(0, y); });
+    root.querySelectorAll('[data-cc-rot]').forEach(bt=> bt.onclick = ()=>{ F.rot = ((F.rot || 0) + 1) % 4; F.seen['cc' + b.date] = new Set(); const y = scrollY; draw(); scrollTo(0, y); });
+    if(mode3){ const pick = id=>{ selRoom = selRoom === id ? null : id; const y = scrollY; draw(); scrollTo(0, y); };
+      root.querySelectorAll('.cc-stagewrap [data-fp-zone]').forEach(el=> el.onclick = e=>{ e.stopPropagation(); pick(el.dataset.fpZone); });
+      fpMount3D(root.querySelector('.cc-stagewrap'), 'cc' + b.date, [], pick, { people, mine: room ? room.id : null, noTip:true, focus: !window._ccWhole && room ? room.id : null }); }
   };
   draw();
   document.title = 'คลาสเรียนของคุณ · RANGSAN Academy';
