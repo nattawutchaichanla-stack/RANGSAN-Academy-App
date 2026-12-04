@@ -2255,7 +2255,7 @@
   .rs-f input, .rs-f select{ font:inherit; font-size:16px; padding:10px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
   .rs-chk{ display:flex; align-items:center; gap:8px; font-size:13px; margin-top:12px; }
   .rs-chk input{ width:18px; height:18px; accent-color:#DCA73D; }
-  .cd-box{ width:min(560px,100%) !important; }
+  .cd-box{ width:min(680px,100%) !important; }
   .ap-box{ background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.14); border-radius:14px; padding:6px 12px; margin:4px 0 6px; }
   .ap-r{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed rgba(239,232,214,.14); font-size:13.5px; }
   .ap-r:last-child{ border-bottom:0; } .ap-r span{ flex:1; color:rgba(239,232,214,.8); } .ap-r b{ font-variant-numeric:tabular-nums; }
@@ -2273,22 +2273,106 @@
   .cd-main small.cd-moved{ color:#F2C66D; }
   .cd-tag{ flex:none; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
   .cd-acts{ display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; }
-  .rp-wrap{ margin:8px 0 12px; padding:12px; border-radius:16px; background:rgba(239,232,214,.05); border:1px solid rgba(220,167,61,.35); }
-  .rp-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; } .rp-top b{ font-size:14px; color:#F2C66D; }
-  .rp-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
-  .rp-room{ min-height:74px; border-radius:12px; padding:8px 10px; border:1.5px dashed rgba(239,232,214,.22); background:rgba(0,0,0,.12); display:flex; flex-direction:column; gap:6px; }
-  .rp-room.used{ border-style:solid; border-color:rgba(127,212,154,.55); background:rgba(127,212,154,.08); }
-  .rp-room.clash{ border-color:#F08A7E; background:rgba(240,138,126,.12); }
-  .rp-none{ margin-top:8px; border-color:rgba(242,198,109,.55); }
-  .rp-h{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:13px; font-weight:700; }
-  .rp-h em{ font-style:normal; font-weight:600; font-size:11px; color:rgba(239,232,214,.6); text-align:right; } .rp-room.clash .rp-h em{ color:#F7C9BF; } .rp-room.used:not(.clash) .rp-h em{ color:#7FD49A; }
-  .rp-cls{ display:flex; gap:8px; align-items:flex-start; } .rp-cls.done{ opacity:.6; }
-  .rp-cls > div{ min-width:0; display:flex; flex-direction:column; } .rp-cls b{ font-size:12px; line-height:1.3; } .rp-cls small{ font-size:11px; color:rgba(239,232,214,.7); line-height:1.4; }
-  .rp-cls .rp-names{ color:rgba(239,232,214,.55); }
+  /* ---- ผังห้องสอน (floor plan) ---- */
+  .fp-wrap{ margin:10px 0 14px; padding:12px; border-radius:18px; background:linear-gradient(180deg, rgba(239,232,214,.07), rgba(239,232,214,.02)); border:1px solid rgba(220,167,61,.32); }
+  .fp-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; } .fp-top > b{ font-size:14.5px; color:#F2C66D; letter-spacing:.2px; }
+  .fp-tools{ display:flex; gap:6px; }
+  .fp-tool{ all:unset; cursor:pointer; font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px; border:1px solid rgba(239,232,214,.28); color:#EFE8D6; white-space:nowrap; }
+  .fp-tool:active{ transform:scale(.96); }
+  .fp-body{ display:grid; gap:12px; }
+  .fp-plan{ position:relative; container-type:inline-size; border-radius:14px; overflow:hidden; background:#F4F0E8; box-shadow:0 10px 30px rgba(0,0,0,.28), inset 0 0 0 1px rgba(0,0,0,.06); }
+  .fp-svg{ display:block; width:100%; height:auto; }
+  .fpf-floor{ fill:#F4F0E8; }
+  .fpf-wall{ fill:none; stroke:#2E2C28; stroke-width:12; stroke-linecap:square; stroke-linejoin:miter; }
+  .fpf-wood{ fill:#B98459; stroke:#8C5E3C; stroke-width:2; }
+  .fpf-ch{ fill:#E9DFD0; stroke:#9C7A5C; stroke-width:2.5; }
+  .fpf-ctr{ fill:#E3DDD1; stroke:#C9C1B2; stroke-width:2; } .fpf-ctrw{ fill:#FBFAF7; stroke:#C9C1B2; stroke-width:2; }
+  .fpf-sink{ fill:#C9CDCB; stroke:#A6ABA8; stroke-width:2; }
+  .fpf-mach{ fill:#4A4946; stroke:#2F2E2C; stroke-width:2; } .fpf-esp{ fill:#3A3936; stroke:#DCA73D; stroke-width:3; }
+  .fpf-cup{ fill:#FFFFFF; stroke:#B9B2A6; stroke-width:1.5; } .fpf-grind{ fill:#2F2E2C; stroke:#DCA73D; stroke-width:2; }
+  .fpf-tv{ stroke:#2F7FB5; stroke-width:9; stroke-linecap:round; } .fpf-tvleg{ stroke:#4A4946; stroke-width:6; stroke-linecap:round; }
+  .fpf-ac{ fill:#FFFFFF; stroke:#C9C1B2; stroke-width:2; }
+  .fpf-strip{ fill:#6E4A31; } .fpf-plug{ fill:#E9DFD0; }
+  .fpf-plant ellipse{ fill:#6FAF7C; opacity:.9; } .fpf-pot{ fill:#4F8A5C; }
+  .fpf-glass rect{ fill:#BFDDEB; stroke:#7FB2C9; stroke-width:2; }
+  .fpf-door{ fill:none; stroke:#8A8479; stroke-width:2.5; stroke-dasharray:6 5; }
+  .fpf-tag{ font:600 20px 'IBM Plex Sans Thai', sans-serif; fill:#8A8479; letter-spacing:1px; }
+  .fpf-name{ font:700 22px 'IBM Plex Sans Thai', sans-serif; fill:#5E584E; } .fpf-dim{ fill:#A59E92; font-weight:600; }
+  .fpz{ cursor:pointer; outline:none; }
+  .fpz .fpz-fill{ fill:transparent; transition:fill .25s; }
+  .fpz .fpz-edge{ fill:none; stroke:rgba(46,44,40,.0); stroke-width:4; transition:stroke .25s, stroke-width .25s; }
+  .fpz:hover .fpz-fill, .fpz:focus-visible .fpz-fill{ fill:rgba(220,167,61,.08); }
+  .fpz.used .fpz-fill{ fill:rgba(46,125,79,.13); } .fpz.used .fpz-edge{ stroke:#2E7D4F; }
+  .fpz.over .fpz-fill{ fill:rgba(220,167,61,.18); } .fpz.over .fpz-edge{ stroke:#C98A16; }
+  .fpz.clash .fpz-fill{ fill:rgba(200,85,61,.15); } .fpz.clash .fpz-edge{ stroke:#C8553D; stroke-dasharray:18 10; animation:fpDash 1.2s linear infinite; }
+  .fpz.done .fpz-fill{ fill:rgba(46,125,79,.06); }
+  .fpz.sel .fpz-edge{ stroke:#DCA73D; stroke-width:9; stroke-dasharray:none; animation:none; filter:drop-shadow(0 0 8px rgba(220,167,61,.7)); }
+  @keyframes fpDash{ to{ stroke-dashoffset:-56; } }
+  .fpf-litg{ pointer-events:none; }
+  .fpf-lit{ fill:#DCA73D; stroke:#FFFFFF; stroke-width:4; filter:drop-shadow(0 0 6px rgba(220,167,61,.85)); animation:fpPop .45s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center; }
+  @keyframes fpPop{ from{ transform:scale(0); opacity:0; } to{ transform:scale(1); opacity:1; } }
+  .fpb{ all:unset; box-sizing:border-box; position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; gap:6px; max-width:31%; padding:5px 10px 5px 5px; border-radius:999px; cursor:pointer;
+    background:rgba(255,255,255,.95); color:#14301E; border:1.5px solid rgba(46,44,40,.12); box-shadow:0 6px 16px rgba(20,25,18,.22); font-family:inherit; transition:transform .2s, box-shadow .2s; }
+  .fpb:active{ transform:translate(-50%,-50%) scale(.96); }
+  .fpb:not(.used){ padding-left:10px; background:rgba(255,255,255,.94); color:#6B6355; box-shadow:0 3px 10px rgba(20,25,18,.12); }
+  .fpb.used{ border-color:#2E7D4F; } .fpb.over{ border-color:#C98A16; background:#FFF6E2; } .fpb.clash{ border-color:#C8553D; background:#C8553D; color:#fff; }
+  .fpb.sel{ box-shadow:0 0 0 3px #DCA73D, 0 8px 20px rgba(20,25,18,.3); z-index:2; }
+  .fpb.done{ opacity:.78; }
+  .fpb-av{ display:flex; flex:none; } .fpb-av .cd-av{ box-shadow:0 0 0 2px #fff; font-size:11px; } .fpb-av .cd-av + .cd-av{ margin-left:-9px; }
+  .fpb-t{ display:flex; flex-direction:column; min-width:0; line-height:1.22; }
+  .fpb-t b{ font-size:11.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fpb-t i{ font-style:normal; font-weight:700; font-size:10.5px; color:#2E7D4F; white-space:nowrap; } .fpb:not(.used) .fpb-t i{ color:#8A8479; font-weight:600; }
+  .fpb.over .fpb-t i{ color:#9A6508; } .fpb.clash .fpb-t i{ color:#fff; }
+  .fpb-t small{ font-size:10px; opacity:.72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @container (max-width:470px){
+    .fpb{ gap:4px; padding:3px 7px 3px 3px; max-width:30%; } .fpb:not(.used){ padding-left:7px; }
+    .fpb-t small{ display:none; } .fpb-t b{ font-size:9.5px; } .fpb-t i{ font-size:9px; }
+    .fpb-av .cd-av{ width:20px !important; height:20px !important; font-size:9px; } .fpb-av .cd-av + .cd-av{ margin-left:-7px; }
+  }
+  @container (max-width:330px){ .fpb-av .cd-av + .cd-av{ display:none; } .fpb-t b{ font-size:9px; } }
+  .fp-legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font-size:11px; color:rgba(239,232,214,.62); }
+  .fp-legend span{ display:inline-flex; align-items:center; gap:5px; } .fp-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .lg-used{ background:rgba(46,125,79,.5); box-shadow:inset 0 0 0 2px #7FD49A; } .lg-lit{ background:#DCA73D; border-radius:50% !important; box-shadow:0 0 0 2px #fff; }
+  .lg-clash{ background:#C8553D; } .lg-over{ background:#C98A16; } .lg-free{ box-shadow:inset 0 0 0 1.5px rgba(239,232,214,.5); }
+  .fp-side{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .fp-extra{ display:flex; flex-wrap:wrap; gap:6px; }
+  .fp-xroom{ all:unset; cursor:pointer; font-size:12px; font-weight:700; padding:6px 11px; border-radius:12px; border:1.5px dashed rgba(239,232,214,.3); color:#EFE8D6; }
+  .fp-xroom i{ font-style:normal; font-weight:600; opacity:.7; margin-left:4px; } .fp-xroom.used{ border-style:solid; border-color:#7FD49A; } .fp-xroom.clash{ border-color:#F08A7E; } .fp-xroom.sel{ box-shadow:0 0 0 2px #DCA73D; }
+  .fp-una{ font-size:12px; line-height:1.5; color:#F2C66D; padding:7px 10px; border-radius:10px; background:rgba(242,198,109,.1); } .fp-una.ok{ color:#7FD49A; background:rgba(127,212,154,.08); }
+  .fp-panel{ border-radius:14px; padding:12px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.14); animation:fpIn .25s ease both; }
+  .fp-panel.clash{ border-color:rgba(240,138,126,.6); } .fp-panel.over{ border-color:rgba(242,198,109,.6); }
+  @keyframes fpIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+  .fp-hint{ font-size:12.5px; color:rgba(239,232,214,.7); text-align:center; }
+  .fp-ph{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; font-size:14px; }
+  .fp-ph em{ font-style:normal; font-size:11.5px; color:rgba(239,232,214,.6); margin-left:4px; }
+  .fp-pill{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(127,212,154,.16); color:#9BE0AF; }
+  .fp-panel.clash .fp-pill{ background:rgba(240,138,126,.2); color:#F7C9BF; } .fp-panel.over .fp-pill{ background:rgba(242,198,109,.18); color:#F2C66D; }
+  .fp-crow{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px dashed rgba(239,232,214,.14); } .fp-crow.done{ opacity:.65; }
+  .fp-cmain{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; } .fp-cmain b{ font-size:13.5px; } .fp-cmain small{ font-size:12px; color:rgba(239,232,214,.75); line-height:1.45; }
+  .fp-cmain .fp-names{ color:rgba(239,232,214,.6); }
+  .fp-out{ all:unset; cursor:pointer; flex:none; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:999px; border:1px solid rgba(240,138,126,.5); color:#F7C9BF; }
+  .fp-empty{ font-size:12.5px; color:rgba(239,232,214,.55); padding:6px 0 2px; }
+  .fp-addh{ font-size:11.5px; font-weight:700; color:#F2C66D; margin:10px 0 6px; letter-spacing:.3px; }
+  .fp-adds{ display:flex; flex-direction:column; gap:6px; }
+  .fp-add{ all:unset; cursor:pointer; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.16); }
+  .fp-add > span:first-child{ flex:none; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#DCA73D; color:#1A0F08; font-weight:800; }
+  .fp-add > span:last-child{ display:flex; flex-direction:column; min-width:0; } .fp-add b{ font-size:13px; } .fp-add small{ font-size:11.5px; color:rgba(239,232,214,.65); }
+  .fp-add:active{ transform:scale(.98); }
+  #fpFullOv{ position:fixed; inset:0; z-index:2100; background:#0B2A15; color:#EFE8D6; overflow:auto; -webkit-overflow-scrolling:touch;
+    padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); animation:fpIn .25s ease both; }
+  html.fp-lock, html.fp-lock body{ overflow:hidden; }
+  .fp-fhead{ max-width:1280px; margin:0 auto 10px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .fp-fhead b{ font-size:17px; } .fp-fhead span{ font-size:12.5px; color:rgba(239,232,214,.65); }
+  .fp-wrap.full{ max-width:1280px; margin:0 auto; border:none; background:none; padding:0; }
+  .fp-wrap.full .fp-tool[data-fp-full]{ background:#DCA73D; color:#1A0F08; border-color:#DCA73D; }
+  @media (min-width:860px){ .fp-wrap.full .fp-body{ grid-template-columns:minmax(0,1fr) 340px; align-items:start; } .fp-wrap.full .fp-side{ position:sticky; top:0; max-height:calc(100vh - 110px); overflow:auto; } }
+  @media (prefers-reduced-motion: reduce){ .fpf-lit, .fp-panel, #fpFullOv{ animation:none; } .fpz.clash .fpz-edge{ animation:none; } }
   .cd-rooms{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; font-size:12px; color:rgba(239,232,214,.7); }
   .cd-room{ all:unset; cursor:pointer; font-size:12px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid rgba(239,232,214,.3); color:#EFE8D6; }
   .cd-room.on{ background:#7FD49A; border-color:#7FD49A; color:#0E2A17; }
-  .rp-ed{ display:flex; gap:8px; margin-top:8px; } .rp-ed input{ flex:1; font:inherit; font-size:16px; padding:9px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
+  .fp-edh{ display:flex; justify-content:space-between; font-size:11px; color:rgba(239,232,214,.55); padding:0 52px 0 30px; margin-top:6px; }
+  .fp-ed{ display:flex; align-items:center; gap:8px; margin-top:8px; } .fp-pin{ flex:none; width:22px; text-align:center; }
+  .fp-ed input{ flex:1; min-width:0; font:inherit; font-size:16px; padding:9px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
+  .fp-ed input.fp-cap{ flex:none; width:64px; text-align:center; } .fp-delx{ flex:none; width:44px; }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -12059,10 +12143,22 @@ async function loadSharedGcal(){
   }catch(e){ console.error('gcal settings load failed', e); }
 }
 // ---------- teaching rooms (ผังห้องสอน) — the list is shared; each booking keeps b.room = room id ----------
-const ROOMS_DEFAULT = [{ id:'r1', name:'ห้อง 1' }, { id:'r2', name:'ห้อง 2' }, { id:'r3', name:'ห้อง 3' }];
-let sharedRooms = ROOMS_DEFAULT.slice();
+// the five teaching spaces of the shop plan (zone = where it sits on the drawn floor plan)
+const ROOMS_DEFAULT = [
+  { id:'lec', name:'ห้องเลคเชอร์', cap:8, zone:'lec' }, { id:'bar', name:'ห้องฝึกบาร์', cap:4, zone:'bar' },
+  { id:'hall', name:'โซนคาเฟ่', cap:20, zone:'hall' }, { id:'counter', name:'บาร์หน้าร้าน', cap:3, zone:'counter' },
+  { id:'window', name:'โซนริมหน้าต่าง', cap:8, zone:'window' } ];
+function roomsNormalize(v){
+  let list = Array.isArray(v) ? v.filter(r=> r && r.id && r.name) : [];
+  // the first placeholder list (ห้อง 1–3, untouched) is replaced by the real plan
+  if(list.length === 3 && list.every((r,i)=> r.id === 'r' + (i+1) && r.name === 'ห้อง ' + (i+1) && !r.zone)) list = [];
+  ROOMS_DEFAULT.forEach(d=>{ if(!list.some(r=> r.zone === d.zone)) list.push({ ...d }); });
+  const order = ROOMS_DEFAULT.map(d=> d.zone);
+  return list.sort((a,b)=> (a.zone ? order.indexOf(a.zone) : 99) - (b.zone ? order.indexOf(b.zone) : 99));
+}
+let sharedRooms = roomsNormalize([]);
 async function loadSharedRooms(){
-  try{ const r = await window.storage.get('shared_rooms', true); const v = r && r.value ? JSON.parse(r.value) : null; sharedRooms = Array.isArray(v) && v.length ? v : ROOMS_DEFAULT.slice(); }
+  try{ const r = await window.storage.get('shared_rooms', true); const v = r && r.value ? JSON.parse(r.value) : null; sharedRooms = roomsNormalize(v); }
   catch(e){ console.error('rooms load failed', e); }
 }
 async function saveSharedRooms(){ await window.storage.set('shared_rooms', JSON.stringify(sharedRooms), true); }
@@ -18269,42 +18365,186 @@ function calAvatar(name, size){
             : `<span class="cd-av no" style="width:${size}px;height:${size}px;background:${typeof instructorColorCal === 'function' ? instructorColorCal(name) : '#165028'}">${cbEsc(ini)}</span>`;
 }
 function calGroupRange(g){ const b = g[0]; if(!b.startTime) return [0, 24*60]; const [h,m] = b.startTime.split(':').map(Number); const s0 = h*60 + (m||0); return [s0, s0 + (courseDurationMin(b.courseId) || 90)]; }
-function calRoomPlanHTML(groups){
-  const by = {}; groups.forEach((g,i)=>{ const k = roomById(g[0].room) ? g[0].room : ''; (by[k] = by[k] || []).push(i); });
-  const clash = idxs=> idxs.some((a,x)=> idxs.slice(x+1).some(b2=>{ const A = calGroupRange(groups[a]), B = calGroupRange(groups[b2]); return A[0] < B[1] && B[0] < A[1]; }));
-  const item = i=>{ const g = groups[i], b = g[0], c = courseById(b.courseId); const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
-    return `<div class="rp-cls${g.every(x=> x.taught) ? ' done' : ''}">${calAvatar(who || 'ยังไม่ระบุ', 26)}<div><b>${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คอร์ส')}</b>
-      <small>${b.startTime ? b.startTime + ' น.' : 'ทั้งวัน'} · ${who ? cbEsc(who.replace('อาจารย์','อ.')) : 'ยังไม่ระบุผู้สอน'} · 👥 ${g.length}</small>
-      <small class="rp-names">${g.map(x=> cbEsc(x.customerName || x.customerNameEn || 'ลูกค้า')).join(', ')}</small></div></div>`; };
-  const tiles = sharedRooms.map(r=>{ const idxs = by[r.id] || []; const bad = clash(idxs);
-    return `<div class="rp-room${idxs.length ? ' used' : ''}${bad ? ' clash' : ''}"><div class="rp-h"><span>🚪 ${cbEsc(r.name)}</span><em>${bad ? '⚠️ เวลาชนกัน' : idxs.length ? idxs.length + ' คลาส' : 'ว่าง'}</em></div>${idxs.map(item).join('')}</div>`; }).join('');
-  const none = by[''] || [];
-  return `<div class="rp-wrap"><div class="rp-top"><b>🏫 ผังห้องสอน</b><button type="button" class="cd-back" id="rpEdit" style="margin:0;">⚙️ แก้ไขห้อง</button></div>
-    <div class="rp-grid">${tiles}</div>
-    ${none.length ? `<div class="rp-room rp-none"><div class="rp-h"><span>❔ ยังไม่ระบุห้อง</span><em>${none.length} คลาส · เลือกห้องที่การ์ดด้านล่าง</em></div>${none.map(item).join('')}</div>` : ''}</div>`;
+/* ---------- ผังห้องสอน: floor plan of the academy (drawn from the shop's 3D plan) — tap a room to see / place classes ---------- */
+// viewBox 1300×1000, same proportions as the shop drawing. Each teaching zone has its seats so learners light up on the plan.
+const FP_ZONES = {
+  lec:     { rect:[52,201,412,488],  badge:[300,388], label:[70,232],  seats:[[235,478],[300,478],[365,478],[425,478],[235,640],[300,640],[365,640],[425,640]] },
+  bar:     { rect:[52,701,430,282],  badge:[330,922], label:[70,732],  seats:[[318,726],[378,726],[438,726],[318,880],[378,880],[438,880]] },
+  hall:    { rect:[476,36,404,948],  badge:[680,792], label:[498,70],  seats:[[632,150],[746,150],[637,272],[637,400],[637,432],[637,560],[637,590],[637,718],[733,288],[849,288],[733,352],[849,352],[733,446],[849,446],[733,500],[849,500],[733,610],[849,610],[733,664],[849,664]] },
+  counter: { rect:[884,36,400,686],  badge:[1016,262],label:[902,70],  seats:[[1016,380],[1016,450],[1016,520]] },
+  window:  { rect:[884,724,400,260], badge:[1030,770],label:[902,756], seats:[[900,822],[900,888],[1010,822],[1010,888],[1060,822],[1060,888],[1170,822],[1170,888]] },
+};
+function fpChair(x, y, r){ return `<circle cx="${x}" cy="${y}" r="${r||15}" class="fpf-ch"/>`; }
+function fpFloorArt(){
+  // static drawing: walls, windows, doors and furniture (kept quiet so the room status reads first)
+  const wood = (x,y,w,h,rx)=> `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||6}" class="fpf-wood"/>`;
+  const box = (x,y,w,h,c,rx)=> `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||5}" class="${c}"/>`;
+  const plant = (x,y,s)=> `<g class="fpf-plant" transform="translate(${x} ${y}) scale(${s||1})">${[0,45,90,135,180,225,270,315].map(a=> `<ellipse cx="0" cy="-14" rx="6" ry="15" transform="rotate(${a})"/>`).join('')}<circle r="6" class="fpf-pot"/></g>`;
+  return `
+  <rect x="40" y="30" width="1250" height="960" rx="10" class="fpf-floor"/>
+  <!-- storage -->
+  ${wood(190,132,250,46,4)}
+  <!-- lecture room: sink counter, dish rack, TV, AC, long table -->
+  ${box(175,258,270,74,'fpf-ctr')}${box(186,270,52,48,'fpf-sink',8)}${box(250,272,40,42,'fpf-sink',6)}${box(304,248,98,62,'fpf-mach',6)}
+  ${[0,1,2,3,4].map(i=> `<circle cx="${318+i*17}" cy="${279}" r="6" class="fpf-cup"/>`).join('')}
+  <line x1="108" y1="468" x2="212" y2="404" class="fpf-tv"/><line x1="160" y1="436" x2="178" y2="462" class="fpf-tvleg"/>
+  ${box(70,496,24,104,'fpf-ac',6)}
+  ${[235,300,365,425].map(x=> fpChair(x,478,17) + fpChair(x,640,17)).join('')}
+  ${wood(182,508,266,100,8)}<rect x="192" y="548" width="246" height="16" rx="4" class="fpf-strip"/>
+  ${[220,290,360,410].map(x=> `<rect x="${x}" y="543" width="10" height="8" rx="2" class="fpf-plug"/>`).join('')}
+  <!-- bar lab: grinder shelf, cup cabinet, espresso island -->
+  ${wood(148,706,96,226,5)}${[728,764,800,836].map(y=> `<circle cx="196" cy="${y}" r="13" class="fpf-grind"/>`).join('')}
+  ${box(100,846,100,86,'fpf-mach',6)}${[0,1,2].map(i=> `<circle cx="${122+i*28}" cy="872" r="8" class="fpf-cup"/><circle cx="${122+i*28}" cy="904" r="8" class="fpf-cup"/>`).join('')}
+  ${wood(283,750,198,104,8)}
+  ${box(296,770,44,46,'fpf-mach',5)}${box(346,766,52,54,'fpf-esp',6)}${box(404,766,50,54,'fpf-esp',6)}${box(458,770,18,60,'fpf-mach',4)}
+  ${[357,371,385,415,429,443].map(x=> `<circle cx="${x}" cy="806" r="5" class="fpf-cup"/>`).join('')}
+  <!-- main hall: shelf, tables, plants -->
+  ${wood(486,205,52,262,5)}
+  ${fpChair(632,150,19)}${fpChair(746,150,19)}${wood(660,112,58,76)}
+  ${[[605,296],[605,456],[605,614]].map(([x,y])=> fpChair(637,y-24,19) + fpChair(637,y+104,19) + wood(x,y,64,80)).join('')}
+  ${[[760,258,125],[760,416,116],[760,578,118]].map(([x,y,h])=> fpChair(733,y+30,18) + fpChair(849,y+30,18) + fpChair(733,y+h-30,18) + fpChair(849,y+h-30,18) + wood(x,y,62,h)).join('')}
+  ${plant(540,508,1.15)}${plant(918,690,1.2)}${plant(548,890,.7)}${plant(826,890,.7)}
+  <!-- café bar + back kitchen -->
+  ${box(1100,64,132,128,'fpf-mach',8)}${box(1102,206,82,166,'fpf-ctr',6)}${box(1118,224,46,38,'fpf-mach',5)}${box(1120,300,48,52,'fpf-mach',5)}
+  ${box(924,246,24,450,'fpf-ctrw',6)}${box(946,614,236,72,'fpf-ctrw',6)}${box(1084,388,98,224,'fpf-ctr',6)}
+  ${box(952,512,52,86,'fpf-esp',6)}${box(1038,642,46,36,'fpf-mach',4)}${box(1106,640,58,42,'fpf-mach',6)}${box(1104,404,60,52,'fpf-mach',5)}${box(1102,470,64,66,'fpf-mach',5)}
+  ${[0,1,2].map(i=> `<circle cx="${968+i*18}" cy="${470}" r="7" class="fpf-cup"/>`).join('')}
+  ${wood(1200,162,64,186,4)}${wood(1200,420,64,202,4)}${wood(1200,708,64,214,4)}
+  <!-- window seats -->
+  ${[[925,790],[1085,790]].map(([x,y])=> fpChair(x-25,y+32,18) + fpChair(x-25,y+98,18) + fpChair(x+85,y+32,18) + fpChair(x+85,y+98,18) + wood(x,y,60,130)).join('')}
+  ${plant(1132,736,1)}
+  <!-- walls -->
+  <path class="fpf-wall" d="M40 30 H1290 V990 H40 Z"/>
+  <path class="fpf-wall" d="M470 30 V536 M470 630 V700 M40 196 H378 M440 196 H470 M40 700 H490 M486 860 V990 M880 30 V112 M880 860 V990 M40 360 H108"/>
+  <!-- windows + entrance -->
+  <g class="fpf-glass"><rect x="110" y="972" width="360" height="12"/><rect x="900" y="972" width="364" height="12"/><rect x="514" y="972" width="352" height="12"/></g>
+  <path class="fpf-door" d="M690 984 V930 M690 984 A54 54 0 0 1 636 930 M690 984 A54 54 0 0 0 744 930"/>
+  <path class="fpf-door" d="M470 536 H530 A60 60 0 0 1 470 596"/>
+  <path class="fpf-door" d="M806 36 V96 A60 60 0 0 0 866 36"/>
+  <text x="690" y="962" class="fpf-tag" text-anchor="middle">ทางเข้า</text>
+  <text x="70" y="64" class="fpf-name fpf-dim">ห้องเก็บของ</text>`;
+}
+function fpZoneState(room, groups){
+  const idxs = groups.map((g,i)=> i).filter(i=> groups[i][0].room === room.id);
+  let clash = false, peak = 0;
+  idxs.forEach(a=>{ const A = calGroupRange(groups[a]); let sum = 0;
+    idxs.forEach(b=>{ const B = calGroupRange(groups[b]); if(A[0] < B[1] && B[0] < A[1]){ sum += groups[b].length; if(a !== b) clash = true; } });
+    peak = Math.max(peak, sum); });
+  const cap = Number(room.cap) || 0;
+  return { idxs, clash, peak, over: !!(cap && peak > cap), done: idxs.length && idxs.every(i=> groups[i].every(x=> x.taught)) };
+}
+function fpShort(c){ return c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'').replace(/\s*\((Private|Group Class|Private\/Semi-Private)\)\s*$/,'') : 'คอร์ส'; }
+function fpWhoShort(g){ const w = g[0].instructor; return w && w !== 'ยังไม่ระบุ' ? w.replace('อาจารย์','อ.') : 'ยังไม่ระบุผู้สอน'; }
+function fpTime(g){ return g[0].startTime ? g[0].startTime + ' น.' : 'ทั้งวัน'; }
+function fpPlanHTML(groups, sel){
+  const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
+  let lit = '', zones = '', badges = '';
+  planRooms.forEach(room=>{
+    const z = FP_ZONES[room.zone], st = fpZoneState(room, groups), [x,y,w,h] = z.rect;
+    const cls = ['fpz', st.idxs.length ? 'used' : '', st.clash ? 'clash' : '', st.over && !st.clash ? 'over' : '', st.done ? 'done' : '', sel === room.id ? 'sel' : ''].filter(Boolean).join(' ');
+    zones += `<g class="${cls}" data-fp-zone="${room.id}" role="button" tabindex="0" aria-label="${cbEsc(room.name)}">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" class="fpz-fill"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="11" class="fpz-edge"/></g>`;
+    const n = Math.min(st.peak, z.seats.length);
+    lit += z.seats.slice(0, n).map(([sx,sy], k)=> `<circle cx="${sx}" cy="${sy}" r="11" class="fpf-lit" style="animation-delay:${k*45}ms"/>`).join('');
+    const g0 = st.idxs.length ? groups[st.idxs[0]] : null;
+    const who = g0 && g0[0].instructor && g0[0].instructor !== 'ยังไม่ระบุ' ? g0[0].instructor : '';
+    const avs = st.idxs.slice(0,3).map(i=>{ const w = groups[i][0].instructor; return calAvatar(w && w !== 'ยังไม่ระบุ' ? w : 'ยังไม่ระบุ', 26); }).join('');
+    const status = st.clash ? '⚠️ เวลาชน' : st.over ? `⚠️ ${st.peak}/${room.cap} เกินที่นั่ง` : st.idxs.length ? `${st.peak}${room.cap ? '/' + room.cap : ''} คน` : 'ว่าง';
+    const sub = st.idxs.length === 1 ? `${fpTime(g0)}${who ? ' · ' + cbEsc(who.replace('อาจารย์','อ.')) : ''}` : st.idxs.length ? `${st.idxs.length} คลาส` : (room.cap ? `${room.cap} ที่นั่ง` : '');
+    badges += `<button type="button" class="fpb ${cls.replace('fpz','')}" data-fp-zone="${room.id}" style="left:${z.badge[0]/13}%; top:${z.badge[1]/10}%;">
+      ${st.idxs.length ? `<span class="fpb-av">${avs}</span>` : ''}<span class="fpb-t"><b>${cbEsc(room.name)}</b><i>${status}</i>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  });
+  return `<div class="fp-plan"><svg viewBox="0 0 1300 1000" class="fp-svg" aria-hidden="false">${fpFloorArt()}${zones}<g class="fpf-litg">${lit}</g></svg>${badges}</div>`;
+}
+function fpPanelHTML(groups, sel){
+  const room = roomById(sel);
+  const others = sharedRooms.filter(r=> !(r.zone && FP_ZONES[r.zone]));
+  const unassigned = groups.map((g,i)=> i).filter(i=> !roomById(groups[i][0].room));
+  const extra = others.length ? `<div class="fp-extra">${others.map(r=>{ const st = fpZoneState(r, groups);
+      return `<button type="button" class="fp-xroom${st.idxs.length ? ' used' : ''}${st.clash ? ' clash' : ''}${sel === r.id ? ' sel' : ''}" data-fp-zone="${r.id}">🚪 ${cbEsc(r.name)} <i>${st.clash ? '⚠️ เวลาชน' : st.idxs.length ? st.peak + ' คน' : 'ว่าง'}</i></button>`; }).join('')}</div>` : '';
+  const una = unassigned.length ? `<div class="fp-una"><b>❔ ยังไม่ระบุห้อง ${unassigned.length} คลาส</b> — แตะห้องในผัง แล้วกด ＋ ใส่คลาส</div>` : (groups.length ? '<div class="fp-una ok">✓ ทุกคลาสมีห้องแล้ว</div>' : '');
+  if(!room) return extra + una + `<div class="fp-panel fp-hint">👆 แตะห้องในผังเพื่อดูว่าใครเรียนห้องไหน และจัดคลาสเข้าห้อง</div>`;
+  const st = fpZoneState(room, groups);
+  const clsRow = i=>{ const g = groups[i], c = courseById(g[0].courseId);
+    return `<div class="fp-crow${g.every(x=> x.taught) ? ' done' : ''}">${calAvatar(g[0].instructor && g[0].instructor !== 'ยังไม่ระบุ' ? g[0].instructor : 'ยังไม่ระบุ', 38)}
+      <div class="fp-cmain"><b>${cbEsc(fpShort(c))}</b><small>⏰ ${fpTime(g)} · 👤 ${cbEsc(fpWhoShort(g))}${g.every(x=> x.taught) ? ' · ✓ สอนแล้ว' : ''}</small>
+      <small class="fp-names">👥 ${g.length} คน · ${g.map(x=> cbEsc(x.customerName || x.customerNameEn || 'ลูกค้า')).join(', ')}</small></div>
+      <button type="button" class="fp-out" data-fp-out="${i}" aria-label="เอาออกจากห้อง">ย้ายออก</button></div>`; };
+  const cand = groups.map((g,i)=> i).filter(i=> groups[i][0].room !== room.id && !groups[i].every(x=> x.taught));
+  const addRow = i=>{ const g = groups[i], c = courseById(g[0].courseId), cur = roomById(g[0].room);
+    return `<button type="button" class="fp-add" data-fp-add="${i}"><span>＋</span><span><b>${cbEsc(fpShort(c))}</b><small>${fpTime(g)} · ${cbEsc(fpWhoShort(g))} · ${g.length} คน${cur ? ` · ตอนนี้อยู่ ${cbEsc(cur.name)}` : ''}</small></span></button>`; };
+  return extra + una + `<div class="fp-panel${st.clash ? ' clash' : st.over ? ' over' : ''}">
+    <div class="fp-ph"><span>🚪 <b>${cbEsc(room.name)}</b>${room.cap ? ` <em>${room.cap} ที่นั่ง</em>` : ''}</span>
+      <span class="fp-pill">${st.clash ? '⚠️ มีคลาสเวลาชนกัน' : st.over ? `⚠️ ผู้เรียน ${st.peak} คน เกิน ${room.cap} ที่นั่ง` : st.idxs.length ? `ใช้อยู่ ${st.idxs.length} คลาส` : 'ว่างทั้งวัน'}</span></div>
+    ${st.idxs.length ? st.idxs.map(clsRow).join('') : '<div class="fp-empty">ยังไม่มีคลาสในห้องนี้</div>'}
+    ${cand.length ? `<div class="fp-addh">ใส่คลาสเข้าห้องนี้</div><div class="fp-adds">${cand.map(addRow).join('')}</div>` : ''}
+  </div>`;
+}
+function fpSectionHTML(dateStr, groups, full){
+  const sel = (window._fpSel && window._fpSel.d === dateStr) ? window._fpSel.z : null;
+  return `<div class="fp-top"><b>🏫 ผังห้องสอน</b><span class="fp-tools">
+      <button type="button" class="fp-tool" data-fp-edit>⚙️ แก้ไขห้อง</button>
+      <button type="button" class="fp-tool" data-fp-full>${full ? '✕ ย่อ' : '⤢ ขยายผัง'}</button></span></div>
+    <div class="fp-body">${fpPlanHTML(groups, sel)}<div class="fp-side">${fpPanelHTML(groups, sel)}</div></div>
+    <div class="fp-legend"><span><i class="lg-used"></i>มีคลาส</span><span><i class="lg-lit"></i>ที่นั่งผู้เรียน</span><span><i class="lg-clash"></i>เวลาชน</span><span><i class="lg-over"></i>เกินที่นั่ง</span><span><i class="lg-free"></i>ว่าง</span></div>`;
+}
+function fpBind(root, dateStr, groups, refresh){
+  const pick = id=>{ const cur = window._fpSel && window._fpSel.d === dateStr ? window._fpSel.z : null; window._fpSel = { d:dateStr, z: cur === id ? null : id }; refresh(false); };
+  root.querySelectorAll('[data-fp-zone]').forEach(el=>{
+    el.onclick = ()=> pick(el.dataset.fpZone);
+    el.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(el.dataset.fpZone); } };
+  });
+  const setRoom = async (i, rid)=>{ groups[i].forEach(x=>{ if(rid) x.room = rid; else delete x.room; }); refresh(true); await saveSharedBookings(); };
+  root.querySelectorAll('[data-fp-out]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpOut, ''));
+  root.querySelectorAll('[data-fp-add]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpAdd, window._fpSel.z));
+  root.querySelectorAll('[data-fp-edit]').forEach(b=> b.onclick = ()=>{ fpCloseFull(); openRoomEditor(()=> openCalDay(dateStr)); });
+  root.querySelectorAll('[data-fp-full]').forEach(b=> b.onclick = ()=>{ if(document.getElementById('fpFullOv')) fpCloseFull(); else openRoomFull(dateStr); });
+}
+function fpCloseFull(){ const f = document.getElementById('fpFullOv'); if(f){ f.remove(); document.documentElement.classList.remove('fp-lock'); } }
+function openRoomFull(dateStr){
+  let ov = document.getElementById('fpFullOv');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'fpFullOv'; document.body.appendChild(ov); document.documentElement.classList.add('fp-lock'); }
+  const groups = calDayGroups(dateStr);
+  const y = ov.scrollTop;
+  ov.innerHTML = `<div class="fp-fhead"><b>📅 ${cbEsc(calThDate(dateStr, true))}</b><span>${groups.length} คลาส · ${groups.reduce((s,g)=> s + g.length, 0)} คน</span></div>
+    <div class="fp-wrap full">${fpSectionHTML(dateStr, groups, true)}</div>`;
+  ov.scrollTop = y;
+  fpBind(ov, dateStr, groups, (changed)=>{ openRoomFull(dateStr); if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); });
+}
+function fpRefreshSheet(dateStr){
+  // redraw only the plan block inside the day sheet (a room tap should not jump the sheet)
+  const host = document.querySelector('#rsSmallOv .fp-wrap');
+  if(!host) return;
+  const groups = calDayGroups(dateStr);
+  host.innerHTML = fpSectionHTML(dateStr, groups, false);
+  fpBind(host, dateStr, groups, (changed)=>{ if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); });
 }
 function openRoomEditor(back){
-  const rows = ()=> sharedRooms.map((r,i)=> `<div class="rp-ed"><input type="text" data-re="${i}" value="${cbEsc(r.name)}" maxlength="30"><button type="button" class="btn small ghost" data-rdel="${i}" aria-label="ลบห้อง">✕</button></div>`).join('');
-  const { ov, close } = rsSmallModal(`<button type="button" class="cd-back" id="reBack">‹ กลับ</button><h3>🏫 ห้องสอน</h3>
-    <p class="cl-hint">ตั้งชื่อห้องตามที่ใช้จริง เช่น ห้องเวิร์คช็อป / ห้องไพรเวท — ทุกเครื่องเห็นรายการเดียวกัน</p>
-    <div id="reList">${rows()}</div>
-    <div class="cl-acts" style="margin-top:12px; justify-content:space-between;"><button type="button" class="btn small ghost" id="reAdd">＋ เพิ่มห้อง</button><button type="button" class="btn small" id="reSave">บันทึก</button></div>`);
-  ov.querySelector('.cl-box').classList.add('cd-box');
   let list = sharedRooms.map(r=> ({...r}));
-  const sync = ()=> ov.querySelectorAll('[data-re]').forEach(inp=> list[+inp.dataset.re].name = inp.value);
-  const draw = ()=>{ ov.querySelector('#reList').innerHTML = list.map((r,i)=> `<div class="rp-ed"><input type="text" data-re="${i}" value="${cbEsc(r.name)}" maxlength="30"><button type="button" class="btn small ghost" data-rdel="${i}" aria-label="ลบห้อง">✕</button></div>`).join('');
+  const { ov, close } = rsSmallModal(`<button type="button" class="cd-back" id="reBack">‹ กลับ</button><h3>🏫 ห้องสอน</h3>
+    <p class="cl-hint">ห้องที่มี 📍 อยู่ในผังร้าน — เปลี่ยนชื่อและจำนวนที่นั่งได้ · ห้องอื่นที่เพิ่มเองจะแสดงใต้ผัง · ทุกเครื่องเห็นเหมือนกัน</p>
+    <div class="fp-edh"><span>ชื่อห้อง</span><span>ที่นั่ง</span></div><div id="reList"></div>
+    <div class="cl-acts" style="margin-top:12px; justify-content:space-between;"><button type="button" class="btn small ghost" id="reAdd">＋ เพิ่มห้องนอกผัง</button><button type="button" class="btn small" id="reSave">บันทึก</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  const sync = ()=> ov.querySelectorAll('[data-re]').forEach(inp=>{ const r = list[+inp.dataset.re]; if(inp.dataset.f === 'cap') r.cap = Math.max(0, parseInt(inp.value, 10) || 0); else r.name = inp.value; });
+  const draw = ()=>{
+    ov.querySelector('#reList').innerHTML = list.map((r,i)=> `<div class="fp-ed">${r.zone ? '<span class="fp-pin" title="อยู่ในผัง">📍</span>' : '<span class="fp-pin">🚪</span>'}<input type="text" data-re="${i}" data-f="name" value="${cbEsc(r.name)}" maxlength="30" aria-label="ชื่อห้อง"><input type="number" inputmode="numeric" min="0" max="99" data-re="${i}" data-f="cap" value="${r.cap || ''}" placeholder="–" class="fp-cap" aria-label="จำนวนที่นั่ง">${r.zone ? '<span class="fp-delx"></span>' : `<button type="button" class="btn small ghost" data-rdel="${i}" aria-label="ลบห้อง">✕</button>`}</div>`).join('');
     ov.querySelectorAll('[data-rdel]').forEach(b=> b.onclick = ()=>{ sync(); const r = list[+b.dataset.rdel]; const used = (sharedBookings||[]).filter(x=> x.room === r.id && !x.taught).length;
       if(used && !confirm(`${r.name} มีคลาสที่ยังไม่สอนใช้อยู่ ${used} คน — ลบห้องนี้? (คลาสเหล่านั้นจะกลายเป็น "ยังไม่ระบุห้อง")`)) return;
-      list.splice(+b.dataset.rdel, 1); draw(); }); };
+      list.splice(+b.dataset.rdel, 1); draw(); });
+  };
   draw();
-  ov.querySelector('#reAdd').onclick = ()=>{ sync(); list.push({ id:'r' + Date.now().toString(36), name:'ห้อง ' + (list.length + 1) }); draw(); const ins = ov.querySelectorAll('[data-re]'); const last = ins[ins.length-1]; if(last){ last.focus(); last.select(); } };
+  ov.querySelector('#reAdd').onclick = ()=>{ sync(); list.push({ id:'r' + Date.now().toString(36), name:'ห้องใหม่', cap:0 }); draw(); const ins = ov.querySelectorAll('[data-f="name"]'); const last = ins[ins.length-1]; if(last){ last.focus(); last.select(); } };
   ov.querySelector('#reBack').onclick = ()=> back ? back() : close();
-  ov.querySelector('#reSave').onclick = async e=>{ sync(); list = list.filter(r=> r.name.trim()).map(r=> ({ id:r.id, name:r.name.trim() }));
-    if(!list.length){ alert('ต้องมีอย่างน้อย 1 ห้อง'); return; }
+  ov.querySelector('#reSave').onclick = async e=>{ sync();
+    if(list.some(r=> r.zone && !r.name.trim())){ alert('ห้องในผังต้องมีชื่อ'); return; }
+    list = list.filter(r=> r.zone || r.name.trim()).map(r=> ({ id:r.id, name:r.name.trim(), cap:r.cap || 0, ...(r.zone ? { zone:r.zone } : {}) }));
     e.currentTarget.disabled = true; sharedRooms = list; await saveSharedRooms(); flashSaved('บันทึกห้องสอนแล้ว ✓'); back ? back() : close(); };
 }
-function openCalDay(dateStr){
+
+function openCalDay(dateStr, keepScroll){
   const groups = calDayGroups(dateStr);
+  const ov0 = document.getElementById('rsSmallOv'), bx0 = ov0 && ov0.style.display !== 'none' && ov0.querySelector('.cl-box'), y0 = keepScroll && bx0 ? bx0.scrollTop : 0;
   if(!groups.length){ openBookingModalPrefilled(dateStr); return; }
   const n = groups.reduce((s,g)=> s + g.length, 0);
   const busy = (typeof busyOn === 'function' ? busyOn(dateStr) : []);
@@ -18330,20 +18570,19 @@ function openCalDay(dateStr){
   }).join('');
   const { ov, close } = rsSmallModal(`<h3>📅 ${cbEsc(calThDate(dateStr, true))}</h3>
     <p class="cl-hint">${groups.length} คลาส · ${n} คน</p>${notes}
-    ${calRoomPlanHTML(groups)}
+    <div class="fp-wrap">${fpSectionHTML(dateStr, groups, false)}</div>
     <div class="cd-list">${cards}</div>
     <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="cdAdd">＋ จองคิววันนี้</button></div>`);
   ov.querySelector('.cl-box').classList.add('cd-box');
   ov.querySelectorAll('[data-cd-prof]').forEach(btn=> btn.onclick = ()=>{ const b = groups[+btn.dataset.cdProf][0]; close(); openInstructorProfile(b.instructor, { courseId:b.courseId, date:b.date, note:b.note }); });
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
-  ov.querySelector('#rpEdit').onclick = ()=> openRoomEditor(()=> openCalDay(dateStr));
+  if(y0) ov.querySelector('.cl-box').scrollTop = y0;
+  fpBind(ov.querySelector('.fp-wrap'), dateStr, groups, (changed)=>{ if(changed) openCalDay(dateStr, true); else fpRefreshSheet(dateStr); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); });
   ov.querySelectorAll('[data-cd-room]').forEach(btn=> btn.onclick = async ()=>{
     const g = groups[+btn.dataset.cdRoom]; const rid = g[0].room === btn.dataset.rid ? '' : btn.dataset.rid; // tap the chosen room again to clear it
     g.forEach(x=>{ if(rid) x.room = rid; else delete x.room; });
-    const box = ov.querySelector('.cl-box'), y = box ? box.scrollTop : 0, oy = ov.scrollTop;
-    openCalDay(dateStr); // redraw at once, save in the background
-    const nb = ov.querySelector('.cl-box'); if(nb) nb.scrollTop = y; ov.scrollTop = oy;
+    openCalDay(dateStr, true); // redraw at once, save in the background
     await saveSharedBookings();
   });
 }
