@@ -2580,6 +2580,18 @@
   .cc-leg{ position:absolute; left:10px; bottom:10px; padding:5px 10px; border-radius:999px; background:rgba(11,42,21,.82); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:rgba(239,232,214,.8); pointer-events:none; }
   .cc-leg span{ display:inline-flex; align-items:center; gap:5px; } .cc-leg i{ width:10px; height:10px; border-radius:50%; } .cc-leg i.me{ background:#DCA73D; box-shadow:0 0 0 2px #fff; }
   @media (prefers-reduced-motion: reduce){ .cc-pin3{ animation:none; } }
+  .fp-top.fp-photo{ aspect-ratio:450 / 808; max-width:330px; background:#E9E8E4; }
+  .fp-photo > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; -webkit-user-select:none; user-select:none; }
+  .fp-photo > svg{ position:absolute; inset:0; }
+  .fp-photo .fp-people{ filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  .fpm-t{ font:800 12px 'IBM Plex Sans Thai', sans-serif; fill:#FFFFFF; text-anchor:middle; pointer-events:none; } .fpm-t.big{ font-size:15px; } .fpm-t.you{ font-size:10.5px; fill:#1A0F08; }
+  .fp-photo .fp-pp.new{ animation-name:fpPpIn; }
+  .fp-photo .fpz .fpz-fill{ fill:rgba(255,255,255,0); } .fp-photo .fpz.used .fpz-fill{ fill:rgba(46,125,79,.10); } .fp-photo .fpz.clash .fpz-fill{ fill:rgba(200,85,61,.16); }
+  .cc-you-ring{ fill:rgba(220,167,61,.3); stroke:#DCA73D; stroke-width:2; transform-box:fill-box; transform-origin:center; animation:ccRing 1.6s ease-out infinite; }
+  @keyframes ccRing{ from{ transform:scale(.6); opacity:1; } to{ transform:scale(1.5); opacity:0; } }
+  .fp-photo.cc-top{ max-width:360px; }
+  .fp-photo .ccz.mine rect{ fill:rgba(220,167,61,.08); animation:ccGlowP 2s ease-in-out infinite; } @keyframes ccGlowP{ 50%{ fill:rgba(220,167,61,.2); } }
+  @media (prefers-reduced-motion: reduce){ .cc-you-ring{ animation:none; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -19060,6 +19072,69 @@ function fpTopHTML(groups, dateStr){
   return `<div class="fp-top"><svg viewBox="${FP_TOPVB.join(' ')}" class="fp-topsvg" role="img" aria-label="ผังห้องเรียนมุมบน">${fpTopArt()}${zones}<g class="fp-people">${people}</g></svg><div class="fp3-labels">${labels}</div></div>`;
 }
 
+/* ---------- ผังห้องสอนแบบภาพจริง — the two classrooms cut from the shop's own 3D render, with live markers on top ---------- */
+const FP_PHOTO = {
+  src:'brand/classrooms.jpg', w:450, h:808,
+  rect:{ lec:[22,22,420,466], bar:[8,502,436,212] },
+  seats:{ lec:[[200,290],[262,290],[325,290],[382,290],[210,430],[262,430],[325,430],[385,430]],
+          bar:[[290,528],[342,528],[396,528],[290,686],[345,686],[400,686]] },
+  teach:{ lec:[318,172], bar:[222,604] },
+  lab:{ lec:[98,126], bar:[330,742] },
+};
+function fpPhotoRooms(){ return sharedRooms.filter(r=> r.zone && FP_PHOTO.rect[r.zone]); }
+function fpPhotoPct(x, y){ return `left:${x / FP_PHOTO.w * 100}%; top:${y / FP_PHOTO.h * 100}%;`; }
+function fpPhotoPeople(groups){
+  const out = [];
+  fpPhotoRooms().forEach(room=>{
+    const st = fpZoneState(room, groups); if(!st.idxs.length) return;
+    const seats = FP_PHOTO.seats[room.zone]; let k = 0;
+    st.idxs.slice().sort((a,b)=> calGroupRange(groups[a])[0] - calGroupRange(groups[b])[0]).forEach((gi, ci)=>{
+      const g = groups[gi], who = g[0].instructor;
+      if(ci === 0){ const tp = FP_PHOTO.teach[room.zone]; out.push({ key:`T|${room.id}|${who}`, x:tp[0], y:tp[1], who, teacher:true, gi, room:room.id, name: who }); }
+      g.forEach(b=>{ const s = seats[k % seats.length], lap = Math.floor(k / seats.length);
+        out.push({ key:`${b.syncKey || b.customerName}|${room.id}`, x:s[0] + lap*16, y:s[1] - lap*16, who, gi, room:room.id, done:!!b.taught, name:b.customerName || b.customerNameEn || 'ลูกค้า' }); k++; });
+    });
+  });
+  return out;
+}
+function fpPhotoMarker(p, fresh, delay, hot){
+  const ini = cbEsc((p.teacher ? rsInitial(p.who) : rsInitial(p.name)) || '•');
+  const c = fpCol(p.who, hot ? 60 : p.teacher ? 42 : 50, p.teacher ? 72 : 64);
+  const body = p.teacher
+    ? `<circle r="19" fill="rgba(220,167,61,.25)"/><circle r="15" fill="${c}" stroke="#DCA73D" stroke-width="4"/><text class="fpm-t big" dy="5">${ini}</text>`
+    : `<circle r="12.5" fill="${c}" stroke="#FFFFFF" stroke-width="3"/><text class="fpm-t" dy="4.2">${ini}</text>`;
+  return `<g transform="translate(${p.x} ${p.y})"><g class="fp-pp${fresh ? ' new' : ''}${p.done ? ' done' : ''}" style="${fresh ? `animation-delay:${delay}ms` : ''}"><title>${cbEsc(p.teacher ? (p.who || '') : p.name)}</title>${body}</g></g>`;
+}
+function fpPhotoHTML(groups, dateStr){
+  const F = window._fp; const sel = F.sel; const rooms = fpPhotoRooms();
+  const zones = rooms.map(room=>{ const [x,y,w,h] = FP_PHOTO.rect[room.zone]; const st = fpZoneState(room, groups);
+    const cls = ['fpz', st.idxs.length ? 'used' : '', st.clash ? 'clash' : '', st.over && !st.clash ? 'over' : '', st.done ? 'done' : '', sel === room.id ? 'sel' : '', F.pick != null ? 'drop' : ''].filter(Boolean).join(' ');
+    return `<g class="${cls}" data-fp-zone="${room.id}" role="button" tabindex="0" aria-label="${cbEsc(room.name)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="fpz-fill"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="6" class="fpz-edge"/></g>`; }).join('');
+  const seen = F.seenTop[dateStr] = F.seenTop[dateStr] || new Set(); let k = 0;
+  const people = fpPhotoPeople(groups).map(p=>{ const fresh = !seen.has(p.key); if(fresh) seen.add(p.key); return fpPhotoMarker(p, fresh, fresh ? (k++) * 60 : 0, F.pick != null && F.pick === p.gi); }).join('');
+  const labels = rooms.map(r=>{ const st = fpZoneState(r, groups); const tone = st.clash ? 'bad' : st.over ? 'warn' : st.idxs.length ? 'ok' : '';
+    const avs = st.idxs.slice(0,2).map(i=>{ const w = groups[i][0].instructor; return calAvatar(w && w !== 'ยังไม่ระบุ' ? w : 'ยังไม่ระบุ', 20); }).join('');
+    const [lx, ly] = FP_PHOTO.lab[r.zone];
+    return `<button type="button" class="fl flat ${tone}${sel === r.id ? ' sel' : ''}${F.pick != null ? ' drop' : ''}" data-fp-zone="${r.id}" style="${fpPhotoPct(lx, ly)}">${st.idxs.length ? `<span class="fl-av">${avs}</span>` : ''}<span class="fl-t"><b>${cbEsc(r.name)}</b><i>${st.clash ? 'เวลาชน' : st.over ? `${st.peak}/${r.cap} เกินที่นั่ง` : st.idxs.length ? `${st.peak}${r.cap ? '/' + r.cap : ''} คน` : (r.cap ? `ว่าง · ${r.cap} ที่` : 'ว่าง')}</i></span></button>`; }).join('');
+  return `<div class="fp-top fp-photo"><img src="${FP_PHOTO.src}" alt="ภาพห้องเรียนจริงจากผังร้าน" draggable="false"><svg viewBox="0 0 ${FP_PHOTO.w} ${FP_PHOTO.h}" class="fp-topsvg" role="img" aria-label="ห้องเรียน">${zones}<g class="fp-people">${people}</g></svg><div class="fp3-labels">${labels}</div></div>`;
+}
+/* customer version: only their own seat (gold) and their instructor — their room glows */
+function fpPhotoCustHTML(b, room, who, selRoom){
+  const rooms = fpPhotoRooms(); const mineId = room && FP_PHOTO.rect[room.zone] ? room.id : null;
+  let seat = null;
+  if(mineId){ const mates = (sharedBookings||[]).filter(x=> x.date === b.date && x.courseId === b.courseId && (x.startTime||'') === (b.startTime||'') && x.room === b.room && !isCancelledKey(x.syncKey))
+      .sort((p1, p2)=> String(p1.syncKey || p1.customerName).localeCompare(String(p2.syncKey || p2.customerName)));
+    const seats = FP_PHOTO.seats[room.zone]; seat = seats[Math.max(0, mates.indexOf(b)) % seats.length]; }
+  const zones = rooms.map(r=>{ const [x,y,w,h] = FP_PHOTO.rect[r.zone];
+    return `<g class="ccz${r.id === mineId ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" role="button" tabindex="0" aria-label="${cbEsc(r.name)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></g>`; }).join('');
+  const teacher = mineId && who ? fpPhotoMarker({ x:FP_PHOTO.teach[room.zone][0], y:FP_PHOTO.teach[room.zone][1], who, teacher:true }, false, 0, false) : '';
+  const you = seat ? `<g transform="translate(${seat[0]} ${seat[1]})"><circle r="24" class="cc-you-ring"/><circle r="15" fill="#DCA73D" stroke="#FFFFFF" stroke-width="4"/><text class="fpm-t you" dy="5">คุณ</text></g>` : '';
+  const labels = rooms.map(r=>{ const [lx, ly] = FP_PHOTO.lab[r.zone]; const m = r.id === mineId;
+    return `<button type="button" class="cc-rl${m ? ' mine' : ''}${selRoom === r.id ? ' sel' : ''}" data-cc-room="${r.id}" style="${fpPhotoPct(lx, ly)}">${m ? '⭐ ' : ''}${cbEsc(r.name)}</button>`; }).join('');
+  const pin = seat ? `<div class="cc-pin" style="${fpPhotoPct(seat[0], seat[1] - 18)}"><span>คุณนั่งตรงนี้</span></div>` : '';
+  return `<div class="fp-top fp-photo cc-top"><img src="${FP_PHOTO.src}" alt="ภาพห้องเรียนจริง" draggable="false"><svg viewBox="0 0 ${FP_PHOTO.w} ${FP_PHOTO.h}" class="fp-topsvg" role="img" aria-label="ห้องเรียน">${zones}${teacher}${you}</svg><div class="cc-layer">${labels}${pin}</div></div>`;
+}
+
 /* ---- auto room plan: biggest class first, room that fits (course type → room), no time clash ---- */
 function fpAffinity(c, room){
   const n = (c ? c.name : '').toLowerCase();
@@ -19123,7 +19198,7 @@ function fpSectionHTML(dateStr, groups, full){
       <div class="fp3-meters">${meter('จัดห้องแล้ว', groups.length ? assigned / groups.length * 100 : 0, `${assigned}/${groups.length}`, clashN ? 'bad' : assigned === groups.length && groups.length ? 'ok' : '')}${meter('ที่นั่งใช้', capAll ? used / capAll * 100 : 0, `${used}/${capAll}`, overN ? 'warn' : '')}</div>
       <div class="fp3-btns">
         <button type="button" class="fb${sugN ? ' on' : ''}" data-fp-auto ${sugN ? '' : 'disabled'} title="จัดห้องให้คลาสที่ยังไม่มีห้อง">✦ จัดอัตโนมัติ${sugN ? ` (${sugN})` : ''}</button>
-        <span class="fseg"><button type="button" class="${is3d ? '' : 'on'}" data-fp-mode="top">ผัง</button><button type="button" class="${is3d ? 'on' : ''}" data-fp-mode="3d">3D</button></span>
+        <span class="fseg"><button type="button" class="${is3d ? '' : 'on'}" data-fp-mode="top">ภาพจริง</button><button type="button" class="${is3d ? 'on' : ''}" data-fp-mode="3d">3D</button></span>
         ${is3d ? '<button type="button" class="fb sq" data-fp-rot title="หมุนมุมมอง" aria-label="หมุนมุมมอง">⟳</button>' : ''}<button type="button" class="fb sq" data-fp-replay title="เล่นใหม่" aria-label="เล่นใหม่">↺</button>
         <button type="button" class="fb sq" data-fp-full title="${full ? 'ย่อ' : 'เต็มจอ'}" aria-label="${full ? 'ย่อ' : 'เต็มจอ'}">${full ? '✕' : '⤢'}</button>
         <button type="button" class="fb sq" data-fp-edit title="แก้ไขห้อง" aria-label="แก้ไขห้อง">⚙️</button>
@@ -19133,7 +19208,7 @@ function fpSectionHTML(dateStr, groups, full){
       <div class="fp3-queue">${fpQueueHTML(groups, sug)}</div>
       <div class="fp3-stagewrap${is3d ? '' : ' topv'}${pickG ? ' picking' : ''}">
         ${is3d ? `<div class="fp3-stage"><canvas class="fp3-cv" role="img" aria-label="ผังร้านแบบ 3 มิติ แสดงผู้เรียนในแต่ละห้อง"></canvas><div class="fp3-labels">${labels}</div><div class="fp3-tip" hidden></div></div>`
-               : fpTopHTML(groups, dateStr)}
+               : fpPhotoHTML(groups, dateStr)}
         ${legendWho.length ? `<div class="fp3-legend">${legendWho.map(w=> `<span><i style="background:${fpCol(w)}"></i>${cbEsc(w.replace('อาจารย์','อ.'))}</span>`).join('')}</div>` : ''}
         ${roomBars ? `<div class="fp3-rooms">${roomBars}</div>` : ''}
         ${pickG ? `<div class="fp3-pick"><span>📦 วาง <b>${cbEsc(fpShort(courseById(pickG[0].courseId)))}</b> (${pickG.length} คน) — แตะห้องในผัง</span><button type="button" data-fp-cancel>ยกเลิก</button></div>` : ''}
@@ -20957,7 +21032,7 @@ async function startCustomerClass(id){
     const labels3 = planRooms.map(r=>{ const mineR = r.id === (room && room.id);
       return `<button type="button" class="fl${mineR ? ' ccmine' : ''}${selRoom === r.id ? ' sel' : ''}" data-fp-zone="${r.id}"${mineR ? ' data-fp-anchor="back"' : ''}><span class="fl-t"><b>${mineR ? '⭐ ' : ''}${cbEsc(r.name)}</b><i>${mineR ? 'ห้องของคุณ' : 'แตะดูห้อง'}</i></span></button>`; }).join('')
       + (seat ? `<div class="cc-pin3" data-fp-at="${seat[0]},${seat[1]},1.45"><span>คุณนั่งตรงนี้</span></div>` : '');
-    const mode3 = (window._ccMode || '3d') === '3d';
+    const mode3 = window._ccMode === '3d'; // the real render of the rooms first, 3D on request
     const sr = selRoom ? roomById(selRoom) : null; const sinfo = sr && CC_ROOMINFO[sr.zone];
     const roomCard = sr ? `<div class="cc-roominfo${sr.id === (room && room.id) ? ' mine' : ''}"><div class="cc-ri-h"><span>${sinfo ? sinfo.icon : '🚪'}</span><b>${cbEsc(sr.name)}</b>${sr.id === (room && room.id) ? '<em>ห้องของคุณ</em>' : ''}</div>
       ${sinfo ? `<ul>${sinfo.lines.map(l=> `<li>${cbEsc(l)}</li>`).join('')}</ul>` : ''}${sr.cap ? `<small>รองรับ ${sr.cap} คน</small>` : ''}</div>` : `<p class="cc-hint">👆 แตะห้องในผังเพื่อดูว่ามีอะไรบ้าง</p>`;
@@ -20974,11 +21049,11 @@ async function startCustomerClass(id){
           <div class="cc-sbody"><small>${i + 1} · ${st.t}</small><b>${cbEsc(st.v)}</b>${st.s ? `<span>${cbEsc(st.s)}</span>` : ''}${st.more ? `<div class="cc-more">${st.more}</div>` : ''}</div>${st.av ? `<div class="cc-av">${st.av}</div>` : ''}</div>`).join('')}
       </div>
       <div class="cb-card cc-plan" id="ccPlan"><h2>ผังห้องเรียน</h2>
-        <p class="cc-sub">${room ? `คลาสของคุณเรียนที่ <b>${cbEsc(room.name)}</b> — ${mode3 ? 'ตัวสีทองคือที่นั่งของคุณ' : 'เดินตามเส้นสีทองจากโซนคาเฟ่'}` : 'ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน'}</p>
-        <div class="cc-vtabs"><span class="fseg cc-seg"><button type="button" class="${mode3 ? 'on' : ''}" data-cc-mode="3d">3D</button><button type="button" class="${mode3 ? '' : 'on'}" data-cc-mode="top">มุมบน</button></span>${mode3 ? `<span class="cc-vbtns">${room ? `<button type="button" class="cc-rot" data-cc-whole>${window._ccWhole ? '🔍 ห้องของคุณ' : '⤢ ทั้งหมด'}</button>` : ''}<button type="button" class="cc-rot" data-cc-rot aria-label="หมุนมุมมอง">⟳ หมุน</button></span>` : ''}</div>
+        <p class="cc-sub">${room ? `คลาสของคุณเรียนที่ <b>${cbEsc(room.name)}</b> — ${mode3 ? 'ตัวสีทองคือที่นั่งของคุณ' : 'วงสีทอง "คุณ" คือที่นั่งของคุณ'}` : 'ทีมงานจะแจ้งห้องเรียนก่อนวันเรียน'}</p>
+        <div class="cc-vtabs"><span class="fseg cc-seg"><button type="button" class="${mode3 ? '' : 'on'}" data-cc-mode="top">ภาพจริง</button><button type="button" class="${mode3 ? 'on' : ''}" data-cc-mode="3d">3D</button></span>${mode3 ? `<span class="cc-vbtns">${room ? `<button type="button" class="cc-rot" data-cc-whole>${window._ccWhole ? '🔍 ห้องของคุณ' : '⤢ ทั้งหมด'}</button>` : ''}<button type="button" class="cc-rot" data-cc-rot aria-label="หมุนมุมมอง">⟳ หมุน</button></span>` : ''}</div>
         ${mode3 ? `<div class="cc-stagewrap"><div class="fp3-stage"><canvas class="fp3-cv" role="img" aria-label="ห้องเรียนแบบ 3 มิติ"></canvas><div class="fp3-labels">${labels3}</div></div>
           <div class="cc-leg"><span><i class="me"></i>คุณ</span>${who ? `<span><i style="background:${fpCol(who, 46, 70)}"></i>${cbEsc(who.replace('อาจารย์','อ.'))} (ผู้สอน)</span>` : ''}</div></div>` : ''}
-        <div class="cc-planbox"${mode3 ? ' hidden' : ''}><div class="fp-top cc-top"><svg viewBox="${FP_TOPVB.join(' ')}" class="fp-topsvg" role="img" aria-label="ผังห้องเรียน">${fpTopArt()}${zones}${route}</svg><div class="cc-layer">${labels}${pin}${entry}</div></div></div>
+        <div class="cc-planbox"${mode3 ? ' hidden' : ''}>${fpPhotoCustHTML(b, room, who, selRoom)}</div>
         ${roomCard}
       </div>
       <div class="cb-card cc-contact"><h2>ต้องการเปลี่ยนวันเรียน?</h2><p>ติดต่อทีมงานได้เลยครับ</p><a class="cc-btn" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 โทร ${CC_PHONE}</a></div>
