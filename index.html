@@ -2897,6 +2897,8 @@
   .pfx-bk span{ display:block; font-size:11px; color:#8C8C8C; }
   .pfx-bk b{ display:block; margin-top:2px; font-size:14px; }
   .pfx-reg-light{ border-radius:16px; }
+  .reg-own{ font-size:11.5px; color:#948a78; margin:2px 0 8px; line-height:1.5; }
+  .reg-own b{ color:var(--gold); }
   .pfx-reg-light:empty{ display:none; }
 
   .pfx-grid.anim .pfx-tile, .pfx-grid.anim .pfx-premium{ opacity:0; transform:translateY(10px); }
@@ -6257,6 +6259,17 @@ function renderRegistrationList(listBoxId){
     const cf = regCourseFilter !== 'ทั้งหมด' ? matchCourseIdFromText(regCourseFilter) : null;
     extraBk = (sharedBookings||[]).filter(b=> b.date === selDay && !linked.has(b) && !isCancelledKey(b.syncKey) && (regCourseFilter === 'ทั้งหมด' || (cf && b.courseId === cf)));
   } else rows = rows.filter(r=> !isDoneRow(r));
+  // inside an instructor's profile: only that instructor's own learners (by the booking's assigned instructor)
+  const owner = listBoxId === 'profileRegListBox' ? (window._regOwner || (window._pfx && window._pfx.name) || null) : null;
+  let unassigned = 0;
+  if(owner){
+    const insOf = b=> b && b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+    const keep = b=>{ const i = insOf(b); if(!i){ unassigned++; return false; } return i === owner; };
+    rows = rows.filter(r=> keep(regBookingForRow(r)));
+    doneRows = doneRows.filter(r=> keep(regBookingForRow(r)));
+    extraBk = extraBk.filter(keep);
+  }
+  const ownNote = owner ? `<div class="reg-own">👤 แสดงเฉพาะผู้เรียนของ <b>${idbEsc(owner)}</b>${unassigned ? ` · อีก ${unassigned} คนยังไม่ได้ระบุอาจารย์ (ดูได้ที่หน้าบันทึก)` : ''}</div>` : '';
   const dayBar = (()=>{
     const lab = selDay === 'all' ? 'ทุกวัน' : new Date(selDay+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short', year:'2-digit'});
     return `<div class="reg-daybar">
@@ -6283,7 +6296,7 @@ function renderRegistrationList(listBoxId){
   const exPend = extraBk.filter(b=> !b.taught), exDone = extraBk.filter(b=> b.taught);
   const dayTotal = rows.length + doneRows.length + extraBk.length;
   if(!(selDay === 'all' ? rows.length : dayTotal)){
-    box.innerHTML = umTop + dayBar + `<div style="text-align:center; color:#948a78; padding:16px; font-size:13px;">${selDay==='all' ? 'ไม่มีรายการที่ยังไม่ยืนยันสอน ✓' : 'ไม่มีผู้เรียนในวันนี้'}</div>`;
+    box.innerHTML = umTop + dayBar + ownNote + `<div style="text-align:center; color:#948a78; padding:16px; font-size:13px;">${selDay==='all' ? 'ไม่มีรายการที่ยังไม่ยืนยันสอน ✓' : 'ไม่มีผู้เรียนในวันนี้'}</div>`;
     bindDayBar(); if(umTop) bindRegUnmatched(box);
     return;
   }
@@ -6331,7 +6344,7 @@ function renderRegistrationList(listBoxId){
         <div class="reg-actions"><button type="button" class="reg-mini is-danger" data-reg-cancel="${rowIdx}">✕ ยกเลิก</button><button type="button" class="reg-mini" data-reg-edit="${rowIdx}">✏️ แก้วันเรียน</button><button type="button" class="reg-mini" data-reg-notify="${rowIdx}">📩 แจ้งลูกค้า</button>${status}</div>
       </div>`;
 };
-  box.innerHTML = umTop + dayBar + `
+  box.innerHTML = umTop + dayBar + ownNote + `
     <p class="hint" style="margin-bottom:8px;">${selDay==='all' ? 'ทุกวัน · ยังไม่ยืนยันสอน ' + pendingTotal + ' คน' : `ผู้เรียนวันนี้ ${dayTotal} คน · ยังไม่ยืนยันสอน ${rows.length + exPend.length} · สอนแล้ว ${doneRows.length + exDone.length}`}${pendingTotal>rows.length?` (แสดง ${rows.length} ล่าสุด)`:''} · เรียงจากสมัครล่าสุด${sharedCancelled.length?` · <button type="button" class="reg-link" data-reg-cancelled>ดูที่ยกเลิก (${sharedCancelled.length})</button>`:''}</p>
     ${rows.map(rowHTML).join('')}${exPend.map(bkRowHTML).join('')}${(doneRows.length || exDone.length) ? `<p class="reg-done-h">✓ ยืนยันสอนแล้ว ${doneRows.length + exDone.length} คน</p>` : ''}${doneRows.map(rowHTML).join('')}${exDone.map(bkRowHTML).join('')}
   `;
@@ -8039,6 +8052,7 @@ function instructorKPI(name){
 }
 
 function openInstructorProfile(name, booking){
+  window._regOwner = name;
   regDayFilter = (booking && booking.date) ? booking.date : null; // list only the class day that was tapped
   if(typeof openProfileX === 'function'){ try{ openProfileX(name, booking); return; }catch(e){ console.error('profile screen failed, falling back to popup', e); try{ closeProfileX(); const o = document.getElementById('profX'); if(o) o.style.display = 'none'; }catch(_){} } }
   const photo = instructorPhotos[name];
@@ -11299,7 +11313,7 @@ function closeProfileX(){
 }
 function openProfileX(name, booking){
   const ov = pfxEnsureShell();
-  window._pfx.name = name; window._pfx.booking = booking || null; window._pfx.sel = null; window._pfx.first = true;
+  window._pfx.name = name; window._regOwner = name; window._pfx.booking = booking || null; window._pfx.sel = null; window._pfx.first = true;
   ov.style.display = 'block';
   try{ ensurePfxVideo(); }catch(e){}
   try{ renderProfileX(); }
