@@ -2282,6 +2282,8 @@
   .reg-confirm-btn.is-late{ background:#C8553D !important; color:#fff !important; }
   .reg-confirm-btn:active{ transform:scale(.97); }
   .reg-confirm-btn[disabled]{ opacity:.6; cursor:wait; }
+  .reg-done-h{ margin:14px 0 2px; font-size:12px; font-weight:700; color:#2E7D4F; }
+  .reg-src{ display:inline-block; margin-left:4px; font-size:10px; font-weight:700; color:#7A6C55; background:rgba(122,108,85,.12); padding:1px 6px; border-radius:999px; vertical-align:1px; }
   .reg-done{ font-size:12px; font-weight:700; color:#2E7D4F; background:rgba(46,125,79,.12); padding:6px 12px; border-radius:999px; }
   .eval-box .reg-done{ color:#8FD19E; background:rgba(143,209,158,.14); }
   .reg-row.is-done .reg-name{ opacity:.75; }
@@ -6239,12 +6241,22 @@ function renderRegistrationList(listBoxId){
   }
   // only classes not confirmed as taught yet, newest registration first (Google Form appends rows in order)
   const allIdx = new Map(dataRows.map((r,i)=> [r, i]));
-  rows = rows.filter(r=>{ const bk0 = regBookingForRow(r); return !(bk0 && bk0.taught) && !isCancelledKey(regKeyForRow(r)); });
+  rows = rows.filter(r=> !isCancelledKey(regKeyForRow(r)));
+  const isDoneRow = r=>{ const bk0 = regBookingForRow(r); return !!(bk0 && bk0.taught); };
   // show only the chosen class day (default: today)
   const dayOf = r=>{ const bk0 = regBookingForRow(r); return (bk0 && bk0.date) || (dateIdx>=0 ? parseThaiFormDate(r[dateIdx]) : null); };
   const selDay = regDayFilter === 'all' ? 'all' : (regDayFilter || rsLocalYMD());
-  const dayCount = d=> rows.filter(r=> dayOf(r) === d).length;
-  if(selDay !== 'all') rows = rows.filter(r=> dayOf(r) === selDay);
+  // a single day shows everyone who studies that day — still to confirm first, already taught after (greyed);
+  // "all days" stays a to-do list of the ones not confirmed yet
+  let doneRows = [], extraBk = [];
+  if(selDay !== 'all'){
+    rows = rows.filter(r=> dayOf(r) === selDay);
+    doneRows = rows.filter(isDoneRow); rows = rows.filter(r=> !isDoneRow(r));
+    // bookings made straight in the app (not from the form) for that day
+    const linked = new Set(dataRows.map(r=> regBookingForRow(r)).filter(Boolean));
+    const cf = regCourseFilter !== 'ทั้งหมด' ? matchCourseIdFromText(regCourseFilter) : null;
+    extraBk = (sharedBookings||[]).filter(b=> b.date === selDay && !linked.has(b) && !isCancelledKey(b.syncKey) && (regCourseFilter === 'ทั้งหมด' || (cf && b.courseId === cf)));
+  } else rows = rows.filter(r=> !isDoneRow(r));
   const dayBar = (()=>{
     const lab = selDay === 'all' ? 'ทุกวัน' : new Date(selDay+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short', year:'2-digit'});
     return `<div class="reg-daybar">
@@ -6268,14 +6280,24 @@ function renderRegistrationList(listBoxId){
     const al = box.querySelector('.reg-dayall'); if(al) al.onclick = ()=> go(selDay === 'all' ? null : 'all');
   };
   const umTop = regUnmatchedHTML();
-  if(!rows.length){
-    box.innerHTML = umTop + dayBar + `<div style="text-align:center; color:#948a78; padding:16px; font-size:13px;">${selDay==='all' ? 'ไม่มีรายการที่ยังไม่ยืนยันสอน ✓' : 'ไม่มีผู้เรียนที่ยังไม่ยืนยันในวันนี้'}</div>`;
+  const exPend = extraBk.filter(b=> !b.taught), exDone = extraBk.filter(b=> b.taught);
+  const dayTotal = rows.length + doneRows.length + extraBk.length;
+  if(!(selDay === 'all' ? rows.length : dayTotal)){
+    box.innerHTML = umTop + dayBar + `<div style="text-align:center; color:#948a78; padding:16px; font-size:13px;">${selDay==='all' ? 'ไม่มีรายการที่ยังไม่ยืนยันสอน ✓' : 'ไม่มีผู้เรียนในวันนี้'}</div>`;
     bindDayBar(); if(umTop) bindRegUnmatched(box);
     return;
   }
-  box.innerHTML = umTop + dayBar + `
-    <p class="hint" style="margin-bottom:8px;">${selDay==='all' ? 'ทุกวัน · ' : ''}ยังไม่ยืนยันสอน ${pendingTotal} คน${pendingTotal>rows.length?` (แสดง ${rows.length} ล่าสุด)`:''} · เรียงจากสมัครล่าสุด${sharedCancelled.length?` · <button type="button" class="reg-link" data-reg-cancelled>ดูที่ยกเลิก (${sharedCancelled.length})</button>`:''}</p>
-    ${rows.map(r=>{
+  // a booking made in the app (no form row): who, course, instructor, time and its status
+  const bkRowHTML = b=>{ const c = courseById(b.courseId); const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+    return `<div class="reg-row${b.taught ? ' is-done' : ''}" style="padding:9px 0; border-bottom:1px dashed var(--line);">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+        <span class="reg-name" style="font-weight:700; font-size:13px;">${idbEsc(b.customerName || b.customerNameEn || 'ลูกค้า')}${b.customerNameEn && b.customerName ? `<span class="name-en">${idbEsc(b.customerNameEn)}</span>` : ''}</span>
+        <span style="font-size:11px; color:var(--gold); font-weight:700; flex:none;">🗓️ ${rsThDate(b.date)}${b.startTime ? ' ' + b.startTime : ''}</span></div>
+      <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${idbEsc(c ? c.name : 'คอร์ส')}${who ? ' · ' + idbEsc(who) : ''} <span class="reg-src">จองในแอป</span></div>
+      <div style="font-size:11px; color:#948a78; margin-top:2px;">${b.customerPhone ? '📞 ' + idbEsc(b.customerPhone) : ''}</div>
+      <div class="reg-actions">${b.taught ? `<span class="reg-done">✓ สอนเสร็จแล้ว${who ? ' · ' + idbEsc(who) : ''}</span>` : `<button type="button" class="reg-mini" data-reg-day="${b.date}">📅 ดูในปฏิทิน / ย้ายวัน</button>`}</div>
+    </div>`; };
+  const rowHTML = r=>{
       const name = nameIdx>=0 ? r[nameIdx] : '-';
       const phone = phoneIdx>=0 ? r[phoneIdx] : '';
       const line = lineIdx>=0 ? r[lineIdx] : '';
@@ -6308,8 +6330,12 @@ function renderRegistrationList(listBoxId){
         </div>
         <div class="reg-actions"><button type="button" class="reg-mini is-danger" data-reg-cancel="${rowIdx}">✕ ยกเลิก</button><button type="button" class="reg-mini" data-reg-edit="${rowIdx}">✏️ แก้วันเรียน</button><button type="button" class="reg-mini" data-reg-notify="${rowIdx}">📩 แจ้งลูกค้า</button>${status}</div>
       </div>`;
-    }).join('')}
+};
+  box.innerHTML = umTop + dayBar + `
+    <p class="hint" style="margin-bottom:8px;">${selDay==='all' ? 'ทุกวัน · ยังไม่ยืนยันสอน ' + pendingTotal + ' คน' : `ผู้เรียนวันนี้ ${dayTotal} คน · ยังไม่ยืนยันสอน ${rows.length + exPend.length} · สอนแล้ว ${doneRows.length + exDone.length}`}${pendingTotal>rows.length?` (แสดง ${rows.length} ล่าสุด)`:''} · เรียงจากสมัครล่าสุด${sharedCancelled.length?` · <button type="button" class="reg-link" data-reg-cancelled>ดูที่ยกเลิก (${sharedCancelled.length})</button>`:''}</p>
+    ${rows.map(rowHTML).join('')}${exPend.map(bkRowHTML).join('')}${(doneRows.length || exDone.length) ? `<p class="reg-done-h">✓ ยืนยันสอนแล้ว ${doneRows.length + exDone.length} คน</p>` : ''}${doneRows.map(rowHTML).join('')}${exDone.map(bkRowHTML).join('')}
   `;
+  box.querySelectorAll('[data-reg-day]').forEach(btn=> btn.onclick = ()=>{ try{ closeProfileX(); }catch(e){} openCalDay(btn.dataset.regDay); });
   box.querySelectorAll('.reg-confirm-btn').forEach(btn=>{
     btn.onclick = ()=> confirmTaughtFromRegistration(regRowsCache.dataRows[+btn.dataset.row], btn, box.id);
   });
