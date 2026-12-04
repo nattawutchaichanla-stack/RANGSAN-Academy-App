@@ -2823,6 +2823,11 @@
   .pfx-bars-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
   .pfx-bars-head h3{ margin:0; font-size:15px; font-weight:600; }
   .pfx-bars-head .m{ margin:3px 0 0; font-size:12px; color:#8C8C8C; }
+  .pfx-live{ display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin-left:8px; padding:3px 8px; border-radius:999px; background:rgba(61,194,110,.14);
+    color:#7FE0A2; font-family:'IBM Plex Sans Thai',sans-serif; font-size:11px; font-weight:600; letter-spacing:0; }
+  .pfx-live i{ width:6px; height:6px; border-radius:50%; background:#3DC26E; box-shadow:0 0 0 0 rgba(61,194,110,.6); animation:pfxLive 2s ease-out infinite; }
+  @keyframes pfxLive{ 0%{ box-shadow:0 0 0 0 rgba(61,194,110,.55); } 70%{ box-shadow:0 0 0 6px rgba(61,194,110,0); } 100%{ box-shadow:0 0 0 0 rgba(61,194,110,0); } }
+  @media (prefers-reduced-motion:reduce){ .pfx-live i{ animation:none; } }
   .pfx-bars-head .g{ margin:3px 0 0; font-size:12px; font-weight:600; font-family:'IBM Plex Mono', monospace; }
   .pfx-bars-head .g.up{ color:#6CC487; } .pfx-bars-head .g.down{ color:#E08A72; }
   .pfx-bars-head .g span{ color:#8C8C8C; font-family:'IBM Plex Sans Thai', sans-serif; font-weight:400; }
@@ -11343,7 +11348,7 @@ function pfxBarsHTML(d){
   const s = B[sel];
   return `
     <div class="pfx-bars-head">
-      <div><h3>รายได้ที่สร้าง</h3><p class="m">${B[0].long} – ${B[n-1].long} · ${idbBaht(sum)}</p>
+      <div><h3>รายได้ที่สร้าง <span class="pfx-live" title="ข้อมูลอัปเดตอัตโนมัติจากทุกเครื่อง"><i></i>Live · ${new Date(S.live || Date.now()).toLocaleTimeString('th-TH',{ hour:'2-digit', minute:'2-digit' })}</span></h3><p class="m">${B[0].long} – ${B[n-1].long} · ${idbBaht(sum)}</p>
         ${g===null ? '' : `<p class="g ${g>=0?'up':'down'}">${g>=0?'+':'−'}${Math.abs(g).toFixed(1)}% <span>ครึ่งหลังเทียบครึ่งแรก</span></p>`}</div>
       <div class="pfx-pills" role="radiogroup" aria-label="ช่วงเวลา">${[['12w','12 สัปดาห์'],['6m','6 เดือน'],['12m','12 เดือน']].map(o=> `<button type="button" role="radio" aria-checked="${S.range===o[0]}" class="${S.range===o[0]?'on':''}" data-pfx-range="${o[0]}">${o[1]}</button>`).join('')}</div>
     </div>
@@ -18137,6 +18142,19 @@ function renderAll(){
   safe('Log', renderLogTab);
   safe('Stock', renderStockTab);
   safe('Sell', renderSellTab);
+  safe('LiveViews', rsRefreshLiveViews);
+}
+// full-screen views (instructor profile, commission) follow new data from other devices too — redrawn in place,
+// without the opening animation and keeping the scroll position; not while a sheet is open on top of them
+function rsRefreshLiveViews(){
+  const pf = document.getElementById('profX');
+  if(pf && pf.classList.contains('open') && window._pfx && window._pfx.name && typeof renderProfileX === 'function'){
+    const y = pf.scrollTop; window._pfx.first = false; window._pfx.live = Date.now(); renderProfileX(); pf.scrollTop = y;
+  }
+  const cx = document.getElementById('cxView');
+  if(cx && cx.style.display !== 'none' && cx.classList.contains('open') && !document.querySelector('#kxSheet.open') && typeof renderCommX === 'function'){
+    const sc = cx.querySelector('.kx-pane') || cx; const y = sc.scrollTop; renderCommX(); const sc2 = cx.querySelector('.kx-pane') || cx; sc2.scrollTop = y;
+  }
 }
 
 function playHeroIntro(){
