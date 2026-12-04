@@ -18923,7 +18923,9 @@ function fpMount3D(host, dateStr, groups, onZone, opt){
   const ctx = cv.getContext('2d');
   const sc = fpScene();
   const view = { t:20, ox:0, oy:0, dpr:1, w:0, h:0 };
-  const P = (x,y,z)=> [view.ox + (x - y) * 0.866 * view.t, view.oy + (x + y) * 0.5 * view.t - z * view.t];
+  // a steeper, more overhead camera than true isometric: rooms read like a plan, furniture still has depth
+  const SX = 0.866, SY = 0.62, SZ = 0.78;
+  const P = (x,y,z)=> [view.ox + (x - y) * SX * view.t, view.oy + (x + y) * SY * view.t - z * SZ * view.t];
   // zones in this view
   const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
   const zones = planRooms.map(room=>{ const [x,y,w,h] = FP_ZONES[room.zone].rect; const rb = fpRotBox({ x:(x - FP_PX0)/FP_U, y:(y - FP_PY0)/FP_U, l:w/FP_U, w:h/FP_U }, rot);
@@ -18944,7 +18946,7 @@ function fpMount3D(host, dateStr, groups, onZone, opt){
   });
   // painter's order: Kahn's sort over pairs that overlap on screen (boxes never intersect)
   const order = (()=>{
-    const n = items.length; const bb = items.map(b=>{ const xs = [b.x - b.y - b.w, b.x + b.l - b.y]; return { x0:Math.min(...xs), x1:Math.max(...xs), y0:(b.x + b.y)*.5 - (b.z + b.h), y1:(b.x + b.l + b.y + b.w)*.5 - b.z }; });
+    const n = items.length; const bb = items.map(b=>{ const xs = [b.x - b.y - b.w, b.x + b.l - b.y]; return { x0:Math.min(...xs), x1:Math.max(...xs), y0:(b.x + b.y)*SY - (b.z + b.h)*SZ, y1:(b.x + b.l + b.y + b.w)*SY - b.z*SZ }; });
     const behind = (a,b)=> a.x + a.l <= b.x + 1e-6 || a.y + a.w <= b.y + 1e-6 || a.z + a.h <= b.z + 1e-6;
     const indeg = new Array(n).fill(0), adj = Array.from({length:n}, ()=> []);
     for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){
@@ -18963,19 +18965,18 @@ function fpMount3D(host, dateStr, groups, onZone, opt){
     const r = stage.getBoundingClientRect(); if(!r.width) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
-    const isoW = (L + W) * 0.866, isoH = (L + W) * 0.5 + 2.6;
-    view.t = Math.min((r.width * 0.94) / isoW, (r.height * 0.9) / isoH);
     view.dpr = dpr; view.w = r.width; view.h = r.height;
-    view.ox = r.width / 2 - ((L - W) / 2) * 0.866 * view.t;
-    view.oy = r.height / 2 - ((L + W) / 2) * 0.5 * view.t + 1.05 * view.t;
-    const fz = opt.focus && zones.find(z=> z.room.id === opt.focus);
-    if(fz){ // camera on one room (customer view): fit that room plus a margin, the rest of the shop runs off the edges
-      const m = 1.1, b = fz.b, xs = [], ys = [];
-      [[b.x - m, b.y - m], [b.x + b.l + m, b.y - m], [b.x - m, b.y + b.w + m], [b.x + b.l + m, b.y + b.w + m]].forEach(([x, y])=> [0, 2.2].forEach(z=>{ xs.push((x - y) * .866); ys.push((x + y) * .5 - z); }));
+    // camera: fit the teaching rooms (or the one room in focus) — the storage room and slab can run off the edges
+    const fit = (bx, m)=>{ const xs = [], ys = [];
+      [[bx.x - m, bx.y - m], [bx.x + bx.l + m, bx.y - m], [bx.x - m, bx.y + bx.w + m], [bx.x + bx.l + m, bx.y + bx.w + m]].forEach(([x, y])=> [0, 1.6].forEach(z=>{ xs.push((x - y) * SX); ys.push((x + y) * SY - z * SZ); }));
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      view.t = Math.min(r.width * .94 / (x1 - x0), r.height * .9 / (y1 - y0));
-      view.ox = r.width / 2 - (x0 + x1) / 2 * view.t; view.oy = r.height / 2 - (y0 + y1) / 2 * view.t;
-    }
+      view.t = Math.min(r.width * .96 / (x1 - x0), r.height * .9 / (y1 - y0));
+      view.ox = r.width / 2 - (x0 + x1) / 2 * view.t; view.oy = r.height / 2 - (y0 + y1) / 2 * view.t + view.t * .25; };
+    const fz = opt.focus && zones.find(z=> z.room.id === opt.focus);
+    if(fz) fit(fz.b, .9);
+    else if(zones.length){ const x0 = Math.min(...zones.map(z=> z.b.x)), y0 = Math.min(...zones.map(z=> z.b.y)), x1 = Math.max(...zones.map(z=> z.b.x + z.b.l)), y1 = Math.max(...zones.map(z=> z.b.y + z.b.w));
+      fit({ x:x0, y:y0, l:x1 - x0, w:y1 - y0 }, .35); }
+    else fit({ x:0, y:0, l:L, w:W }, .3);
     placeLabels();
   };
   const poly = (pts, fill, stroke, lw)=>{ ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); if(fill){ ctx.fillStyle = fill; ctx.fill(); } if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
@@ -19011,7 +19012,7 @@ function fpMount3D(host, dateStr, groups, onZone, opt){
     ctx.globalAlpha = a * (p.done ? .55 : 1);
     const hot = F.hoverRoom === p.room || (F.pick != null && F.pick === p.gi);
     const bob = p.you ? (Math.sin(nowT / 260) + 1) * .09 : 0;
-    const k = p.teacher ? 1.3 : p.you ? 1.18 : 1; const base = P(cx, cy, z + bob);
+    const k = (p.teacher ? 1.3 : p.you ? 1.2 : 1) * 1.3; const base = P(cx, cy, z + bob); // people a size up so they read at a glance
     const bodyH = s * .5 * k, bodyW = s * .19 * k;
     if(p.teacher){ ctx.strokeStyle = '#DCA73D'; ctx.lineWidth = Math.max(1.5, s*.07); ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.3, s*.16, 0, 0, Math.PI*2); ctx.stroke(); }
     if(p.you){ ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2, s*.08); ctx.beginPath(); ctx.ellipse(g[0], g[1], s*.34, s*.18, 0, 0, Math.PI*2); ctx.stroke();
@@ -19281,7 +19282,7 @@ function fpQueueHTML(groups, sug){
     ${groups.length ? '' : '<div class="fq-empty">ไม่มีคลาสในวันนี้</div>'}</div>`;
 }
 function fpSectionHTML(dateStr, groups, full){
-  const F = window._fp = window._fp || { seen:{}, seenTop:{}, rot:0, mode:(()=>{ try{ return localStorage.getItem('rangsan_fp_mode2') || 'top'; }catch(e){ return 'top'; } })() };
+  const F = window._fp = window._fp || { seen:{}, seenTop:{}, rot:0, mode:(()=>{ try{ return localStorage.getItem('rangsan_fp_mode3') || 'top'; }catch(e){ return 'top'; } })() };
   if(F.d !== dateStr){ F.d = dateStr; F.sel = null; F.pick = null; }
   const sel = F.sel;
   const planRooms = sharedRooms.filter(r=> r.zone && FP_ZONES[r.zone]);
@@ -19296,10 +19297,10 @@ function fpSectionHTML(dateStr, groups, full){
   const legendWho = [...new Set(groups.map(g=> g[0].instructor).filter(w=> w && w !== 'ยังไม่ระบุ'))];
   const pickG = F.pick != null ? groups[F.pick] : null;
   const roomBars = states.filter(x=> x.st.idxs.length && x.r.cap).slice(0, 5).map(x=>{ const p = x.st.peak / x.r.cap; const tone = x.st.clash || p > 1 ? 'bad' : p > .85 ? 'warn' : 'ok';
-    return `<button type="button" class="fr${F.sel === x.r.id ? ' sel' : ''}" data-fp-zone="${x.r.id}"><div class="fr-t"><span>${cbEsc(x.r.name)}</span><b class="${tone}">${x.st.peak}/${x.r.cap}</b></div><div class="fm-bar"><i class="${tone}" style="width:${Math.min(100, p*100)}%"></i></div></button>`; }).join('');
+    return `<button type="button" class="fr${F.sel === x.r.id ? ' sel' : ''}" data-fp-zone="${x.r.id}"><div class="fr-t"><span>${cbEsc(x.r.name.replace(/^คอร์สสอน\s*/,''))}</span><b class="${tone}">${x.st.peak}/${x.r.cap}</b></div><div class="fm-bar"><i class="${tone}" style="width:${Math.min(100, p*100)}%"></i></div></button>`; }).join('');
   const labels = planRooms.map(r=>{ const st = fpZoneState(r, groups); const tone = st.clash ? 'bad' : st.over ? 'warn' : st.idxs.length ? 'ok' : '';
     const avs = st.idxs.slice(0,2).map(i=>{ const w = groups[i][0].instructor; return calAvatar(w && w !== 'ยังไม่ระบุ' ? w : 'ยังไม่ระบุ', 20); }).join('');
-    return `<button type="button" class="fl ${tone}${F.sel === r.id ? ' sel' : ''}${F.pick != null ? ' drop' : ''}" data-fp-zone="${r.id}">${st.idxs.length ? `<span class="fl-av">${avs}</span>` : ''}<span class="fl-t"><b>${cbEsc(r.name)}</b><i>${st.clash ? 'เวลาชน' : st.idxs.length ? `${st.peak}${r.cap ? '/' + r.cap : ''} คน` : 'ว่าง'}</i></span></button>`; }).join('');
+    return `<button type="button" class="fl ${tone}${F.sel === r.id ? ' sel' : ''}${F.pick != null ? ' drop' : ''}" data-fp-zone="${r.id}" data-fp-anchor="back">${st.idxs.length ? `<span class="fl-av">${avs}</span>` : ''}<span class="fl-t"><b>${cbEsc(r.name)}</b><i>${st.clash ? 'เวลาชน' : st.idxs.length ? `${st.peak}${r.cap ? '/' + r.cap : ''} คน` : 'ว่าง'}</i></span></button>`; }).join('');
   const is3d = F.mode === '3d';
   return `<div class="fp3${full ? ' full' : ''}">
     <div class="fp3-head">
@@ -19346,7 +19347,7 @@ function fpBind(root, dateStr, groups, refresh){
   root.querySelectorAll('[data-fp-add]').forEach(b=> b.onclick = ()=> setRoom(+b.dataset.fpAdd, F.sel));
   root.querySelectorAll('[data-fp-auto]').forEach(b=> b.onclick = async ()=>{ const plan = fpSuggest(groups); const n = Object.keys(plan).length; if(!n) return;
     Object.entries(plan).forEach(([i, rid])=> groups[+i].forEach(x=> bkLive(x).room = rid)); F.pick = null; refresh(true); flashSaved(`จัดห้องให้ ${n} คลาสแล้ว ✓`); await saveSharedBookings(); });
-  root.querySelectorAll('[data-fp-mode]').forEach(b=> b.onclick = ()=>{ F.mode = b.dataset.fpMode; try{ localStorage.setItem('rangsan_fp_mode2', F.mode); }catch(e){} refresh(false); });
+  root.querySelectorAll('[data-fp-mode]').forEach(b=> b.onclick = ()=>{ F.mode = b.dataset.fpMode; try{ localStorage.setItem('rangsan_fp_mode3', F.mode); }catch(e){} refresh(false); });
   root.querySelectorAll('[data-fp-rot]').forEach(b=> b.onclick = ()=>{ F.rot = ((F.rot || 0) + 1) % 4; F.seen[dateStr] = new Set(); refresh(false); });
   root.querySelectorAll('[data-fp-replay]').forEach(b=> b.onclick = ()=>{ F.seen[dateStr] = new Set(); F.seenTop[dateStr] = new Set(); refresh(false); });
   root.querySelectorAll('[data-fp-edit]').forEach(b=> b.onclick = ()=>{ fpCloseFull(); openRoomEditor(()=> openCalDay(dateStr)); });
