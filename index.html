@@ -12233,11 +12233,11 @@ async function loadSharedGcal(){
 // the five teaching spaces of the shop plan (zone = where it sits on the drawn floor plan)
 const ROOMS_DEFAULT = [
   { id:'lec', name:'ห้องเลคเชอร์', cap:8, zone:'lec' }, { id:'bar', name:'ห้องฝึกบาร์', cap:4, zone:'bar' },
-  { id:'hall', name:'โซนคาเฟ่', cap:20, zone:'hall' },
-  { id:'window', name:'โซนริมหน้าต่าง', cap:8, zone:'window' } ];
+  ];
 function roomsNormalize(v){
-  // the café bar is for service, not teaching — it stays drawn on the plan but is not a room
-  let list = Array.isArray(v) ? v.filter(r=> r && r.id && r.name && r.zone !== 'counter') : [];
+  // only the two classrooms are teaching rooms; the café floor, window seats and bar stay drawn on the plan for context
+  const TEACH_ZONES = ROOMS_DEFAULT.map(d=> d.zone);
+  let list = Array.isArray(v) ? v.filter(r=> r && r.id && r.name && (!r.zone || TEACH_ZONES.includes(r.zone))) : [];
   // the first placeholder list (ห้อง 1–3, untouched) is replaced by the real plan
   if(list.length === 3 && list.every((r,i)=> r.id === 'r' + (i+1) && r.name === 'ห้อง ' + (i+1) && !r.zone)) list = [];
   ROOMS_DEFAULT.forEach(d=>{ if(!list.some(r=> r.zone === d.zone)) list.push({ ...d }); });
@@ -18820,7 +18820,7 @@ function fpMount3D(host, dateStr, groups, onZone){
 /* ---- auto room plan: biggest class first, room that fits (course type → room), no time clash ---- */
 function fpAffinity(c, room){
   const n = (c ? c.name : '').toLowerCase();
-  const want = /business|ธุรกิจ|โมเดล/.test(n) ? ['lec','hall'] : /workshop|group|กลุ่ม/.test(n) ? ['hall','lec','window'] : /latte|ลาเต้|espresso|barista|เครื่องชง|บด|บาริสต้า/.test(n) ? ['bar','lec','hall'] : ['lec','hall','window'];
+  const want = /business|ธุรกิจ|โมเดล|workshop|group|กลุ่ม/.test(n) ? ['lec','bar'] : /latte|ลาเต้|espresso|barista|เครื่องชง|บด|บาริสต้า/.test(n) ? ['bar','lec'] : ['lec','bar'];
   const i = want.indexOf(room.zone || ''); return i < 0 ? 0 : 30 - i*10;
 }
 function fpSuggest(groups){
