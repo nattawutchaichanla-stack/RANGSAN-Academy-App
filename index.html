@@ -2672,6 +2672,21 @@
   .ccx-foot{ text-align:center; font-size:11px; color:#A89A80; margin:2px 0 0; }
   @media (min-width:600px){ .ccx-hero{ margin-top:16px; border-radius:30px; } }
   @media (prefers-reduced-motion: reduce){ .ccx-greet, .ccx-pass, .ccx-card, .ccx-now, .ccx-mpin, .ccx-pop{ animation:none !important; } }
+  #rsBell{ all:unset; position:fixed; z-index:1500; top:calc(env(safe-area-inset-top, 0px) + 12px); right:14px; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; cursor:pointer;
+    color:#EFE8D6; background:rgba(11,42,21,.78); border:1px solid rgba(239,232,214,.22); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:0 8px 20px -8px rgba(0,0,0,.5); }
+  #rsBell i{ position:absolute; top:-3px; right:-3px; min-width:19px; height:19px; padding:0 5px; box-sizing:border-box; border-radius:999px; background:#E0533E; color:#fff; font:800 11px/19px 'IBM Plex Sans Thai', sans-serif; font-style:normal; text-align:center; box-shadow:0 0 0 2px #0B2A15; }
+  #rsBell.has svg{ animation:rsBellRing 2.4s ease-in-out infinite; transform-origin:50% 10%; color:#F2C66D; }
+  @keyframes rsBellRing{ 0%,70%,100%{ transform:rotate(0); } 75%{ transform:rotate(14deg); } 80%{ transform:rotate(-12deg); } 85%{ transform:rotate(8deg); } 90%{ transform:rotate(-5deg); } }
+  body.cust-mode #rsBell{ display:none; }
+  .nt-list{ display:flex; flex-direction:column; gap:8px; }
+  .nt-row{ display:flex; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(239,232,214,.05); border:1px solid rgba(239,232,214,.12); }
+  .nt-row.new{ border-color:rgba(242,198,109,.6); background:rgba(242,198,109,.08); }
+  .nt-ic{ flex:none; font-size:20px; line-height:1.2; } .nt-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .nt-main b{ font-size:14px; } .nt-main b em{ font-style:normal; font-weight:600; font-size:12.5px; color:#9BE0AF; margin-left:4px; }
+  .nt-main small{ font-size:12px; color:rgba(239,232,214,.72); line-height:1.45; } .nt-main .nt-at{ color:rgba(239,232,214,.5); }
+  .nt-acts{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .nt-acts a{ text-decoration:none; } .nt-empty{ padding:16px; text-align:center; color:rgba(239,232,214,.55); font-size:13px; }
+  .reg-dep{ display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(220,167,61,.16); color:#B07F1E; text-decoration:none; }
+  @media (prefers-reduced-motion: reduce){ #rsBell.has svg{ animation:none; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -6736,7 +6751,7 @@ function renderRegistrationList(listBoxId){
             : (joinDate ? `🗓️ ${joinDate}` : bk && bk.date ? `🗓️ ${rsThDate(bk.date)}${bk.startTime?` ${bk.startTime}`:''}` : 'ไม่ระบุวันเข้าร่วม')}</span>
         </div>
         ${vip}
-        <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${course||'-'}${(()=>{ const a = ageFromRow(r, regRowsCache.ageCols); return a ? ` · <span class="reg-age">อายุ ${a}</span>` : ''; })()}${roomTagHTML(bk)}</div>
+        <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${course||'-'}${(()=>{ const a = ageFromRow(r, regRowsCache.ageCols); return a ? ` · <span class="reg-age">อายุ ${a}</span>` : ''; })()}${roomTagHTML(bk)}${bk && bk.depositSlip ? ` <a class="reg-dep" href="${cbEsc(bk.depositSlip)}" target="_blank" rel="noopener">💰 สลิปมัดจำ</a>` : ''}</div>
         ${certIssued(bk && bk.courseId, course) ? certLineHTML(certLangOf(bk, r), (name||'').trim() || (bk && bk.customerName) || '', (regRowsCache.enNameIdx>=0 ? (r[regRowsCache.enNameIdx]||'').trim() : '') || (bk && bk.customerNameEn) || '', `data-cert-row="${rowIdx}" data-cert-set`) : ''}
         <div style="font-size:11px; color:#948a78; margin-top:2px;">
           ${phone ? `📞 ${phone}` : ''} ${line ? `· LINE: ${line}` : ''} · สมัครเมื่อ ${submitted||'-'}
@@ -7579,6 +7594,11 @@ async function syncBookingsFromGoogleForm(){
     const certIdx = findCertCol(headers);
     const photoConsentIdx = findCol(['การยินยอมให้ใช้ภาพถ่ายและวิดีโอ', 'ยินยอมให้ใช้ภาพถ่าย', 'ยินยอมให้ถ่ายรูป', 'ยินยอมให้ถ่ายภาพ', 'อนุญาตให้ถ่ายรูป', 'อนุญาตให้ถ่ายภาพ', 'ยินยอม']);
 
+    // deposit proof in the form (file-upload link) and the amount transferred, when the form asks for them
+    const slipIdx = findCol(['สลิป', 'หลักฐานการโอน', 'หลักฐานการชำระ', 'แนบหลักฐาน']);
+    const amountIdx = findCol(['ยอดโอน', 'ยอดมัดจำ', 'จำนวนเงินที่โอน', 'จำนวนเงิน']);
+    const notifyItems = [];
+    const freshRow = (r, days)=>{ const t = parseFormTimestamp(r[0]); return !t || (Date.now() - t.getTime()) < days * 864e5; };
     const existingKeys = new Set(sharedBookings.filter(b=>b.syncKey).map(b=>b.syncKey));
     let added = 0, skipped = 0, unmatched = 0, enriched = 0;
     const addedList = [], liveKeys = new Set(), feedRows = [], unmatchedRows = [];
@@ -7630,6 +7650,11 @@ async function syncBookingsFromGoogleForm(){
         const existing = sharedBookings.find(b=> b.syncKey === syncKey);
         if(existing){
           let changed = false;
+          const slip0 = slipIdx>=0 ? String(r[slipIdx]||'').trim().split(/[,\s]+/)[0] : '';
+          if(slip0 && existing.depositSlip !== slip0){ const had = !!existing.depositSlip; existing.depositSlip = slip0; changed = true;
+            if(freshRow(r, 2)) notifyItems.push({ key: syncKey, late: true }); } // slip added/changed by editing the response — tell the instructor
+          const amt0 = amountIdx>=0 ? parseFloat(String(r[amountIdx]||'').replace(/[^\d.]/g,'')) : 0;
+          if(amt0 > 0 && existing.depositAmount !== amt0){ existing.depositAmount = amt0; changed = true; }
           if(!existing.allergy && allergy){ existing.allergy = allergy; changed = true; }
           if(!existing.occupation && occupation){ existing.occupation = occupation; changed = true; }
           if(!existing.income && income){ existing.income = income; changed = true; }
@@ -7659,9 +7684,12 @@ async function syncBookingsFromGoogleForm(){
         ...(ackLangForm ? { ackLangForm } : {}),
         source: 'google_form',
         syncKey,
-        taught: false
+        taught: false,
+        ...(slipIdx>=0 && String(r[slipIdx]||'').trim() ? { depositSlip: String(r[slipIdx]).trim().split(/[,\s]+/)[0] } : {}),
+        ...(amountIdx>=0 && parseFloat(String(r[amountIdx]||'').replace(/[^\d.]/g,'')) > 0 ? { depositAmount: parseFloat(String(r[amountIdx]).replace(/[^\d.]/g,'')) } : {}),
       });
       existingKeys.add(syncKey);
+      if(freshRow(r, 3)) notifyItems.push({ key: syncKey }); // a new response = the customer paid the deposit and filled the form
       added++;
       addedList.push({ name: name.trim(), courseId, classDate: isoDate, submittedRaw: r[0]||'', submitted: parseFormTimestamp(r[0]) });
     });
@@ -7685,6 +7713,7 @@ async function syncBookingsFromGoogleForm(){
     regFeedCache = { rows: feedRows, fetchedAt: new Date() };
     regUnmatchedCache = unmatchedRows;
     if(added > 0 || enriched > 0 || removedList.length) await saveSharedBookings();
+    if(notifyItems.length) depositNotify(notifyItems).catch(e=> console.error('deposit notify failed', e));
     return { added, skipped, unmatched, enriched, addedList, removedList, removalSkipped };
   }catch(err){
     return { error: err.message };
@@ -18624,6 +18653,7 @@ function renderAll(){
 // full-screen views (instructor profile, commission) follow new data from other devices too — redrawn in place,
 // without the opening animation and keeping the scroll position; not while a sheet is open on top of them
 function rsRefreshLiveViews(){
+  try{ renderNoticeBell(); }catch(e){}
   const pf = document.getElementById('profX');
   if(pf && pf.classList.contains('open') && window._pfx && window._pfx.name && typeof renderProfileX === 'function'){
     const y = pf.scrollTop; window._pfx.first = false; window._pfx.live = Date.now(); renderProfileX(); pf.scrollTop = y;
@@ -19565,6 +19595,104 @@ function playInstructorShowcase(){
   });
 }
 
+/* ---------- แจ้งเตือนผู้สอน: a customer paid the deposit and filled the form ----------
+   The device whose form sync first picks up the response writes one notice per learner to the shared list
+   (and posts it to the team LINE group when the relay is set up). Every device then shows the notices meant
+   for whoever is signed in there: a toast, a phone/desktop notification, and the 🔔 list. */
+let sharedNotices = [];
+const NOTICE_KEEP = 300;
+async function loadSharedNotices(){
+  try{ const r = await window.storage.get('shared_notices', true); const v = r && r.value ? JSON.parse(r.value) : []; sharedNotices = Array.isArray(v) ? v : []; }
+  catch(e){ console.error('notices load failed', e); }
+}
+function noticeRecipients(b){
+  // the class's own instructor when one is set; otherwise whoever teaches that course (teaching plan); the admin always
+  const out = new Set();
+  if(b.instructor && b.instructor !== 'ยังไม่ระบุ') out.add(b.instructor);
+  else { let can = null; try{ can = tplanRules().can[b.courseId]; }catch(e){} (can && can.length ? can : (state.instructors || [])).forEach(n=> out.add(n)); }
+  out.add(ADMIN_NAME);
+  return [...out];
+}
+function depositLineText(n){
+  const c = courseById(n.courseId); const d = new Date(n.date + 'T00:00:00');
+  return [
+    n.late ? '🧾 RANGSAN Academy — ลูกค้าส่งสลิปมัดจำเพิ่ม' : '💰 RANGSAN Academy — ลูกค้าโอนมัดจำ / ลงทะเบียนแล้ว',
+    '',
+    `👤 ${n.name}${n.phone ? ' · ' + n.phone : ''}`,
+    `📚 ${c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คอร์ส'}`,
+    `🗓️ ${d.toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'long', year:'numeric'})}`,
+    ...(n.amount ? [`💵 ยอดโอน ${Number(n.amount).toLocaleString('th-TH')} บาท`] : []),
+    ...(n.slip ? [`🧾 สลิป: ${n.slip}`] : []),
+    `📣 ถึง: ${n.to.map(x=> x.replace('อาจารย์','อ.')).join(', ')}`,
+  ].join('\n');
+}
+async function depositNotify(items){
+  if(!items || !items.length) return;
+  await loadSharedNotices();
+  const have = new Set(sharedNotices.map(n=> n.id));
+  const fresh = [];
+  items.forEach(it=>{
+    const b = (sharedBookings||[]).find(x=> x.syncKey === it.key); if(!b) return;
+    const id = 'dep|' + it.key + (it.late ? '|slip' : '');
+    if(have.has(id)) return;
+    fresh.push({ id, kind:'deposit', late: !!it.late, key: it.key, date: b.date, courseId: b.courseId, name: b.customerName || '-', phone: b.customerPhone || '',
+      slip: b.depositSlip || '', amount: b.depositAmount || 0, to: noticeRecipients(b), at: new Date().toISOString(), by: currentUser || '' });
+  });
+  if(!fresh.length) return;
+  sharedNotices = [...fresh, ...sharedNotices].sort((a,b)=> (b.at || '').localeCompare(a.at || '')).slice(0, NOTICE_KEEP);
+  try{ await window.storage.set('shared_notices', JSON.stringify(sharedNotices), true); }catch(e){ console.error('notices save failed', e); return; }
+  if(sharedLineRelayUrl){ for(const n of fresh.slice(0, 8)){ try{ await postLineGroup(depositLineText(n)); }catch(e){} } }
+  checkMyNotices();
+}
+/* ---- this device: who is signed in, what have they already seen ---- */
+const NOTICE_SEEN_KEY = 'rangsan_notice_seen', NOTICE_READ_KEY = 'rangsan_notice_read';
+function noticeSet(k){ try{ return new Set(JSON.parse(localStorage.getItem(k) || '[]')); }catch(e){ return new Set(); } }
+function noticeSetSave(k, s){ try{ localStorage.setItem(k, JSON.stringify([...s].slice(-400))); }catch(e){} }
+function myNotices(){ return (sharedNotices || []).filter(n=> currentUser && (n.to || []).includes(currentUser)); }
+function checkMyNotices(){
+  if(!currentUser) return;
+  const mine = myNotices(), seen = noticeSet(NOTICE_SEEN_KEY);
+  const recent = Date.now() - 3 * 864e5; // a freshly set-up device doesn't replay old news
+  const fresh = mine.filter(n=> !seen.has(n.id) && new Date(n.at).getTime() > recent);
+  mine.filter(n=> new Date(n.at).getTime() <= recent).forEach(n=> seen.add(n.id));
+  if(fresh.length){
+    fresh.forEach(n=> seen.add(n.id));
+    const first = fresh.slice(0, 3).map(n=>{ const c = courseById(n.courseId); return `💰 <b>${cbEsc(n.name)}</b> ${n.late ? 'ส่งสลิปมัดจำ' : 'โอนมัดจำแล้ว'}<br><span style="opacity:.8;">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</span>`; });
+    rsToast(first.join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0;">') + (fresh.length > 3 ? `<br>และอีก ${fresh.length - 3} คน` : '') + '<br><span style="opacity:.7;font-size:12px;">แตะ 🔔 เพื่อดูสลิป</span>', 12000);
+    try{ if('Notification' in window && Notification.permission === 'granted'){
+      const n = fresh[0]; const c = courseById(n.courseId);
+      new Notification(fresh.length > 1 ? `ลูกค้าโอนมัดจำ ${fresh.length} คน` : `${n.name} โอนมัดจำแล้ว`, { body: `${c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : ''} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}`, tag:'rangsan-deposit' }); } }catch(e){}
+  }
+  noticeSetSave(NOTICE_SEEN_KEY, seen);
+  renderNoticeBell();
+}
+function renderNoticeBell(){
+  let bt = document.getElementById('rsBell');
+  if(!currentUser || document.body.classList.contains('cust-mode')){ if(bt) bt.remove(); return; }
+  if(!bt){ bt = document.createElement('button'); bt.type = 'button'; bt.id = 'rsBell'; bt.setAttribute('aria-label', 'การแจ้งเตือน'); bt.onclick = openNoticePanel; document.body.appendChild(bt); }
+  const read = noticeSet(NOTICE_READ_KEY); const n = myNotices().filter(x=> !read.has(x.id)).length;
+  bt.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${n ? `<i>${n > 9 ? '9+' : n}</i>` : ''}`;
+  bt.classList.toggle('has', !!n);
+}
+function openNoticePanel(){
+  const mine = myNotices().slice(0, 40); const read = noticeSet(NOTICE_READ_KEY);
+  const canAsk = 'Notification' in window && Notification.permission === 'default';
+  const row = n=>{ const c = courseById(n.courseId); const d = new Date(n.date + 'T00:00:00');
+    return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">${n.late ? '🧾' : '💰'}</span><div class="nt-main">
+      <b>${cbEsc(n.name)} <em>${n.late ? 'ส่งสลิปมัดจำเพิ่ม' : 'โอนมัดจำแล้ว'}</em></b>
+      <small>${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · เรียน ${d.toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'})}${n.amount ? ` · ${Number(n.amount).toLocaleString('th-TH')} บาท` : ''}</small>
+      <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${n.phone ? ` · 📞 ${cbEsc(n.phone)}` : ''}</small>
+      <span class="nt-acts">${n.slip ? `<a class="btn small ghost" href="${cbEsc(n.slip)}" target="_blank" rel="noopener">🧾 ดูสลิป</a>` : ''}<button type="button" class="btn small ghost" data-nt-day="${n.date}">📅 ดูวันเรียน</button></span></div></div>`; };
+  const { ov, close } = rsSmallModal(`<h3>🔔 การแจ้งเตือน</h3>
+    <p class="cl-hint">ลูกค้าที่โอนมัดจำและกรอกฟอร์มแล้ว — ส่งถึงผู้สอนของคลาส (หรือผู้สอนคอร์สนั้นถ้ายังไม่ระบุ)</p>
+    ${canAsk ? '<button type="button" class="btn small" id="ntAsk" style="margin-bottom:10px;">🔔 เปิดแจ้งเตือนบนเครื่องนี้</button>' : ''}
+    <div class="nt-list">${mine.length ? mine.map(row).join('') : '<div class="nt-empty">ยังไม่มีการแจ้งเตือน</div>'}</div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  mine.forEach(n=> read.add(n.id)); noticeSetSave(NOTICE_READ_KEY, read); renderNoticeBell();
+  ov.querySelectorAll('[data-nt-day]').forEach(b=> b.onclick = ()=>{ close(); openCalDay(b.dataset.ntDay); });
+  const ask = ov.querySelector('#ntAsk'); if(ask) ask.onclick = async ()=>{ try{ await Notification.requestPermission(); }catch(e){} ask.remove(); };
+}
+
 /* ============================= INIT ============================= */
 async function refreshAllSharedData(){
   if(saveTimer || saveInFlight) await runStateSave(); // push local edits first so a refresh can't undo them
@@ -19586,8 +19714,9 @@ async function refreshAllSharedData(){
     loadSharedTeachPlan(),
     loadQcLots(),
     loadCustomCategories(),
+    loadSharedNotices(),
   ]);
-  renderAll();
+  renderAll(); checkMyNotices();
   flashSaved('รีเฟรชข้อมูลแล้ว ✓');
 }
 
@@ -19623,6 +19752,7 @@ async function silentBackgroundSync(){
         state = s; __stateRawApplied = raw;
       }),
       loadSharedBookings(),
+      loadSharedNotices().then(()=> checkMyNotices()),
       // the bigger / rarely-changing lists only every 4th round (~1 min) — they were re-downloaded every 15 s
       ...(slowRound ? [
         loadInstructorPhotos(),
