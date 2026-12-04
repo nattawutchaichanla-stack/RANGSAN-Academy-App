@@ -2273,6 +2273,23 @@
   .cd-main small.cd-moved{ color:#F2C66D; }
   .cd-tag{ flex:none; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
   .cd-acts{ display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; }
+  .rp-wrap{ margin:8px 0 12px; padding:12px; border-radius:16px; background:rgba(239,232,214,.05); border:1px solid rgba(220,167,61,.35); }
+  .rp-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; } .rp-top b{ font-size:14px; color:#F2C66D; }
+  .rp-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  .rp-room{ min-height:74px; border-radius:12px; padding:8px 10px; border:1.5px dashed rgba(239,232,214,.22); background:rgba(0,0,0,.12); display:flex; flex-direction:column; gap:6px; }
+  .rp-room.used{ border-style:solid; border-color:rgba(127,212,154,.55); background:rgba(127,212,154,.08); }
+  .rp-room.clash{ border-color:#F08A7E; background:rgba(240,138,126,.12); }
+  .rp-none{ margin-top:8px; border-color:rgba(242,198,109,.55); }
+  .rp-h{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:13px; font-weight:700; }
+  .rp-h em{ font-style:normal; font-weight:600; font-size:11px; color:rgba(239,232,214,.6); text-align:right; } .rp-room.clash .rp-h em{ color:#F7C9BF; } .rp-room.used:not(.clash) .rp-h em{ color:#7FD49A; }
+  .rp-cls{ display:flex; gap:8px; align-items:flex-start; } .rp-cls.done{ opacity:.6; }
+  .rp-cls > div{ min-width:0; display:flex; flex-direction:column; } .rp-cls b{ font-size:12px; line-height:1.3; } .rp-cls small{ font-size:11px; color:rgba(239,232,214,.7); line-height:1.4; }
+  .rp-cls .rp-names{ color:rgba(239,232,214,.55); }
+  .cd-rooms{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; font-size:12px; color:rgba(239,232,214,.7); }
+  .cd-room{ all:unset; cursor:pointer; font-size:12px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid rgba(239,232,214,.3); color:#EFE8D6; }
+  .cd-room.on{ background:#7FD49A; border-color:#7FD49A; color:#0E2A17; }
+  .rp-ed{ display:flex; gap:8px; margin-top:8px; } .rp-ed input{ flex:1; font:inherit; font-size:16px; padding:9px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
+  .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
   .cd-dim{ color:rgba(239,232,214,.55); font-size:12px; }
@@ -6306,7 +6323,7 @@ function renderRegistrationList(listBoxId){
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
         <span class="reg-name" style="font-weight:700; font-size:13px;">${idbEsc(b.customerName || b.customerNameEn || 'ลูกค้า')}${b.customerNameEn && b.customerName ? `<span class="name-en">${idbEsc(b.customerNameEn)}</span>` : ''}</span>
         <span style="font-size:11px; color:var(--gold); font-weight:700; flex:none;">🗓️ ${rsThDate(b.date)}${b.startTime ? ' ' + b.startTime : ''}</span></div>
-      <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${idbEsc(c ? c.name : 'คอร์ส')}${who ? ' · ' + idbEsc(who) : ''} <span class="reg-src">จองในแอป</span></div>
+      <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${idbEsc(c ? c.name : 'คอร์ส')}${who ? ' · ' + idbEsc(who) : ''} <span class="reg-src">จองในแอป</span>${roomTagHTML(b)}</div>
       <div style="font-size:11px; color:#948a78; margin-top:2px;">${b.customerPhone ? '📞 ' + idbEsc(b.customerPhone) : ''}</div>
       <div class="reg-actions">${b.taught ? `<span class="reg-done">✓ สอนเสร็จแล้ว${who ? ' · ' + idbEsc(who) : ''}</span>` : `<button type="button" class="reg-mini" data-reg-day="${b.date}">📅 ดูในปฏิทิน / ย้ายวัน</button>`}</div>
     </div>`; };
@@ -6336,7 +6353,7 @@ function renderRegistrationList(listBoxId){
             : (joinDate ? `🗓️ ${joinDate}` : bk && bk.date ? `🗓️ ${rsThDate(bk.date)}${bk.startTime?` ${bk.startTime}`:''}` : 'ไม่ระบุวันเข้าร่วม')}</span>
         </div>
         ${vip}
-        <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${course||'-'}${(()=>{ const a = ageFromRow(r, regRowsCache.ageCols); return a ? ` · <span class="reg-age">อายุ ${a}</span>` : ''; })()}</div>
+        <div class="reg-course" style="font-size:11.5px; margin-top:2px;">${course||'-'}${(()=>{ const a = ageFromRow(r, regRowsCache.ageCols); return a ? ` · <span class="reg-age">อายุ ${a}</span>` : ''; })()}${roomTagHTML(bk)}</div>
         ${certIssued(bk && bk.courseId, course) ? certLineHTML(certLangOf(bk, r), (name||'').trim() || (bk && bk.customerName) || '', (regRowsCache.enNameIdx>=0 ? (r[regRowsCache.enNameIdx]||'').trim() : '') || (bk && bk.customerNameEn) || '', `data-cert-row="${rowIdx}" data-cert-set`) : ''}
         <div style="font-size:11px; color:#948a78; margin-top:2px;">
           ${phone ? `📞 ${phone}` : ''} ${line ? `· LINE: ${line}` : ''} · สมัครเมื่อ ${submitted||'-'}
@@ -12041,6 +12058,16 @@ async function loadSharedGcal(){
     const i = await window.storage.get('shared_gcal_info', true); sharedGcalInfo = i && i.value ? JSON.parse(i.value) : null;
   }catch(e){ console.error('gcal settings load failed', e); }
 }
+// ---------- teaching rooms (ผังห้องสอน) — the list is shared; each booking keeps b.room = room id ----------
+const ROOMS_DEFAULT = [{ id:'r1', name:'ห้อง 1' }, { id:'r2', name:'ห้อง 2' }, { id:'r3', name:'ห้อง 3' }];
+let sharedRooms = ROOMS_DEFAULT.slice();
+async function loadSharedRooms(){
+  try{ const r = await window.storage.get('shared_rooms', true); const v = r && r.value ? JSON.parse(r.value) : null; sharedRooms = Array.isArray(v) && v.length ? v : ROOMS_DEFAULT.slice(); }
+  catch(e){ console.error('rooms load failed', e); }
+}
+async function saveSharedRooms(){ await window.storage.set('shared_rooms', JSON.stringify(sharedRooms), true); }
+function roomById(id){ return id ? sharedRooms.find(r=> r.id === id) || null : null; }
+function roomTagHTML(b){ const r = b && roomById(b.room); return r ? ` <span class="reg-room">🚪 ${cbEsc(r.name)}</span>` : ''; }
 async function saveSharedGcal(){
   await window.storage.set('shared_gcal_relay_url', sharedGcalUrl, true);
   await window.storage.set('shared_gcal_info', sharedGcalInfo ? JSON.stringify(sharedGcalInfo) : '', true);
@@ -13880,7 +13907,7 @@ const ALL_SHARED_STORAGE_KEYS = [
   'shared_teaching_bookings', 'shared_busy_days', 'shared_instructor_photos', 'shared_instructor_pins',
   'shared_admin_pin', 'shared_retail_products', 'shared_standalone_sales',
   'shared_stock_movements', 'shared_eval_form_url', 'shared_qc_lots',
-  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets', 'shared_teach_plan', 'shared_comm_approvals',
+  'shared_promptpay_id', 'shared_custom_categories', 'shared_line_relay_url', 'shared_sales_targets', 'shared_teach_plan', 'shared_comm_approvals', 'shared_rooms',
 ];
 async function exportAllData(){
   if(currentUser !== ADMIN_NAME){
@@ -18241,6 +18268,41 @@ function calAvatar(name, size){
   return ph ? `<span class="cd-av" style="width:${size}px;height:${size}px;background-image:url('${ph}')"></span>`
             : `<span class="cd-av no" style="width:${size}px;height:${size}px;background:${typeof instructorColorCal === 'function' ? instructorColorCal(name) : '#165028'}">${cbEsc(ini)}</span>`;
 }
+function calGroupRange(g){ const b = g[0]; if(!b.startTime) return [0, 24*60]; const [h,m] = b.startTime.split(':').map(Number); const s0 = h*60 + (m||0); return [s0, s0 + (courseDurationMin(b.courseId) || 90)]; }
+function calRoomPlanHTML(groups){
+  const by = {}; groups.forEach((g,i)=>{ const k = roomById(g[0].room) ? g[0].room : ''; (by[k] = by[k] || []).push(i); });
+  const clash = idxs=> idxs.some((a,x)=> idxs.slice(x+1).some(b2=>{ const A = calGroupRange(groups[a]), B = calGroupRange(groups[b2]); return A[0] < B[1] && B[0] < A[1]; }));
+  const item = i=>{ const g = groups[i], b = g[0], c = courseById(b.courseId); const who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+    return `<div class="rp-cls${g.every(x=> x.taught) ? ' done' : ''}">${calAvatar(who || 'ยังไม่ระบุ', 26)}<div><b>${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คอร์ส')}</b>
+      <small>${b.startTime ? b.startTime + ' น.' : 'ทั้งวัน'} · ${who ? cbEsc(who.replace('อาจารย์','อ.')) : 'ยังไม่ระบุผู้สอน'} · 👥 ${g.length}</small>
+      <small class="rp-names">${g.map(x=> cbEsc(x.customerName || x.customerNameEn || 'ลูกค้า')).join(', ')}</small></div></div>`; };
+  const tiles = sharedRooms.map(r=>{ const idxs = by[r.id] || []; const bad = clash(idxs);
+    return `<div class="rp-room${idxs.length ? ' used' : ''}${bad ? ' clash' : ''}"><div class="rp-h"><span>🚪 ${cbEsc(r.name)}</span><em>${bad ? '⚠️ เวลาชนกัน' : idxs.length ? idxs.length + ' คลาส' : 'ว่าง'}</em></div>${idxs.map(item).join('')}</div>`; }).join('');
+  const none = by[''] || [];
+  return `<div class="rp-wrap"><div class="rp-top"><b>🏫 ผังห้องสอน</b><button type="button" class="cd-back" id="rpEdit" style="margin:0;">⚙️ แก้ไขห้อง</button></div>
+    <div class="rp-grid">${tiles}</div>
+    ${none.length ? `<div class="rp-room rp-none"><div class="rp-h"><span>❔ ยังไม่ระบุห้อง</span><em>${none.length} คลาส · เลือกห้องที่การ์ดด้านล่าง</em></div>${none.map(item).join('')}</div>` : ''}</div>`;
+}
+function openRoomEditor(back){
+  const rows = ()=> sharedRooms.map((r,i)=> `<div class="rp-ed"><input type="text" data-re="${i}" value="${cbEsc(r.name)}" maxlength="30"><button type="button" class="btn small ghost" data-rdel="${i}" aria-label="ลบห้อง">✕</button></div>`).join('');
+  const { ov, close } = rsSmallModal(`<button type="button" class="cd-back" id="reBack">‹ กลับ</button><h3>🏫 ห้องสอน</h3>
+    <p class="cl-hint">ตั้งชื่อห้องตามที่ใช้จริง เช่น ห้องเวิร์คช็อป / ห้องไพรเวท — ทุกเครื่องเห็นรายการเดียวกัน</p>
+    <div id="reList">${rows()}</div>
+    <div class="cl-acts" style="margin-top:12px; justify-content:space-between;"><button type="button" class="btn small ghost" id="reAdd">＋ เพิ่มห้อง</button><button type="button" class="btn small" id="reSave">บันทึก</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  let list = sharedRooms.map(r=> ({...r}));
+  const sync = ()=> ov.querySelectorAll('[data-re]').forEach(inp=> list[+inp.dataset.re].name = inp.value);
+  const draw = ()=>{ ov.querySelector('#reList').innerHTML = list.map((r,i)=> `<div class="rp-ed"><input type="text" data-re="${i}" value="${cbEsc(r.name)}" maxlength="30"><button type="button" class="btn small ghost" data-rdel="${i}" aria-label="ลบห้อง">✕</button></div>`).join('');
+    ov.querySelectorAll('[data-rdel]').forEach(b=> b.onclick = ()=>{ sync(); const r = list[+b.dataset.rdel]; const used = (sharedBookings||[]).filter(x=> x.room === r.id && !x.taught).length;
+      if(used && !confirm(`${r.name} มีคลาสที่ยังไม่สอนใช้อยู่ ${used} คน — ลบห้องนี้? (คลาสเหล่านั้นจะกลายเป็น "ยังไม่ระบุห้อง")`)) return;
+      list.splice(+b.dataset.rdel, 1); draw(); }); };
+  draw();
+  ov.querySelector('#reAdd').onclick = ()=>{ sync(); list.push({ id:'r' + Date.now().toString(36), name:'ห้อง ' + (list.length + 1) }); draw(); const ins = ov.querySelectorAll('[data-re]'); const last = ins[ins.length-1]; if(last){ last.focus(); last.select(); } };
+  ov.querySelector('#reBack').onclick = ()=> back ? back() : close();
+  ov.querySelector('#reSave').onclick = async e=>{ sync(); list = list.filter(r=> r.name.trim()).map(r=> ({ id:r.id, name:r.name.trim() }));
+    if(!list.length){ alert('ต้องมีอย่างน้อย 1 ห้อง'); return; }
+    e.currentTarget.disabled = true; sharedRooms = list; await saveSharedRooms(); flashSaved('บันทึกห้องสอนแล้ว ✓'); back ? back() : close(); };
+}
 function openCalDay(dateStr){
   const groups = calDayGroups(dateStr);
   if(!groups.length){ openBookingModalPrefilled(dateStr); return; }
@@ -18260,6 +18322,7 @@ function openCalDay(dateStr){
           <small>👥 ${g.length} คน · ${names}</small>
           ${g.some(x=> x.dateMovedFrom) ? `<small class="cd-moved">↪ ย้ายมาจาก ${cbEsc(calThDate(g.find(x=> x.dateMovedFrom).dateMovedFrom))}</small>` : ''}</div>
         ${taught ? '<span class="cd-tag">สอนแล้ว</span>' : ''}</div>
+      <div class="cd-rooms"><span>🚪 ห้อง</span>${sharedRooms.map(r=> `<button type="button" class="cd-room${b.room === r.id ? ' on' : ''}" data-cd-room="${i}" data-rid="${r.id}">${cbEsc(r.name)}</button>`).join('')}</div>
       <div class="cd-acts">
         ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
         ${taught ? '' : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
@@ -18267,12 +18330,22 @@ function openCalDay(dateStr){
   }).join('');
   const { ov, close } = rsSmallModal(`<h3>📅 ${cbEsc(calThDate(dateStr, true))}</h3>
     <p class="cl-hint">${groups.length} คลาส · ${n} คน</p>${notes}
+    ${calRoomPlanHTML(groups)}
     <div class="cd-list">${cards}</div>
     <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="cdAdd">＋ จองคิววันนี้</button></div>`);
   ov.querySelector('.cl-box').classList.add('cd-box');
   ov.querySelectorAll('[data-cd-prof]').forEach(btn=> btn.onclick = ()=>{ const b = groups[+btn.dataset.cdProf][0]; close(); openInstructorProfile(b.instructor, { courseId:b.courseId, date:b.date, note:b.note }); });
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
+  ov.querySelector('#rpEdit').onclick = ()=> openRoomEditor(()=> openCalDay(dateStr));
+  ov.querySelectorAll('[data-cd-room]').forEach(btn=> btn.onclick = async ()=>{
+    const g = groups[+btn.dataset.cdRoom]; const rid = g[0].room === btn.dataset.rid ? '' : btn.dataset.rid; // tap the chosen room again to clear it
+    g.forEach(x=>{ if(rid) x.room = rid; else delete x.room; });
+    const box = ov.querySelector('.cl-box'), y = box ? box.scrollTop : 0, oy = ov.scrollTop;
+    openCalDay(dateStr); // redraw at once, save in the background
+    const nb = ov.querySelector('.cl-box'); if(nb) nb.scrollTop = y; ov.scrollTop = oy;
+    await saveSharedBookings();
+  });
 }
 function openCalMove(fromDate, group){
   const b = group[0], c = courseById(b.courseId);
@@ -18416,6 +18489,7 @@ async function refreshAllSharedData(){
     loadSharedEvalFormUrl(),
     loadSharedLineRelayUrl(),
     loadSharedGcal(),
+    loadSharedRooms(),
     loadSharedTargets(),
     loadCommApprovals(),
     loadSharedTeachPlan(),
@@ -18469,6 +18543,7 @@ async function silentBackgroundSync(){
         loadSharedEvalFormUrl(),
         loadSharedLineRelayUrl(),
         loadSharedGcal(),
+        loadSharedRooms(),
         loadSharedTargets(),
         loadCommApprovals(),
         loadSharedTeachPlan(),
@@ -19999,6 +20074,7 @@ async function watchShopOrders(){
     loadStockMovements(),
     loadQcLots(),
     loadSharedEvalFormUrl(),
+    loadSharedRooms(),
     loadSharedTargets(),   // commission rule + approvals are needed by the first dashboard paint (confirm/approve reminders)
     loadCommApprovals(),
     loadCurrentUser(),
