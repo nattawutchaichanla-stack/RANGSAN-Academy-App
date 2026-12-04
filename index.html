@@ -2700,94 +2700,98 @@
   .sv-srow{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(239,232,214,.12); font-size:13px; }
   .sv-srow > span{ flex:1; min-width:0; } .sv-srow small{ color:rgba(239,232,214,.5); } .sv-srow em{ flex:none; width:34px; font-style:normal; font-size:11.5px; color:rgba(239,232,214,.6); }
   .sv-srow input{ flex:none; width:76px; font:inherit; font-size:16px; text-align:center; padding:7px 8px; border-radius:10px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
-  /* stock overview — StackedList cards */
-  .skl{ --sk-bg:#FFFFFF; --sk-line:#ECE7DC; --sk-mut:#F5F2EA; --sk-ink:#1B1B18; --sk-sub:#8A8578; --sk-ease:cubic-bezier(.32,.72,0,1);
-    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-bottom:18px; font-family:'IBM Plex Sans Thai','Manrope',sans-serif; color:var(--sk-ink); }
+  /* stock tab — StackedList cards (neutral palette of the reference component) */
+  .skl{ --sk-bg:#FFFFFF; --sk-line:#E5E5E5; --sk-line4:rgba(229,229,229,.4); --sk-mut:#F5F5F5; --sk-ink:#0A0A0A; --sk-sub:#737373; --sk-ease:cubic-bezier(.32,.72,0,1);
+    display:grid; grid-template-columns:repeat(2, minmax(0, 460px)); justify-content:center; gap:24px; margin:4px 0 24px; font-family:'IBM Plex Sans Thai','Manrope',system-ui,sans-serif; color:var(--sk-ink); -webkit-font-smoothing:antialiased; }
   .skl [hidden]{ display:none !important; }
-  .skl-card{ position:relative; height:540px; display:flex; flex-direction:column; overflow:hidden; background:var(--sk-bg); border:1px solid var(--sk-line); border-radius:40px; }
+  .skl-card{ position:relative; box-sizing:border-box; padding-bottom:24px; height:520px; display:flex; flex-direction:column; overflow:hidden; background:var(--sk-bg); border:1px solid var(--sk-line); border-radius:40px; box-shadow:none; }
   .skl-top{ flex:none; padding:32px 32px 12px; }
   .skl-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; }
-  .skl-h h2{ margin:0; display:flex; align-items:center; gap:8px; font-family:inherit; font-size:18px; font-weight:600; letter-spacing:0; line-height:1.2; color:var(--sk-ink); }
+  .skl-h h2{ margin:0; display:flex; align-items:center; gap:8px; font-family:inherit; font-size:18px; font-weight:600; letter-spacing:-.01em; line-height:1.2; color:var(--sk-ink); }
   .skl-chip{ margin-top:2px; padding:4px 8px; border-radius:999px; background:var(--sk-mut); color:var(--sk-sub); font-size:12px; font-weight:400; line-height:1; font-variant-numeric:tabular-nums; }
-  .skl-rb{ all:unset; box-sizing:border-box; flex:none; cursor:pointer; width:36px; height:36px; border-radius:50%; border:1px solid rgba(236,231,220,.9); color:var(--sk-sub); display:grid; place-items:center; transition:background .2s, transform .15s; }
-  .skl-rb:hover{ background:rgba(245,242,234,.6); } .skl-rb:active{ transform:scale(.92); } .skl-rb:focus-visible{ outline:2px solid #C9BFA8; outline-offset:2px; }
+  .skl-hb{ display:flex; gap:8px; }
+  .skl-rb{ all:unset; box-sizing:border-box; flex:none; cursor:pointer; width:36px; height:36px; border-radius:50%; border:1px solid rgba(229,229,229,.5); background:#fff; color:var(--sk-sub); display:grid; place-items:center; transition:background .2s, transform .15s; }
+  .skl-rb:hover{ background:rgba(245,245,245,.5); } .skl-rb:active{ transform:scale(.92); } .skl-rb:focus-visible{ outline:2px solid #D4D4D4; outline-offset:2px; }
   .skl-search{ position:relative; display:block; margin:0 0 16px; }
-  .skl-search svg{ position:absolute; left:16px; top:50%; transform:translateY(-50%); color:rgba(138,133,120,.6); pointer-events:none; }
-  .skl-search input{ box-sizing:border-box; width:100%; height:44px; margin:0; padding:0 16px 0 44px; border:none; border-radius:16px; background:rgba(245,242,234,.65); font:400 16px 'IBM Plex Sans Thai', sans-serif; color:var(--sk-ink); outline:none; -webkit-appearance:none; appearance:none; transition:box-shadow .2s, background .2s; }
-  .skl-search input::placeholder{ color:rgba(138,133,120,.55); } .skl-search input:focus{ box-shadow:0 0 0 1px var(--sk-line); background:rgba(245,242,234,.85); }
-  .skl-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 32px 100px; scrollbar-width:thin; scrollbar-color:#E3DDCF transparent;
-    -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 118px), transparent calc(100% - 64px)); mask-image:linear-gradient(to bottom, #000 calc(100% - 118px), transparent calc(100% - 64px)); }
-  .skl-row{ all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; padding:16px 0; border-bottom:1px solid rgba(236,231,220,.55); transform-origin:100% 100%; }
-  button.skl-row{ cursor:pointer; -webkit-tap-highlight-color:transparent; } button.skl-row:active{ opacity:.7; } button.skl-row:focus-visible{ outline:2px solid #C9BFA8; outline-offset:2px; border-radius:12px; }
+  .skl-search svg{ position:absolute; left:16px; top:50%; transform:translateY(-50%); color:rgba(115,115,115,.6); pointer-events:none; z-index:1; }
+  .skl-search input{ box-sizing:border-box; width:100%; height:44px; margin:0; padding:0 16px 0 44px; border:none; border-radius:16px; background:rgba(245,245,245,.4); font:400 16px 'IBM Plex Sans Thai', sans-serif; color:var(--sk-ink); outline:none; box-shadow:none; -webkit-appearance:none; appearance:none; transition:box-shadow .2s; }
+  .skl-search input::placeholder{ color:rgba(115,115,115,.5); } .skl-search input:focus{ box-shadow:0 0 0 1px var(--sk-line); }
+  .skl-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 32px 80px; scrollbar-width:thin; scrollbar-color:#E5E5E5 transparent; }
+  .skl-row{ all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; padding:16px 0; border-bottom:1px solid var(--sk-line4); transform-origin:100% 100%; }
+  button.skl-row{ cursor:pointer; -webkit-tap-highlight-color:transparent; } button.skl-row:active{ opacity:.65; } button.skl-row:focus-visible{ outline:2px solid #D4D4D4; outline-offset:2px; border-radius:12px; }
   .skl-list > .skl-row:first-child{ padding-top:0; }
+  .skl-list > .skl-row:nth-last-child(2), .skl-blist > .skl-row:nth-last-child(2){ border-bottom:0; }
   .skl-avw{ position:relative; flex:none; margin-right:16px; display:flex; }
-  .skl-av{ flex:none; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:var(--sk-mut); box-shadow:0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.08); filter:grayscale(.1); transition:filter .3s; }
+  .skl-av{ flex:none; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:var(--sk-mut); box-shadow:0 0 0 2px #fff, 0 1px 2px rgba(0,0,0,.05); filter:grayscale(.1); transition:filter .3s; }
   .skl-row:hover .skl-av{ filter:none; }
-  .skl-av img{ width:100%; height:100%; object-fit:cover; display:block; } .skl-av i{ font-style:normal; line-height:1; }
-  .skl-av.t-pm{ background:#FFFCEB; box-shadow:inset 0 0 0 1px #FFEBA5, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
-  .skl-av.t-designer{ background:#F0F7FF; box-shadow:inset 0 0 0 1px #B8DAFF, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
-  .skl-av.t-data{ background:#F3FAF4; box-shadow:inset 0 0 0 1px #C3E6CB, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
-  .skl-av.t-creator{ background:#FCF5FF; box-shadow:inset 0 0 0 1px #E8D1FF, 0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.06); }
-  .skl-avw .cd-av, .skl-sa .cd-av{ background-color:#E9E3D6; }
-  .skl-avw .cd-av{ box-shadow:0 0 0 2px #fff, 0 1px 2px rgba(27,27,24,.1); font-size:17px; }
-  .skl-on{ position:absolute; right:0; bottom:0; width:14px; height:14px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 1px 2px rgba(27,27,24,.12); }
+  .skl-av img{ width:100%; height:100%; object-fit:cover; display:block; } .skl-av{ position:relative; } .skl-av.has-img img{ position:absolute; inset:0; } .skl-av.has-img img[src^="data:image/gif"]{ opacity:0; } .skl-av i{ font-style:normal; line-height:1; }
+  .skl-avw .cd-av, .skl-sa .cd-av{ background-color:#E5E5E5; }
+  .skl-avw .cd-av{ box-shadow:0 0 0 2px #fff, 0 1px 2px rgba(0,0,0,.05); font-size:17px; }
+  .skl-on{ position:absolute; right:0; bottom:0; width:14px; height:14px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 1px 2px rgba(0,0,0,.08); }
   .skl-on b{ width:8px; height:8px; border-radius:50%; }
-  .skl-on b.s-ok, .skl-st.s-ok i{ background:#22C55E; } .skl-on b.s-low, .skl-st.s-low i{ background:#F59E0B; } .skl-on b.s-out, .skl-st.s-out i{ background:#EF4444; }
+  .skl .s-ok:is(b, i){ background:#22C55E; } .skl .s-low:is(b, i){ background:#F59E0B; } .skl .s-out:is(b, i){ background:#EF4444; }
   .skl-mid{ flex:1; min-width:0; display:flex; flex-direction:column; }
-  .skl-mid > b{ margin-bottom:6px; font-size:16px; font-weight:600; line-height:1.2; letter-spacing:0; color:var(--sk-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .skl-st{ display:flex; align-items:center; gap:6px; min-width:0; opacity:.85; }
+  .skl-mid > b{ margin-bottom:6px; font-size:16px; font-weight:600; line-height:1.2; letter-spacing:-.01em; color:var(--sk-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .skl-st{ display:flex; align-items:center; gap:6px; min-width:0; opacity:.8; }
   .skl-st i{ flex:none; width:6px; height:6px; border-radius:50%; }
   .skl-st em{ font-style:normal; font-size:14px; font-weight:500; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .skl-st.s-ok{ color:#16A34A; } .skl-st.s-low{ color:#B45309; } .skl-st.s-out{ color:#DC2626; } .skl-st.s-mute{ color:var(--sk-sub); }
-  .skl-badge{ flex:none; display:inline-flex; align-items:center; gap:6px; margin-left:12px; padding:4px 10px; border:1px solid; border-radius:999px; font-size:12px; font-weight:400; line-height:1.3; white-space:nowrap; }
+  .skl-st.s-ok{ color:#16A34A; } .skl-st.s-low{ color:#D97706; } .skl-st.s-out{ color:#DC2626; } .skl-st.s-mute{ color:var(--sk-sub); }
+  .skl-badge{ flex:none; display:inline-flex; align-items:center; gap:6px; margin-left:12px; padding:4px 10px; border:1px solid; border-radius:999px; font-size:12px; font-weight:400; line-height:1.3; letter-spacing:-.01em; white-space:nowrap; }
   .skl-badge span{ overflow:hidden; text-overflow:ellipsis; }
   .skl-badge.t-pm{ background:#FFFCEB; color:#856404; border-color:#FFEBA5; } .skl-badge.t-designer{ background:#F0F7FF; color:#004085; border-color:#B8DAFF; }
   .skl-badge.t-data{ background:#F3FAF4; color:#155724; border-color:#C3E6CB; } .skl-badge.t-creator{ background:#FCF5FF; color:#522785; border-color:#E8D1FF; }
-  .skl-empty{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:40px 12px; text-align:center; color:var(--sk-sub); }
-  .skl-empty > span{ width:52px; height:52px; margin-bottom:6px; border-radius:50%; display:grid; place-items:center; background:#F3FAF4; color:#155724; box-shadow:inset 0 0 0 1px #C3E6CB; }
+  .skl-empty{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:36px 12px; text-align:center; color:var(--sk-sub); }
+  .skl-empty > span{ width:48px; height:48px; margin-bottom:6px; border-radius:50%; display:grid; place-items:center; background:var(--sk-mut); color:var(--sk-sub); }
   .skl-empty b{ font-size:15px; font-weight:600; color:var(--sk-ink); } .skl-empty small{ font-size:13px; line-height:1.45; max-width:260px; }
   .skl-none{ margin:0; padding:28px 0; text-align:center; font-size:13px; color:var(--sk-sub); }
   /* floating bar → expands to fill the card */
   .skl-bar{ position:absolute; z-index:5; left:20px; bottom:20px; width:calc(100% - 40px); height:68px; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden;
     background:#FFFFFF; border:1px solid var(--sk-line); border-radius:24px; cursor:pointer; -webkit-tap-highlight-color:transparent;
-    transition:left .62s var(--sk-ease), bottom .62s var(--sk-ease), width .62s var(--sk-ease), height .62s var(--sk-ease), border-radius .62s var(--sk-ease); }
+    transition:left .6s var(--sk-ease), bottom .6s var(--sk-ease), width .6s var(--sk-ease), height .6s var(--sk-ease), border-radius .6s var(--sk-ease); }
   .skl-bar.open{ left:10px; bottom:10px; width:calc(100% - 20px); height:calc(100% - 20px); border-radius:32px; cursor:default; }
-  .skl-bar:focus-visible{ outline:2px solid #C9BFA8; outline-offset:2px; }
-  .skl-bh{ flex:none; height:66px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 12px; transition:background .2s, border-color .3s; border-bottom:1px solid transparent; }
-  .skl-bar:not(.open) .skl-bh:hover{ background:rgba(245,242,234,.35); } .skl-bar.open .skl-bh{ border-bottom-color:rgba(236,231,220,.6); }
-  .skl-bl{ display:flex; align-items:center; gap:12px; min-width:0; }
-  .skl-bl > div{ min-width:0; }
-  .skl-bi{ flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:#fff; border:1px solid var(--sk-line); color:rgba(138,133,120,.85); box-shadow:0 1px 2px rgba(0,0,0,.02); transition:transform .2s; }
+  .skl-bar:focus-visible{ outline:2px solid #D4D4D4; outline-offset:2px; }
+  .skl-bh{ flex:none; height:66px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 12px; border-bottom:1px solid transparent; transition:background .2s, border-color .3s; }
+  .skl-bar:not(.open) .skl-bh:hover{ background:rgba(245,245,245,.2); } .skl-bar.open .skl-bh{ border-bottom-color:var(--sk-line4); }
+  .skl-bl{ display:flex; align-items:center; gap:12px; min-width:0; } .skl-bl > div{ min-width:0; }
+  .skl-bi{ flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:#fff; border:1px solid var(--sk-line); color:rgba(115,115,115,.8); box-shadow:0 1px 2px rgba(0,0,0,.02); transition:transform .2s; }
   .skl-bar:not(.open):hover .skl-bi{ transform:scale(1.05); }
-  .skl-bl h4{ margin:0; font-family:inherit; font-size:16px; font-weight:500; line-height:1.15; letter-spacing:0; color:var(--sk-ink); white-space:nowrap; }
+  .skl-bl h4{ margin:0; font-family:inherit; font-size:16px; font-weight:500; line-height:1.15; letter-spacing:-.01em; color:var(--sk-ink); white-space:nowrap; }
   .skl-bl p{ margin:4px 0 0; font-size:12px; line-height:1.2; color:var(--sk-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .skl-br{ flex:none; display:flex; align-items:center; gap:12px; }
   .skl-stack{ display:flex; }
   .skl-sa{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; position:relative; }
   .skl-sa + .skl-sa{ margin-left:-12px; }
-  .skl-sa .skl-av, .skl-sa .cd-av{ width:40px !important; height:40px !important; box-shadow:0 0 0 1px #fff, 0 1px 2px rgba(27,27,24,.1) !important; }
+  .skl-sa .skl-av, .skl-sa .cd-av{ width:40px !important; height:40px !important; box-shadow:0 0 0 1px #fff, 0 1px 2px rgba(0,0,0,.05) !important; }
   .skl-sa .cd-av{ font-size:14px; }
-  .skl-sa.more{ background:var(--sk-mut); color:var(--sk-sub); font-size:13px; box-shadow:0 0 0 1px #fff, 0 1px 2px rgba(27,27,24,.08); font-variant-numeric:tabular-nums; }
-  .skl-x{ all:unset; box-sizing:border-box; display:none; width:36px; height:36px; border-radius:12px; place-items:center; cursor:pointer; background:rgba(245,242,234,.75); color:var(--sk-sub); transition:color .2s, transform .15s; }
+  .skl-sa.more{ background:var(--sk-mut); color:var(--sk-sub); font-size:14px; box-shadow:0 0 0 1px #fff, 0 1px 2px rgba(0,0,0,.05); font-variant-numeric:tabular-nums; }
+  .skl-x{ all:unset; box-sizing:border-box; display:none; width:36px; height:36px; border-radius:12px; place-items:center; cursor:pointer; background:rgba(245,245,245,.6); color:var(--sk-sub); transition:color .2s, transform .15s; }
   .skl-x:hover{ color:var(--sk-ink); } .skl-x:active{ transform:scale(.9); }
   .skl-bar.open .skl-x{ display:grid; } .skl-bar.open .skl-stack{ display:none; }
   .skl-bx{ flex:1; min-height:0; display:flex; flex-direction:column; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .2s, visibility 0s .2s; }
   .skl-bar.open .skl-bx{ visibility:visible; opacity:1; transform:none; transition:opacity .3s .12s, transform .3s .12s, visibility 0s; }
-  .skl-bx .skl-search{ flex:none; margin:16px 24px 8px; }
-  .skl-bx .skl-search input{ height:40px; border-radius:12px; padding-left:40px; background:rgba(245,242,234,.5); }
-  .skl-bx .skl-search svg{ left:14px; }
-  .skl-blist{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:8px 24px 16px; scrollbar-width:thin; scrollbar-color:#E3DDCF transparent; }
-  .skl-blist > .skl-row:last-of-type{ border-bottom:0; }
-  /* stagger entrance — opacity 0, x 10, y 15, rotate 1 → rest */
+  .skl-bx .skl-search{ flex:none; margin:16px 24px; }
+  .skl-bx .skl-search input{ height:40px; border-radius:12px; padding-left:40px; background:rgba(245,245,245,.3); }
+  .skl-bx .skl-search svg{ left:16px; width:15px; height:15px; color:rgba(115,115,115,.5); }
+  .skl-blist{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:8px 24px 16px; scrollbar-width:thin; scrollbar-color:#E5E5E5 transparent; }
+  /* stagger — opacity 0, x 10, y 15, rotate 1 → rest */
   @keyframes skl-in{ from{ opacity:0; transform:translate(10px, 15px) rotate(1deg); } }
-  .skl-card.anim .skl-list .skl-row{ animation:skl-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(min(var(--i), 12) * 40ms); }
-  .skl-bar.replay.open .skl-blist .skl-row{ animation:skl-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(min(var(--i), 14) * 30ms + 140ms); }
-  @media (max-width:880px){ .skl{ grid-template-columns:minmax(0,1fr); } }
+  .skl-card.anim .skl-list .skl-row{ animation:skl-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(min(var(--i), 10) * 40ms); }
+  .skl-bar.replay.open .skl-blist .skl-row{ animation:skl-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(min(var(--i), 14) * 30ms + 100ms); }
+  /* picker modal for the + buttons */
+  .skl-pickbox{ font-family:'IBM Plex Sans Thai', sans-serif; }
+  .skl-pick-s{ margin:10px 0 6px; } .skl-pick-s input{ background:rgba(255,255,255,.1); color:inherit; }
+  .skl-pick{ max-height:52vh; overflow:auto; } .skl-pick [hidden]{ display:none !important; }
+  .skl-pick .skl-row{ padding:10px 0; border-bottom-color:rgba(255,255,255,.1); }
+  .skl-pick .skl-mid > b{ color:inherit; font-size:14.5px; margin-bottom:4px; } .skl-pick .skl-st em{ font-size:12.5px; } .skl-pick .skl-st.s-mute{ color:inherit; opacity:.7; }
+  .skl-pick .skl-av{ box-shadow:none; background:rgba(255,255,255,.08); } .skl-pick .s-ok:is(i){ background:#22C55E; } .skl-pick .s-low:is(i){ background:#F59E0B; } .skl-pick .s-out:is(i){ background:#EF4444; }
+  .skl-pick .skl-st.s-ok{ color:#86EFAC; } .skl-pick .skl-st.s-low{ color:#FCD34D; } .skl-pick .skl-st.s-out{ color:#FCA5A5; }
+  @media (max-width:980px){ .skl{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } }
+  @media (max-width:760px){ .skl{ grid-template-columns:minmax(0, 480px); gap:20px; } }
   @media (max-width:600px){
-    .skl-card{ height:520px; border-radius:32px; } .skl-top{ padding:24px 22px 10px; } .skl-h{ margin-bottom:16px; } .skl-list{ padding:0 22px 96px; }
-    .skl-row{ padding:14px 0; } .skl-avw{ margin-right:14px; } .skl-badge{ margin-left:8px; padding:4px 8px; } .skl-badge span{ max-width:64px; }
+    .skl-card{ height:500px; padding-bottom:18px; border-radius:32px; } .skl-top{ padding:24px 22px 10px; } .skl-h{ margin-bottom:16px; } .skl-list{ padding:0 22px 88px; }
+    .skl-row{ padding:14px 0; } .skl-avw{ margin-right:14px; } .skl-badge{ margin-left:8px; padding:4px 8px; } .skl-badge span{ max-width:60px; }
     .skl-bar{ left:14px; bottom:14px; width:calc(100% - 28px); } .skl-bar.open{ left:8px; bottom:8px; width:calc(100% - 16px); height:calc(100% - 16px); border-radius:26px; }
-    .skl-bx .skl-search{ margin:14px 16px 6px; } .skl-blist{ padding:8px 16px 14px; } .skl-sa{ width:36px; height:36px; } .skl-sa .skl-av, .skl-sa .cd-av{ width:36px !important; height:36px !important; }
+    .skl-bx .skl-search{ margin:14px 16px; } .skl-blist{ padding:8px 16px 14px; }
   }
   @media (prefers-reduced-motion: reduce){ .skl-bar, .skl-bx{ transition:none !important; } .skl-row{ animation:none !important; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
@@ -8701,7 +8705,7 @@ function switchTab(tab){
     Promise.all([loadSharedBookings, loadStandaloneSales, loadRetailProducts].map(freshLoad)).then(()=>{ if(document.getElementById('tab-dashboard')) renderDashboard(); });
   }
   if(tab==='stock'){
-    Promise.all([loadRetailProducts, loadSharedBookings, loadStandaloneSales, loadStockMovements, loadCustomCategories].map(freshLoad)).then(()=>{ if(document.getElementById('productGrid')) renderStockTab(); });
+    Promise.all([loadRetailProducts, loadSharedBookings, loadStandaloneSales, loadStockMovements, loadCustomCategories].map(freshLoad)).then(()=>{ if(document.getElementById('stockOverview')) renderStockTab(); });
   }
   if(tab!=='dashboard'){ const iv = document.querySelector('#idashCard > video.idash-bg-video'); if(iv) iv.pause(); }
   if(tab==='shop') renderShopTab(); document.body.classList.toggle('shop-tab-open', tab==='shop');
@@ -16825,268 +16829,11 @@ function renderLogTab(){
 /* ============================= RENDER: STOCK / WAREHOUSE TAB ============================= */
 function renderStockTab(){
   const el = document.getElementById('tab-stock');
-  el.innerHTML = `
-    <div id="stockOverview"></div>
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2>สินค้าที่เสนอขายลูกค้าในคอร์ส</h2>
-          <p class="hint">รายการวัตถุดิบ/สินค้าที่เสนอขายให้ลูกค้าหลังเรียนจบ (เช่น เมล็ดกาแฟถุง, อุปกรณ์) จะให้เลือกตอนกด "ยืนยันว่าสอนแล้ว" — ข้อมูลแชร์กลาง</p>
-        </div>
-        <button class="add-fab" id="openProductModalBtn" title="เพิ่มสินค้า">+</button>
-      </div>
-      <div class="card-grid" id="productGrid"></div>
-      <div id="productGridPager" style="display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px;"></div>
-    </div>
-    <div class="card">
-      <h2>คลังสินค้าขาย</h2>
-      <p class="hint">จัดการสต๊อกคงเหลือของสินค้าที่เสนอขาย แยกต่างหากจากวัตถุดิบที่ใช้สอน — ระบบหักสต๊อกอัตโนมัติเมื่อขายผ่านตอนยืนยันสอนแล้ว (ข้อมูลแชร์กลาง)</p>
-      <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
-      <table class="stock-table">
-        <thead><tr><th></th><th>สินค้า</th><th class="num">ต้นทุน</th><th class="num">ราคาขาย</th><th class="num">กำไร/ชิ้น</th><th class="num">คงเหลือ</th><th class="center">สถานะ</th><th></th></tr></thead>
-        <tbody id="stockWarehouseBody"></tbody>
-      </table>
-      </div>
-      <div id="stockWarehousePager" style="display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px;"></div>
-    </div>
-    <div class="card">
-      <h2>ประวัติเข้า-เบิกสต๊อก</h2>
-      <p class="hint">บันทึกทุกครั้งที่มีการเพิ่ม/เบิก/ขายสินค้า (ข้อมูลแชร์กลาง)</p>
-      <div id="stockMovementList"></div>
-    </div>
-    <div class="card">
-      <h2>แถบรายการขายวัตถุดิบ/สินค้าสะสม</h2>
-      <p class="hint">สรุปยอดขายสินค้าที่เกิดขึ้นตอนกด "ยืนยันว่าสอนแล้ว" ในแต่ละคิว</p>
-      <div id="retailSalesSummary"></div>
-      <div id="retailSalesList" style="margin-top:10px;"></div>
-    </div>
-  `;
-
-  // ---------- Stock movement history ----------
-  (()=>{
-    const listEl = document.getElementById('stockMovementList');
-    if(!listEl) return;
-    if(!stockMovements.length){
-      listEl.innerHTML = `<div style="text-align:center; color:#948a78; padding:14px; font-size:12.5px;">ยังไม่มีประวัติ — จะบันทึกอัตโนมัติทุกครั้งที่ปรับสต๊อกหรือมีการขาย</div>`;
-      return;
-    }
-    const typeLabel = { in:'เข้าสต๊อก', out:'เบิกสต๊อก', sale:'ขายออก' };
-    const typeColor = { in:'var(--sage)', out:'#B8763B', sale:'var(--gold)' };
-    const sorted = [...stockMovements].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,50);
-    listEl.innerHTML = sorted.map(m=>{
-      const d = new Date(m.date);
-      const dateStr = isNaN(d) ? '-' : d.toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-      return `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px; gap:8px;">
-        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-          ${m.evidencePhoto || m.evidenceKey ? `<img src="${m.evidencePhoto || slipCache.get(m.evidenceKey) || BLANK_IMG}" data-slipkey="${m.evidenceKey||''}" class="stock-evidence-thumb" data-evidence="${m.evidencePhoto || slipCache.get(m.evidenceKey) || ''}" style="width:34px; height:34px; object-fit:cover; border-radius:8px; flex:none; cursor:pointer; border:1px solid var(--line);">` : ''}
-          <div style="min-width:0;">
-            <div style="font-weight:600;">${m.productName}
-              <span class="badge" style="background:${typeColor[m.type]}22; color:${typeColor[m.type]};">${typeLabel[m.type]||m.type}</span>
-            </div>
-            <div style="color:#948a78; font-size:11px;">${dateStr} · ${m.who}${m.note ? ' · '+m.note : ''}</div>
-          </div>
-        </div>
-        <div class="mono" style="font-weight:700; color:${m.type==='in'?'var(--sage)':'var(--alert)'}; flex:none;">${m.type==='in'?'+':'−'}${m.qty}</div>
-      </div>`;
-    }).join('');
-    listEl.querySelectorAll('.stock-evidence-thumb').forEach(img=>{
-      img.onclick = ()=>{
-        document.getElementById('reportModalBody').innerHTML = `
-          <h3>📎 รูปหลักฐานการปรับสต๊อก</h3>
-          <div style="text-align:center; margin-top:10px;"><img src="${img.dataset.evidence || img.src}" data-slipkey="${img.dataset.slipkey||''}" style="max-width:100%; border-radius:12px;"></div>
-        `;
-        openModal('reportModalOverlay');
-      };
-    });
-  })();
-
-
-  const productGrid = document.getElementById('productGrid');
-  const PRODUCT_PAGE_SIZE = 8; // 2 rows x 4 columns per page
-  let productGridPage = 0;
-  const renderProductGrid = ()=>{
-    const withIdx = retailProducts.map((p,i)=>({p,i}));
-    const totalPages = Math.max(1, Math.ceil(withIdx.length / PRODUCT_PAGE_SIZE));
-    if(productGridPage >= totalPages) productGridPage = totalPages - 1;
-    if(productGridPage < 0) productGridPage = 0;
-    const pageItems = withIdx.slice(productGridPage*PRODUCT_PAGE_SIZE, productGridPage*PRODUCT_PAGE_SIZE + PRODUCT_PAGE_SIZE);
-
-    productGrid.innerHTML = retailProducts.length ? pageItems.map(({p,i})=>`
-      <div class="product-card">
-        <button class="pc-del" data-del-product="${i}" title="ลบสินค้านี้">✕</button>
-        <label class="pc-img" data-photo-idx="${i}" style="cursor:pointer;">
-          ${p.photo ? `<img src="${p.photo}">` : `<span class="pc-placeholder-wrap"><span class="pc-placeholder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="pc-add-photo-hint">แตะเพื่อใส่รูป</span></span>`}
-          <input type="file" accept="image/*" data-photo-input="${i}" style="display:none;">
-        </label>
-        <div class="pc-body" data-edit-product="${i}" style="cursor:pointer;" title="แตะเพื่อแก้ไข">
-          <div class="pc-name">${p.name}</div>
-          ${p.category ? `<div class="pc-category">${p.category}</div>` : ''}
-          <div class="pc-price">฿${fmt(p.price)}</div>
-          ${p.cost ? `<div class="pc-margin">ต้นทุน ฿${fmt(p.cost)} · กำไร ${fmt(p.price-p.cost)}/ชิ้น</div>` : ''}
-        </div>
-      </div>`).join('') : `<div style="grid-column:1/-1; text-align:center; color:#948a78; padding:20px 10px;">ยังไม่มีสินค้า — กด "+" เพื่อเพิ่มรายการแรก</div>`;
-
-    const pager = document.getElementById('productGridPager');
-    if(pager){
-      if(totalPages > 1){
-        pager.innerHTML = `
-          <button class="btn small ghost" id="productPagePrev" ${productGridPage===0?'disabled':''}>‹</button>
-          <span style="font-size:12px; color:#5A4433; font-weight:600;">หน้า ${productGridPage+1} / ${totalPages}</span>
-          <button class="btn small ghost" id="productPageNext" ${productGridPage>=totalPages-1?'disabled':''}>›</button>
-        `;
-        const prevBtn = document.getElementById('productPagePrev');
-        const nextBtn = document.getElementById('productPageNext');
-        if(prevBtn) prevBtn.onclick = ()=>{ productGridPage--; renderProductGrid(); };
-        if(nextBtn) nextBtn.onclick = ()=>{ productGridPage++; renderProductGrid(); };
-      } else {
-        pager.innerHTML = '';
-      }
-    }
-
-    productGrid.querySelectorAll('[data-del-product]').forEach(btn=>{
-      btn.onclick = (e)=>{
-        e.stopPropagation();
-        if(!confirm(`ลบสินค้า "${retailProducts[btn.dataset.delProduct].name}" ใช่หรือไม่?`)) return;
-        retailProducts.splice(Number(btn.dataset.delProduct),1);
-        saveRetailProducts();
-        renderProductGrid();
-      };
-    });
-    productGrid.querySelectorAll('[data-edit-product]').forEach(body=>{
-      body.onclick = ()=> openProductModal(Number(body.dataset.editProduct));
-    });
-    productGrid.querySelectorAll('[data-photo-input]').forEach(inp=>{
-      inp.onchange = async (e)=>{
-        const file = e.target.files[0];
-        if(!file) return;
-        const i = Number(inp.dataset.photoInput);
-        try{
-          const dataUrl = await resizeImageFile(file, 300, 0.85);
-          retailProducts[i].photo = dataUrl;
-          await saveRetailProducts();
-          renderProductGrid();
-          renderStockWarehouse();
-        }catch(err){ console.error('product photo update failed', err); }
-      };
-    });
-  };
-  renderProductGrid();
-
-  // ---------- Retail stock warehouse (separate from the product catalog) ----------
-  const stockBody = document.getElementById('stockWarehouseBody');
-  const STOCK_TABLE_PAGE_SIZE = 8;
-  let stockTablePage = 0;
-  const renderStockWarehouse = ()=>{
-    if(!stockBody) return;
-    window._renderStockWarehouse = renderStockWarehouse; // exposed globally so modals opened outside this closure can refresh this table
-    const withIdx = retailProducts.map((p,i)=>({p,i}));
-    const totalPages = Math.max(1, Math.ceil(withIdx.length / STOCK_TABLE_PAGE_SIZE));
-    if(stockTablePage >= totalPages) stockTablePage = totalPages - 1;
-    if(stockTablePage < 0) stockTablePage = 0;
-    const pageItems = withIdx.slice(stockTablePage*STOCK_TABLE_PAGE_SIZE, stockTablePage*STOCK_TABLE_PAGE_SIZE + STOCK_TABLE_PAGE_SIZE);
-
-    stockBody.innerHTML = retailProducts.length ? pageItems.map(({p,i})=>{
-      const stock = p.stock || 0;
-      const low = stock <= 0;
-      return `
-      <tr>
-        <td>
-          <div style="width:30px;height:30px;border-radius:8px;overflow:hidden;background:var(--cream);display:flex;align-items:center;justify-content:center;">
-            ${p.photo ? `<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;">` : '☕'}
-          </div>
-        </td>
-        <td>${p.name}</td>
-        <td class="num"><input type="number" class="num" data-cost-set="${i}" value="${p.cost||0}" style="width:60px;"></td>
-        <td class="num"><input type="number" class="num" data-price-set="${i}" value="${p.price||0}" style="width:60px;"></td>
-        <td class="num mono" style="color:${(p.price-(p.cost||0))>=0?'var(--sage)':'var(--alert)'};">฿${fmt(p.price-(p.cost||0))}</td>
-        <td class="num">
-          <div style="display:inline-flex; align-items:center; gap:6px;">
-            <button class="btn small ghost" data-stock-minus="${i}" style="padding:2px 8px;">−</button>
-            <span class="mono" style="min-width:24px; display:inline-block; text-align:center; font-weight:700;">${stock}</span>
-            <button class="btn small ghost" data-stock-plus="${i}" style="padding:2px 8px;">+</button>
-          </div>
-        </td>
-        <td class="center"><span class="badge ${low?'low':'ok'}">${low?'หมดสต๊อก':'พอขาย'}</span></td>
-        <td>
-          <button class="btn small ghost" data-stock-adjust-btn="${i}" style="white-space:nowrap; display:inline-flex; align-items:center; gap:6px;">
-            <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:var(--sage-soft); border:1px solid var(--sage); flex:none;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            </span>
-            เพิ่มสต๊อก
-          </button>
-        </td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="8" style="text-align:center;color:#948a78;padding:16px;">ยังไม่มีสินค้าในคลัง — เพิ่มสินค้าที่การ์ดด้านบนก่อน</td></tr>`;
-
-    const pager = document.getElementById('stockWarehousePager');
-    if(pager){
-      if(totalPages > 1){
-        pager.innerHTML = `
-          <button class="btn small ghost" id="stockTablePagePrev" ${stockTablePage===0?'disabled':''}>‹</button>
-          <span style="font-size:12px; color:#5A4433; font-weight:600;">หน้า ${stockTablePage+1} / ${totalPages}</span>
-          <button class="btn small ghost" id="stockTablePageNext" ${stockTablePage>=totalPages-1?'disabled':''}>›</button>
-        `;
-        const prevBtn = document.getElementById('stockTablePagePrev');
-        const nextBtn = document.getElementById('stockTablePageNext');
-        if(prevBtn) prevBtn.onclick = ()=>{ stockTablePage--; renderStockWarehouse(); };
-        if(nextBtn) nextBtn.onclick = ()=>{ stockTablePage++; renderStockWarehouse(); };
-      } else {
-        pager.innerHTML = '';
-      }
-    }
-
-    stockBody.querySelectorAll('[data-cost-set]').forEach(inp=>{
-      inp.onchange = ()=>{
-        const i = Number(inp.dataset.costSet);
-        const val = Number(inp.value);
-        if(!isNaN(val) && val>=0){
-          retailProducts[i].cost = val;
-          saveRetailProducts();
-          renderStockWarehouse();
-          renderProductGrid();
-        }
-      };
-    });
-    stockBody.querySelectorAll('[data-price-set]').forEach(inp=>{
-      inp.onchange = ()=>{
-        const i = Number(inp.dataset.priceSet);
-        const val = Number(inp.value);
-        if(!isNaN(val) && val>=0){
-          retailProducts[i].price = val;
-          saveRetailProducts();
-          renderStockWarehouse();
-          renderProductGrid();
-        }
-      };
-    });
-    stockBody.querySelectorAll('[data-stock-minus]').forEach(btn=>{
-      btn.onclick = ()=>{
-        const i = Number(btn.dataset.stockMinus);
-        const before = retailProducts[i].stock||0;
-        retailProducts[i].stock = Math.max(0, before - 1);
-        if(before>0) logStockMovement(retailProducts[i].name, 'out', 1, 'เบิกสต๊อกด้วยตนเอง (−1)');
-        saveRetailProducts();
-        renderStockWarehouse();
-      };
-    });
-    stockBody.querySelectorAll('[data-stock-plus]').forEach(btn=>{
-      btn.onclick = ()=>{
-        const i = Number(btn.dataset.stockPlus);
-        retailProducts[i].stock = (retailProducts[i].stock||0) + 1;
-        logStockMovement(retailProducts[i].name, 'in', 1, 'เพิ่มสต๊อกด้วยตนเอง (+1)');
-        saveRetailProducts();
-        renderStockWarehouse();
-      };
-    });
-    stockBody.querySelectorAll('[data-stock-adjust-btn]').forEach(btn=>{
-      btn.onclick = ()=>{
-        const i = Number(btn.dataset.stockAdjustBtn);
-        const before = retailProducts[i].stock||0;
-        openStockAdjustEvidenceModal(i, before, null, null);
-      };
-    });
-  };
-  renderStockWarehouse();
+  // the whole tab is the StackedList cards (see stockOverviewHTML); product add/edit modal is wired below
+  el.innerHTML = `<div id="stockOverview"></div>`;
+  const renderProductGrid = ()=> refreshStockOverview();
+  const renderStockWarehouse = ()=> refreshStockOverview();
+  window._renderStockWarehouse = renderStockWarehouse;
   refreshStockOverview(); lowStockCheckSoon();
 
   let editingProductIdx = null; // null = adding a new product; a number = editing that index in retailProducts
@@ -17157,9 +16904,18 @@ function renderStockTab(){
         card.classList.add('on');
       };
     });
+    // delete lives in the edit modal now (the product grid with its ✕ became a list)
+    let del = document.getElementById('delProductBtn');
+    if(!del){ del = document.createElement('button'); del.type = 'button'; del.id = 'delProductBtn'; del.className = 'btn small ghost';
+      del.style.cssText = 'margin-top:4px; color:var(--alert); border-color:transparent; align-self:center;'; del.textContent = '🗑 ลบสินค้านี้';
+      document.getElementById('addProductBtn').insertAdjacentElement('afterend', del); }
+    del.hidden = !editing;
+    del.onclick = ()=>{ const i = editingProductIdx; const p = retailProducts[i]; if(i == null || !p) return;
+      if(!confirm(`ลบสินค้า "${p.name}" ใช่หรือไม่?`)) return;
+      retailProducts.splice(i, 1); saveRetailProducts(); closeModal('productModalOverlay'); editingProductIdx = null; refreshStockOverview(); };
     openModal('productModalOverlay');
   };
-  document.getElementById('openProductModalBtn').onclick = ()=> openProductModal(null);
+  window._openProductModal = openProductModal;
   document.getElementById('addProductBtn').onclick = ()=>{
     const nameInput = document.getElementById('newProductName');
     const costInput = document.getElementById('newProductCost');
@@ -17200,53 +16956,6 @@ function renderStockTab(){
     closeModal('productModalOverlay');
     editingProductIdx = null;
   };
-
-  // ---------- Retail sales history (from confirmed bookings + standalone walk-in sales) ----------
-  (()=>{
-    const sold = sharedBookings.filter(b=> b.taught && b.soldProducts && b.soldProducts.length);
-    const summaryEl = document.getElementById('retailSalesSummary');
-    const listEl = document.getElementById('retailSalesList');
-    let grandTotal = 0, grandQty = 0;
-    const rows = [];
-    sold.forEach(b=>{
-      b.soldProducts.forEach(p=>{
-        grandTotal += p.price*p.qty;
-        grandQty += p.qty;
-        rows.push({ date:b.date, who:b.instructor, name:p.name, qty:p.qty, total:p.price*p.qty });
-      });
-    });
-    standaloneSales.forEach(s=>{
-      (s.items||[]).forEach(p=>{
-        grandTotal += p.price*p.qty;
-        grandQty += p.qty;
-        rows.push({ date:s.date, who:(s.seller||'-')+' (ขายหน้าร้าน)', name:p.name, qty:p.qty, total:p.price*p.qty });
-      });
-    });
-    if(!rows.length){
-      summaryEl.innerHTML = `<div class="kpi-grid"><div class="kpi"><div class="label">ยอดขายสินค้าสะสม</div><div class="value">0</div></div></div>`;
-      listEl.innerHTML = `<div style="text-align:center; color:#948a78; padding:14px; font-size:12.5px;">ยังไม่มีการขายสินค้า — เกิดขึ้นอัตโนมัติเมื่อขายผ่าน "ยืนยันว่าสอนแล้ว" หรือแท็บ "ขายสินค้า"</div>`;
-      return;
-    }
-    rows.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
-
-    summaryEl.innerHTML = `
-      <div class="kpi-grid">
-        <div class="kpi"><div class="label">ยอดขายสินค้าสะสม</div><div class="value" style="font-size:18px;">${fmt(grandTotal)}</div></div>
-        <div class="kpi"><div class="label">จำนวนชิ้นขายสะสม</div><div class="value">${grandQty}</div></div>
-      </div>`;
-    const RS_MAX = 150; // newest 150 lines — the full history kept growing without limit
-    const rowsAll = rows.length;
-    listEl.innerHTML = rows.slice(0, RS_MAX).map(r=>{
-      const dateStr = r.date ? new Date(r.date+'T00:00:00').toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'}) : '-';
-      return `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px;">
-        <div>
-          <div style="font-weight:600;">${r.name} <span style="color:#948a78; font-weight:400;">x${r.qty}</span></div>
-          <div style="color:#948a78; font-size:11px;">${dateStr} · ${r.who}</div>
-        </div>
-        <div class="mono" style="font-weight:700; color:var(--gold);">${fmt(r.total)}</div>
-      </div>`;
-    }).join('') + (rowsAll > RS_MAX ? `<div style="text-align:center; color:#948a78; font-size:11.5px; padding:8px;">แสดง ${RS_MAX} รายการล่าสุด จากทั้งหมด ${rowsAll} รายการ (ยอดรวมด้านบนนับครบทุกรายการ)</div>` : '');
-  })();
 
 }
 
@@ -17996,7 +17705,7 @@ async function openPaymentModal(items){
       scheduleSave(); // persists state.stock after any linked raw-material deductions above
 
       renderSellTab();
-      if(document.getElementById('stockWarehouseBody')) renderStockTab();
+      if(document.getElementById('stockOverview')) renderStockTab();
       openSaleReceipt(saleRecord);
     }catch(err){
       console.error('record sale failed', err);
@@ -18062,7 +17771,7 @@ async function removeDuplicateSales(){
     if(!ok) alert('ลบในเครื่องแล้ว แต่บันทึกขึ้นฐานข้อมูลกลางไม่สำเร็จ กรุณาเช็คอินเทอร์เน็ตแล้วเปิดแอพใหม่');
     renderTodaySalesList();
     renderSlipGallery();
-    if(document.getElementById('stockWarehouseBody')) renderStockTab();
+    if(document.getElementById('stockOverview')) renderStockTab();
   }finally{
     criticalOpInProgress = false;
   }
@@ -18701,7 +18410,7 @@ function openEditSaleModal(idx){
       closeModal('reportModalOverlay');
       renderTodaySalesList();
       renderSlipGallery();
-      if(document.getElementById('stockWarehouseBody')) renderStockTab();
+      if(document.getElementById('stockOverview')) renderStockTab();
     }finally{
       criticalOpInProgress = false;
     }
@@ -18726,7 +18435,7 @@ function openEditSaleModal(idx){
       closeModal('reportModalOverlay');
       renderTodaySalesList();
       renderSlipGallery();
-      if(document.getElementById('stockWarehouseBody')) renderStockTab();
+      if(document.getElementById('stockOverview')) renderStockTab();
     }finally{
       criticalOpInProgress = false;
     }
@@ -19908,7 +19617,7 @@ async function lowStockCheck(){
   }
   checkMyNotices();
 }
-/* ---- overview at the top of the stock tab: two StackedList cards (ต้องเติม / วัตถุดิบสอน), each with a floating bar that expands to a full list ---- */
+/* ---- the whole stock tab as StackedList cards: ต้องเติม · วัตถุดิบสอน · สินค้าขาย · เข้า-เบิกสต๊อก — each with a floating bar that expands to a full list ---- */
 const SKL_IC = {
   search:'<path d="M17 17l4 4"/><circle cx="11" cy="11" r="7"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -19916,6 +19625,8 @@ const SKL_IC = {
   gear:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4z"/>',
   box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
   receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   bean:'<ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)"/><path d="M9 6.5c3 2.5 3 8.5 6 11"/>',
   leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7"/>',
@@ -19925,9 +19636,10 @@ const SKL_IC = {
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   bag:'<path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+  down:'<path d="M12 4v14M6 12l6 6 6-6"/>', up:'<path d="M12 20V6M6 12l6-6 6 6"/>',
 };
 const sklIcon = (k, s = 16, w = 2)=> `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SKL_IC[k] || ''}</svg>`;
-// the four badge styles of the reference component (pm / designer / data / creator)
+// the reference's four badge styles: pm (amber) · designer (blue) · data (green) · creator (purple)
 const SKL_TONES = ['pm', 'designer', 'data', 'creator'];
 const SKL_CAT = { 'เมล็ดกาแฟ':['pm','bean','☕'], 'ใบชา/ชาผง':['data','leaf','🍵'], 'ผงชงเครื่องดื่ม':['designer','cup','🥤'],
   'ครีมเมอร์/นมผง':['designer','cup','🥛'], 'ไส้ขนม':['creator','cake','🍮'], 'เครื่องดื่ม':['pm','cup','☕'] };
@@ -19936,56 +19648,82 @@ function sklCat(cat){ const c = String(cat || '').trim(); if(SKL_CAT[c]) return 
   let h = 0; for(const ch of c) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return [SKL_TONES[h % 4], 'bag', '🛍️']; }
 const sklQ = v=> (Math.round((Number(v) || 0) * 100) / 100).toLocaleString('th-TH');
 const sklTone = (v, min)=> v <= 0 ? 'out' : v < min ? 'low' : 'ok';
+const sklRank = { out:0, low:1, ok:2 };
 // UI state survives re-renders (saves, background syncs)
-const __skl = { open:{ need:false, raw:false }, q:{ need:'', raw:'', needAll:'', rawAll:'' }, anim:true };
+const __skl = { open:{}, q:{}, anim:true, mv:[], sales:[] };
 
 function sklBadge(tone, icon, label){ return `<span class="skl-badge t-${tone}">${sklIcon(icon, 12, 1.8)}<span>${cbEsc(label)}</span></span>`; }
-function sklAv(o, size){ // photo, or an emoji tile tinted like its badge
+function sklAv(o, size){ // photo, or an emoji on a soft circle
+  if(o.img) return `<span class="skl-av has-img" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px">${o.img}</span>`;
   return o.photo ? `<span class="skl-av" style="width:${size}px;height:${size}px"><img src="${o.photo}" alt=""></span>`
-                 : `<span class="skl-av t-${o.tone}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px"><i>${o.emoji}</i></span>`; }
+                 : `<span class="skl-av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px"><i>${o.emoji || '📦'}</i></span>`; }
 function sklRow(o, i){
-  return `<button type="button" class="skl-row" data-skl-open="${o.ref}" data-skl-s="${cbEsc((o.name + ' ' + o.badge).toLowerCase())}" style="--i:${i}">
-    <span class="skl-avw">${sklAv(o, 48)}${o.dot ? `<span class="skl-on"><b class="s-${o.dot}"></b></span>` : ''}</span>
-    <span class="skl-mid"><b>${cbEsc(o.name)}</b><span class="skl-st s-${o.dot || 'mute'}">${o.dot ? '<i></i>' : ''}<em>${cbEsc(o.status)}</em></span></span>
-    ${sklBadge(o.tone, o.icon, o.badge)}</button>`;
+  const tag = o.open ? 'button' : 'div';
+  return `<${tag}${o.open ? ' type="button"' : ''} class="skl-row"${o.open ? ` data-skl-open="${o.open}"` : ''} data-skl-s="${cbEsc(((o.name || '') + ' ' + (o.badge || '') + ' ' + (o.find || '')).toLowerCase())}" style="--i:${i}">
+    <span class="skl-avw">${o.avHTML || sklAv(o, 48)}${o.dot ? `<span class="skl-on"><b class="s-${o.dot}"></b></span>` : ''}</span>
+    <span class="skl-mid"><b>${cbEsc(o.name)}</b><span class="skl-st s-${o.st || o.dot || 'mute'}">${o.dot ? `<i class="s-${o.dot}"></i>` : ''}<em>${cbEsc(o.status)}</em></span></span>
+    ${o.badge ? sklBadge(o.tone, o.icon, o.badge) : ''}</${tag}>`;
 }
-function sklItems(){
+function sklData(){
   const prods = retailProducts || [], raws = state.stock || [];
   const raw = raws.map((s, i)=>{ const v = Number(s.stock) || 0, min = rawMin(s), per = rawPerClass(s.key), t = sklTone(v, min);
     const left = per ? Math.floor(v / per) : null;
-    return { kind:'raw', ref:'raw:' + i, name:s.item, emoji:RAW_ICON[s.key] || '📦', tone:SKL_RAW[s.key] || 'data', dot:t, v, min, ratio: min ? v / min : 9,
+    return { ref:'raw:' + i, open:'raw:' + i, name:s.item, emoji:RAW_ICON[s.key] || '📦', tone:SKL_RAW[s.key] || 'data', dot:t, v, min, ratio: min ? v / min : 9,
       status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ${s.unit}${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`,
-      icon: left == null ? 'cap' : 'clock', badge: left == null ? (s.key === 'cups' ? 'ใช้ซ้ำ' : 'ไม่ได้ใช้') : left <= 0 ? 'ไม่พอสอน' : `~${left} คลาส`,
-      needBadge:'วัตถุดิบสอน' }; });
+      icon: left == null ? 'cap' : 'clock', badge: left == null ? (s.key === 'cups' ? 'ใช้ซ้ำ' : 'ไม่ได้ใช้') : left <= 0 ? 'ไม่พอสอน' : `~${left} คลาส` }; });
   const prod = prods.map((p, i)=>{ const v = Number(p.stock) || 0, min = prodMin(p), t = sklTone(v, min), [tone, icon, emoji] = sklCat(p.category);
-    return { kind:'prod', ref:'prod:' + i, name:p.name, photo:p.photo || '', emoji, tone, icon, dot:t, v, min, ratio: min ? v / min : 9,
+    return { ref:'prod:' + i, open:'prod:' + i, name:p.name, photo:p.photo || '', emoji, tone, icon, dot:t, v, min, ratio: min ? v / min : 9, price:Number(p.price) || 0, cost:Number(p.cost) || 0,
       status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ชิ้น${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`, badge: p.category || 'สินค้า' }; });
   return { raw, prod, raws, prods };
 }
+const sklEmojiFor = name=>{ const p = (retailProducts || []).find(x=> x.name === name); return p ? { photo:p.photo || '', emoji:sklCat(p.category)[2] } : { emoji:'🛍️' }; };
 function stockOverviewHTML(){
-  const { raw, prod, prods } = sklItems();
-  const rank = { out:0, low:1, ok:2 };
-  const need = [...raw.filter(o=> o.dot !== 'ok').map(o=> ({ ...o, badge:o.needBadge, icon:'cap' })), ...prod.filter(o=> o.dot !== 'ok')]
-    .sort((a, b)=> rank[a.dot] - rank[b.dot] || a.ratio - b.ratio);
-  const all = [...raw.map(o=> ({ ...o, badge:o.needBadge, icon:'cap' })), ...prod].sort((a, b)=> rank[a.dot] - rank[b.dot] || a.ratio - b.ratio || a.name.localeCompare(b.name, 'th'));
-  const sellValue = prods.reduce((s, p)=> s + (Number(p.price) || 0) * Math.max(0, Math.min(Number(p.stock) || 0, 998)), 0);
-  const costValue = prods.reduce((s, p)=> s + (Number(p.cost) || 0) * Math.max(0, Math.min(Number(p.stock) || 0, 998)), 0);
+  const { raw, prod, prods } = sklData();
+  const asInv = o=> o.ref.startsWith('raw') ? { ...o, badge:'วัตถุดิบสอน', icon:'cap', tone:o.tone } : o;
+  const byNeed = (a, b)=> sklRank[a.dot] - sklRank[b.dot] || a.ratio - b.ratio;
+  const need = [...raw, ...prod].filter(o=> o.dot !== 'ok').map(asInv).sort(byNeed);
+  const all = [...raw, ...prod].map(asInv).sort((a, b)=> byNeed(a, b) || a.name.localeCompare(b.name, 'th'));
+  const cap = v=> Math.max(0, Math.min(Number(v) || 0, 998)); // made-to-order drinks carry stock 999
+  const sellValue = prods.reduce((s, p)=> s + (Number(p.price) || 0) * cap(p.stock), 0), costValue = prods.reduce((s, p)=> s + (Number(p.cost) || 0) * cap(p.stock), 0);
   const val = costValue > 0 ? `ทุน ฿${Math.round(costValue).toLocaleString('th-TH')}` : `มูลค่า ฿${Math.round(sellValue).toLocaleString('th-TH')}`;
+  // class deductions
   const logs = (state.stockLog || []).filter(l=> l.kind === 'class');
   const rawName = k=> ((state.stock || []).find(s=> s.key === k) || {}).item || k;
   const shortRaw = k=> rawName(k).replace(/\s*\(.*?\)\s*/g, ' ').split(/\s+/).slice(0, 2).join(' ');
-  const logRows = logs.slice(0, 40).map((l, i)=>{ const d = new Date(l.at); const who = l.instructor && l.instructor !== 'ยังไม่ระบุ' ? l.instructor : (l.who || '');
-    return `<div class="skl-row is-log" data-skl-s="${cbEsc(((l.course || '') + ' ' + who).toLowerCase())}" style="--i:${i}">
-      <span class="skl-avw">${calAvatar(who, 48)}</span>
-      <span class="skl-mid"><b>${cbEsc(l.course || 'คลาส')}</b><span class="skl-st s-mute"><em>${l.students || 0} คน${who ? ' · ' + cbEsc(who.replace('อาจารย์', 'อ.')) : ''} · ${(l.items || []).map(x=> `${cbEsc(shortRaw(x.key))} −${sklQ(x.qty)}`).join(', ')}</em></span></span>
-      ${sklBadge('designer', 'cal', isNaN(d) ? '-' : d.toLocaleDateString('th-TH', { day:'numeric', month:'short' }))}</div>`; }).join('');
+  const logWho = l=> l.instructor && l.instructor !== 'ยังไม่ระบุ' ? l.instructor : (l.who || '');
+  const logRows = logs.slice(0, 60).map((l, i)=>{ const d = new Date(l.at), who = logWho(l);
+    return sklRow({ name:l.course || 'คลาส', avHTML:calAvatar(who, 48), find:who,
+      status:`${l.students || 0} คน${who ? ' · ' + who.replace('อาจารย์', 'อ.') : ''} · ${(l.items || []).map(x=> `${shortRaw(x.key)} −${sklQ(x.qty)}`).join(', ')}`,
+      tone:'designer', icon:'cal', badge: isNaN(d) ? '-' : d.toLocaleDateString('th-TH', { day:'numeric', month:'short' }) }, i); }).join('');
+  // product sales (taught classes + walk-in)
+  const sales = []; let salesTotal = 0, salesQty = 0;
+  (sharedBookings || []).filter(b=> b.taught && b.soldProducts && b.soldProducts.length).forEach(b=> b.soldProducts.forEach(p=>{
+    sales.push({ date:b.date, who:b.instructor || '-', name:p.name, qty:p.qty, total:p.price * p.qty }); }));
+  (standaloneSales || []).forEach(s=> (s.items || []).forEach(p=> sales.push({ date:s.date, who:(s.seller || '-') + ' · หน้าร้าน', name:p.name, qty:p.qty, total:p.price * p.qty })));
+  sales.forEach(r=>{ salesTotal += r.total || 0; salesQty += Number(r.qty) || 0; });
+  sales.sort((a, b)=> (b.date || '').localeCompare(a.date || ''));
+  const salesRows = sales.slice(0, 150).map((r, i)=>{ const d = r.date ? new Date(r.date + 'T00:00:00') : null;
+    return sklRow({ ...sklEmojiFor(r.name), name:`${r.name} ×${r.qty}`, find:r.who, status:`${d && !isNaN(d) ? d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'2-digit' }) : '-'} · ${r.who}`,
+      tone:'pm', icon:'bag', badge:`฿${fmt(r.total)}` }, i); }).join('');
+  const topSold = Object.entries(sales.reduce((m, r)=> (m[r.name] = (m[r.name] || 0) + (Number(r.qty) || 0), m), {})).sort((a, b)=> b[1] - a[1]).map(([n])=> sklAv(sklEmojiFor(n), 40));
+  // stock movements
+  const typeLabel = { in:'เข้า', out:'เบิก', sale:'ขาย' }, typeTone = { in:'data', out:'pm', sale:'designer' }, typeIcon = { in:'down', out:'up', sale:'bag' };
+  const mv = [...(stockMovements || [])].sort((a, b)=> (b.date || '').localeCompare(a.date || '')).slice(0, 200); __skl.mv = mv;
+  const mvRow = (m, i)=>{ const d = new Date(m.date), ev = m.evidencePhoto || (m.evidenceKey ? slipCache.get(m.evidenceKey) : '') || '';
+    const img = (m.evidencePhoto || m.evidenceKey) ? `<i class="skl-avf">${sklEmojiFor(m.productName).emoji}</i><img src="${ev || BLANK_IMG}" data-slipkey="${m.evidenceKey || ''}" alt="" onerror="this.remove()">` : '';
+    return sklRow({ ...(img ? { img } : sklEmojiFor(m.productName)), open: img ? 'ev:' + i : '', name:m.productName || '-', find:(m.who || '') + ' ' + (m.note || ''),
+      status:`${isNaN(d) ? '-' : d.toLocaleDateString('th-TH', { day:'numeric', month:'short' }) + ' ' + d.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' })} · ${m.who || '-'}${m.note ? ' · ' + m.note : ''}`,
+      tone:typeTone[m.type] || 'creator', icon:typeIcon[m.type] || 'box', badge:`${m.type === 'in' ? '+' : '−'}${m.qty} ${typeLabel[m.type] || m.type}` }, i); };
+  const mvIn = mv.filter(m=> m.type === 'in').length;
+
   const stack = (list, n)=> `<span class="skl-stack">${list.slice(0, 3).map(o=> `<span class="skl-sa">${o}</span>`).join('')}${n > 3 ? `<span class="skl-sa more">+${n - 3}</span>` : ''}</span>`;
   const empty = (txt, sub)=> `<div class="skl-empty"><span>${sklIcon('check', 22, 2.4)}</span><b>${txt}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
   const anim = __skl.anim ? ' anim' : ''; __skl.anim = false;
   const search = (k, ph)=> `<label class="skl-search">${sklIcon('search', 16)}<input type="text" enterkeyhint="search" data-skl-q="${k}" placeholder="${ph}" value="${cbEsc(__skl.q[k] || '')}" autocomplete="off"></label>`;
+  const btn = (act, icon, label)=> `<button type="button" class="skl-rb" data-skl-act="${act}" aria-label="${label}" title="${label}">${sklIcon(icon, 18, icon === 'gear' ? 2 : 2.5)}</button>`;
   const card = o=> `<article class="skl-card${anim}" data-skl-card="${o.id}">
       <div class="skl-top">
-        <div class="skl-h"><h2>${o.title}<span class="skl-chip">${o.count}</span></h2>${o.btn}</div>
+        <div class="skl-h"><h2>${o.title}<span class="skl-chip">${o.count}</span></h2><div class="skl-hb">${o.btn}</div></div>
         ${search(o.id, o.ph)}
       </div>
       <div class="skl-list" data-skl-list="${o.id}">${o.rows || o.empty}<p class="skl-none" hidden>ไม่พบรายการที่ค้นหา</p></div>
@@ -19997,19 +19735,32 @@ function stockOverviewHTML(){
         <div class="skl-bx">${search(o.id + 'All', o.phAll)}<div class="skl-blist" data-skl-list="${o.id}All">${o.barRows}<p class="skl-none" hidden>ไม่พบรายการที่ค้นหา</p></div></div>
       </div>
     </article>`;
-  const tile = o=> sklAv(o, 40);
+  const logPeople = [...new Set(logs.map(logWho))];
   return `<section class="skl">
     ${card({ id:'need', title:'ต้องเติม', count:need.length, ph:'ค้นหาสินค้า / วัตถุดิบ…', phAll:'ค้นหาในคลัง…',
-      btn:`<button type="button" class="skl-rb" data-skl-add aria-label="เพิ่มสินค้า">${sklIcon('plus', 18, 2.5)}</button>`,
+      btn: btn('settings', 'gear', 'ตั้งค่าแจ้งเตือนสต๊อก'),
       rows: need.map(sklRow).join(''), empty: empty('สต๊อกทุกรายการยังพอ', 'จะแจ้งเตือนเมื่อต่ำกว่าขั้นต่ำ'),
       barIcon:'box', barTitle:'คลังทั้งหมด', barSub:`${all.length} รายการ · ${val}`,
-      barStack: stack(all.map(tile), all.length), barRows: all.map(sklRow).join('') })}
+      barStack: stack(all.map(o=> sklAv(o, 40)), all.length), barRows: all.map(sklRow).join('') })}
     ${card({ id:'raw', title:'วัตถุดิบสอน', count:raw.length, ph:'ค้นหาวัตถุดิบ…', phAll:'ค้นหาคอร์ส / ผู้สอน…',
-      btn:`<button type="button" class="skl-rb" data-skl-settings aria-label="ตั้งค่าแจ้งเตือน">${sklIcon('gear', 18, 2)}</button>`,
+      btn: btn('rawIn', 'plus', 'รับวัตถุดิบเข้า'),
       rows: raw.map(sklRow).join(''), empty: empty('ยังไม่มีวัตถุดิบ', ''),
       barIcon:'receipt', barTitle:'ตัดสต๊อกจากคลาส', barSub: logs.length ? `${logs.length} คลาส · ตัดอัตโนมัติเมื่อสอนเสร็จ` : 'ตัดอัตโนมัติเมื่อยืนยันสอนเสร็จ',
-      barStack: stack([...new Set(logs.map(l=> l.instructor && l.instructor !== 'ยังไม่ระบุ' ? l.instructor : l.who || ''))].map(n=> calAvatar(n, 40)), new Set(logs.map(l=> l.instructor || l.who)).size),
+      barStack: stack(logPeople.map(n=> calAvatar(n, 40)), logPeople.length),
       barRows: logRows || empty('ยังไม่มีคลาสที่ตัดสต๊อก', 'กดยืนยันสอนเสร็จในปฏิทิน แล้วระบบจะตัดให้เอง') })}
+    ${card({ id:'prod', title:'สินค้าขาย', count:prod.length, ph:'ค้นหาสินค้า / หมวดหมู่…', phAll:'ค้นหาสินค้า / ผู้ขาย…',
+      btn: btn('addProduct', 'plus', 'เพิ่มสินค้า'),
+      rows: prod.map(o=> ({ ...o, open:'edit:' + o.ref.split(':')[1], st:'mute', status:`฿${fmt(o.price)}${o.cost ? ` · กำไร ฿${fmt(o.price - o.cost)}` : ''} · ${o.v >= 999 ? 'ชงสด' : 'เหลือ ' + sklQ(o.v)}` })).map(sklRow).join(''),
+      empty: empty('ยังไม่มีสินค้า', 'กด + เพื่อเพิ่มรายการแรก'),
+      barIcon:'chart', barTitle:'ยอดขายสินค้าสะสม', barSub: sales.length ? `฿${fmt(salesTotal)} · ${salesQty} ชิ้น` : 'ยังไม่มีการขาย',
+      barStack: stack(topSold, topSold.length),
+      barRows: salesRows || empty('ยังไม่มีการขายสินค้า', 'เกิดขึ้นเองเมื่อขายตอนยืนยันสอน หรือขายหน้าร้าน') })}
+    ${card({ id:'mv', title:'เข้า-เบิกสต๊อก', count:mv.length, ph:'ค้นหาสินค้า / ผู้บันทึก…', phAll:'ค้นหาประวัติ…',
+      btn: btn('adjust', 'plus', 'ปรับสต๊อกสินค้า'),
+      rows: mv.slice(0, 20).map(mvRow).join(''), empty: empty('ยังไม่มีประวัติ', 'บันทึกเองทุกครั้งที่ปรับ เบิก หรือขาย'),
+      barIcon:'history', barTitle:'ประวัติทั้งหมด', barSub: mv.length ? `${mv.length} รายการ · เข้า ${mvIn} · ออก ${mv.length - mvIn}` : 'ยังไม่มีประวัติ',
+      barStack: stack(mv.slice(0, 3).map(m=> sklAv(sklEmojiFor(m.productName), 40)), mv.length),
+      barRows: mv.length ? mv.map(mvRow).join('') : empty('ยังไม่มีประวัติ', '') })}
   </section>`;
 }
 function sklFilter(root, k){
@@ -20024,11 +19775,32 @@ function sklSetOpen(root, id, open){
   bar.classList.toggle('open', open); bar.setAttribute('aria-expanded', open ? 'true' : 'false');
   if(open){ bar.classList.remove('replay'); void bar.offsetWidth; bar.classList.add('replay'); }
 }
+// small searchable picker (for the + buttons on วัตถุดิบสอน / เข้า-เบิกสต๊อก)
+function sklPick(title, items){
+  const { ov, close } = rsSmallModal(`<h3>${title}</h3>
+    <label class="skl-search skl-pick-s">${sklIcon('search', 16)}<input type="text" id="sklPickQ" placeholder="ค้นหา…" autocomplete="off"></label>
+    <div class="skl-pick">${items.map((it, i)=> `<button type="button" class="skl-row" data-pk="${i}" data-skl-s="${cbEsc(it.name.toLowerCase())}">
+      <span class="skl-avw">${sklAv(it, 40)}</span><span class="skl-mid"><b>${cbEsc(it.name)}</b><span class="skl-st s-${it.dot || 'mute'}">${it.dot ? `<i class="s-${it.dot}"></i>` : ''}<em>${cbEsc(it.status || '')}</em></span></span></button>`).join('')}</div>
+`);
+  const box = ov.querySelector('.cl-box'); box.classList.add('cd-box', 'skl-pickbox');
+  const q = ov.querySelector('#sklPickQ');
+  q.oninput = ()=>{ const v = q.value.trim().toLowerCase(); ov.querySelectorAll('[data-pk]').forEach(r=> r.hidden = !!v && !r.dataset.sklS.includes(v)); };
+  ov.querySelectorAll('[data-pk]').forEach(b=> b.onclick = ()=>{ close(); setTimeout(()=> items[+b.dataset.pk].fn(), 60); });
+}
 function bindStockOverview(root){
   root.querySelectorAll('[data-skl-open]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); const [t, i] = b.dataset.sklOpen.split(':');
-    if(t === 'raw') openRawStockEdit(+i, true); else { const p = retailProducts[+i]; if(p) openStockAdjustEvidenceModal(+i, Number(p.stock) || 0, null, null); } });
-  root.querySelectorAll('[data-skl-settings]').forEach(b=> b.onclick = openStockAlertSettings);
-  root.querySelectorAll('[data-skl-add]').forEach(b=> b.onclick = ()=>{ const a = document.getElementById('openProductModalBtn'); if(a) a.click(); else try{ switchTab('stock'); }catch(e){} });
+    if(t === 'raw') openRawStockEdit(+i, true);
+    else if(t === 'prod'){ const p = retailProducts[+i]; if(p) openStockAdjustEvidenceModal(+i, Number(p.stock) || 0, null, null); }
+    else if(t === 'edit'){ if(window._openProductModal) window._openProductModal(+i); }
+    else if(t === 'ev'){ const img = b.querySelector('img'); const src = (img && (img.dataset.slip || img.src)) || '';
+      document.getElementById('reportModalBody').innerHTML = `<h3>📎 รูปหลักฐานการปรับสต๊อก</h3><div style="text-align:center; margin-top:10px;"><img src="${src}" data-slipkey="${img ? img.dataset.slipkey || '' : ''}" style="max-width:100%; border-radius:12px;"></div>`;
+      openModal('reportModalOverlay'); } });
+  root.querySelectorAll('[data-skl-act]').forEach(b=> b.onclick = ()=>{ const a = b.dataset.sklAct;
+    if(a === 'settings') openStockAlertSettings();
+    else if(a === 'addProduct'){ if(window._openProductModal) window._openProductModal(null); }
+    else if(a === 'rawIn'){ const { raw } = sklData(); sklPick('รับวัตถุดิบเข้า', raw.map(o=> ({ ...o, fn:()=> openRawStockEdit(+o.ref.split(':')[1], true) }))); }
+    else if(a === 'adjust'){ const { prod } = sklData(); sklPick('ปรับสต๊อกสินค้า', prod.filter(o=> o.v < 999).sort((x, y)=> sklRank[x.dot] - sklRank[y.dot] || x.name.localeCompare(y.name, 'th'))
+      .map(o=> ({ ...o, fn:()=>{ const i = +o.ref.split(':')[1], p = retailProducts[i]; if(p) openStockAdjustEvidenceModal(i, Number(p.stock) || 0, null, null); } }))); } });
   root.querySelectorAll('[data-skl-q]').forEach(inp=>{ const k = inp.dataset.sklQ; inp.oninput = ()=>{ __skl.q[k] = inp.value; sklFilter(root, k); }; sklFilter(root, k);
     inp.onclick = e=> e.stopPropagation(); });
   root.querySelectorAll('[data-skl-bar]').forEach(bar=>{ const id = bar.dataset.sklBar;
@@ -20039,7 +19811,6 @@ function bindStockOverview(root){
 }
 function refreshStockOverview(animate){
   const host = document.getElementById('stockOverview'); if(!host) return;
-  // keep scroll positions of the lists across a re-render
   const sc = {}; host.querySelectorAll('[data-skl-list]').forEach(l=> sc[l.dataset.sklList] = l.scrollTop);
   if(animate) __skl.anim = true;
   host.innerHTML = stockOverviewHTML(); bindStockOverview(host);
