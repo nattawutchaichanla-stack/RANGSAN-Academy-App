@@ -2687,6 +2687,39 @@
   .nt-acts{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .nt-acts a{ text-decoration:none; } .nt-empty{ padding:16px; text-align:center; color:rgba(239,232,214,.55); font-size:13px; }
   .reg-dep{ display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(220,167,61,.16); color:#B07F1E; text-decoration:none; }
   @media (prefers-reduced-motion: reduce){ #rsBell.has svg{ animation:none; } }
+  .nt-main b em.warn{ color:#F2C66D; }
+  .sv{ margin-bottom:16px; padding:18px; border-radius:24px; color:#EFE8D6; background:radial-gradient(120% 80% at 100% 0%, rgba(220,167,61,.18), transparent 55%), linear-gradient(165deg, #123D24 0%, #0C2E1B 60%, #081F12 100%); box-shadow:0 18px 40px -22px rgba(8,31,18,.7); }
+  .sv-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .sv-head small{ font:700 10.5px 'Manrope', sans-serif; letter-spacing:.24em; color:#DCA73D; } .sv-head h2{ margin:2px 0 0; font-family:'Noto Serif Thai', serif; font-size:22px; color:#FFF8E8; }
+  .sv-set{ all:unset; cursor:pointer; font-size:12.5px; font-weight:700; padding:8px 13px; border-radius:999px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.06); white-space:nowrap; }
+  .sv-kpis{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  .sv-k{ padding:12px 13px; border-radius:16px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.12); display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .sv-k small{ font-size:11px; color:rgba(239,232,214,.6); } .sv-k b{ font:600 24px 'Fraunces', serif; color:#FFF8E8; line-height:1.15; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sv-k span{ font-size:11px; color:rgba(239,232,214,.55); } .sv-k.warn{ border-color:rgba(242,178,61,.55); } .sv-k.warn b{ color:#F2C66D; } .sv-k.bad{ border-color:rgba(239,106,88,.6); } .sv-k.bad b{ color:#F7A59A; }
+  .sv-sec{ margin-top:16px; } .sv-sec h3{ margin:0 0 10px; font-size:14.5px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .sv-sec h3 em{ font-style:normal; font-size:12px; padding:1px 8px; border-radius:999px; background:#E0533E; color:#fff; }
+  .sv-sec h3 small{ font-size:11.5px; font-weight:500; color:rgba(239,232,214,.55); }
+  .sv-need{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; }
+  .sv-n{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(239,232,214,.06); border:1px solid rgba(242,178,61,.35); }
+  .sv-n.out{ border-color:rgba(239,106,88,.6); background:rgba(239,106,88,.08); }
+  .sv-ni{ flex:none; font-size:20px; } .sv-nm{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; } .sv-nm b{ font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sv-nm small{ font-size:11.5px; color:rgba(239,232,214,.65); }
+  .sv-add{ all:unset; cursor:pointer; flex:none; font-size:12px; font-weight:800; padding:7px 11px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
+  .sv-bar{ position:relative; height:6px; border-radius:99px; background:rgba(239,232,214,.12); } .sv-bar i{ display:block; height:100%; border-radius:99px; background:#4CC47A; transition:width .4s ease; }
+  .sv-bar.low i{ background:#F2B23D; } .sv-bar.out i{ background:#EF6A58; } .sv-bar b{ position:absolute; top:-3px; width:2px; height:12px; border-radius:2px; background:rgba(239,232,214,.7); }
+  .sv-allok{ margin-top:14px; padding:11px 14px; border-radius:14px; background:rgba(76,196,122,.12); color:#9BE0AF; font-weight:700; font-size:13px; }
+  .sv-more{ margin:8px 0 0; font-size:12px; color:rgba(239,232,214,.6); }
+  .sv-raws{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  .sv-raw{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; gap:5px; padding:12px; border-radius:16px; background:rgba(239,232,214,.06); border:1px solid rgba(239,232,214,.12); transition:transform .15s, background .2s; }
+  .sv-raw:hover{ background:rgba(239,232,214,.1); } .sv-raw:active{ transform:scale(.98); } .sv-raw.low{ border-color:rgba(242,178,61,.5); } .sv-raw.out{ border-color:rgba(239,106,88,.6); }
+  .sv-ri{ font-size:22px; } .sv-rn{ font-size:12px; color:rgba(239,232,214,.75); line-height:1.35; min-height:2.7em; } .sv-rq{ font-size:12px; color:rgba(239,232,214,.65); } .sv-rq b{ font:600 22px 'Fraunces', serif; color:#FFF8E8; }
+  .sv-rl{ font-size:11px; color:rgba(239,232,214,.6); } .sv-raw.low .sv-rl{ color:#F2C66D; } .sv-raw.out .sv-rl{ color:#F7A59A; }
+  .sv-log{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px dashed rgba(239,232,214,.14); font-size:13px; }
+  .sv-log > div{ flex:1; min-width:0; } .sv-log small{ display:block; font-size:11.5px; color:rgba(239,232,214,.6); line-height:1.45; } .sv-log time{ flex:none; font-size:11.5px; color:rgba(239,232,214,.55); }
+  .sv-sh{ margin:14px 0 6px; font-size:12.5px; font-weight:800; color:#F2C66D; } .sv-sh small{ font-weight:500; color:rgba(239,232,214,.55); margin-left:6px; }
+  .sv-slist{ max-height:42vh; overflow:auto; }
+  .sv-srow{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(239,232,214,.12); font-size:13px; }
+  .sv-srow > span{ flex:1; min-width:0; } .sv-srow small{ color:rgba(239,232,214,.5); } .sv-srow em{ flex:none; width:34px; font-style:normal; font-size:11.5px; color:rgba(239,232,214,.6); }
+  .sv-srow input{ flex:none; width:76px; font:inherit; font-size:16px; text-align:center; padding:7px 8px; border-radius:10px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; }
+  @media (max-width:700px){ .sv-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } .sv{ padding:15px; border-radius:20px; } .sv-head{ flex-direction:column; padding-right:50px; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -13328,6 +13361,8 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
     students,
     note: bookings.length>1 ? `${booking.note||''} (+${bookings.length-1} คนในกลุ่มเดียวกัน)`.trim() : (booking.note || '')
   });
+  // teaching materials (beans, milk, filters, handouts) come off the stock once per class
+  try{ if(deductClassMaterials(booking, students)){ saveSharedBookings(); lowStockCheckSoon(); } }catch(e){ console.error('class material deduct failed', e); }
   scheduleSave();
 
   // deduct sold quantities from the retail stock warehouse
@@ -13672,7 +13707,7 @@ function renderMaterialsTab(){
   stockBody.querySelectorAll('input').forEach(inp=>{
     inp.oninput = e=>{
       state.stock[e.target.dataset.i].stock = Number(e.target.value)||0;
-      scheduleSave(); renderMaterialsTab();
+      scheduleSave(); renderMaterialsTab(); lowStockCheckSoon();
     };
   });
 }
@@ -14515,6 +14550,7 @@ async function saveRetailProducts(){
   try{
     await queueArraySave('shared_retail_products', ()=> retailProducts, v=> retailProducts = v, p=> p.id || null);
     flashSaved();
+    try{ refreshStockOverview(); lowStockCheckSoon(); }catch(e){}
   }catch(e){ console.error('shared retail product save failed', e); }
 }
 
@@ -16690,6 +16726,7 @@ function renderLogTab(){
 function renderStockTab(){
   const el = document.getElementById('tab-stock');
   el.innerHTML = `
+    <div id="stockOverview"></div>
     <div class="card">
       <div class="card-head">
         <div>
@@ -16950,6 +16987,7 @@ function renderStockTab(){
     });
   };
   renderStockWarehouse();
+  refreshStockOverview(); lowStockCheckSoon();
 
   let editingProductIdx = null; // null = adding a new product; a number = editing that index in retailProducts
   const openProductModal = (editIdx)=>{
@@ -19658,10 +19696,12 @@ function checkMyNotices(){
   mine.filter(n=> new Date(n.at).getTime() <= recent).forEach(n=> seen.add(n.id));
   if(fresh.length){
     fresh.forEach(n=> seen.add(n.id));
-    const first = fresh.slice(0, 3).map(n=>{ const c = courseById(n.courseId); return `💰 <b>${cbEsc(n.name)}</b> ${n.late ? 'ส่งสลิปมัดจำ' : 'โอนมัดจำแล้ว'}<br><span style="opacity:.8;">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</span>`; });
-    rsToast(first.join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0;">') + (fresh.length > 3 ? `<br>และอีก ${fresh.length - 3} คน` : '') + '<br><span style="opacity:.7;font-size:12px;">แตะ 🔔 เพื่อดูสลิป</span>', 12000);
+    const first = fresh.slice(0, 3).map(n=>{ if(n.kind === 'lowstock') return `📦 <b>${cbEsc(n.name)}</b> ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}<br><span style="opacity:.8;">เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}</span>`;
+      const c = courseById(n.courseId); return `💰 <b>${cbEsc(n.name)}</b> ${n.late ? 'ส่งสลิปมัดจำ' : 'โอนมัดจำแล้ว'}<br><span style="opacity:.8;">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</span>`; });
+    rsToast(first.join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0;">') + (fresh.length > 3 ? `<br>และอีก ${fresh.length - 3} รายการ` : '') + `<br><span style="opacity:.7;font-size:12px;">แตะ 🔔 ${fresh.some(n=> n.kind !== 'lowstock') ? 'เพื่อดูสลิป' : 'เพื่อดูรายละเอียด'}</span>`, 12000);
     try{ if('Notification' in window && Notification.permission === 'granted'){
       const n = fresh[0]; const c = courseById(n.courseId);
+      if(n.kind === 'lowstock') new Notification(`${n.name} ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}`, { body:`เหลือ ${n.left} ${n.unit || ''} · ขั้นต่ำ ${n.min}`, tag:'rangsan-stock' }); else
       new Notification(fresh.length > 1 ? `ลูกค้าโอนมัดจำ ${fresh.length} คน` : `${n.name} โอนมัดจำแล้ว`, { body: `${c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : ''} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}`, tag:'rangsan-deposit' }); } }catch(e){}
   }
   noticeSetSave(NOTICE_SEEN_KEY, seen);
@@ -19678,20 +19718,183 @@ function renderNoticeBell(){
 function openNoticePanel(){
   const mine = myNotices().slice(0, 40); const read = noticeSet(NOTICE_READ_KEY);
   const canAsk = 'Notification' in window && Notification.permission === 'default';
-  const row = n=>{ const c = courseById(n.courseId); const d = new Date(n.date + 'T00:00:00');
+  const row = n=>{
+    if(n.kind === 'lowstock') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">📦</span><div class="nt-main">
+      <b>${cbEsc(n.name)} <em class="warn">${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}</em></b><small>เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}${n.raw ? ' · วัตถุดิบสอน' : ''}</small>
+      <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</small>
+      <span class="nt-acts"><button type="button" class="btn small ghost" data-nt-stock="${n.raw ? 'materials' : 'stock'}">📦 ไปหน้าสต๊อก</button></span></div></div>`;
+    const c = courseById(n.courseId); const d = new Date(n.date + 'T00:00:00');
     return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">${n.late ? '🧾' : '💰'}</span><div class="nt-main">
       <b>${cbEsc(n.name)} <em>${n.late ? 'ส่งสลิปมัดจำเพิ่ม' : 'โอนมัดจำแล้ว'}</em></b>
       <small>${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · เรียน ${d.toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'})}${n.amount ? ` · ${Number(n.amount).toLocaleString('th-TH')} บาท` : ''}</small>
       <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${n.phone ? ` · 📞 ${cbEsc(n.phone)}` : ''}</small>
       <span class="nt-acts">${n.slip ? `<a class="btn small ghost" href="${cbEsc(n.slip)}" target="_blank" rel="noopener">🧾 ดูสลิป</a>` : ''}<button type="button" class="btn small ghost" data-nt-day="${n.date}">📅 ดูวันเรียน</button></span></div></div>`; };
   const { ov, close } = rsSmallModal(`<h3>🔔 การแจ้งเตือน</h3>
-    <p class="cl-hint">ลูกค้าที่โอนมัดจำและกรอกฟอร์มแล้ว — ส่งถึงผู้สอนของคลาส (หรือผู้สอนคอร์สนั้นถ้ายังไม่ระบุ)</p>
+    <p class="cl-hint">💰 ลูกค้าโอนมัดจำ/กรอกฟอร์ม (ส่งถึงผู้สอนของคลาส) · 📦 สต๊อกใกล้หมด</p>
     ${canAsk ? '<button type="button" class="btn small" id="ntAsk" style="margin-bottom:10px;">🔔 เปิดแจ้งเตือนบนเครื่องนี้</button>' : ''}
     <div class="nt-list">${mine.length ? mine.map(row).join('') : '<div class="nt-empty">ยังไม่มีการแจ้งเตือน</div>'}</div>`);
   ov.querySelector('.cl-box').classList.add('cd-box');
   mine.forEach(n=> read.add(n.id)); noticeSetSave(NOTICE_READ_KEY, read); renderNoticeBell();
   ov.querySelectorAll('[data-nt-day]').forEach(b=> b.onclick = ()=>{ close(); openCalDay(b.dataset.ntDay); });
+  ov.querySelectorAll('[data-nt-stock]').forEach(b=> b.onclick = ()=>{ close(); try{ switchTab('stock'); }catch(e){} });
   const ask = ov.querySelector('#ntAsk'); if(ask) ask.onclick = async ()=>{ try{ await Notification.requestPermission(); }catch(e){} ask.remove(); };
+}
+
+/* ---------- สต๊อก: auto-deduct teaching materials per class, low-stock alerts, and the overview on the stock tab ---------- */
+// which stock item a course-material line draws from (same families as stockNeed), and whether it is used up
+const RAW_MATCH = { bean:n=> n.includes('เมล็ดกาแฟ'), milk:n=> n.includes('นมสด'), plantmilk:n=> n.includes('แพลนต์เบส'),
+  filter:n=> n.includes('กระดาษกรอง'), cups:n=> n.includes('แก้ว/ถ้วย'), docs:n=> n.includes('Worksheet') || n.includes('ใบประกาศ') };
+const RAW_ICON = { bean:'☕', milk:'🥛', plantmilk:'🌱', filter:'🧻', cups:'🥤', docs:'📜' };
+function rawKeyOf(item){ const n = String(item || ''); return Object.keys(RAW_MATCH).find(k=> RAW_MATCH[k](n)) || null; }
+function rawConsumed(line){ // reusable gear (practice cups) isn't used up; consumables, disposables and handouts are
+  if(!line) return false; if(line.category === 'อุปกรณ์') return false; return true; }
+// what one class of this course uses, by stock key (consumables scale with headcount like classPL; handouts per class)
+function classMaterialUse(courseId, students){
+  const m = state.materials && state.materials[courseId]; const c = courseById(courseId); if(!m) return {};
+  const n = Math.max(1, Number(students) || 1), base = c && c.students ? c.students : n;
+  const out = {};
+  const add = (k, q)=>{ if(k && q > 0) out[k] = +( (out[k] || 0) + q ).toFixed(3); };
+  (m.consumables || []).forEach(it=>{ const k = rawKeyOf(it.item); if(!k || !rawConsumed(it)) return;
+    add(k, isPerPersonCourse(courseId) ? (Number(it.qty) || 0) / base * n : (Number(it.qty) || 0)); });
+  (m.equipment || []).forEach(it=>{ const k = rawKeyOf(it.item); if(!k || !rawConsumed(it)) return;
+    add(k, k === 'docs' ? (Number(it.qty) || 0) / Math.max(1, base) * n : (Number(it.qty) || 0)); });
+  return out;
+}
+function rawPerClass(key){ // average use per (typical) class across the courses that use it — for "พอสอนอีก ~N คลาส"
+  const vals = Object.keys(state.materials || {}).map(cid=> classMaterialUse(cid, (courseById(cid) || {}).students || 1)[key]).filter(v=> v > 0);
+  return vals.length ? vals.reduce((a,b)=> a + b, 0) / vals.length : 0;
+}
+function rawMin(s){ return s.min != null ? Number(s.min) : +(rawPerClass(s.key) * 2).toFixed(2); } // default: enough for 2 classes
+function prodMin(p){ return p.minStock != null ? Number(p.minStock) : 3; }
+function rawLog(entry){ state.stockLog = state.stockLog || []; state.stockLog.unshift({ at:new Date().toISOString(), who: currentUser || '-', ...entry }); state.stockLog = state.stockLog.slice(0, 200); }
+// called once per confirmed class
+function deductClassMaterials(booking, students){
+  if(!booking || booking.matDeducted) return null;
+  const use = classMaterialUse(booking.courseId, students); const taken = [];
+  Object.entries(use).forEach(([k, q])=>{ const s = (state.stock || []).find(x=> x.key === k); if(!s) return;
+    const before = Number(s.stock) || 0; s.stock = +Math.max(0, before - q).toFixed(3); taken.push({ key:k, qty:+q.toFixed(3), unit:s.unit }); });
+  if(!taken.length) return null;
+  booking.matDeducted = taken;
+  const c = courseById(booking.courseId);
+  rawLog({ kind:'class', course: c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '', date: booking.date, students, instructor: booking.instructor, items: taken });
+  return taken;
+}
+/* ---- low-stock alerts: once when an item drops below its minimum; re-armed after it is refilled ---- */
+let __lowTimer = null;
+function lowStockCheckSoon(){ clearTimeout(__lowTimer); __lowTimer = setTimeout(()=> lowStockCheck().catch(e=> console.error('low stock check', e)), 1200); }
+async function lowStockCheck(){
+  if(!currentUser) return;
+  const hits = []; let rawChanged = false, prodChanged = false;
+  (state.stock || []).forEach(s=>{ const min = rawMin(s), low = min > 0 && (Number(s.stock) || 0) < min;
+    if(low && !s.lowAlerted){ s.lowAlerted = true; rawChanged = true; hits.push({ key:'raw:' + s.key, name:s.item, left:+(Number(s.stock)||0).toFixed(2), unit:s.unit, min:+min.toFixed(2), raw:true }); }
+    if(!low && s.lowAlerted){ delete s.lowAlerted; rawChanged = true; } });
+  (retailProducts || []).forEach(p=>{ const min = prodMin(p), low = min > 0 && (Number(p.stock) || 0) < min;
+    if(low && !p.lowAlerted){ p.lowAlerted = true; prodChanged = true; hits.push({ key:'prod:' + (p.id || p.name), name:p.name, left:Number(p.stock) || 0, unit:'ชิ้น', min }); }
+    if(!low && p.lowAlerted){ delete p.lowAlerted; prodChanged = true; } });
+  if(rawChanged) scheduleSave();
+  if(prodChanged) await saveRetailProducts();
+  if(!hits.length) return;
+  await loadSharedNotices();
+  const day = rsLocalYMD(); const have = new Set(sharedNotices.map(n=> n.id));
+  const to = [...new Set([ADMIN_NAME, currentUser])];
+  const fresh = hits.map(h=> ({ id:`low|${h.key}|${day}`, kind:'lowstock', name:h.name, left:h.left, unit:h.unit, min:h.min, raw:!!h.raw, to, at:new Date().toISOString(), by: currentUser || '' }))
+    .filter(n=> !have.has(n.id));
+  if(!fresh.length) return;
+  sharedNotices = [...fresh, ...sharedNotices].slice(0, NOTICE_KEEP);
+  try{ await window.storage.set('shared_notices', JSON.stringify(sharedNotices), true); }catch(e){ return; }
+  if(sharedLineRelayUrl){
+    const msg = ['📦 RANGSAN Academy — สต๊อกใกล้หมด', '', ...fresh.map(n=> `• ${n.name} เหลือ ${n.left} ${n.unit} (ขั้นต่ำ ${n.min})`), '', `แจ้งโดยระบบ · ${currentUser || '-'}`].join('\n');
+    try{ await postLineGroup(msg); }catch(e){}
+  }
+  checkMyNotices();
+}
+/* ---- overview at the top of the stock tab ---- */
+function stockOverviewHTML(){
+  const prods = retailProducts || [], raws = state.stock || [];
+  const value = prods.reduce((s,p)=> s + (Number(p.cost) || 0) * Math.max(0, Number(p.stock) || 0), 0);
+  const sellValue = prods.reduce((s,p)=> s + (Number(p.price) || 0) * Math.max(0, Number(p.stock) || 0), 0);
+  const out = prods.filter(p=> (Number(p.stock) || 0) <= 0);
+  const low = prods.filter(p=> (Number(p.stock) || 0) > 0 && (Number(p.stock) || 0) < prodMin(p));
+  const rawLow = raws.filter(s=> (Number(s.stock) || 0) < rawMin(s));
+  const bar = (v, min)=>{ const top = Math.max(min * 2.5, v, 1); const pct = Math.min(100, v / top * 100); const tone = v <= 0 ? 'out' : v < min ? 'low' : 'ok';
+    return `<div class="sv-bar ${tone}"><i style="width:${pct}%"></i><b style="left:${Math.min(100, min / top * 100)}%"></b></div>`; };
+  const need = [
+    ...raws.filter(s=> (Number(s.stock) || 0) < rawMin(s)).map((s)=> ({ t:'raw', i:raws.indexOf(s), name:s.item, icon:RAW_ICON[s.key] || '📦', v:Number(s.stock) || 0, min:rawMin(s), unit:s.unit })),
+    ...prods.map((p,i)=> ({ p, i })).filter(x=> (Number(x.p.stock) || 0) < prodMin(x.p)).map(x=> ({ t:'prod', i:x.i, name:x.p.name, icon:'🛍️', v:Number(x.p.stock) || 0, min:prodMin(x.p), unit:'ชิ้น' })),
+  ].sort((a,b)=> (a.v / (a.min || 1)) - (b.v / (b.min || 1)));
+  const fmtq = v=> (Math.round(v * 100) / 100).toLocaleString('th-TH');
+  const rawCards = raws.map((s,i)=>{ const per = rawPerClass(s.key), v = Number(s.stock) || 0, min = rawMin(s); const left = per ? Math.floor(v / per) : null;
+    return `<button type="button" class="sv-raw ${v <= 0 ? 'out' : v < min ? 'low' : ''}" data-sv-raw="${i}"><span class="sv-ri">${RAW_ICON[s.key] || '📦'}</span>
+      <span class="sv-rn">${cbEsc(s.item)}</span><span class="sv-rq"><b>${fmtq(v)}</b> ${cbEsc(s.unit)}</span>${bar(v, min)}
+      <span class="sv-rl">${left == null ? (s.key === 'cups' ? 'อุปกรณ์ใช้ซ้ำ · ไม่ตัดสต๊อก' : 'ไม่ได้ใช้ในคอร์ส') : left <= 0 ? '⛔ ไม่พอสอนคลาสถัดไป' : `พอสอนอีก ~${left} คลาส`}</span></button>`; }).join('');
+  const logs = (state.stockLog || []).filter(l=> l.kind === 'class').slice(0, 4).map(l=>{
+    const d = new Date(l.at); return `<div class="sv-log"><span>🧾</span><div><b>${cbEsc(l.course || 'คลาส')}</b> · ${l.students || 0} คน${l.instructor && l.instructor !== 'ยังไม่ระบุ' ? ' · ' + cbEsc(l.instructor.replace('อาจารย์','อ.')) : ''}
+      <small>${(l.items || []).map(x=> `${(raws.find(s=> s.key === x.key) || {}).item || x.key} −${fmtq(x.qty)} ${x.unit || ''}`).join(' · ')}</small></div><time>${d.toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</time></div>`; }).join('');
+  return `<section class="sv">
+    <div class="sv-head"><div><small>STOCK OVERVIEW</small><h2>ภาพรวมสต๊อก</h2></div><button type="button" class="sv-set" data-sv-settings>⚙️ ตั้งค่าแจ้งเตือน</button></div>
+    <div class="sv-kpis">
+      ${value > 0 ? `<div class="sv-k"><small>มูลค่าสต๊อก (ทุน)</small><b>฿${Math.round(value).toLocaleString('th-TH')}</b><span>ขายได้ ฿${Math.round(sellValue).toLocaleString('th-TH')}</span></div>`
+                  : `<div class="sv-k"><small>มูลค่าสต๊อก (ราคาขาย)</small><b>฿${Math.round(sellValue).toLocaleString('th-TH')}</b><span>ใส่ต้นทุนสินค้าเพื่อดูมูลค่าทุน</span></div>`}
+      <div class="sv-k"><small>สินค้าขาย</small><b>${prods.length}</b><span>รายการ</span></div>
+      <div class="sv-k ${low.length + rawLow.length ? 'warn' : ''}"><small>ใกล้หมด</small><b>${low.length + rawLow.length}</b><span>รวมวัตถุดิบสอน ${rawLow.length}</span></div>
+      <div class="sv-k ${out.length ? 'bad' : ''}"><small>หมดแล้ว</small><b>${out.length}</b><span>สินค้าขาย</span></div>
+    </div>
+    ${need.length ? `<div class="sv-sec"><h3>⚠️ ต้องเติม <em>${need.length}</em></h3><div class="sv-need">${need.slice(0, 12).map(n=> `<div class="sv-n ${n.v <= 0 ? 'out' : ''}"><span class="sv-ni">${n.icon}</span>
+        <div class="sv-nm"><b>${cbEsc(n.name)}</b><small>เหลือ ${fmtq(n.v)} ${cbEsc(n.unit)} · ขั้นต่ำ ${fmtq(n.min)}</small>${bar(n.v, n.min)}</div>
+        <button type="button" class="sv-add" data-sv-in="${n.t}:${n.i}">＋ รับเข้า</button></div>`).join('')}</div>${need.length > 12 ? `<p class="sv-more">และอีก ${need.length - 12} รายการ</p>` : ''}</div>`
+      : `<div class="sv-allok">✓ สต๊อกทุกรายการยังพอ</div>`}
+    <div class="sv-sec"><h3>☕ วัตถุดิบสำหรับสอน <small>ตัดอัตโนมัติเมื่อยืนยันสอนเสร็จ</small></h3><div class="sv-raws">${rawCards}</div></div>
+    ${logs ? `<div class="sv-sec"><h3>🧾 ตัดสต๊อกจากคลาสล่าสุด</h3>${logs}</div>` : ''}
+  </section>`;
+}
+function bindStockOverview(root){
+  root.querySelectorAll('[data-sv-raw]').forEach(b=> b.onclick = ()=> openRawStockEdit(+b.dataset.svRaw));
+  root.querySelectorAll('[data-sv-in]').forEach(b=> b.onclick = ()=>{ const [t, i] = b.dataset.svIn.split(':');
+    if(t === 'raw') openRawStockEdit(+i, true); else { const p = retailProducts[+i]; if(p) openStockAdjustEvidenceModal(+i, Number(p.stock) || 0, null, null); } });
+  root.querySelectorAll('[data-sv-settings]').forEach(b=> b.onclick = openStockAlertSettings);
+}
+function refreshStockOverview(){ const host = document.getElementById('stockOverview'); if(host){ host.innerHTML = stockOverviewHTML(); bindStockOverview(host); } }
+function openRawStockEdit(i, focusAdd){
+  const s = state.stock[i]; if(!s) return;
+  const per = rawPerClass(s.key);
+  const { ov, close } = rsSmallModal(`<h3>${RAW_ICON[s.key] || '📦'} ${cbEsc(s.item)}</h3>
+    <p class="cl-hint">คงเหลือ <b>${(Number(s.stock)||0).toLocaleString('th-TH')} ${cbEsc(s.unit)}</b>${per ? ` · ใช้ประมาณ ${(+per.toFixed(2)).toLocaleString('th-TH')} ${cbEsc(s.unit)} ต่อคลาส` : ''}</p>
+    <label class="rs-f">รับเข้า (${cbEsc(s.unit)})<input type="number" inputmode="decimal" step="any" min="0" id="rsAddQ" placeholder="เช่น 5"></label>
+    <label class="rs-f">หรือ ตั้งยอดคงเหลือใหม่ (${cbEsc(s.unit)})<input type="number" inputmode="decimal" step="any" min="0" id="rsSetQ" placeholder="${Number(s.stock)||0}"></label>
+    <label class="rs-f">หมายเหตุ<input id="rsNote" maxlength="60" placeholder="เช่น ซื้อเพิ่มจากร้าน…"></label>
+    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="rsCancel">ยกเลิก</button><button type="button" class="btn small" id="rsSave">บันทึก</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  setTimeout(()=>{ const f = ov.querySelector(focusAdd ? '#rsAddQ' : '#rsAddQ'); if(f) f.focus(); }, 60);
+  ov.querySelector('#rsCancel').onclick = close;
+  ov.querySelector('#rsSave').onclick = ()=>{
+    const add = parseFloat(ov.querySelector('#rsAddQ').value), set = parseFloat(ov.querySelector('#rsSetQ').value), note = ov.querySelector('#rsNote').value.trim();
+    const before = Number(s.stock) || 0;
+    if(!isNaN(set) && set >= 0){ s.stock = +set.toFixed(3); rawLog({ kind:'set', key:s.key, before, after:s.stock, note }); }
+    else if(!isNaN(add) && add > 0){ s.stock = +(before + add).toFixed(3); rawLog({ kind:'in', key:s.key, qty:add, after:s.stock, note }); }
+    else { alert('ใส่จำนวนที่รับเข้า หรือยอดคงเหลือใหม่'); return; }
+    scheduleSave(); close(); flashSaved(`${s.item}: ${s.stock.toLocaleString('th-TH')} ${s.unit} ✓`);
+    refreshStockOverview(); lowStockCheckSoon(); try{ if(document.getElementById('stockBody')) renderMaterialsTab(); }catch(e){}
+  };
+}
+function openStockAlertSettings(){
+  const raws = state.stock || [], prods = retailProducts || [];
+  const { ov, close } = rsSmallModal(`<h3>⚙️ ตั้งค่าแจ้งเตือนสต๊อก</h3>
+    <p class="cl-hint">ใส่จำนวนขั้นต่ำของแต่ละรายการ — ต่ำกว่านี้แอปจะแจ้งเตือนที่ 🔔 และกลุ่ม LINE (ครั้งเดียวจนกว่าจะเติม) · เว้นว่าง = ค่าเริ่มต้น</p>
+    <div class="sv-sh">วัตถุดิบสำหรับสอน <small>ค่าเริ่มต้น = พอสอน 2 คลาส</small></div>
+    ${raws.map((s,i)=> `<div class="sv-srow"><span>${RAW_ICON[s.key] || '📦'} ${cbEsc(s.item)}</span><input type="number" inputmode="decimal" step="any" min="0" data-min-raw="${i}" value="${s.min != null ? s.min : ''}" placeholder="${(+rawMin({ key:s.key }).toFixed(2))}"><em>${cbEsc(s.unit)}</em></div>`).join('')}
+    <div class="sv-sh">สินค้าขาย <small>ค่าเริ่มต้น = 3 ชิ้น</small></div>
+    <div class="sv-slist">${prods.map((p,i)=> `<div class="sv-srow"><span>${cbEsc(p.name)} <small>(เหลือ ${Number(p.stock)||0})</small></span><input type="number" inputmode="numeric" min="0" data-min-prod="${i}" value="${p.minStock != null ? p.minStock : ''}" placeholder="3"><em>ชิ้น</em></div>`).join('')}</div>
+    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="svCancel">ยกเลิก</button><button type="button" class="btn small" id="svSave">บันทึก</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  ov.querySelector('#svCancel').onclick = close;
+  ov.querySelector('#svSave').onclick = async e=>{
+    e.currentTarget.disabled = true; let pc = false;
+    ov.querySelectorAll('[data-min-raw]').forEach(inp=>{ const s = raws[+inp.dataset.minRaw]; const v = inp.value.trim(); if(v === '') delete s.min; else s.min = Math.max(0, parseFloat(v) || 0); });
+    ov.querySelectorAll('[data-min-prod]').forEach(inp=>{ const p = prods[+inp.dataset.minProd]; const v = inp.value.trim(); const old = p.minStock;
+      if(v === '') delete p.minStock; else p.minStock = Math.max(0, parseInt(v, 10) || 0); if(old !== p.minStock) pc = true; });
+    scheduleSave(); if(pc) await saveRetailProducts();
+    close(); flashSaved('บันทึกค่าแจ้งเตือนแล้ว ✓'); refreshStockOverview(); lowStockCheckSoon();
+  };
 }
 
 /* ============================= INIT ============================= */
