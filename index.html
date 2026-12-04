@@ -2678,6 +2678,8 @@
   #rsBell.has svg{ animation:rsBellRing 2.4s ease-in-out infinite; transform-origin:50% 10%; color:#F2C66D; }
   @keyframes rsBellRing{ 0%,70%,100%{ transform:rotate(0); } 75%{ transform:rotate(14deg); } 80%{ transform:rotate(-12deg); } 85%{ transform:rotate(8deg); } 90%{ transform:rotate(-5deg); } }
   body.cust-mode #rsBell{ display:none; }
+  /* the bell steps aside while a sheet / menu is open (it sat on top of their close buttons) */
+  body:has(.modal-overlay.open) #rsBell, body:has(#rsSmallOv:not([style*="none"])) #rsBell, body:has(#fpFullOv) #rsBell, body:has(#kxSheet) #rsBell{ display:none; }
   .nt-list{ display:flex; flex-direction:column; gap:8px; }
   .nt-row{ display:flex; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(239,232,214,.05); border:1px solid rgba(239,232,214,.12); }
   .nt-row.new{ border-color:rgba(242,198,109,.6); background:rgba(242,198,109,.08); }
@@ -6034,6 +6036,10 @@ var qrcode = function() {
       <button data-tab="materials" class="btn ghost more-nav-item" style="justify-content:flex-start; text-align:left; display:flex; align-items:center; gap:10px;">
         <span class="ic" style="width:26px;height:26px;flex:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8 12 3.5 20.5 8 12 12.5 3.5 8Z"/><path d="M3.5 8v8.5L12 21l8.5-4.5V8"/><path d="M12 12.5V21"/></svg></span>
         วัตถุดิบ
+      </button>
+      <button data-tab="stock" class="btn ghost more-nav-item" style="justify-content:flex-start; text-align:left; display:flex; align-items:center; gap:10px;">
+        <span class="ic" style="width:26px;height:26px;flex:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9.5 12.5h5"/></svg></span>
+        สินค้า · สต๊อก
       </button>
       <button data-tab="schedule" class="btn ghost more-nav-item" style="justify-content:flex-start; text-align:left; display:flex; align-items:center; gap:10px;">
         <span class="ic" style="width:26px;height:26px;flex:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><circle cx="8" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span>
