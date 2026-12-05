@@ -3077,6 +3077,27 @@
   .cs-slip b{ position:absolute; left:5px; bottom:5px; font-size:10px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; display:grid; place-items:center; background:rgba(0,0,0,.6); color:#fff; }
   .cs-slip button{ all:unset; cursor:pointer; position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:#c0392b; color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
   .cs-n{ font-size:12px; color:var(--gold); font-weight:600; }
+  /* admin: edit a taught class */
+  .et-box-w{ max-width:540px !important; }
+  .et-lock{ font-size:12px; color:#ffd88f; background:rgba(255,198,92,.12); padding:6px 10px; border-radius:10px; margin:6px 0 10px; }
+  .et-f{ display:flex; flex-direction:column; gap:4px; margin-top:10px; font-size:12.5px; } .et-f span{ opacity:.75; }
+  .et-box{ margin-top:12px; padding:12px; border-radius:14px; background:rgba(255,255,255,.06); }
+  .et-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:13.5px; } .et-h span{ font-size:12.5px; color:var(--gold); font-weight:600; }
+  .et-sw{ font-size:12.5px; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .et-auto{ font-size:13px; opacity:.85; } .et-auto b{ color:var(--gold); }
+  .et-man{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .et-man label{ display:flex; flex-direction:column; gap:3px; font-size:12px; } .et-man[hidden], .et-auto[hidden]{ display:none; }
+  .et-row{ display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:13px; }
+  .et-row b{ flex:1; min-width:0; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .et-q{ display:flex; align-items:center; gap:4px; } .et-q button{ all:unset; cursor:pointer; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.12); }
+  .et-q i{ font-style:normal; min-width:20px; text-align:center; font-weight:700; }
+  .et-p{ display:flex; align-items:center; gap:2px; font-size:12px; } .et-p input{ width:62px; padding:4px 6px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:inherit; font:inherit; }
+  .et-row em{ font-style:normal; font-weight:700; min-width:58px; text-align:right; }
+  .et-del{ all:unset; cursor:pointer; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:rgba(192,57,43,.8); color:#fff; }
+  .et-add{ margin-top:8px; } .et-add select{ width:100%; }
+  .et-addslip{ cursor:pointer; font-size:12.5px; color:var(--gold); font-weight:600; }
+  .et-none{ font-size:12.5px; opacity:.6; margin:2px 0; }
+  .et-log{ margin-top:10px; font-size:12px; opacity:.85; } .et-log summary{ cursor:pointer; } .et-log p{ margin:4px 0; }
+  .et-sum{ margin:14px 0 4px; font-size:14px; text-align:center; } .et-sum b{ color:var(--gold); font-size:17px; } .et-sum .up{ color:#8FD19E; } .et-sum .down{ color:#FF9C8F; }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -16681,6 +16702,7 @@ function renderLogTab(){
           })()}
           <div class="ac-stamp ${b.taught?'is-taught':''}">${b.taught?`สอนแล้ว ${b.taughtStudents||0} คน`:'จองแล้ว'}</div>
           ${confirmButtonHtml}
+          ${b.taught && isTaughtEditor() && ((Number(b.taughtStudents)||0) > 0 || (b.soldProducts||[]).length || b.manualRevenue > 0) ? `<button class="btn small ghost" data-edit-taught="${b._idx}" style="margin-top:8px; white-space:nowrap;">✏️ แก้ไขยอด</button>` : ''}
         </div>
         ${needsInstructor ? '' : `<div class="ac-avatar" style="background:${color}; cursor:pointer; width:50px; height:50px;" data-profile-instructor="${b.instructor}" data-profile-course="${b.courseId}" data-profile-date="${b.date}" data-profile-note="${(b.note||'').replace(/"/g,'&quot;')}">${avatarContent}</div>`}
         <button class="ac-del" data-del-booking="${b._idx}" title="ลบการจองนี้" style="position:static; flex:none; margin-top:2px;">✕</button>
@@ -16728,6 +16750,10 @@ function renderLogTab(){
         if(!bk) return;
         cancelBookingDialog(bk, ()=>{ renderBookingCards(); renderCalendar(); });
       };
+    });
+    container.querySelectorAll('[data-edit-taught]').forEach(btn=>{
+      btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.editTaught)); if(!bk) return;
+        openEditTaught(sharedBookings.filter(x=> x.taught && x.date === bk.date && x.courseId === bk.courseId && (x.instructor||'') === (bk.instructor||'') && (x.startTime||'') === (bk.startTime||''))); };
     });
     container.querySelectorAll('[data-confirm-taught-group]').forEach(btn=>{
       btn.onclick = async (e)=>{
@@ -19596,7 +19622,7 @@ function openCalDay(dateStr, keepScroll){
       <div class="cd-acts">
         <button type="button" class="btn small ghost" data-cd-link="${i}">🔗 ลิงก์ลูกค้า</button>
         ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
-        ${taught ? '' : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
+        ${taught ? (isTaughtEditor() ? `<button type="button" class="btn small" data-cd-edit="${i}">✏️ แก้ไขยอด</button>` : '') : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
       </div></div>`;
   }).join('');
   const { ov, close } = rsSmallModal(`<h3>📅 ${cbEsc(calThDate(dateStr, true))}</h3>
@@ -19607,6 +19633,7 @@ function openCalDay(dateStr, keepScroll){
   ov.querySelector('.cl-box').classList.add('cd-box');
   ov.querySelectorAll('[data-cd-prof]').forEach(btn=> btn.onclick = ()=>{ const b = groups[+btn.dataset.cdProf][0]; close(); openInstructorProfile(b.instructor, { courseId:b.courseId, date:b.date, note:b.note }); });
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
+  ov.querySelectorAll('[data-cd-edit]').forEach(btn=> btn.onclick = ()=> openEditTaught(groups[+btn.dataset.cdEdit], ()=> openCalDay(dateStr, true)));
   ov.querySelectorAll('[data-cd-link]').forEach(btn=> btn.onclick = ()=> openClassLinks(groups[+btn.dataset.cdLink]));
   ov.querySelectorAll('[data-cd-who]').forEach(btn=> btn.onclick = ()=> clsSetWho(groups, +btn.dataset.cdWho, btn.dataset.name, ()=>{ openCalDay(dateStr, true); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); }));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
@@ -21070,6 +21097,109 @@ async function dailyTick(){
   finally{ dailyBusy = false; }
 }
 setTimeout(dailyTick, 25000); setInterval(dailyTick, 60000);
+
+/* ---- แก้ไขยอดคลาสที่ยืนยันสอนแล้ว — admin only (อาจารย์โจ). Changes students, course fee, products sold and slips;
+   stock moves with the product change, and every edit is kept on the booking (editLog) so it can be traced. ---- */
+const isTaughtEditor = ()=> currentUser === ADMIN_NAME;
+function taughtPrimary(group){
+  const live = group.map(bkLive).filter(b=> b && b.taught);
+  return live.find(b=> (Number(b.taughtStudents) || 0) > 0 || (b.soldProducts || []).length || b.manualRevenue > 0) || live[0] || null;
+}
+function openEditTaught(group, back){
+  if(!isTaughtEditor()){ alert(`แก้ไขยอดได้เฉพาะ ${ADMIN_NAME} เท่านั้น`); return; }
+  const b = taughtPrimary(group); if(!b){ alert('ยังไม่มีคลาสที่ยืนยันสอนในกลุ่มนี้'); return; }
+  const c = courseById(b.courseId), pl0 = bookingPL(b);
+  const st = { students: Number(b.taughtStudents) || group.length || 1, manual: b.manualRevenue != null || b.manualCost != null,
+    rev: pl0.revenue, cost: pl0.cost, items: (b.soldProducts || []).map(p=> ({ name:p.name, price:Number(p.price) || 0, qty:Number(p.qty) || 0 })),
+    slips: (b.soldProductsSlips && b.soldProductsSlips.length ? b.soldProductsSlips : (b.soldProductsSlip ? [b.soldProductsSlip] : [])).slice(), fresh: [] };
+  const before = { students: st.students, revenue: pl0.revenue, cost: pl0.cost, products: st.items.map(x=> ({ ...x })), slips: st.slips.length };
+  const { ov, close } = rsSmallModal(`<h3>✏️ แก้ไขยอดคลาส</h3>
+    <p class="hint">${cbEsc(b.instructor || '-')} · ${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/, '') : '-')} · ${cbEsc(calThDate(b.date))}</p>
+    <p class="et-lock">🔒 แก้ไขได้เฉพาะ ${cbEsc(ADMIN_NAME)} · ระบบเก็บประวัติการแก้ไขทุกครั้ง</p>
+    <label class="et-f"><span>จำนวนผู้เรียน</span><input type="number" min="1" inputmode="numeric" id="etStu" class="pill" value="${st.students}"></label>
+    <div class="et-box">
+      <div class="et-h"><b>💰 ค่าคอร์ส</b><label class="et-sw"><input type="checkbox" id="etManual"${st.manual ? ' checked' : ''}> กำหนดยอดเอง</label></div>
+      <div id="etAuto" class="et-auto"></div>
+      <div id="etMan" class="et-man"><label><span>ราคาขาย</span><input type="number" min="0" inputmode="decimal" id="etRev" class="pill" value="${Math.round(st.rev)}"></label>
+        <label><span>ต้นทุน</span><input type="number" min="0" inputmode="decimal" id="etCost" class="pill" value="${Math.round(st.cost)}"></label></div>
+    </div>
+    <div class="et-box"><div class="et-h"><b>🛍️ สินค้าที่ขายในคลาส</b><span id="etPT"></span></div><div id="etItems"></div>
+      <div class="et-add"><select id="etPick" class="pill"><option value="">+ เพิ่มสินค้า…</option>${(retailProducts || []).map((p, i)=> `<option value="${i}">${cbEsc(p.name)} · ฿${p.price}</option>`).join('')}</select></div></div>
+    <div class="et-box"><div class="et-h"><b>📎 สลิปการโอน</b><label class="et-addslip">+ เพิ่มสลิป<input type="file" accept="image/*" multiple id="etSlip" hidden></label></div><div id="etSlips" class="cs-slips"></div></div>
+    <label class="et-f"><span>เหตุผลที่แก้ (ไม่บังคับ)</span><input type="text" id="etNote" class="pill" placeholder="เช่น ลูกค้าโอนเพิ่ม / กรอกจำนวนผิด" maxlength="120"></label>
+    ${(b.editLog || []).length ? `<details class="et-log"><summary>ประวัติการแก้ไข ${(b.editLog || []).length} ครั้ง</summary>${(b.editLog || []).slice().reverse().map(e=> `<p><b>${new Date(e.at).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</b> · ${cbEsc(e.by)} — ${cbEsc(e.summary || '')}${e.note ? ` · “${cbEsc(e.note)}”` : ''}</p>`).join('')}</details>` : ''}
+    <div class="et-sum" id="etSum"></div>
+    <div class="cl-acts"><button type="button" class="btn small ghost" id="etX">ยกเลิก</button><button type="button" class="btn small" id="etSave">บันทึกการแก้ไข</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box', 'et-box-w');
+  const $ = s=> ov.querySelector(s);
+  const prodTotal = ()=> st.items.reduce((t, x)=> t + x.price * x.qty, 0);
+  const paint = ()=>{
+    st.students = Math.max(1, Number($('#etStu').value) || 1); st.manual = $('#etManual').checked;
+    const auto = classPL(b.courseId, st.students);
+    $('#etAuto').hidden = st.manual; $('#etMan').hidden = !st.manual;
+    $('#etAuto').innerHTML = `${isPerPersonCourse(b.courseId) ? `คิดรายคน ฿${fmt(perPersonPrice(b.courseId))} × ${st.students} คน` : 'ราคาเหมาคอร์ส'} = <b>฿${fmt(auto.revenue)}</b> · ต้นทุน ฿${fmt(auto.cost)}`;
+    if(st.manual){ st.rev = Number($('#etRev').value) || 0; st.cost = Number($('#etCost').value) || 0; } else { st.rev = auto.revenue; st.cost = auto.cost; }
+    $('#etItems').innerHTML = st.items.length ? st.items.map((x, i)=> `<div class="et-row"><b>${cbEsc(x.name)}</b>
+        <span class="et-q"><button type="button" data-eq="${i}" data-d="-1">−</button><i>${x.qty}</i><button type="button" data-eq="${i}" data-d="1">+</button></span>
+        <label class="et-p">฿<input type="number" min="0" data-ep="${i}" value="${x.price}"></label><em>฿${fmt(x.price * x.qty)}</em><button type="button" class="et-del" data-ed="${i}" aria-label="ลบ">✕</button></div>`).join('')
+      : '<p class="et-none">ไม่มีสินค้าที่ขายในคลาสนี้</p>';
+    $('#etPT').textContent = st.items.length ? `รวม ฿${fmt(prodTotal())}` : '';
+    $('#etSlips').innerHTML = [...st.slips.map((k, i)=> ({ src: slipCache.get(k) || BLANK_IMG, key:k, i, kind:'old' })), ...st.fresh.map((src, i)=> ({ src, i, kind:'new' }))]
+      .map((x, n)=> `<span class="cs-slip"><img src="${x.src}" ${x.key ? `data-slipkey="${x.key}"` : ''} alt=""><b>${n + 1}</b><button type="button" data-es="${x.kind}:${x.i}" aria-label="ลบสลิป">✕</button></span>`).join('')
+      || '<p class="et-none">ยังไม่มีสลิป</p>';
+    const tot = st.rev + prodTotal(), tot0 = before.revenue + before.products.reduce((t, x)=> t + x.price * x.qty, 0), d = tot - tot0;
+    $('#etSum').innerHTML = `ยอดรวมคลาสนี้ <b>฿${fmt(tot)}</b>${d ? ` <span class="${d > 0 ? 'up' : 'down'}">(${d > 0 ? '+' : '−'}฿${fmt(Math.abs(d))} จากเดิม)</span>` : ' <span>(เท่าเดิม)</span>'}`;
+    ov.querySelectorAll('[data-eq]').forEach(btn=> btn.onclick = ()=>{ const x = st.items[+btn.dataset.eq]; x.qty = Math.max(0, x.qty + Number(btn.dataset.d)); if(!x.qty) st.items.splice(+btn.dataset.eq, 1); paint(); });
+    ov.querySelectorAll('[data-ep]').forEach(inp=> inp.onchange = ()=>{ st.items[+inp.dataset.ep].price = Math.max(0, Number(inp.value) || 0); paint(); });
+    ov.querySelectorAll('[data-ed]').forEach(btn=> btn.onclick = ()=>{ st.items.splice(+btn.dataset.ed, 1); paint(); });
+    ov.querySelectorAll('[data-es]').forEach(btn=> btn.onclick = ()=>{ const [k, i] = btn.dataset.es.split(':'); (k === 'old' ? st.slips : st.fresh).splice(+i, 1); paint(); });
+  };
+  ['#etStu', '#etRev', '#etCost'].forEach(s=> $(s).oninput = paint); $('#etManual').onchange = paint;
+  $('#etPick').onchange = e=>{ const p = retailProducts[+e.target.value]; e.target.value = ''; if(!p) return;
+    const ex = st.items.find(x=> x.name === p.name); if(ex) ex.qty++; else st.items.push({ name:p.name, price:Number(p.price) || 0, qty:1 }); paint(); };
+  $('#etSlip').onchange = async e=>{ for(const f of [...(e.target.files || [])]){ try{ st.fresh.push(await resizeImageFile(f, 900, 0.82)); }catch(err){} } e.target.value = ''; paint(); };
+  // older slips might not be in this device's cache yet
+  st.slips.filter(k=> !slipCache.get(k)).forEach(async k=>{ try{ const r = await window.storage.get(k, true); if(r && r.value){ slipCache.set(k, r.value); paint(); } }catch(e){} });
+  paint();
+  $('#etX').onclick = ()=>{ close(); if(back) setTimeout(back, 30); };
+  $('#etSave').onclick = async ()=>{
+    if(!isTaughtEditor()) return;
+    const btn = $('#etSave'); if(btn.disabled) return; btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+    try{
+      const live = bkLive(b);
+      // new slips → their own keys
+      const added = st.fresh.map(src=>{ const key = SLIP_KEY_PREFIX + 'bk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        slipCache.set(key, src); window.storage.set(key, src, true).catch(e=> console.warn('slip upload failed', e)); return key; });
+      const slips = [...st.slips, ...added];
+      // stock follows the product change: sold more → out of stock, sold less → back in
+      const qtyOf = list=> list.reduce((m, x)=> (m[x.name] = (m[x.name] || 0) + x.qty, m), {});
+      const q0 = qtyOf(before.products), q1 = qtyOf(st.items); let stockChanged = false;
+      new Set([...Object.keys(q0), ...Object.keys(q1)]).forEach(name=>{ const d = (q1[name] || 0) - (q0[name] || 0); if(!d) return;
+        const p = (retailProducts || []).find(x=> x.name === name); if(!p) return;
+        p.stock = Math.max(0, (Number(p.stock) || 0) - d); stockChanged = true;
+        logStockMovement(name, d > 0 ? 'sale' : 'in', Math.abs(d), 'แก้ไขยอดคลาสโดยแอดมิน'); });
+      live.taughtStudents = st.students;
+      live.soldProducts = st.items.filter(x=> x.qty > 0);
+      live.soldProductsSlip = slips[0] || '';
+      if(slips.length > 1) live.soldProductsSlips = slips; else delete live.soldProductsSlips;
+      if(st.manual){ live.manualRevenue = st.rev; live.manualCost = st.cost; } else if(!isManualPricedCourse(live.courseId)){ delete live.manualRevenue; delete live.manualCost; }
+      const after = bookingPL(live), pt = prodTotal();
+      const parts = [];
+      if(st.students !== before.students) parts.push(`ผู้เรียน ${before.students}→${st.students}`);
+      if(Math.round(after.revenue) !== Math.round(before.revenue)) parts.push(`ค่าคอร์ส ฿${fmt(before.revenue)}→฿${fmt(after.revenue)}`);
+      const pt0 = before.products.reduce((t, x)=> t + x.price * x.qty, 0); if(pt !== pt0) parts.push(`สินค้า ฿${fmt(pt0)}→฿${fmt(pt)}`);
+      if(slips.length !== before.slips) parts.push(`สลิป ${before.slips}→${slips.length} รูป`);
+      live.editLog = [...(live.editLog || []), { at:new Date().toISOString(), by:currentUser, note:$('#etNote').value.trim(), summary: parts.join(' · ') || 'ไม่มีการเปลี่ยนแปลงตัวเลข' }].slice(-20);
+      saveSharedBookings();
+      if(stockChanged){ await saveRetailProducts(); saveStockMovements(); }
+      close(); flashSaved('แก้ไขยอดแล้ว ✓');
+      try{ if(document.getElementById('bookingCardGrid')) renderLogTab(); }catch(e){}
+      try{ renderCalendar(); }catch(e){}
+      if(back) setTimeout(back, 30);
+      if(sharedLineRelayUrl && parts.length) try{ await postLineGroup([`✏️ แก้ไขยอดคลาสโดย ${currentUser}`, `${c ? c.name.replace(/^คอร์ส\s*\d+:\s*/, '') : ''} · ${calThDate(live.date)} · ${live.instructor || ''}`, ...parts.map(x=> '• ' + x), $('#etNote').value.trim() ? `เหตุผล: ${$('#etNote').value.trim()}` : ''].filter(Boolean).join('\n')); }catch(e){}
+    }catch(err){ console.error('edit taught failed', err); alert('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); btn.disabled = false; btn.textContent = 'บันทึกการแก้ไข'; }
+  };
+}
 
 /* ============================= INIT ============================= */
 async function refreshAllSharedData(){
