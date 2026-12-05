@@ -3043,6 +3043,8 @@
   .dl-bar b{ color:#fff; font-weight:600; } .dl-bar small{ color:#8a95aa; }
   .dl-bar button{ all:unset; cursor:pointer; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.13); color:#e6eeff; font-weight:500; }
   .dl-bar button:hover{ background:rgba(255,255,255,.2); }
+  .kx-bars.d7{ grid-template-columns:repeat(7, 1fr); }
+  .kx-hint.dx-warn{ color:#ffd88f; margin-top:6px; }
   .dl-box{ max-width:560px !important; }
   .dl-head{ display:flex; align-items:center; gap:10px; padding-right:46px; } .dl-head > div{ flex:1; text-align:center; } .dl-head h3{ margin:0; } .dl-head p{ margin:2px 0 0; font-size:12.5px; opacity:.75; }
   .dl-nav{ all:unset; cursor:pointer; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:20px; background:rgba(255,255,255,.1); }
@@ -20882,42 +20884,136 @@ function dailyText(D){
   if(D.tmrN) L.push('', `📅 พรุ่งนี้สอน ${D.tmrN} คลาส · ${D.tmrStu} คน`, D.short.length ? `❗ วัตถุดิบไม่พอ: ${D.short.map(x=> `${x.s.item} ต้องใช้ ${x.need} มี ${+x.have.toFixed(2)} ${x.s.unit}`).join(', ')}` : '✓ วัตถุดิบพอสำหรับพรุ่งนี้');
   return L.join('\n');
 }
-function dailyHTML(D){
-  const t = D.r.course + D.r.product;
-  const list = (arr, fn)=> arr.length ? `<div class="dl-list">${arr.map(fn).join('')}</div>` : '';
-  return `<div class="dl-kpis">
-      <div class="dl-k big"><span>ยอดรวมวันนี้</span><b>${dailyB(t)}</b><small>${D.r.classes} คลาส · ${D.r.students} คน</small></div>
-      <div class="dl-k"><span>ค่าคอร์ส</span><b>${dailyB(D.r.course)}</b></div>
-      <div class="dl-k"><span>สินค้า</span><b>${dailyB(D.r.product)}</b><small>${D.ch.bills} บิลหน้าร้าน</small></div>
+/* ---- daily summary in the commission (ค่าคอม) layout: balance card + goal-style cards on the left, details on the right ---- */
+window._dx = { date:null, sel:'sales', detail:false };
+const DX_SVG = {
+  line:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c-4.7 0-8.5 3-8.5 6.8 0 3.4 3 6.2 7.1 6.7l-.4 2.5 3.3-2.5c3.8-.6 7-3.3 7-6.7 0-3.8-3.8-6.8-8.5-6.8z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>',
+};
+function openDailySummary(date){ openDailyX(date); }
+function openDailyX(date){
+  const S = window._dx; S.date = date || rsLocalYMD(); S.sel = 'sales'; S.detail = false;
+  const ov = cxEnsureShell(); ov.style.display = 'block'; document.documentElement.classList.add('kx-lock');
+  renderDailyX(); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
+}
+function renderDailyX(){
+  const wrap = document.getElementById('cxWrap'); if(!wrap) return;
+  const S = window._dx, today = rsLocalYMD(), D = dailyData(S.date), L = idbLedger();
+  const money = v=>{ const [a] = fmt(Math.round(v)).split('.'); return `฿${a}<span class="dec">.00</span>`; };
+  const dayLbl = d=> new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short' });
+  const total = D.r.course + D.r.product;
+  // 7 days ending on the chosen day, and the 30-day daily average for the cards' yardstick
+  const days = []; for(let i = 6; i >= 0; i--) days.push(dailyAddDays(S.date, -i));
+  const avg30 = f=>{ let t = 0; for(let i = 1; i <= 30; i++){ const r = L.day[dailyAddDays(S.date, -i)]; t += r ? f(r) : 0; } return t / 30; };
+  const prods = (retailProducts || []).filter(p=> p && (Number(p.stock) || 0) < 999), okN = prods.length - D.out.length - D.low.length;
+  const raws = D.raws, rawOk = raws.filter(x=> !(x.min > 0 && x.v < x.min)).length, minLeft = Math.min(...raws.map(x=> x.left == null ? 99 : x.left));
+  const mvOutOn = d=> (stockMovements || []).filter(m=> m.type !== 'in' && rsLocalYMD(new Date(m.date)) === d).reduce((t, m)=> t + (Number(m.qty) || 0), 0);
+  const logsOn = d=> (state.stockLog || []).filter(l=> l.kind === 'class' && rsLocalYMD(new Date(l.at)) === d).length;
+  const tmrDays = []; for(let i = 1; i <= 7; i++) tmrDays.push(dailyAddDays(S.date, i));
+  const cards = [
+    { id:'sales', ic:'bag', col:'#2DA44E', title:'ยอดขายสินค้า', a:D.r.product, T:avg30(r=> r.product), tl:'เฉลี่ย/วัน', money:true,
+      sub:`${D.ch.bills} บิลหน้าร้าน${D.ch.selfN ? ` · ซื้อเองหน้าตู้ ${D.ch.selfN}` : ''}`, hist: days.map(d=> ({ d, v: (L.day[d] || {}).product || 0 })) },
+    { id:'course', ic:'cap', col:'#3F6FD8', title:'ค่าคอร์ส', a:D.r.course, T:avg30(r=> r.course), tl:'เฉลี่ย/วัน', money:true,
+      sub:`${D.r.classes} คลาส · ${D.r.students} คน${D.pendingTeach ? ` · รอยืนยัน ${D.pendingTeach}` : ''}`, hist: days.map(d=> ({ d, v: (L.day[d] || {}).course || 0 })) },
+    { id:'stock', ic:'box', col: D.out.length ? '#D2553F' : D.low.length ? '#E0A030' : '#2DA44E', title:'เช็คสต๊อกสินค้า', a:okN, T:prods.length, tl:'ทั้งหมด', unit:'รายการพอ',
+      sub: D.out.length || D.low.length ? `หมด ${D.out.length} · ใกล้หมด ${D.low.length}` : 'ทุกรายการยังพอ', hist: days.map(d=> ({ d, v: mvOutOn(d) })), histT:'ขาย/เบิกออก (ชิ้น) 7 วัน' },
+    { id:'raw', ic:'machine', col: D.rawLow.length ? '#E0A030' : '#8A5CD6', title:'วัตถุดิบสอน', a:rawOk, T:raws.length, tl:'ทั้งหมด', unit:'รายการพอ',
+      sub: isFinite(minLeft) && minLeft < 99 ? `ตัวที่น้อยสุดพอสอนอีก ~${minLeft} คลาส` : 'ยังพอสอน', hist: days.map(d=> ({ d, v: logsOn(d) })), histT:'คลาสที่ตัดวัตถุดิบ 7 วัน' },
+    { id:'tmr', ic:'chart', col: D.short.length ? '#D2553F' : '#1F8A8A', title:`พรุ่งนี้ · ${dayLbl(D.tmr)}`, a:D.tmrN, T:Math.max(D.tmrN, 1), tl:'คลาส', unit:'คลาส', noPct:true,
+      sub: D.tmrN ? `${D.tmrStu} คน · ${D.short.length ? 'วัตถุดิบไม่พอ ' + D.short.length + ' รายการ' : 'วัตถุดิบพอ'}` : 'ยังไม่มีคลาส', hist: tmrDays.map(d=> ({ d, v: calDayGroups(d).length })), histT:'คลาสใน 7 วันข้างหน้า', future:true },
+  ];
+  const val = (c, v)=> c.money ? idbBaht(v) : `${fmt(Math.round(v))} ${c.unit || ''}`;
+  const gcard = c=>{ const pct = c.T ? c.a / c.T * 100 : 0;
+    return `<button type="button" class="kx-goal${S.sel === c.id ? ' sel' : ''}" data-dx-sel="${c.id}">
+      <div class="kx-goal-h"><span class="kx-ic" style="color:${c.col}">${kxIcon(c.ic)}</span><b>${idbEsc(c.title)}</b><span class="kx-chev">${CX_ICON.chev}</span></div>
+      <div class="kx-goal-b">
+        <div class="kx-row"><span class="v">${val(c, c.a)}</span><span class="t">${c.noPct ? '' : `${c.tl} ${val(c, c.T)}`}</span></div>
+        <div class="kx-prog"><i style="width:${Math.min(100, pct).toFixed(1)}%;background:${c.col}"></i></div>
+        <div class="kx-row sm"><span>${idbEsc(c.sub)}</span><span class="p">${c.noPct ? '' : pct.toFixed(0) + '%'}</span></div>
+      </div></button>`; };
+  const isToday = S.date === today;
+  const home = `<section class="kx-pane kx-home">
+    <header class="kx-top"><h1>สรุปยอดภายในวัน</h1>
+      <div class="kx-top-i"><button type="button" class="kx-ib" data-dx-close aria-label="ปิด">${CX_ICON.exit}</button></div></header>
+    <div class="kx-who">${[0, -1, -2, -3, -4, -5, -6].map(o=>{ const d = dailyAddDays(today, o); return `<button type="button" data-dx-day="${d}" class="${d === S.date ? 'on' : ''}"><span>${o === 0 ? 'วันนี้' : o === -1 ? 'เมื่อวาน' : dayLbl(d)}</span></button>`; }).join('')}</div>
+    <div class="kx-card">
+      <span class="kx-chip"><i></i>${idbEsc(dailyTh(S.date))}${isToday ? ' · ล่าสุด' : ''}</span>
+      <p class="kx-cap">ยอดรวม (ค่าคอร์ส + สินค้า)</p>
+      <p class="kx-bal">${money(total)}</p>
+      <p class="kx-hint">ค่าคอร์ส ${idbBaht(D.r.course)} · สินค้า ${idbBaht(D.r.product)} · ${D.r.classes} คลาส ${D.r.students} คน</p>
+      ${D.pendingTeach ? `<p class="kx-hint dx-warn">⚠️ ยังไม่กดยืนยันสอนเสร็จ ${D.pendingTeach} จาก ${D.todayN} คลาส — ค่าคอร์สยังไม่นับ</p>` : ''}
+      <div class="kx-acts">
+        <button type="button" data-dx-go="-1"><span>${CX_ICON.prev}</span>วันก่อน</button>
+        <button type="button" data-dx-go="1" ${isToday ? 'disabled' : ''}><span>${CX_ICON.next}</span>${dailyAddDays(S.date, 1) === today ? 'ล่าสุด' : 'วันถัดไป'}</button>
+        <button type="button" data-dx-copy><span>${DX_SVG.copy}</span>คัดลอก</button>
+        <button type="button" data-dx-line ${sharedLineRelayUrl ? '' : 'disabled'}><span>${DX_SVG.line}</span>LINE</button>
+      </div>
     </div>
-    <div class="dl-ch"><span>ขายในคลาส <b>${dailyB(D.ch.cls)}</b></span><span>หน้าร้าน <b>${dailyB(D.ch.shop)}</b></span><span>ลูกค้าซื้อเองหน้าตู้ <b>${dailyB(D.ch.self)}</b>${D.ch.selfN ? ` <em>${D.ch.selfN} บิล · รอตรวจสลิป</em>` : ''}</span></div>
-    ${D.pendingTeach ? `<p class="dl-warn">⚠️ ยังไม่กดยืนยันสอนเสร็จ ${D.pendingTeach} จาก ${D.todayN} คลาส — ยอดค่าคอร์สจะเข้าเมื่อกดยืนยัน</p>` : ''}
-    <h4>🛍 ขายดีวันนี้</h4>${D.top.length ? list(D.top.slice(0, 6), (x, i)=> `<div class="dl-row"><i>${i + 1}</i><b>${cbEsc(x.name)}</b><span>×${x.qty}</span><em>${dailyB(x.total)}</em></div>`) : '<p class="dl-none">ยังไม่มีการขายสินค้าวันนี้</p>'}
-    <h4>📦 เช็คสต๊อก ${!D.out.length && !D.low.length && !D.rawLow.length ? '<span class="dl-ok">✓ ทุกรายการยังพอ</span>' : ''}</h4>
-    ${list(D.out, p=> `<div class="dl-row"><i class="o">หมด</i><b>${cbEsc(p.name)}</b><span></span><em>0</em></div>`)}
-    ${list(D.low, p=> `<div class="dl-row"><i class="l">ใกล้หมด</i><b>${cbEsc(p.name)}</b><span>ขั้นต่ำ ${prodMin(p)}</span><em>${p.stock}</em></div>`)}
-    <div class="dl-raws">${D.raws.map(x=> `<span class="${x.min > 0 && x.v < x.min ? 'l' : ''}">${RAW_ICON[x.s.key] || '📦'} ${cbEsc(x.s.item.replace(/\s*\(.*?\)\s*/g, ' ').trim())} <b>${+x.v.toFixed(2)} ${cbEsc(x.s.unit)}</b>${x.left != null ? ` <small>~${x.left} คลาส</small>` : ''}</span>`).join('')}</div>
-    <p class="dl-mv">เข้า-ออกวันนี้: รับเข้า <b>${D.mvIn}</b> · เบิก/ขายออก <b>${D.mvOut}</b> ชิ้น</p>
-    <h4>📅 พรุ่งนี้ · ${new Date(D.tmr + 'T00:00:00').toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short' })}</h4>
-    ${D.tmrN ? `<p class="dl-tmr">สอน <b>${D.tmrN}</b> คลาส · <b>${D.tmrStu}</b> คน — ${D.short.length ? `<span class="dl-bad">วัตถุดิบไม่พอ: ${D.short.map(x=> `${cbEsc(x.s.item)} ต้องใช้ ${x.need} มี ${+x.have.toFixed(2)} ${cbEsc(x.s.unit)}`).join(', ')}</span>` : '<span class="dl-ok">วัตถุดิบพอ</span>'}</p>` : '<p class="dl-none">พรุ่งนี้ยังไม่มีคลาส</p>'}`;
+    <div class="kx-sec-h"><h2>ภาพรวมวันนี้</h2><span>ส่งอัตโนมัติทุกวัน ${DAILY_HOUR}:00 น.</span></div>
+    <div class="kx-goals">${cards.map(gcard).join('')}</div>
+  </section>`;
+  // detail of the selected card
+  const c = cards.find(x=> x.id === S.sel) || cards[0];
+  const hmx = Math.max(1, ...c.hist.map(h=> h.v));
+  const prevV = c.future ? null : c.hist[c.hist.length - 2].v, chg = prevV ? (c.a - prevV) / Math.abs(prevV) * 100 : null;
+  const sumH = c.hist.reduce((t, h)=> t + h.v, 0);
+  const li = (ic, col, t, s, r1, r2)=> `<li><span class="kx-ic sm" style="color:${col}">${kxIcon(ic)}</span><div class="m"><b>${idbEsc(t)}</b><span>${idbEsc(s)}</span></div><div class="r"><b>${r1}</b>${r2 ? `<span>${r2}</span>` : ''}</div></li>`;
+  let tx = [], txH = '';
+  if(c.id === 'sales'){ txH = 'ขายอะไรไปบ้าง';
+    tx = D.top.map(x=>{ const p = (retailProducts || []).find(q=> q.name === x.name); return li('emoji:' + (p ? sklCat(p.category)[2] : '🛍️'), '#2DA44E', x.name, `${x.qty} ชิ้น`, '+' + idbBaht(x.total)); }); }
+  else if(c.id === 'course'){ txH = 'คลาสที่สอนวันนี้';
+    tx = calDayGroups(S.date).map(g=>{ const b = g[0], cc = courseById(b.courseId), done = g.some(x=> x.taught), cl = D.cls.find(x=> x.courseId === b.courseId && (x.instructor || '') === (b.instructor || ''));
+      return li('cap', done ? '#3F6FD8' : '#E0A030', cc ? cc.name.replace(/^คอร์ส\s*\d+:\s*/, '') : 'คอร์ส', `${b.startTime || ''} · ${(b.instructor || 'ยังไม่ระบุ').replace('อาจารย์', 'อ.')} · ${g.length} คน`, done ? '+' + idbBaht(cl ? cl.course$ : 0) : 'รอยืนยัน', done && cl && cl.product$ ? `สินค้า ${idbBaht(cl.product$)}` : ''); }); }
+  else if(c.id === 'stock'){ txH = D.out.length || D.low.length ? 'ต้องเติม' : 'ทุกรายการยังพอ';
+    tx = [...D.out.map(p=> li('emoji:' + sklCat(p.category)[2], '#D2553F', p.name, 'หมดแล้ว', '0', `ขั้นต่ำ ${prodMin(p)}`)),
+          ...D.low.map(p=> li('emoji:' + sklCat(p.category)[2], '#E0A030', p.name, 'ใกล้หมด', String(p.stock), `ขั้นต่ำ ${prodMin(p)}`))];
+    tx.push(li('box', '#8A8578', 'เข้า-ออกวันนี้', `รับเข้า ${D.mvIn} · เบิก/ขายออก ${D.mvOut} ชิ้น`, `${D.mvIn - D.mvOut >= 0 ? '+' : '−'}${Math.abs(D.mvIn - D.mvOut)}`, 'สุทธิ')); }
+  else if(c.id === 'raw'){ txH = 'วัตถุดิบแต่ละตัว';
+    tx = raws.map(x=> li('emoji:' + (RAW_ICON[x.s.key] || '📦'), x.min > 0 && x.v < x.min ? '#E0A030' : '#8A5CD6', x.s.item, x.min > 0 && x.v < x.min ? `ต่ำกว่าขั้นต่ำ ${+x.min.toFixed(2)} ${x.s.unit}` : 'ยังพอ', `${+x.v.toFixed(2)} ${idbEsc(x.s.unit)}`, x.left != null ? `~${x.left} คลาส` : '')); }
+  else { txH = D.tmrN ? 'คลาสพรุ่งนี้' : 'พรุ่งนี้ยังไม่มีคลาส';
+    tx = calDayGroups(D.tmr).map(g=>{ const b = g[0], cc = courseById(b.courseId); return li('cap', '#1F8A8A', cc ? cc.name.replace(/^คอร์ส\s*\d+:\s*/, '') : 'คอร์ส', `${b.startTime || ''} · ${(b.instructor || 'ยังไม่ระบุ').replace('อาจารย์', 'อ.')}`, `${g.length} คน`); });
+    D.short.forEach(x=> tx.push(li('emoji:' + (RAW_ICON[x.s.key] || '📦'), '#D2553F', `${x.s.item} ไม่พอ`, `ต้องใช้ ${x.need} ${x.s.unit}`, `มี ${+x.have.toFixed(2)}`, x.s.unit))); }
+  const subtitle = c.id === 'sales' ? (c.T ? (c.a >= c.T ? 'ขายได้มากกว่าค่าเฉลี่ย 30 วัน 🎉' : `ต่ำกว่าค่าเฉลี่ย ${idbBaht(c.T - c.a)}`) : 'ยังไม่มียอดย้อนหลัง')
+    : c.id === 'course' ? (D.pendingTeach ? `รอกดยืนยันสอนเสร็จ ${D.pendingTeach} คลาส ยอดจะเข้าทันทีที่ยืนยัน` : c.a ? 'ยืนยันครบทุกคลาสแล้ว ✓' : 'วันนี้ไม่มีค่าคอร์ส')
+    : c.id === 'stock' ? (D.out.length || D.low.length ? 'แตะรายการในหน้าคลังเพื่อรับเข้า' : 'สต๊อกพร้อมขาย ✓')
+    : c.id === 'raw' ? (D.rawLow.length ? `${D.rawLow.length} รายการต่ำกว่าขั้นต่ำ` : 'พอสำหรับการสอน ✓')
+    : (D.short.length ? 'เติมวัตถุดิบก่อนเริ่มคลาสพรุ่งนี้' : D.tmrN ? 'วัตถุดิบพอสำหรับพรุ่งนี้ ✓' : 'ยังไม่มีคลาส');
+  const detail = `<section class="kx-pane kx-detail">
+    <header class="kx-dtop"><button type="button" class="kx-ib kx-back" data-dx-back aria-label="กลับ">${CX_ICON.back}</button><h3>รายละเอียด</h3><span class="kx-ib ghost"></span></header>
+    <div class="kx-dh"><span class="kx-ic big" style="color:${c.col}">${kxIcon(c.ic)}</span>
+      ${chg === null ? '' : `<div class="kx-chg"><span class="${chg >= 0 ? 'up' : 'down'}"><i>${CX_ICON.up}</i>${chg >= 0 ? '+' : ''}${chg.toFixed(1)}%</span><small>เทียบเมื่อวาน</small></div>`}</div>
+    <h2 class="kx-dt">${idbEsc(c.title)}</h2>
+    <p class="kx-ds">${idbEsc(subtitle)}</p>
+    <div class="kx-dcard">
+      <div class="kx-dprog">
+        <div class="kx-row"><span class="v">${val(c, c.a)}</span><span class="t">${c.noPct ? '' : `${c.tl} ${val(c, c.T)}`}</span></div>
+        <div class="kx-prog"><i style="width:${Math.min(100, c.T ? c.a / c.T * 100 : 0).toFixed(1)}%;background:${c.col}"></i></div>
+        <div class="kx-row sm"><span>${idbEsc(c.sub)}</span><span class="p">${c.noPct || !c.T ? '' : (c.a / c.T * 100).toFixed(0) + '%'}</span></div>
+      </div>
+      <div class="kx-an">
+        <p class="kx-an-t">${c.histT || (c.money ? 'ยอด 7 วัน' : '7 วัน')}</p>
+        <p class="kx-an-s">${c.future ? 'รวม' : 'เฉลี่ยต่อวัน'} <b>${c.money ? idbBaht(c.future ? sumH : sumH / 7) : fmt(Math.round((c.future ? sumH : sumH / 7) * 10) / 10)}</b></p>
+        <div class="kx-bars d7">${c.hist.map(h=> `<button type="button" class="kx-bar${h.d === S.date ? ' cur' : ''}${h.v ? '' : ' lo'}" ${c.future ? 'disabled' : `data-dx-day="${h.d}"`} aria-label="${dayLbl(h.d)}">
+            <span class="tip">${c.money ? idbCompact(h.v) : fmt(h.v)}</span><span class="col"><i style="height:${Math.max(6, h.v / hmx * 100).toFixed(1)}%"></i></span><em>${new Date(h.d + 'T00:00:00').toLocaleDateString('th-TH', { day:'numeric' })}</em></button>`).join('')}</div>
+      </div>
+    </div>
+    <h4 class="kx-tx-h">${idbEsc(txH)}</h4>
+    ${tx.length ? `<ul class="kx-tx">${tx.join('')}</ul>` : '<p class="kx-empty">ไม่มีรายการ</p>'}
+    <div class="kx-fab-pad"></div>
+    <button type="button" class="kx-fab" data-dx-line ${sharedLineRelayUrl ? '' : 'disabled'}>${DX_SVG.line}<span>ส่งสรุปเข้า LINE กลุ่ม</span></button>
+  </section>`;
+  wrap.className = 'kx-wrap' + (S.detail ? ' show-detail' : '');
+  wrap.innerHTML = home + detail;
+  wrap.querySelectorAll('[data-dx-close]').forEach(b=> b.onclick = closeCommX);
+  wrap.querySelectorAll('[data-dx-day]').forEach(b=> b.onclick = ()=>{ S.date = b.dataset.dxDay; renderDailyX(); });
+  wrap.querySelectorAll('[data-dx-go]').forEach(b=> b.onclick = ()=>{ const d = dailyAddDays(S.date, Number(b.dataset.dxGo)); if(d <= today){ S.date = d; renderDailyX(); } });
+  wrap.querySelectorAll('[data-dx-sel]').forEach(b=> b.onclick = ()=>{ S.sel = b.dataset.dxSel; S.detail = true; renderDailyX(); if(matchMedia('(max-width:899px)').matches) document.getElementById('cxView').scrollTop = 0; });
+  wrap.querySelectorAll('[data-dx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderDailyX(); });
+  wrap.querySelectorAll('[data-dx-copy]').forEach(b=> b.onclick = async ()=>{ const txt = dailyText(dailyData(S.date)); try{ await navigator.clipboard.writeText(txt); rsToast && rsToast('📋 คัดลอกสรุปแล้ว', 1500); }catch(e){ prompt('คัดลอกข้อความ', txt); } });
+  wrap.querySelectorAll('[data-dx-line]').forEach(b=> b.onclick = async ()=>{ if(!sharedLineRelayUrl) return; b.disabled = true;
+    try{ await postLineGroup(dailyText(dailyData(S.date))); rsToast && rsToast('💬 ส่งสรุปเข้า LINE กลุ่มแล้ว', 1800); }catch(e){ alert('ส่งไม่สำเร็จ'); } b.disabled = false; });
 }
-function openDailySummary(date){
-  let d = date || rsLocalYMD();
-  const { ov, close } = rsSmallModal(`<div class="dl-head"><button type="button" class="dl-nav" data-dl="-1" aria-label="วันก่อน">‹</button>
-      <div><h3>📋 สรุปยอดภายในวัน</h3><p id="dlDate"></p></div><button type="button" class="dl-nav" data-dl="1" aria-label="วันถัดไป">›</button></div>
-    <div id="dlBody"></div>
-    <div class="cl-acts dl-acts"><button type="button" class="btn small ghost" id="dlCopy">📋 คัดลอกข้อความ</button>${sharedLineRelayUrl ? '<button type="button" class="btn small ghost" id="dlLine">💬 ส่งเข้า LINE กลุ่ม</button>' : ''}<button type="button" class="btn small" id="dlX">ปิด</button></div>
-    <p class="dl-auto">ระบบส่งสรุปนี้เข้า LINE กลุ่มและกระดิ่งให้อัตโนมัติทุกวัน ${DAILY_HOUR}:00 น.</p>`);
-  ov.querySelector('.cl-box').classList.add('cd-box', 'dl-box');
-  const paint = ()=>{ ov.querySelector('#dlDate').textContent = dailyTh(d) + (d === rsLocalYMD() ? ' · วันนี้' : '');
-    ov.querySelector('#dlBody').innerHTML = dailyHTML(dailyData(d)); ov.querySelector('[data-dl="1"]').disabled = d >= rsLocalYMD(); };
-  paint();
-  ov.querySelectorAll('[data-dl]').forEach(b=> b.onclick = ()=>{ d = dailyAddDays(d, Number(b.dataset.dl)); paint(); });
-  ov.querySelector('#dlX').onclick = close;
-  ov.querySelector('#dlCopy').onclick = async e=>{ const txt = dailyText(dailyData(d)); try{ await navigator.clipboard.writeText(txt); e.target.textContent = '✓ คัดลอกแล้ว'; }catch(err){ prompt('คัดลอกข้อความ', txt); } };
-  const ln = ov.querySelector('#dlLine'); if(ln) ln.onclick = async ()=>{ ln.disabled = true; ln.textContent = 'กำลังส่ง…';
-    try{ await postLineGroup(dailyText(dailyData(d))); ln.textContent = '✓ ส่งแล้ว'; }catch(e){ ln.textContent = 'ส่งไม่สำเร็จ'; ln.disabled = false; } };
-}
+
 // ---- 18:00 auto send: one device per day ----
 function dailyDeviceId(){ let id = ''; try{ id = localStorage.getItem('rangsan_dev_id'); if(!id){ id = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('rangsan_dev_id', id); } }catch(e){ id = 'd' + Date.now(); } return id; }
 let dailyBusy = false;
