@@ -2794,6 +2794,10 @@
     .skl-bx .skl-search{ margin:14px 16px; } .skl-blist{ padding:8px 16px 14px; }
   }
   @media (prefers-reduced-motion: reduce){ .skl-bar, .skl-bx{ transition:none !important; } .skl-row{ animation:none !important; } }
+  .rw-ph{ display:flex; align-items:center; gap:14px; margin:4px 0 12px; }
+  .rw-phav{ width:72px; height:72px; flex:none; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:rgba(255,255,255,.1); box-shadow:0 0 0 2px rgba(255,255,255,.18); }
+  .rw-phav img{ width:100%; height:100%; object-fit:cover; display:block; } .rw-phav i{ font-style:normal; font-size:34px; line-height:1; }
+  .rw-phb{ display:flex; flex-wrap:wrap; gap:8px; } .rw-phbtn{ cursor:pointer; } .rw-phdel{ opacity:.75; } .rw-phdel[hidden]{ display:none; }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -19668,7 +19672,7 @@ function sklData(){
   const prods = retailProducts || [], raws = state.stock || [];
   const raw = raws.map((s, i)=>{ const v = Number(s.stock) || 0, min = rawMin(s), per = rawPerClass(s.key), t = sklTone(v, min);
     const left = per ? Math.floor(v / per) : null;
-    return { ref:'raw:' + i, open:'raw:' + i, name:s.item, emoji:RAW_ICON[s.key] || '📦', tone:SKL_RAW[s.key] || 'data', dot:t, v, min, ratio: min ? v / min : 9,
+    return { ref:'raw:' + i, open:'raw:' + i, name:s.item, photo:rawPhotos[s.key] || '', emoji:RAW_ICON[s.key] || '📦', tone:SKL_RAW[s.key] || 'data', dot:t, v, min, ratio: min ? v / min : 9,
       status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ${s.unit}${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`,
       icon: left == null ? 'cap' : 'clock', badge: left == null ? (s.key === 'cups' ? 'ใช้ซ้ำ' : 'ไม่ได้ใช้') : left <= 0 ? 'ไม่พอสอน' : `~${left} คลาส` }; });
   const prod = prods.map((p, i)=>{ const v = Number(p.stock) || 0, min = prodMin(p), t = sklTone(v, min), [tone, icon, emoji] = sklCat(p.category);
@@ -19816,17 +19820,44 @@ function refreshStockOverview(animate){
   host.innerHTML = stockOverviewHTML(); bindStockOverview(host);
   host.querySelectorAll('[data-skl-list]').forEach(l=>{ if(sc[l.dataset.sklList]) l.scrollTop = sc[l.dataset.sklList]; });
 }
+// photos of teaching raw materials — own shared key so the main settings record stays small
+var rawPhotos = {};
+async function loadRawPhotos(){
+  try{ const r = await window.storage.get('shared_rawphotos', true); const v = r && r.value ? JSON.parse(r.value) : {};
+    if(v && typeof v === 'object') rawPhotos = v; }catch(e){ console.error('load raw photos failed', e); }
+}
+async function saveRawPhoto(key, dataUrl){
+  // re-read first so a photo another device just set for a different item isn't lost
+  try{ const r = await window.storage.get('shared_rawphotos', true); const v = r && r.value ? JSON.parse(r.value) : {}; if(v && typeof v === 'object') rawPhotos = v; }catch(e){}
+  if(dataUrl) rawPhotos[key] = dataUrl; else delete rawPhotos[key];
+  await window.storage.set('shared_rawphotos', JSON.stringify(rawPhotos), true);
+}
 function openRawStockEdit(i, focusAdd){
   const s = state.stock[i]; if(!s) return;
   const per = rawPerClass(s.key);
-  const { ov, close } = rsSmallModal(`<h3>${RAW_ICON[s.key] || '📦'} ${cbEsc(s.item)}</h3>
+  const { ov, close } = rsSmallModal(`<h3>${cbEsc(s.item)}</h3>
+    <div class="rw-ph"><span class="rw-phav" id="rwPhAv"></span><div class="rw-phb">
+      <label class="btn small ghost rw-phbtn">📷 <span id="rwPhTxt"></span><input type="file" accept="image/*" id="rwPhFile" hidden></label>
+      <button type="button" class="btn small ghost rw-phdel" id="rwPhDel">ลบรูป</button></div></div>
     <p class="cl-hint">คงเหลือ <b>${(Number(s.stock)||0).toLocaleString('th-TH')} ${cbEsc(s.unit)}</b>${per ? ` · ใช้ประมาณ ${(+per.toFixed(2)).toLocaleString('th-TH')} ${cbEsc(s.unit)} ต่อคลาส` : ''}</p>
     <label class="rs-f">รับเข้า (${cbEsc(s.unit)})<input type="number" inputmode="decimal" step="any" min="0" id="rsAddQ" placeholder="เช่น 5"></label>
     <label class="rs-f">หรือ ตั้งยอดคงเหลือใหม่ (${cbEsc(s.unit)})<input type="number" inputmode="decimal" step="any" min="0" id="rsSetQ" placeholder="${Number(s.stock)||0}"></label>
     <label class="rs-f">หมายเหตุ<input id="rsNote" maxlength="60" placeholder="เช่น ซื้อเพิ่มจากร้าน…"></label>
     <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="rsCancel">ยกเลิก</button><button type="button" class="btn small" id="rsSave">บันทึก</button></div>`);
   ov.querySelector('.cl-box').classList.add('cd-box');
-  setTimeout(()=>{ const f = ov.querySelector(focusAdd ? '#rsAddQ' : '#rsAddQ'); if(f) f.focus(); }, 60);
+  const paintPh = ()=>{ const ph = rawPhotos[s.key];
+    ov.querySelector('#rwPhAv').innerHTML = ph ? `<img src="${ph}" alt="">` : `<i>${RAW_ICON[s.key] || '📦'}</i>`;
+    ov.querySelector('#rwPhTxt').textContent = ph ? 'เปลี่ยนรูป' : 'ใส่รูปวัตถุดิบ'; ov.querySelector('#rwPhDel').hidden = !ph; };
+  paintPh();
+  ov.querySelector('#rwPhFile').onchange = async e=>{ const f = e.target.files[0]; if(!f) return;
+    try{ ov.querySelector('#rwPhTxt').textContent = 'กำลังบันทึก…';
+      const url = await resizeImageFile(f, 320, 0.82); rawPhotos[s.key] = url; paintPh();
+      await saveRawPhoto(s.key, url); flashSaved('บันทึกรูปแล้ว ✓'); refreshStockOverview();
+    }catch(err){ console.error('raw photo failed', err); alert('บันทึกรูปไม่สำเร็จ ลองใหม่อีกครั้ง'); paintPh(); }
+    e.target.value = ''; };
+  ov.querySelector('#rwPhDel').onclick = async ()=>{ if(!confirm('ลบรูปของ ' + s.item + ' ?')) return;
+    try{ delete rawPhotos[s.key]; paintPh(); await saveRawPhoto(s.key, null); flashSaved('ลบรูปแล้ว ✓'); refreshStockOverview(); }catch(err){ alert('ลบรูปไม่สำเร็จ'); } };
+  setTimeout(()=>{ const f = ov.querySelector('#rsAddQ'); if(f) f.focus(); }, 60);
   ov.querySelector('#rsCancel').onclick = close;
   ov.querySelector('#rsSave').onclick = ()=>{
     const add = parseFloat(ov.querySelector('#rsAddQ').value), set = parseFloat(ov.querySelector('#rsSetQ').value), note = ov.querySelector('#rsNote').value.trim();
@@ -19869,6 +19900,7 @@ async function refreshAllSharedData(){
     loadInstructorPins(),
     loadSharedAdminPin(),
     loadRetailProducts(),
+    loadRawPhotos(),
     loadStandaloneSales(),
     loadStockMovements(),
     loadSharedEvalFormUrl(),
@@ -19925,6 +19957,7 @@ async function silentBackgroundSync(){
         loadInstructorPins(),
         loadSharedAdminPin(),
         loadRetailProducts(),
+        loadRawPhotos(),
         loadStandaloneSales(),
         loadStockMovements(),
         loadSharedEvalFormUrl(),
@@ -21612,6 +21645,7 @@ function openClassLinks(group){
     loadInstructorPins(),
     loadSharedAdminPin(),
     loadCustomCategories().then(()=> loadRetailProducts()),
+    loadRawPhotos(),
     loadStandaloneSales(),
     loadStockMovements(),
     loadQcLots(),
