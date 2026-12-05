@@ -2978,64 +2978,81 @@
   @container glass-footer (max-width:680px){ .sc-wrap{ margin:14px 16px 0; } }
   @media (max-width:600px){ .sc-cab{ padding:28px 8px 10px; } .sc-row{ gap:12px; padding:12px 12px 0; } .sc-item{ width:78px; } .sc-head h3{ font-size:16px; } }
   @media (prefers-reduced-motion: reduce){ .sc-fig, .sc-sheen, .sc-tk-in, .sc-left, .sc-live{ animation:none !important; } }
-  /* cubby bookcase (layout of the shop's real shelf) */
-  .sc-case{ position:relative; padding:0 0 0; overflow:hidden; border-radius:18px; }
-  .sc-top{ display:flex; align-items:flex-end; justify-content:center; gap:8px; height:58px; padding:0 8%; position:relative; z-index:1; }
-  .sc-sack{ width:22%; max-width:150px; height:54px; border-radius:22px 22px 6px 6px; background:radial-gradient(120% 90% at 50% 10%, #2f3542, #191c24); box-shadow:inset 0 -6px 10px rgba(0,0,0,.4), 0 -1px 0 rgba(255,255,255,.08) inset;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(230,226,215,.75); font-family:'Courier New', monospace; transform-origin:50% 100%; animation:sc-sag 6s ease-in-out infinite alternate; }
-  .sc-sack.s2{ height:50px; animation-delay:-2s; } .sc-sack.s3{ height:56px; animation-delay:-4s; }
-  .sc-sack b{ font-size:10px; letter-spacing:.06em; white-space:nowrap; } .sc-sack small{ font-size:8px; letter-spacing:.08em; white-space:nowrap; }
-  @keyframes sc-sag{ from{ transform:scaleY(1); } to{ transform:scaleY(.97) scaleX(1.02); } }
-  .sc-plant{ font-size:34px; line-height:1; margin-left:auto; filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)); transform-origin:50% 100%; animation:sc-leaf 5s ease-in-out infinite alternate; }
-  @keyframes sc-leaf{ from{ transform:rotate(-2deg); } to{ transform:rotate(2deg); } }
-  .sc-grid{ position:relative; display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); gap:10px; padding:10px; border-radius:6px 6px 0 0;
-    background:linear-gradient(180deg, #cf8a45, #c47b38 50%, #b96f30); box-shadow:inset 0 2px 0 rgba(255,220,170,.5), inset 0 -2px 0 rgba(0,0,0,.15), 0 18px 30px -18px rgba(60,30,5,.8); }
-  .sc-grid::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay; border-radius:inherit;
-    background:repeating-linear-gradient(92deg, rgba(255,255,255,.12) 0 1px, transparent 1px 7px), repeating-linear-gradient(88deg, rgba(0,0,0,.08) 0 2px, transparent 2px 15px); }
-  .sc-cub{ position:relative; aspect-ratio:1 / 1.02; border-radius:2px; overflow:hidden;
-    background:linear-gradient(180deg, #a8622a 0%, #b56d31 55%, #bf7638 100%);
-    box-shadow:inset 0 10px 14px -6px rgba(40,18,2,.6), inset 9px 0 12px -8px rgba(40,18,2,.5), inset -9px 0 12px -8px rgba(40,18,2,.45), inset 0 -3px 0 rgba(255,210,150,.35); }
-  .sc-cub::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:16%; background:linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.18)); pointer-events:none; }
-  .sc-in{ position:absolute; left:8%; right:8%; bottom:25%; top:8%; display:flex; align-items:flex-end; justify-content:center; gap:4%; z-index:1; }
-  .sc-pk{ all:unset; position:relative; cursor:pointer; flex:0 1 38%; height:62%; display:flex; align-items:flex-end; justify-content:center; animation:sc-bob 3.8s ease-in-out var(--d) infinite alternate; transform-origin:50% 100%; transition:transform .35s cubic-bezier(.3,1.4,.5,1); -webkit-tap-highlight-color:transparent; }
-  .sc-pk.big{ height:82%; flex-basis:44%; }
-  .sc-pk:hover, .sc-pk:focus-visible{ transform:translateY(-6px) rotate(-2deg) scale(1.05); animation-play-state:paused; }
+  /* cubby bookcase — after the shop's real shelf */
+  .sc-scroll{ position:relative; }
+  .sc-case{ position:relative; container-type:inline-size; max-width:1000px; margin:0 auto; }
+  .sc-crown{ position:relative; z-index:1; display:flex; align-items:flex-end; height:9.5cqw; max-height:92px; padding:0 3%; }
+  .sc-sacks{ display:flex; align-items:flex-end; gap:.6cqw; margin-left:16%; flex:0 0 46%; }
+  .sc-sack{ flex:1; height:8.6cqw; max-height:84px; border-radius:42% 42% 6px 6px / 60% 60% 6px 6px; background:radial-gradient(120% 90% at 50% 12%, #333a49, #171a22 70%);
+    box-shadow:inset 0 -6px 10px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.06); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    color:rgba(226,222,210,.72); font-family:'Courier New', monospace; overflow:hidden; }
+  .sc-sack.s2{ height:8cqw; } .sc-sack.s3{ height:8.3cqw; }
+  .sc-sack b{ font-size:clamp(6px, 1.15cqw, 12px); letter-spacing:.06em; white-space:nowrap; } .sc-sack small{ font-size:clamp(5px, .9cqw, 9px); letter-spacing:.06em; white-space:nowrap; }
+  .sc-bottles{ display:flex; align-items:flex-end; gap:.5cqw; } .sc-bottles i{ width:1.4cqw; height:5.5cqw; border-radius:40% 40% 3px 3px / 25% 25% 3px 3px; background:linear-gradient(90deg, rgba(255,255,255,.25), rgba(255,255,255,.55) 40%, rgba(255,255,255,.2)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.6); }
+  .sc-bottles i:nth-child(2){ height:4.6cqw; } .sc-bottles i:nth-child(3){ height:3.4cqw; width:2.6cqw; border-radius:30% 30% 3px 3px; background:#c9a56e; }
+  .sc-plant{ margin-left:auto; font-size:6cqw; line-height:.9; filter:drop-shadow(0 4px 4px rgba(0,0,0,.25)); } .sc-plant.p2{ margin-left:1cqw; font-size:4.6cqw; }
+  .sc-frame{ position:relative; padding:1.1cqw; border-radius:3px 3px 0 0; background:linear-gradient(180deg, #d58f4b, #c98340 45%, #bd7535);
+    box-shadow:inset 0 2px 0 rgba(255,226,180,.55), inset 0 -1px 0 rgba(0,0,0,.15), 0 16px 26px -18px rgba(60,30,5,.75); }
+  .sc-frame::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.3; mix-blend-mode:overlay;
+    background:repeating-linear-gradient(91deg, rgba(255,255,255,.14) 0 1px, transparent 1px 8px), repeating-linear-gradient(89deg, rgba(0,0,0,.09) 0 2px, transparent 2px 19px); }
+  .sc-grid{ position:relative; display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); gap:.9cqw; }
+  .sc-cub{ position:relative; aspect-ratio:1 / .93; overflow:hidden; border-radius:1px;
+    background:linear-gradient(180deg, #a85f27 0%, #b76d31 40%, #c27838 100%);
+    box-shadow:inset 0 1.4cqw 1.6cqw -.8cqw rgba(45,18,2,.62), inset 1.2cqw 0 1.4cqw -1cqw rgba(45,18,2,.5), inset -1.2cqw 0 1.4cqw -1cqw rgba(45,18,2,.42), inset 0 -.45cqw 0 rgba(255,214,160,.42); }
+  .sc-cub::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:14%; background:linear-gradient(180deg, rgba(60,25,0,.06), rgba(60,25,0,.2)); pointer-events:none; }
+  .sc-in{ position:absolute; left:9%; right:9%; top:12%; bottom:12%; display:flex; align-items:flex-end; justify-content:center; z-index:1; }
+  .sc-pk{ all:unset; position:relative; cursor:pointer; flex:0 0 42%; height:78%; display:flex; align-items:flex-end; justify-content:center; transform-origin:50% 100%;
+    transition:transform .3s cubic-bezier(.3,1.4,.5,1); -webkit-tap-highlight-color:transparent; }
+  .sc-pk + .sc-pk{ margin-left:2%; }
+  .sc-pk.z-m{ height:62%; flex-basis:36%; }
+  .sc-cub.n3 .sc-pk{ flex-basis:31%; } .sc-cub.n3 .sc-pk.z-m{ height:58%; }
+  .sc-pk.sc-twin{ cursor:default; pointer-events:none; height:72%; margin-right:-12%; filter:brightness(.78) saturate(.9); }
+  .sc-pk:not(.sc-twin):hover, .sc-pk:focus-visible{ transform:translateY(-5%) rotate(-2deg) scale(1.05); }
+  .sc-pk:active{ transform:scale(.96); }
   .sc-pk:focus-visible{ outline:2px solid #fff3d6; outline-offset:3px; border-radius:6px; }
-  .sc-pk img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 6px 5px rgba(0,0,0,.4)); }
-  /* stand-up pouch */
+  .sc-pk img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 5px 4px rgba(35,14,0,.45)); }
   .sc-bag{ position:relative; width:100%; height:100%; border-radius:10% 10% 7% 7% / 7% 7% 5% 5%; display:flex; align-items:center; justify-content:center; overflow:hidden;
-    background:linear-gradient(100deg, var(--b2) 0%, var(--b1) 26%, var(--b1) 70%, var(--b2) 100%); box-shadow:0 7px 8px -3px rgba(30,12,0,.55), inset 0 -4px 6px rgba(0,0,0,.16); }
+    background:linear-gradient(100deg, var(--b2) 0%, var(--b1) 26%, var(--b1) 70%, var(--b2) 100%); box-shadow:0 6px 7px -3px rgba(30,12,0,.55), inset 0 -4px 6px rgba(0,0,0,.16); }
   .sc-bag::before{ content:''; position:absolute; left:0; right:0; top:0; height:9%; background:repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px); }
   .sc-bag::after{ content:''; position:absolute; top:8%; bottom:0; left:14%; width:9%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); }
   .sc-bag.k-black{ --b1:#26262b; --b2:#111114; --lb:#e8722c; --lt:#fff; } .sc-bag.k-white{ --b1:#f5f2ec; --b2:#d8d1c3; --lb:#2a2622; --lt:#f5e9d2; }
   .sc-bag.k-kraft{ --b1:#cda36c; --b2:#a57a45; --lb:#f7efe0; --lt:#3b2a18; } .sc-bag.k-gold{ --b1:#ecca72; --b2:#b38429; --lb:#2a2018; --lt:#f2d58a; }
   .sc-bag.k-red{ --b1:#d6412f; --b2:#9f2618; --lb:#f8eedb; --lt:#9f2618; } .sc-bag.k-green{ --b1:#56a248; --b2:#2c6a27; --lb:#f8eedb; --lt:#2c6a27; }
-  .sc-lbl{ position:relative; z-index:1; width:70%; padding:8% 4% 9%; border-radius:6px; background:var(--lb); color:var(--lt); display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 1px 2px rgba(0,0,0,.25); }
-  .sc-lbl i{ font-style:normal; font-size:clamp(11px, 1.5vw, 17px); line-height:1; }
-  .sc-lbl b{ font-size:clamp(6px, .75vw, 8.5px); font-weight:700; line-height:1.15; text-align:center; max-height:2.4em; overflow:hidden; word-break:break-word; }
-  /* jar (fillings) */
-  .sc-jar{ position:relative; width:86%; height:78%; border-radius:18% 18% 14% 14% / 10% 10% 8% 8%; background:linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.12) 40%, rgba(255,255,255,.3)); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 6px 7px -3px rgba(30,12,0,.5); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .sc-lbl{ position:relative; z-index:1; width:72%; padding:8% 4% 9%; border-radius:4px; background:var(--lb); color:var(--lt); display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .sc-lbl i{ font-style:normal; font-size:clamp(9px, 1.6cqw, 17px); line-height:1; }
+  .sc-lbl b{ font-size:clamp(5px, .8cqw, 8.5px); font-weight:700; line-height:1.15; text-align:center; max-height:2.4em; overflow:hidden; word-break:break-word; }
+  .sc-jar{ position:relative; width:86%; height:80%; border-radius:18% 18% 14% 14% / 10% 10% 8% 8%; background:linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.12) 40%, rgba(255,255,255,.3)); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 6px 7px -3px rgba(30,12,0,.5); display:flex; align-items:center; justify-content:center; }
   .sc-jar::before{ content:''; position:absolute; left:-2%; right:-2%; top:-6%; height:16%; border-radius:4px; background:#2e7a3c; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
   .sc-jar i{ position:absolute; left:6%; right:6%; bottom:5%; height:62%; border-radius:0 0 10px 10px; background:linear-gradient(#f2c94c, #e0a92a); }
-  .sc-jar b{ position:relative; z-index:1; font-size:clamp(6px, .75vw, 8.5px); font-weight:700; color:#3b2a10; background:#fff8e6; padding:2px 4px; border-radius:3px; text-align:center; }
-  /* price card on the shelf lip */
-  .sc-card{ all:unset; cursor:pointer; position:absolute; z-index:2; left:7%; bottom:4%; max-width:80%; padding:3px 6px 3px; border-radius:3px; background:linear-gradient(#2c4a6e, #1e3552); color:#e8f0fa; box-shadow:0 2px 3px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.2);
-    display:flex; flex-direction:column; transform:perspective(200px) rotateX(-12deg); transform-origin:50% 100%; transition:transform .3s; }
-  .sc-card b{ font-size:clamp(6.5px, .8vw, 9px); font-weight:700; letter-spacing:.02em; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .sc-card em{ font-style:normal; font-size:clamp(7px, .85vw, 10px); font-weight:600; color:#ffe2a8; white-space:nowrap; }
-  .sc-card:hover{ transform:perspective(200px) rotateX(0deg) translateY(-2px); }
+  .sc-jar b{ position:relative; z-index:1; font-size:clamp(5px, .8cqw, 8.5px); font-weight:700; color:#3b2a10; background:#fff8e6; padding:2px 4px; border-radius:3px; text-align:center; }
+  /* the small navy price card leaning on the shelf lip */
+  .sc-card{ all:unset; cursor:pointer; position:absolute; z-index:2; left:6%; bottom:4%; max-width:66%; padding:.35cqw .7cqw .4cqw; border-radius:2px;
+    background:linear-gradient(#2d4b70, #1c3350); color:#e8f0fa; box-shadow:0 2px 3px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.22);
+    display:flex; flex-direction:column; transform:perspective(220px) rotateX(-14deg); transform-origin:50% 100%; transition:transform .25s; }
+  .sc-card b{ font-size:clamp(5.5px, .95cqw, 10px); font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sc-card em{ font-style:normal; font-size:clamp(6px, 1cqw, 10.5px); font-weight:600; color:#ffe2a8; white-space:nowrap; }
+  .sc-card:hover{ transform:perspective(220px) rotateX(0) translateY(-2px); }
   .sc-cub.is-out .sc-card em{ color:#ff9f8a; }
-  .sc-cub.is-out::before{ content:'หมดชั่วคราว'; position:absolute; z-index:2; top:38%; left:50%; transform:translate(-50%, -50%) rotate(-10deg); font-size:clamp(8px, 1vw, 11px); font-weight:800; color:rgba(255,236,210,.85); border:1.5px dashed rgba(255,236,210,.6); padding:2px 7px; border-radius:6px; white-space:nowrap; }
-  .sc-cub .sc-left{ top:-2px; right:-4px; font-size:clamp(7px, .8vw, 9.5px); }
-  .sc-hot{ position:absolute; top:-6px; left:-6px; z-index:2; font-size:clamp(6.5px, .75vw, 8.5px); font-weight:800; color:#fff; background:#e2552f; padding:1px 5px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); animation:sc-wig 2.4s ease-in-out infinite; }
-  .sc-cub.is-deco{ display:flex; align-items:flex-end; justify-content:center; gap:10%; padding-bottom:14%; box-sizing:border-box; }
-  .sc-cub.is-deco span{ font-size:clamp(16px, 2.4vw, 28px); opacity:.55; filter:sepia(.4) drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
-  .sc-doors{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; padding:6px 10px 8px; background:linear-gradient(#b96f30, #a65f26); border-radius:0 0 8px 8px; box-shadow:0 14px 20px -14px rgba(40,18,2,.8); }
-  .sc-doors i{ height:30px; border-radius:2px; background:linear-gradient(#c47b38, #b36b2e); box-shadow:inset 0 0 0 1px rgba(80,40,10,.25), inset 0 2px 0 rgba(255,210,150,.3); }
-  .sc-case .sc-sheen{ z-index:3; }
-  @media (max-width:760px){ .sc-grid{ --cols:3 !important; gap:7px; padding:7px; } .sc-top{ height:44px; } .sc-sack{ height:40px; overflow:hidden; } .sc-sack b{ font-size:6.5px; } .sc-sack small{ font-size:6px; } .sc-cub.x6{ display:none; } .sc-plant{ font-size:26px; }
-    .sc-lbl i{ font-size:15px; } .sc-lbl b, .sc-jar b{ font-size:7px; } .sc-card b{ font-size:8px; } .sc-card em{ font-size:8.5px; } .sc-cub.is-out::before{ font-size:10px; } .sc-hot{ font-size:7.5px; } .sc-cub .sc-left{ font-size:8.5px; } .sc-cub.is-deco span{ font-size:24px; } }
-  @media (prefers-reduced-motion: reduce){ .sc-pk, .sc-sack, .sc-plant, .sc-hot{ animation:none !important; } }
+  .sc-cub.is-out::before{ content:'หมดชั่วคราว'; position:absolute; z-index:2; top:40%; left:50%; transform:translate(-50%, -50%) rotate(-9deg); font-size:clamp(7px, 1.2cqw, 12px); font-weight:800; color:rgba(255,236,210,.85); border:1.5px dashed rgba(255,236,210,.6); padding:2px 7px; border-radius:6px; white-space:nowrap; }
+  .sc-cub .sc-left{ position:absolute; top:-3%; right:-6%; z-index:2; font-size:clamp(6px, .95cqw, 10px); font-weight:700; color:#3a2200; background:#ffc65c; padding:1px 5px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); white-space:nowrap; animation:none; }
+  .sc-hot{ position:absolute; top:-4%; left:-8%; z-index:2; font-size:clamp(5.5px, .85cqw, 9px); font-weight:800; color:#fff; background:#e2552f; padding:1px 5px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); white-space:nowrap; }
+  .sc-cub.is-tools{ display:flex; align-items:flex-end; justify-content:center; }
+  .sc-cub.is-tools svg{ width:84%; margin-bottom:7%; filter:drop-shadow(0 4px 3px rgba(40,15,0,.35)); }
+  .sc-doors{ display:grid; grid-template-columns:1fr 1fr 1fr 1fr; column-gap:.5cqw; padding:.5cqw 1.1cqw 1cqw; background:linear-gradient(#bd7535, #a9622a); border-radius:0 0 4px 4px; box-shadow:0 14px 20px -14px rgba(40,18,2,.8); }
+  .sc-doors i{ height:5cqw; max-height:48px; background:linear-gradient(#c98340, #b86f31); box-shadow:inset 0 0 0 1px rgba(80,40,10,.28), inset 0 2px 0 rgba(255,214,160,.3); }
+  .sc-doors i:nth-child(2){ margin-right:.6cqw; }
+  .sc-plus{ position:absolute; z-index:4; left:50%; top:38%; transform:translate(-50%, 0); font:800 clamp(12px, 2cqw, 20px)/1 'IBM Plex Sans Thai', sans-serif; color:#fff; background:#2f8a5a; padding:4px 10px; border-radius:999px; box-shadow:0 4px 10px rgba(0,0,0,.35); pointer-events:none; animation:sc-up .8s ease-out forwards; }
+  @keyframes sc-up{ to{ transform:translate(-50%, -60%); opacity:0; } }
+  .sc-swipe{ display:none; margin:8px 0 0; text-align:center; font-size:11.5px; color:#8a6a45; }
+  @media (max-width:760px){ .sc-scroll{ overflow-x:auto; scrollbar-width:none; margin:0 -4px; padding:0 4px 4px; } .sc-scroll::-webkit-scrollbar{ display:none; } .sc-case{ width:720px; } .sc-swipe{ display:block; } }
+  /* in the sell tab */
+  .sc-intab{ padding:16px 16px 14px; }
+  .sc-intab .sc-wrap{ margin:0; }
+  .sc-intab .sc-head h3{ font-size:17px; }
+  .sc-tog{ all:unset; cursor:pointer; font-size:11.5px; padding:5px 11px; border-radius:999px; background:rgba(60,35,10,.08); color:#5c4329; }
+  .sc-wrap.is-min .sc-scroll, .sc-wrap.is-min .sc-swipe, .sc-wrap.is-min .sc-tick{ display:none; }
+  .sc-wrap.is-min .sc-head{ margin-bottom:0; }
+  @media (prefers-reduced-motion: reduce){ .sc-pk, .sc-plus{ transition:none; animation:none !important; } }
   /* daily summary */
   .dl-bar{ max-width:944px; margin:2px auto 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 12px 10px 16px; border-radius:18px;
     background:#08101a; color:#c9d4e8; font-size:13px; box-shadow:0 0 0 1px rgba(140,170,230,.1); font-family:system-ui, -apple-system, 'IBM Plex Sans Thai', sans-serif; }
@@ -17000,6 +17017,7 @@ function renderSellTab(){
   const usedCategories = ['ทั้งหมด', ...new Set(retailProducts.map(p=> p.category || 'อื่นๆ'))];
 
   el.innerHTML = `
+    ${retailProducts.length ? `<div class="card sc-intab"><section class="sc-wrap" data-sc-host aria-label="ตู้โชว์หน้าร้าน"></section></div>` : ''}
     <div class="card">
       <h2>ขายสินค้าหน้าร้าน</h2>
       <p class="hint">บันทึกการขายสินค้าที่ไม่ได้ผูกกับคิวสอน (เช่น ลูกค้าเดินเข้ามาซื้อเมล็ดกาแฟเฉยๆ) — หักสต๊อกอัตโนมัติ ข้อมูลแชร์กลาง</p>
@@ -17145,6 +17163,7 @@ function renderSellTab(){
     });
   };
   renderGallery();
+  { const h = el.querySelector('[data-sc-host]'); if(h) try{ h.innerHTML = showcaseHTML(); showcaseBind(h); }catch(e){ console.error('showcase', e); } }
   const stickyBtn = document.getElementById('sellStickyBtn');
   if(stickyBtn) stickyBtn.onclick = ()=>{ const box = document.querySelector('#tab-sell .cart-box'); if(box) box.scrollIntoView({behavior:'smooth', block:'center'}); };
   updateSellSticky([]);
@@ -20350,32 +20369,29 @@ function showcaseHTML(){
   return `<div class="sc-head">
       <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
       <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
-        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button>`}</div>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
     </div>
     ${scShelfHTML()}
     <div class="sc-tick" aria-label="สินค้าที่เพิ่งออกจากตู้"><span class="sc-tk-l">เพิ่งออกจากตู้</span><div class="sc-tk"><div class="sc-tk-in">${tick}${recent.length > 2 ? tick : ''}</div></div></div>`;
 }
 function showcaseBind(root){
   scShelfBind(root);
-  root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(p) scBuy(p); });
   const l = root.querySelector('[data-sc-link]');
   if(l) l.onclick = async ()=>{ const url = location.origin + location.pathname + '?showcase';
     try{ await navigator.clipboard.writeText(url); l.textContent = '✓ คัดลอกแล้ว'; setTimeout(()=> l.textContent = '🔗 ลิงก์ลูกค้า', 1800); }catch(e){ prompt('ลิงก์ตู้โชว์สำหรับลูกค้า', url); } };
-  // keep the shelves gliding on their own when nobody touches them
-  root.querySelectorAll('.sc-row').forEach((row, i)=>{ if(row.__sc) return; row.__sc = 1; let pause = 0, dir = 1;
-    const go = ()=>{ if(!row.isConnected) return; if(Date.now() > pause && row.scrollWidth > row.clientWidth + 8 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-        row.scrollLeft += 0.35 * dir; if(row.scrollLeft + row.clientWidth >= row.scrollWidth - 1) dir = -1; else if(row.scrollLeft <= 0) dir = 1; }
-      requestAnimationFrame(go); };
-    ['pointerdown', 'wheel', 'touchstart'].forEach(ev=> row.addEventListener(ev, ()=> pause = Date.now() + 6000, { passive:true }));
-    setTimeout(go, 1500 + i * 700); });
+  const tog = root.querySelector('[data-sc-tog]');
+  if(tog){ const set = min=>{ root.classList.toggle('is-min', min); tog.textContent = min ? '▾ เปิดตู้' : '▴ ย่อตู้'; };
+    let min = false; try{ min = localStorage.getItem('sc_min') === '1'; }catch(e){} set(min);
+    tog.onclick = ()=>{ min = !root.classList.contains('is-min'); set(min); try{ localStorage.setItem('sc_min', min ? '1' : '0'); }catch(e){} }; }
 }
 function showcaseRefresh(){
-  document.querySelectorAll('[data-sc-host]').forEach(h=>{ const sc = {}; h.querySelectorAll('.sc-row').forEach((r, i)=> sc[i] = r.scrollLeft);
-    h.innerHTML = showcaseHTML(); showcaseBind(h); h.querySelectorAll('.sc-row').forEach((r, i)=> r.scrollLeft = sc[i] || 0); });
+  document.querySelectorAll('[data-sc-host]').forEach(h=>{ const s = h.querySelector('.sc-scroll'), x = s ? s.scrollLeft : 0;
+    h.innerHTML = showcaseHTML(); showcaseBind(h); const n = h.querySelector('.sc-scroll'); if(n) n.scrollLeft = x; });
 }
 
-/* ---- the cabinet drawn as the shop's wooden cubby bookcase: one cubby per product line, packs standing inside,
-   a price card on the front lip, coffee sacks on top. A sold-out cubby stands empty with just its price card. ---- */
+/* ---- the cabinet drawn after the shop's real wooden cubby bookcase: 6 cubbies across, packs standing in pairs,
+   a small navy price card leaning on each shelf lip, coffee sacks and plants on top, bar tools on the last row,
+   cupboard doors below. On narrow screens the whole case scrolls sideways instead of reflowing. ---- */
 const SC_SKINS = { black:['#1f1f23', '#3a3a40', '#e8722c'], white:['#f4f1ea', '#d9d3c7', '#2b2b2b'], kraft:['#caa06a', '#a77a45', '#3b2a18'],
   gold:['#e9c56a', '#b68a2c', '#3b2a10'], red:['#d5402f', '#a52a1d', '#fff3d6'], green:['#4f9a43', '#2f6e2a', '#fff3d6'] };
 function scHash(s){ let h = 0; for(const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
@@ -20393,44 +20409,81 @@ function scGroups(){
     .sort((a, b)=>{ const ia = order.indexOf(a[0].category), ib = order.indexOf(b[0].category);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || scBase(a[0].name).localeCompare(scBase(b[0].name), 'th'); });
 }
-function scPackHTML(p, base, big){
-  const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), skin = scSkin(p, base), emoji = sklCat(p.category)[2];
+function scBagHTML(p, base){
+  const skin = scSkin(p, base), emoji = sklCat(p.category)[2];
   const lbl = scBase(p.name).replace(/^(กาแฟ|ใบชา|ผง|รังสรรค์)\s*/, '').slice(0, 12) || scBase(p.name).slice(0, 12);
-  const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
-  if(v <= 0) return ''; // sold out: the cubby keeps only the price card
-  const inner = packImg(p) ? `<img src="${packImg(p)}" alt="">`
+  return packImg(p) ? `<img src="${packImg(p)}" alt="" loading="lazy" decoding="async">`
     : skin === 'jar' ? `<span class="sc-jar"><i></i><b>${cbEsc(lbl)}</b></span>`
     : `<span class="sc-bag k-${skin}"><span class="sc-lbl"><i>${emoji}</i><b>${cbEsc(lbl)}</b></span></span>`;
-  return `<button type="button" class="sc-pk${big ? ' big' : ''}${v < prodMin(p) ? ' low' : ''}" data-sc-buy="${idx}" style="--d:${(scHash(p.name) % 240 / 100).toFixed(2)}s" aria-label="${cbEsc(p.name)} ฿${p.price}">
-    ${inner}${v < prodMin(p) ? `<span class="sc-left">เหลือ ${v}</span>` : ''}${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</button>`;
 }
+function scPackHTML(p, base, size){
+  const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), low = v < prodMin(p);
+  if(v <= 0) return ''; // sold out: the cubby keeps only the price card
+  const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
+  return `<button type="button" class="sc-pk z-${size}${low ? ' low' : ''}" data-sc-buy="${idx}" aria-label="${cbEsc(p.name)} ฿${p.price}">
+    ${scBagHTML(p, base)}${low ? `<span class="sc-left">เหลือ ${v}</span>` : ''}${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</button>`;
+}
+/* bar tools for the bottom row, drawn flat in the photo's palette (viewBox 100×70, standing on y=66) */
+const SC_TOOLS = [
+  // takeaway cups
+  `<path d="M14 30h20l-3 36H17z" fill="#1d1d20"/><rect x="12" y="25" width="24" height="6" rx="2" fill="#2b2b30"/><path d="M42 34h18l-2.6 32H44.6z" fill="#f3efe7"/><rect x="40.5" y="29" width="21" height="6" rx="2" fill="#2b2b30"/><path d="M45 44h14v10H45z" fill="#2b2b30" opacity=".85"/><path d="M68 36h20l-3 30H71z" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.7)"/><path d="M70 48h16l-1.8 18H71.8z" fill="#4a2a14"/>`,
+  // matcha bowls + whisk
+  `<path d="M8 50h34c0 10-7 16-17 16S8 60 8 50z" fill="#b9d39a"/><ellipse cx="25" cy="50" rx="17" ry="3" fill="#8fb26b"/><path d="M50 52h30c0 9-6 14-15 14s-15-5-15-14z" fill="#9fc07e"/><ellipse cx="65" cy="52" rx="15" ry="2.6" fill="#7b9f58"/><path d="M84 40h8v26h-8z" fill="#d8c29a"/><path d="M83 30l5 10 5-10z" fill="#e8d7b3"/>`,
+  // glass jug + steel pitcher + green kettle
+  `<path d="M10 36h20v30H10z" fill="rgba(255,255,255,.3)" stroke="rgba(255,255,255,.75)"/><path d="M30 42c6 0 6 14 0 14" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/><path d="M40 42h16l2 24H38z" fill="#c9ccd1"/><path d="M40 42l-5-3h6z" fill="#b4b8be"/><ellipse cx="78" cy="56" rx="14" ry="11" fill="#2f6b3c"/><rect x="72" y="42" width="12" height="5" rx="2" fill="#24552f"/><path d="M68 47c4-9 16-9 20 0" fill="none" stroke="#1b3f23" stroke-width="2"/><ellipse cx="78" cy="65" rx="13" ry="2" fill="#1b3f23"/>`,
+  // shaker + jigger + measuring cup
+  `<path d="M14 22h16l-2 44H16z" fill="rgba(255,255,255,.4)" stroke="rgba(255,255,255,.8)"/><rect x="15" y="16" width="14" height="7" rx="2" fill="#d6d9de"/><path d="M42 46h12l-3 9 3 11H42l3-11z" fill="#c9ccd1"/><path d="M64 40h22v26H64z" fill="rgba(255,255,255,.3)" stroke="rgba(255,255,255,.75)"/><path d="M86 46c5 0 5 12 0 12" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/><path d="M66 52h18v14H66z" fill="#f2e3c4" opacity=".6"/>`,
+  // cupping / wine glasses
+  `<g fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.8)" stroke-width="1.2"><path d="M12 22h18c0 14-4 22-9 22s-9-8-9-22z"/><path d="M42 18h18c0 15-4 24-9 24s-9-9-9-24z"/><path d="M72 26h16c0 12-3 19-8 19s-8-7-8-19z"/></g><g stroke="rgba(255,255,255,.8)" stroke-width="1.4"><path d="M21 44v20M51 42v22M80 45v19"/><path d="M15 65h12M45 65h12M74 65h12"/></g>`,
+  // boxed moka pot + grinder box
+  `<rect x="8" y="26" width="36" height="40" rx="2" fill="#f4f1ea"/><rect x="8" y="26" width="36" height="7" fill="#c3302a"/><path d="M20 40h12l-2 8h4l-2 14H20l-2-14h4z" fill="#3a3a40"/><rect x="54" y="38" width="34" height="28" rx="2" fill="#d9c7a6"/><rect x="58" y="44" width="26" height="9" rx="1" fill="#f4ecdd"/><rect x="58" y="56" width="16" height="3" rx="1" fill="#a58a5e"/>`,
+];
+const scToolSVG = i=> `<svg viewBox="0 0 100 70" aria-hidden="true">${SC_TOOLS[i % SC_TOOLS.length]}</svg>`;
 function scShelfHTML(){
-  const groups = scGroups(), cols = 6, total = Math.max(cols, Math.ceil(groups.length / cols) * cols);
-  const deco = ['🥃', '🍷', '☕', '🫖', '🥤', '🍵', '🧋', '🍶'];
+  const groups = scGroups(), cols = 6, total = Math.max(cols * 2, Math.ceil((groups.length + 1) / cols) * cols);
   const cells = [];
   for(let i = 0; i < total; i++){
     const g = groups[i];
-    if(!g){ cells.push(`<div class="sc-cub is-deco${i - groups.length >= (3 - groups.length % 3) % 3 ? ' x6' : ''}" aria-hidden="true"><span>${deco[i % deco.length]}</span><span>${deco[(i + 3) % deco.length]}</span></div>`); continue; }
+    if(!g){ cells.push(`<div class="sc-cub is-tools" aria-hidden="true">${scToolSVG(i - groups.length)}</div>`); continue; }
     const base = scBase(g[0].name), avail = g.filter(p=> (Number(p.stock) || 0) > 0), out = !avail.length;
-    const maxSize = Math.max(...g.map(p=> scSize(p.name)));
-    const packs = g.slice(-3).map(p=> scPackHTML(p, base, g.length === 1 || scSize(p.name) === maxSize)).join('');
+    const show = avail.slice(-3), maxSize = Math.max(...show.map(p=> scSize(p.name)), 0);
+    let packs = show.map(p=> scPackHTML(p, base, show.length === 1 || scSize(p.name) === maxSize ? 'l' : 'm')).join('');
+    if(show.length === 1) packs = `<span class="sc-pk z-l sc-twin" aria-hidden="true">${scBagHTML(show[0], base)}</span>` + packs; // stocked two deep, like the shop
     const prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
     const first = avail[0] || g[0];
-    cells.push(`<div class="sc-cub${out ? ' is-out' : ''}">
+    cells.push(`<div class="sc-cub${out ? ' is-out' : ''}${show.length > 1 ? ' n' + show.length : ''}">
       <div class="sc-in">${packs}</div>
       <button type="button" class="sc-card" data-sc-buy="${retailProducts.indexOf(first)}" aria-label="${cbEsc(base)}">
         <b>${cbEsc(base)}</b><em>${out ? 'หมดชั่วคราว' : `Price ${lo.toLocaleString('th-TH')}${hi > lo ? '–' + hi.toLocaleString('th-TH') : ''}.-`}</em></button>
     </div>`);
   }
-  return `<div class="sc-case">
-      <div class="sc-top" aria-hidden="true"><span class="sc-sack"><b>017 / 001 / 804</b><small>20 KGS</small></span><span class="sc-sack s2"><b>RANGSAN</b><small>NET WEIGHT 20 KGS</small></span><span class="sc-sack s3"><b>017 / 001 / 804</b><small>20 KGS</small></span><span class="sc-plant">🪴</span></div>
-      <div class="sc-grid" style="--cols:${cols}">${cells.join('')}</div>
+  return `<div class="sc-scroll"><div class="sc-case">
+      <div class="sc-crown" aria-hidden="true">
+        <span class="sc-bottles"><i></i><i></i><i></i></span>
+        <span class="sc-sacks"><span class="sc-sack"><b>VOLCANO</b><small>017 / 001 / 804</small></span><span class="sc-sack s2"><b>RANGSAN</b><small>NET WEIGHT 20 KGS</small></span><span class="sc-sack s3"><b>017 / 001 / 804</b><small>20 KGS</small></span></span>
+        <span class="sc-plant">🪴</span><span class="sc-plant p2">🌿</span>
+      </div>
+      <div class="sc-frame"><div class="sc-grid" style="--cols:${cols}">${cells.join('')}</div></div>
       <div class="sc-doors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <i class="sc-sheen" aria-hidden="true"></i>
-    </div>`;
+    </div></div>
+    <p class="sc-swipe" aria-hidden="true">← ปัดดูทั้งตู้ →</p>`;
 }
 function scShelfBind(root){
-  root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(p) scBuy(p); });
+  const inTab = !!root.closest('#tab-sell');
+  root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(!p) return;
+    if(inTab) return scAddToCart(p, b);
+    scBuy(p); });
+}
+/* in the sell tab the cabinet is the POS shelf: a tap puts the pack straight into the cart below */
+function scAddToCart(p, el){
+  const i = retailProducts.indexOf(p);
+  if((Number(p.stock) || 0) <= 0){ rsToast(`${cbEsc(p.name)} หมดสต๊อก`); return; }
+  sellTabCart[i] = (sellTabCart[i] || 0) + 1;
+  const tile = document.querySelector(`#sellGallery .sell-carousel-card[data-idx="${i}"]`);
+  if(tile){ tile.classList.add('on'); const q = tile.querySelector('.sell-carousel-add'); if(q) q.textContent = sellTabCart[i]; }
+  renderSellCart();
+  const pop = document.createElement('span'); pop.className = 'sc-plus'; pop.textContent = '+1';
+  (el.closest('.sc-cub') || el).appendChild(pop); setTimeout(()=> pop.remove(), 800);
 }
 
 /* ---- self-checkout sheet ---- */
