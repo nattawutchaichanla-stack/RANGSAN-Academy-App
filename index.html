@@ -3034,6 +3034,12 @@
   .sc-card:hover{ transform:perspective(220px) rotateX(0) translateY(-2px); }
   .sc-cub.is-out .sc-card em{ color:#ff9f8a; }
   .sc-cub.is-out::before{ content:'หมดชั่วคราว'; position:absolute; z-index:2; top:40%; left:50%; transform:translate(-50%, -50%) rotate(-9deg); font-size:clamp(7px, 1.2cqw, 12px); font-weight:800; color:rgba(255,236,210,.85); border:1.5px dashed rgba(255,236,210,.6); padding:2px 7px; border-radius:6px; white-space:nowrap; }
+  .sc-cnt{ position:absolute; z-index:3; top:-4%; left:50%; transform:translateX(-50%); display:flex; align-items:baseline; gap:.3em; white-space:nowrap; padding:.18em .55em; border-radius:999px;
+    font:600 clamp(6.5px, 1.05cqw, 11px)/1.15 'IBM Plex Sans Thai', sans-serif; color:#2a1d10; background:rgba(255,250,240,.95); box-shadow:0 2px 5px rgba(40,15,0,.4); }
+  .sc-cnt b{ font-weight:800; font-size:1.12em; } .sc-cnt small{ font-size:.86em; font-weight:600; color:#8a6a45; }
+  .sc-cnt.low{ background:#ffc65c; color:#3a2200; } .sc-cnt.low small{ color:#6b4500; }
+  .sc-cub.n2 .sc-pk.z-m .sc-cnt, .sc-cub.n3 .sc-pk.z-m .sc-cnt{ top:4%; }
+  .sc-cub.n2 .sc-pk .sc-cnt, .sc-cub.n3 .sc-pk .sc-cnt{ padding:.18em .45em; gap:.25em; }
   .sc-cub .sc-left{ position:absolute; top:-3%; right:-6%; z-index:2; font-size:clamp(6px, .95cqw, 10px); font-weight:700; color:#3a2200; background:#ffc65c; padding:1px 5px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); white-space:nowrap; animation:none; }
   .sc-hot{ position:absolute; top:-4%; left:-8%; z-index:2; font-size:clamp(5.5px, .85cqw, 9px); font-weight:800; color:#fff; background:#e2552f; padding:1px 5px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); white-space:nowrap; }
   .sc-cub.is-tools{ display:flex; align-items:flex-end; justify-content:center; }
@@ -20416,12 +20422,14 @@ function scBagHTML(p, base){
     : skin === 'jar' ? `<span class="sc-jar"><i></i><b>${cbEsc(lbl)}</b></span>`
     : `<span class="sc-bag k-${skin}"><span class="sc-lbl"><i>${emoji}</i><b>${cbEsc(lbl)}</b></span></span>`;
 }
-function scPackHTML(p, base, size){
+const scUnit = p=> p.category === 'ไส้ขนม' ? 'กระปุก' : 'ถุง';
+const scSizeTag = n=>{ const g = scSize(n); return !g ? '' : g >= 1000 ? `${+(g / 1000).toFixed(1)}kg` : `${g}g`; };
+function scPackHTML(p, base, size, multi){
   const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), low = v < prodMin(p);
   if(v <= 0) return ''; // sold out: the cubby keeps only the price card
   const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
   return `<button type="button" class="sc-pk z-${size}${low ? ' low' : ''}" data-sc-buy="${idx}" aria-label="${cbEsc(p.name)} ฿${p.price}">
-    ${scBagHTML(p, base)}${low ? `<span class="sc-left">เหลือ ${v}</span>` : ''}${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</button>`;
+    ${scBagHTML(p, base)}<span class="sc-cnt${low ? ' low' : ''}" title="${v} ${scUnit(p)}">${multi && scSizeTag(p.name) ? `<small>${scSizeTag(p.name)}</small><b>${v}</b>` : `${low ? 'เหลือ ' : ''}<b>${v}</b> ${scUnit(p)}`}</span>${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</button>`;
 }
 /* bar tools for the bottom row, drawn flat in the photo's palette (viewBox 100×70, standing on y=66) */
 const SC_TOOLS = [
@@ -20447,7 +20455,7 @@ function scShelfHTML(){
     if(!g){ cells.push(`<div class="sc-cub is-tools" aria-hidden="true">${scToolSVG(i - groups.length)}</div>`); continue; }
     const base = scBase(g[0].name), avail = g.filter(p=> (Number(p.stock) || 0) > 0), out = !avail.length;
     const show = avail.slice(-3), maxSize = Math.max(...show.map(p=> scSize(p.name)), 0);
-    let packs = show.map(p=> scPackHTML(p, base, show.length === 1 || scSize(p.name) === maxSize ? 'l' : 'm')).join('');
+    let packs = show.map(p=> scPackHTML(p, base, show.length === 1 || scSize(p.name) === maxSize ? 'l' : 'm', show.length > 1)).join('');
     if(show.length === 1) packs = `<span class="sc-pk z-l sc-twin" aria-hidden="true">${scBagHTML(show[0], base)}</span>` + packs; // stocked two deep, like the shop
     const prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
     const first = avail[0] || g[0];
