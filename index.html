@@ -3007,9 +3007,22 @@
   .sc-pk.z-m{ height:62%; flex-basis:36%; }
   .sc-cub.n3 .sc-pk{ flex-basis:31%; } .sc-cub.n3 .sc-pk.z-m{ height:58%; }
   .sc-pk.sc-twin{ cursor:default; pointer-events:none; height:72%; margin-right:-12%; filter:brightness(.78) saturate(.9); }
-  .sc-pk:not(.sc-twin):hover, .sc-pk:focus-visible{ transform:translateY(-5%) rotate(-2deg) scale(1.05); }
-  .sc-pk:active{ transform:scale(.96); }
-  .sc-pk:focus-visible{ outline:2px solid #fff3d6; outline-offset:3px; border-radius:6px; }
+  .sc-hit{ all:unset; position:absolute; inset:0; z-index:5; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .sc-hit:focus-visible{ box-shadow:inset 0 0 0 3px #fff3d6; }
+  .sc-cub:hover .sc-pk:not(.sc-twin){ transform:translateY(-5%) rotate(-2deg) scale(1.04); }
+  .sc-cub:active .sc-pk:not(.sc-twin){ transform:scale(.95); }
+  .sc-cub:has(.sc-hit:active)::after{ background:rgba(255,240,210,.18); }
+  .sc-pick h3{ margin:0 0 14px; font-size:19px; } .sc-pick-k{ margin:0 0 2px; font-size:12px; color:#8a6a45; }
+  .sc-pick-list{ display:flex; flex-direction:column; gap:10px; }
+  .sc-pick-row{ all:unset; cursor:pointer; display:flex; align-items:center; gap:14px; min-height:76px; padding:10px 14px; border-radius:18px; background:#fffaf1; box-shadow:inset 0 0 0 1px rgba(120,80,40,.16); transition:transform .15s, box-shadow .2s; -webkit-tap-highlight-color:transparent; }
+  .sc-pick-row:active{ transform:scale(.98); } .sc-pick-row:focus-visible{ box-shadow:inset 0 0 0 2px #8a5a2b; }
+  .sc-pick-row.hit{ box-shadow:inset 0 0 0 2px #2f8a5a; }
+  .sc-pick-fig{ flex:none; width:46px; height:60px; display:flex; align-items:flex-end; justify-content:center; container-type:inline-size; }
+  .sc-pick-fig img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 3px 3px rgba(35,14,0,.3)); }
+  .sc-pick-txt{ flex:1; display:flex; flex-direction:column; gap:2px; } .sc-pick-txt b{ font-size:17px; } .sc-pick-txt small{ font-size:13px; color:#6b5a45; } .sc-pick-txt small.low{ color:#b06a00; font-weight:600; }
+  .sc-pick-pr{ display:flex; flex-direction:column; align-items:flex-end; font-weight:700; font-size:16px; } .sc-pick-pr i{ font-style:normal; font-size:11.5px; font-weight:600; color:#2f8a5a; }
+  .sc-pick-go{ flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-size:22px; font-weight:700; background:#2a1d10; color:#fff3d6; }
+  .sc-pick-done{ all:unset; cursor:pointer; display:block; width:100%; box-sizing:border-box; margin-top:14px; padding:14px; text-align:center; border-radius:16px; background:#2a1d10; color:#fff3d6; font-weight:700; }
   .sc-pk img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 5px 4px rgba(35,14,0,.45)); }
   .sc-bag{ position:relative; width:100%; height:100%; border-radius:10% 10% 7% 7% / 7% 7% 5% 5%; display:flex; align-items:center; justify-content:center; overflow:hidden;
     background:linear-gradient(100deg, var(--b2) 0%, var(--b1) 26%, var(--b1) 70%, var(--b2) 100%); box-shadow:0 6px 7px -3px rgba(30,12,0,.55), inset 0 -4px 6px rgba(0,0,0,.16); }
@@ -3031,7 +3044,7 @@
     display:flex; flex-direction:column; transform:perspective(220px) rotateX(-14deg); transform-origin:50% 100%; transition:transform .25s; }
   .sc-card b{ font-size:clamp(5.5px, .95cqw, 10px); font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sc-card em{ font-style:normal; font-size:clamp(6px, 1cqw, 10.5px); font-weight:600; color:#ffe2a8; white-space:nowrap; }
-  .sc-card:hover{ transform:perspective(220px) rotateX(0) translateY(-2px); }
+  .sc-cub:hover .sc-card{ transform:perspective(220px) rotateX(0) translateY(-2px); }
   .sc-cub.is-out .sc-card em{ color:#ff9f8a; }
   .sc-cub.is-out::before{ content:'หมดชั่วคราว'; position:absolute; z-index:2; top:40%; left:50%; transform:translate(-50%, -50%) rotate(-9deg); font-size:clamp(7px, 1.2cqw, 12px); font-weight:800; color:rgba(255,236,210,.85); border:1.5px dashed rgba(255,236,210,.6); padding:2px 7px; border-radius:6px; white-space:nowrap; }
   .sc-cnt{ position:absolute; z-index:3; top:-4%; left:50%; transform:translateX(-50%); display:flex; align-items:baseline; gap:.3em; white-space:nowrap; padding:.18em .55em; border-radius:999px;
@@ -20428,8 +20441,8 @@ function scPackHTML(p, base, size, multi){
   const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), low = v < prodMin(p);
   if(v <= 0) return ''; // sold out: the cubby keeps only the price card
   const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
-  return `<button type="button" class="sc-pk z-${size}${low ? ' low' : ''}" data-sc-buy="${idx}" aria-label="${cbEsc(p.name)} ฿${p.price}">
-    ${scBagHTML(p, base)}<span class="sc-cnt${low ? ' low' : ''}" title="${v} ${scUnit(p)}">${multi && scSizeTag(p.name) ? `<small>${scSizeTag(p.name)}</small><b>${v}</b>` : `${low ? 'เหลือ ' : ''}<b>${v}</b> ${scUnit(p)}`}</span>${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</button>`;
+  return `<span class="sc-pk z-${size}${low ? ' low' : ''}">
+    ${scBagHTML(p, base)}<span class="sc-cnt${low ? ' low' : ''}" title="${v} ${scUnit(p)}">${multi && scSizeTag(p.name) ? `<small>${scSizeTag(p.name)}</small><b>${v}</b>` : `${low ? 'เหลือ ' : ''}<b>${v}</b> ${scUnit(p)}`}</span>${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</span>`;
 }
 /* bar tools for the bottom row, drawn flat in the photo's palette (viewBox 100×70, standing on y=66) */
 const SC_TOOLS = [
@@ -20458,11 +20471,11 @@ function scShelfHTML(){
     let packs = show.map(p=> scPackHTML(p, base, show.length === 1 || scSize(p.name) === maxSize ? 'l' : 'm', show.length > 1)).join('');
     if(show.length === 1) packs = `<span class="sc-pk z-l sc-twin" aria-hidden="true">${scBagHTML(show[0], base)}</span>` + packs; // stocked two deep, like the shop
     const prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
-    const first = avail[0] || g[0];
+    const first = g[0];
     cells.push(`<div class="sc-cub${out ? ' is-out' : ''}${show.length > 1 ? ' n' + show.length : ''}">
       <div class="sc-in">${packs}</div>
-      <button type="button" class="sc-card" data-sc-buy="${retailProducts.indexOf(first)}" aria-label="${cbEsc(base)}">
-        <b>${cbEsc(base)}</b><em>${out ? 'หมดชั่วคราว' : `Price ${lo.toLocaleString('th-TH')}${hi > lo ? '–' + hi.toLocaleString('th-TH') : ''}.-`}</em></button>
+      <span class="sc-card"><b>${cbEsc(base)}</b><em>${out ? 'หมดชั่วคราว' : `Price ${lo.toLocaleString('th-TH')}${hi > lo ? '–' + hi.toLocaleString('th-TH') : ''}.-`}</em></span>
+      <button type="button" class="sc-hit" data-sc-cell="${(out ? [first] : avail).map(p=> retailProducts.indexOf(p)).join(',')}" aria-label="${cbEsc(base)}${out ? ' หมดชั่วคราว' : ''}"></button>
     </div>`);
   }
   return `<div class="sc-scroll"><div class="sc-case">
@@ -20476,11 +20489,39 @@ function scShelfHTML(){
     </div></div>
     <p class="sc-swipe" aria-hidden="true">← ปัดดูทั้งตู้ →</p>`;
 }
+/* the whole cubby is one big tap target — packs standing side by side are too small to hit one by one */
 function scShelfBind(root){
   const inTab = !!root.closest('#tab-sell');
-  root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(!p) return;
-    if(inTab) return scAddToCart(p, b);
-    scBuy(p); });
+  root.querySelectorAll('[data-sc-cell]').forEach(b=> b.onclick = ()=>{
+    const list = b.dataset.scCell.split(',').map(i=> retailProducts[+i]).filter(p=> p && (Number(p.stock) || 0) > 0);
+    if(!list.length){ rsToast(`${cbEsc(b.getAttribute('aria-label') || 'สินค้านี้')} — หมดชั่วคราว`, 2500); return; }
+    if(list.length === 1) return inTab ? scAddToCart(list[0], b) : scBuy(list[0]);
+    scPickSize(list, inTab, b);
+  });
+}
+/* several sizes in one cubby: a sheet with one big row per size */
+function scPickSize(list, inTab, cellEl){
+  const base = scBase(list[0].name);
+  const ov = document.createElement('div'); ov.className = 'sc-ov';
+  const rowHTML = p=>{ const i = retailProducts.indexOf(p), v = Number(p.stock) || 0, low = v < prodMin(p), inCart = inTab ? (sellTabCart[i] || 0) : 0;
+    return `<button type="button" class="sc-pick-row" data-sc-pick="${i}">
+      <span class="sc-pick-fig">${scBagHTML(p, base)}</span>
+      <span class="sc-pick-txt"><b>${cbEsc(scSizeTag(p.name) || p.name)}</b><small class="${low ? 'low' : ''}">${low ? 'เหลือ ' : 'มี '}${v} ${scUnit(p)}</small></span>
+      <span class="sc-pick-pr">฿${(Number(p.price) || 0).toLocaleString('th-TH')}${inCart ? `<i>ในตะกร้า ${inCart}</i>` : ''}</span>
+      <span class="sc-pick-go">${inTab ? '+' : '›'}</span></button>`; };
+  const draw = ()=>{ sh.querySelector('.sc-pick-list').innerHTML = list.map(rowHTML).join(''); bind(); };
+  ov.innerHTML = `<div class="sc-sh sc-pick" role="dialog" aria-label="เลือกขนาด ${cbEsc(base)}"><button type="button" class="sc-x" aria-label="ปิด">✕</button>
+    <p class="sc-pick-k">เลือกขนาด</p><h3>${cbEsc(base)}</h3><div class="sc-pick-list"></div>
+    ${inTab ? '<button type="button" class="sc-pick-done">เสร็จ</button>' : ''}</div>`;
+  const sh = ov.querySelector('.sc-sh');
+  const close = ()=>{ ov.classList.remove('in'); setTimeout(()=> ov.remove(), 300); };
+  const bind = ()=> sh.querySelectorAll('[data-sc-pick]').forEach(r=> r.onclick = ()=>{ const p = retailProducts[+r.dataset.scPick]; if(!p) return;
+    if(inTab){ scAddToCart(p, cellEl); draw(); const n = sh.querySelector(`[data-sc-pick="${r.dataset.scPick}"]`); if(n){ n.classList.add('hit'); n.focus(); } }
+    else { close(); setTimeout(()=> scBuy(p), 120); } });
+  ov.onclick = e=>{ if(e.target === ov) close(); };
+  sh.querySelector('.sc-x').onclick = close;
+  const done = sh.querySelector('.sc-pick-done'); if(done) done.onclick = close;
+  document.body.appendChild(ov); draw(); requestAnimationFrame(()=> ov.classList.add('in'));
 }
 /* in the sell tab the cabinet is the POS shelf: a tap puts the pack straight into the cart below */
 function scAddToCart(p, el){
