@@ -3068,6 +3068,15 @@
   .dl-none{ font-size:12.5px; opacity:.6; margin:4px 0 0; }
   .dl-acts{ margin-top:16px; flex-wrap:wrap; } .dl-auto{ font-size:11.5px; opacity:.55; text-align:center; margin:10px 0 0; }
   @media (max-width:600px){ .dl-kpis{ grid-template-columns:1fr 1fr; } .dl-k.big{ grid-column:1 / -1; } .dl-bar{ margin:2px 0 12px; } }
+  /* several payment slips on the taught-class summary */
+  .cs-slips{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+  .cs-slips[hidden]{ display:none; }
+  .cs-slips.is-view{ justify-content:center; margin:4px 0 6px; }
+  .cs-slip{ position:relative; width:72px; height:92px; border-radius:10px; overflow:visible; }
+  .cs-slip img{ width:100%; height:100%; object-fit:cover; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.35); cursor:zoom-in; }
+  .cs-slip b{ position:absolute; left:5px; bottom:5px; font-size:10px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; display:grid; place-items:center; background:rgba(0,0,0,.6); color:#fff; }
+  .cs-slip button{ all:unset; cursor:pointer; position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:#c0392b; color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+  .cs-n{ font-size:12px; color:var(--gold); font-weight:600; }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -13438,7 +13447,8 @@ function computeMonthSummary(year, month){ // month 0-11
 
 let confirmCart = {}; // { idx: qty } — shopping cart state for the confirm-taught modal
 let confirmTileCategoryFilter = 'ทั้งหมด'; // active category chip in the confirm-taught product gallery
-let pendingConfirmSlipDataUrl = null; // slip attached to materials sold during a taught class
+let pendingConfirmSlipDataUrl = null; // first slip attached to materials sold during a taught class
+let pendingConfirmSlips = [];        // every slip attached (a class can be paid in several transfers)
 
 function renderConfirmCart(){
   const wrap = document.getElementById('confirmCartWrap');
@@ -13603,29 +13613,34 @@ function openConfirmTaughtModal(bookingGroup){
       <div id="confirmCartWrap"></div>
     </div>
     <div style="margin-top:14px;">
-      <div class="modal-field-label">แนบสลิปการโอน (ต้องแนบถ้ามีขายสินค้า — ใช้คำนวณยอดขายวัตถุดิบในสถิติอาจารย์)</div>
+      <div class="modal-field-label">แนบสลิปการโอน (ต้องแนบถ้ามีขายสินค้า — แนบได้หลายรูป เช่น ลูกค้าโอนแยกหลายครั้ง)</div>
       <label class="btn ghost" style="cursor:pointer; text-align:center; display:block;">
-        📎 เลือกรูปสลิป
-        <input type="file" accept="image/*" id="confirmSlipInput" style="display:none;">
+        📎 เพิ่มรูปสลิป <span style="opacity:.7; font-size:12px;">(เลือกได้หลายรูปพร้อมกัน)</span>
+        <input type="file" accept="image/*" multiple id="confirmSlipInput" style="display:none;">
       </label>
-      <div id="confirmSlipPreview" style="display:none; text-align:center; margin-top:8px;"></div>
+      <div id="confirmSlipPreview" class="cs-slips" hidden></div>
     </div>
     ` : ''}
     <button class="btn-arrow" id="confirmTaughtBtn" style="justify-content:center; width:100%; margin-top:16px;">ยืนยัน & สร้างใบสรุป<span class="circ">✓</span></button>
   `;
 
-  pendingConfirmSlipDataUrl = null;
+  pendingConfirmSlipDataUrl = null; pendingConfirmSlips = [];
   const confirmSlipInput = document.getElementById('confirmSlipInput');
+  const paintConfirmSlips = ()=>{
+    const prev = document.getElementById('confirmSlipPreview'); if(!prev) return;
+    pendingConfirmSlipDataUrl = pendingConfirmSlips[0] || null;
+    prev.hidden = !pendingConfirmSlips.length;
+    prev.innerHTML = pendingConfirmSlips.map((src, i)=> `<span class="cs-slip"><img src="${src}" alt="สลิป ${i+1}"><b>${i+1}</b><button type="button" data-cs-del="${i}" aria-label="ลบสลิป ${i+1}">✕</button></span>`).join('')
+      + `<span class="cs-n">แนบแล้ว ${pendingConfirmSlips.length} รูป</span>`;
+    prev.querySelectorAll('[data-cs-del]').forEach(b=> b.onclick = ()=>{ pendingConfirmSlips.splice(+b.dataset.csDel, 1); paintConfirmSlips(); });
+  };
   if(confirmSlipInput){
     confirmSlipInput.addEventListener('change', async (e)=>{
-      const file = e.target.files[0];
-      if(!file) return;
-      try{
-        pendingConfirmSlipDataUrl = await resizeImageFile(file, 500, 0.85);
-        const prev = document.getElementById('confirmSlipPreview');
-        prev.style.display = 'block';
-        prev.innerHTML = `<img src="${pendingConfirmSlipDataUrl}" style="max-width:160px; border-radius:10px;">`;
-      }catch(err){ console.error('confirm slip resize failed', err); }
+      const files = [...(e.target.files || [])]; if(!files.length) return;
+      for(const file of files){
+        try{ pendingConfirmSlips.push(await resizeImageFile(file, 900, 0.82)); }catch(err){ console.error('confirm slip resize failed', err); }
+      }
+      e.target.value = ''; paintConfirmSlips();
     });
   }
 
@@ -13695,7 +13710,7 @@ function openConfirmTaughtModal(bookingGroup){
     const taughtBtn = document.getElementById('confirmTaughtBtn');
     if(taughtBtn.dataset.busy) return; // already confirming — ignore repeat taps
     taughtBtn.dataset.busy = '1'; taughtBtn.disabled = true;
-    confirmBookingTaught(bookings, students, soldProducts, pendingConfirmSlipDataUrl, manualPrice);
+    confirmBookingTaught(bookings, students, soldProducts, pendingConfirmSlips.slice(), manualPrice);
   };
   openModal('reportModalOverlay');
 }
@@ -13706,13 +13721,15 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
   // so per-instructor stats that sum taughtStudents/soldProducts across bookings aren't double-counted
   const bookings = Array.isArray(bookingGroup) ? bookingGroup : [bookingGroup];
   const booking = bookings[0];
-  // the payment-slip photo goes to its own key; the booking keeps just that key (only used as proof of payment)
-  if(soldProductsSlip && String(soldProductsSlip).startsWith('data:')){
+  // each payment-slip photo goes to its own key; the booking keeps just the keys (proof of payment).
+  // soldProductsSlip stays the first one so older screens and stats keep working; soldProductsSlips has them all
+  const slipKeys = (Array.isArray(soldProductsSlip) ? soldProductsSlip : (soldProductsSlip ? [soldProductsSlip] : [])).filter(Boolean).map(x=>{
+    if(!String(x).startsWith('data:')) return x;
     const key = SLIP_KEY_PREFIX + 'bk_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-    const data = soldProductsSlip; slipCache.set(key, data);
-    window.storage.set(key, data, true).catch(e=> console.warn('class slip upload failed', e));
-    soldProductsSlip = key;
-  }
+    slipCache.set(key, x); window.storage.set(key, x, true).catch(e=> console.warn('class slip upload failed', e));
+    return key;
+  });
+  soldProductsSlip = slipKeys[0] || '';
 
   bookings.forEach((b, i)=>{
     const idx = sharedBookings.findIndex(sb=>
@@ -13723,6 +13740,7 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
       sharedBookings[idx].taughtStudents = i===0 ? students : 0; // avoid inflating group-summed stats
       sharedBookings[idx].soldProducts = i===0 ? (soldProducts || []) : [];
       sharedBookings[idx].soldProductsSlip = i===0 ? (soldProductsSlip || '') : '';
+      if(i===0 && slipKeys.length > 1) sharedBookings[idx].soldProductsSlips = slipKeys; else delete sharedBookings[idx].soldProductsSlips;
       if(manualPrice){
         // the whole class's price/cost sits on the first booking; the rest are 0 so totals aren't counted twice
         sharedBookings[idx].manualRevenue = i===0 ? manualPrice.revenue : 0;
@@ -13763,11 +13781,12 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
   if(document.getElementById('bookingCardGrid')) renderLogTab();
   try{ ['regListBox','profileRegListBox'].forEach(id=>{ if(document.getElementById(id)) renderRegistrationList(id); }); }catch(e){}
 
-  openTaughtReport(booking, students, soldProducts);
+  openTaughtReport(booking, students, soldProducts, slipKeys);
 }
 
-function openTaughtReport(booking, students, soldProducts){
-  const msg = buildDailyTeachingSummary(booking, students, soldProducts);
+function openTaughtReport(booking, students, soldProducts, slipKeys){
+  slipKeys = slipKeys || [];
+  const msg = buildDailyTeachingSummary(booking, students, soldProducts) + (slipKeys.length ? `\n📎 แนบสลิปการโอน ${slipKeys.length} รูป` : '');
   const course = courseById(booking.courseId);
   const dateStr = booking.date
     ? new Date(booking.date+'T00:00:00').toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'})
@@ -13796,8 +13815,9 @@ function openTaughtReport(booking, students, soldProducts){
       ${productLines ? `<hr>${productLines}<div class="line total"><span>รวมยอดขายสินค้า</span><span>${fmt(retailTotal)}</span></div>` : ''}
       <hr>
       <div class="line profit"><span>กำไรรวมทั้งหมด</span><span>${fmt(grandTotal)}</span></div>
-      <div class="foot">✓ ยืนยันสอนแล้ว</div>
+      <div class="foot">✓ ยืนยันสอนแล้ว${slipKeys.length ? ` · แนบสลิป ${slipKeys.length} รูป 📎` : ''}</div>
     </div>
+    ${slipKeys.length ? `<div class="cs-slips is-view">${slipKeys.map((k, i)=> `<span class="cs-slip"><img src="${slipCache.get(k) || BLANK_IMG}" data-slipkey="${k}" data-cs-view="${i}" alt="สลิป ${i+1}"><b>${i+1}</b></span>`).join('')}</div>` : ''}
     <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
       ${sharedLineRelayUrl ? `
       <button class="btn" id="reportLineAutoBtn" style="display:flex; align-items:center; gap:8px;">
@@ -13816,6 +13836,9 @@ function openTaughtReport(booking, students, soldProducts){
   const autoBtn = document.getElementById('reportLineAutoBtn');
   if(autoBtn) autoBtn.onclick = (e)=> sendTextToLineGroupAuto(msg, e.currentTarget);
   document.getElementById('reportCopyBtn').onclick = (e)=> copyTextToClipboard(msg, e.currentTarget);
+  document.querySelectorAll('#reportModalBody [data-cs-view]').forEach(img=> img.onclick = ()=>{
+    const { ov } = rsSmallModal(`<h3>🧾 สลิป ${Number(img.dataset.csView) + 1} / ${slipKeys.length}</h3><div style="text-align:center;margin-top:8px;"><img src="${img.src}" style="max-width:100%;max-height:70vh;border-radius:12px;"></div>`);
+    ov.querySelector('.cl-box').classList.add('cd-box'); });
 }
 
 /* ============================= RENDER: COURSE + MENU + P&L ============================= */
