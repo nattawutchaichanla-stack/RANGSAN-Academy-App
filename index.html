@@ -2979,48 +2979,64 @@
   @container glass-footer (max-width:680px){ .sc-wrap{ margin:14px 16px 0; } }
   @media (max-width:600px){ .sc-cab{ padding:28px 8px 10px; } .sc-row{ gap:12px; padding:12px 12px 0; } .sc-item{ width:78px; } .sc-head h3{ font-size:16px; } }
   @media (prefers-reduced-motion: reduce){ .sc-fig, .sc-sheen, .sc-tk-in, .sc-left, .sc-live{ animation:none !important; } }
-  /* real shelf photo with tappable cubbies */
-  .sc-photo{ position:relative; overflow:hidden; border-radius:22px; box-shadow:0 22px 40px -18px rgba(40,20,5,.7), inset 0 0 0 1px rgba(255,255,255,.3); background:#3b2412; }
-  .sc-pan{ position:relative; width:100%; transform-origin:50% 60%; animation:sc-kb 26s ease-in-out infinite alternate; }
-  @keyframes sc-kb{ from{ transform:scale(1) translate(0, 0); } to{ transform:scale(1.045) translate(-1.2%, -.8%); } }
-  .sc-photo:hover .sc-pan, .sc-photo.editing .sc-pan{ animation-play-state:paused; }
-  .sc-pan > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-select:none; filter:saturate(1.05) contrast(1.02); animation:sc-warm 7s ease-in-out infinite alternate; }
-  @keyframes sc-warm{ from{ filter:saturate(1.02) brightness(.98); } to{ filter:saturate(1.1) brightness(1.04); } }
-  .sc-photo .sc-sheen{ z-index:1; }
-  .sc-cell{ all:unset; box-sizing:border-box; position:absolute; z-index:2; cursor:pointer; border-radius:6px; -webkit-tap-highlight-color:transparent; transition:box-shadow .35s, background .35s; }
-  .sc-cell:hover, .sc-cell:focus-visible{ box-shadow:0 0 0 2px rgba(255,226,170,.95), 0 0 24px 4px rgba(255,200,120,.55), 0 0 0 200vmax rgba(18,9,2,.38); background:rgba(255,220,160,.08); z-index:3; }
-  .sc-pin{ position:absolute; top:7%; right:7%; width:11px; height:11px; border-radius:50%; background:#fff3d6; box-shadow:0 0 0 0 rgba(255,238,200,.8), 0 1px 3px rgba(0,0,0,.5); animation:sc-pin 2.4s ease-out var(--d) infinite; }
-  @keyframes sc-pin{ 0%{ box-shadow:0 0 0 0 rgba(255,238,200,.85), 0 1px 3px rgba(0,0,0,.5); } 70%, 100%{ box-shadow:0 0 0 12px rgba(255,238,200,0), 0 1px 3px rgba(0,0,0,.5); } }
-  .sc-chip{ position:absolute; left:50%; bottom:5%; transform:translateX(-50%); max-width:94%; display:flex; flex-direction:column; align-items:center; gap:1px; padding:3px 9px 4px; border-radius:10px; white-space:nowrap;
-    background:rgba(28,16,6,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,230,190,.2); transition:transform .3s cubic-bezier(.3,1.4,.5,1); }
-  .sc-chip b{ font-size:10px; font-weight:500; color:#f6e6cb; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-  .sc-chip em{ font-style:normal; font-size:11.5px; font-weight:700; color:#ffd88f; }
-  .sc-cell:hover .sc-chip{ transform:translateX(-50%) translateY(-4px) scale(1.06); }
-  .sc-cell .sc-left{ top:7%; left:7%; right:auto; }
-  .sc-cell.is-out{ background:rgba(20,10,4,.55); }
-  .sc-cell.is-out .sc-pin{ display:none; } .sc-cell.is-out .sc-chip em{ text-decoration:line-through; color:#cdb79a; }
-  .sc-cell .sc-stamp{ top:36%; font-size:12px; }
-  .sc-photo.editing .sc-cell{ outline:2px dashed rgba(255,230,180,.85); outline-offset:-3px; background:rgba(0,0,0,.18); }
-  .sc-photo.editing .sc-cell.is-empty{ background:rgba(0,0,0,.4); }
-  .sc-edit-n{ position:absolute; inset:auto 0 40% 0; text-align:center; font-size:11px; font-weight:700; color:#fff3d6; text-shadow:0 1px 3px #000; }
-  .sc-more{ display:flex; align-items:center; gap:10px; margin:12px 4px 0; }
-  .sc-more-l{ flex:none; font-size:11.5px; font-weight:700; color:#3b2a18; }
-  .sc-more-row{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px; }
-  .sc-more-row::-webkit-scrollbar{ display:none; }
-  .sc-mi{ all:unset; cursor:pointer; flex:none; display:flex; align-items:center; gap:6px; padding:6px 11px 6px 7px; border-radius:999px; background:rgba(255,250,240,.6); box-shadow:inset 0 1px 1px rgba(255,255,255,.8), 0 1px 3px rgba(60,35,10,.15); font-size:12px; color:#2a1d10; }
-  .sc-mi span{ font-size:15px; } .sc-mi b{ font-weight:500; } .sc-mi em{ font-style:normal; font-weight:700; color:#8a5a2a; }
-  .sc-mi.is-out{ opacity:.5; } .sc-mi:hover{ background:rgba(255,250,240,.9); }
-  .sc-pick h3{ margin:4px 0 12px; font-size:17px; }
-  .sc-opt{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; width:100%; padding:10px; border-radius:16px; margin-top:6px; background:rgba(255,255,255,.65); box-shadow:inset 0 0 0 1px rgba(120,80,40,.12); }
-  .sc-opt:hover{ background:#fff; } .sc-opt.is-out{ opacity:.55; }
-  .sc-opt .sc-fig{ width:44px; height:56px; animation:none; } .sc-opt .sc-pack{ width:40px; height:54px; } .sc-opt .sc-pack i{ width:24px; height:24px; font-size:15px; margin:0; }
-  .sc-opt-m{ flex:1; min-width:0; display:flex; flex-direction:column; } .sc-opt-m b{ font-size:14px; font-weight:600; } .sc-opt-m small{ font-size:12px; color:#8a6a45; }
-  .sc-opt em{ font-style:normal; font-weight:750; font-size:15px; }
-  .sc-elist{ max-height:52vh; overflow:auto; margin-top:6px; } .sc-elist [hidden]{ display:none !important; }
-  .sc-erow{ display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.08); cursor:pointer; font-size:14px; }
-  .sc-erow input{ width:18px; height:18px; accent-color:#f4d9a6; } .sc-erow b{ flex:1; font-weight:500; } .sc-erow em{ font-style:normal; opacity:.6; font-size:12px; }
-  @media (max-width:600px){ .sc-chip{ padding:2px 6px 3px; border-radius:8px; } .sc-chip b{ display:none; } .sc-chip em{ font-size:0; } .sc-chip em::after{ content:attr(data-s); font-size:9.5px; } .sc-pin{ width:8px; height:8px; } .sc-cell .sc-stamp{ font-size:9px; padding:0 4px; } .sc-photo{ border-radius:16px; } .sc-cell .sc-left{ display:none; } }
-  @media (prefers-reduced-motion: reduce){ .sc-pan, .sc-pan > img, .sc-pin{ animation:none !important; } }
+  /* cubby bookcase (layout of the shop's real shelf) */
+  .sc-case{ position:relative; padding:0 0 0; overflow:hidden; border-radius:18px; }
+  .sc-top{ display:flex; align-items:flex-end; justify-content:center; gap:8px; height:58px; padding:0 8%; position:relative; z-index:1; }
+  .sc-sack{ width:22%; max-width:150px; height:54px; border-radius:22px 22px 6px 6px; background:radial-gradient(120% 90% at 50% 10%, #2f3542, #191c24); box-shadow:inset 0 -6px 10px rgba(0,0,0,.4), 0 -1px 0 rgba(255,255,255,.08) inset;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(230,226,215,.75); font-family:'Courier New', monospace; transform-origin:50% 100%; animation:sc-sag 6s ease-in-out infinite alternate; }
+  .sc-sack.s2{ height:50px; animation-delay:-2s; } .sc-sack.s3{ height:56px; animation-delay:-4s; }
+  .sc-sack b{ font-size:10px; letter-spacing:.06em; white-space:nowrap; } .sc-sack small{ font-size:8px; letter-spacing:.08em; white-space:nowrap; }
+  @keyframes sc-sag{ from{ transform:scaleY(1); } to{ transform:scaleY(.97) scaleX(1.02); } }
+  .sc-plant{ font-size:34px; line-height:1; margin-left:auto; filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)); transform-origin:50% 100%; animation:sc-leaf 5s ease-in-out infinite alternate; }
+  @keyframes sc-leaf{ from{ transform:rotate(-2deg); } to{ transform:rotate(2deg); } }
+  .sc-grid{ position:relative; display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); gap:10px; padding:10px; border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg, #cf8a45, #c47b38 50%, #b96f30); box-shadow:inset 0 2px 0 rgba(255,220,170,.5), inset 0 -2px 0 rgba(0,0,0,.15), 0 18px 30px -18px rgba(60,30,5,.8); }
+  .sc-grid::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay; border-radius:inherit;
+    background:repeating-linear-gradient(92deg, rgba(255,255,255,.12) 0 1px, transparent 1px 7px), repeating-linear-gradient(88deg, rgba(0,0,0,.08) 0 2px, transparent 2px 15px); }
+  .sc-cub{ position:relative; aspect-ratio:1 / 1.02; border-radius:2px; overflow:hidden;
+    background:linear-gradient(180deg, #a8622a 0%, #b56d31 55%, #bf7638 100%);
+    box-shadow:inset 0 10px 14px -6px rgba(40,18,2,.6), inset 9px 0 12px -8px rgba(40,18,2,.5), inset -9px 0 12px -8px rgba(40,18,2,.45), inset 0 -3px 0 rgba(255,210,150,.35); }
+  .sc-cub::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:16%; background:linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.18)); pointer-events:none; }
+  .sc-in{ position:absolute; left:8%; right:8%; bottom:25%; top:8%; display:flex; align-items:flex-end; justify-content:center; gap:4%; z-index:1; }
+  .sc-pk{ all:unset; position:relative; cursor:pointer; flex:0 1 38%; height:62%; display:flex; align-items:flex-end; justify-content:center; animation:sc-bob 3.8s ease-in-out var(--d) infinite alternate; transform-origin:50% 100%; transition:transform .35s cubic-bezier(.3,1.4,.5,1); -webkit-tap-highlight-color:transparent; }
+  .sc-pk.big{ height:82%; flex-basis:44%; }
+  .sc-pk:hover, .sc-pk:focus-visible{ transform:translateY(-6px) rotate(-2deg) scale(1.05); animation-play-state:paused; }
+  .sc-pk:focus-visible{ outline:2px solid #fff3d6; outline-offset:3px; border-radius:6px; }
+  .sc-pk img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 6px 5px rgba(0,0,0,.4)); }
+  /* stand-up pouch */
+  .sc-bag{ position:relative; width:100%; height:100%; border-radius:10% 10% 7% 7% / 7% 7% 5% 5%; display:flex; align-items:center; justify-content:center; overflow:hidden;
+    background:linear-gradient(100deg, var(--b2) 0%, var(--b1) 26%, var(--b1) 70%, var(--b2) 100%); box-shadow:0 7px 8px -3px rgba(30,12,0,.55), inset 0 -4px 6px rgba(0,0,0,.16); }
+  .sc-bag::before{ content:''; position:absolute; left:0; right:0; top:0; height:9%; background:repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px); }
+  .sc-bag::after{ content:''; position:absolute; top:8%; bottom:0; left:14%; width:9%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); }
+  .sc-bag.k-black{ --b1:#26262b; --b2:#111114; --lb:#e8722c; --lt:#fff; } .sc-bag.k-white{ --b1:#f5f2ec; --b2:#d8d1c3; --lb:#2a2622; --lt:#f5e9d2; }
+  .sc-bag.k-kraft{ --b1:#cda36c; --b2:#a57a45; --lb:#f7efe0; --lt:#3b2a18; } .sc-bag.k-gold{ --b1:#ecca72; --b2:#b38429; --lb:#2a2018; --lt:#f2d58a; }
+  .sc-bag.k-red{ --b1:#d6412f; --b2:#9f2618; --lb:#f8eedb; --lt:#9f2618; } .sc-bag.k-green{ --b1:#56a248; --b2:#2c6a27; --lb:#f8eedb; --lt:#2c6a27; }
+  .sc-lbl{ position:relative; z-index:1; width:70%; padding:8% 4% 9%; border-radius:6px; background:var(--lb); color:var(--lt); display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .sc-lbl i{ font-style:normal; font-size:clamp(11px, 1.5vw, 17px); line-height:1; }
+  .sc-lbl b{ font-size:clamp(6px, .75vw, 8.5px); font-weight:700; line-height:1.15; text-align:center; max-height:2.4em; overflow:hidden; word-break:break-word; }
+  /* jar (fillings) */
+  .sc-jar{ position:relative; width:86%; height:78%; border-radius:18% 18% 14% 14% / 10% 10% 8% 8%; background:linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.12) 40%, rgba(255,255,255,.3)); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 6px 7px -3px rgba(30,12,0,.5); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .sc-jar::before{ content:''; position:absolute; left:-2%; right:-2%; top:-6%; height:16%; border-radius:4px; background:#2e7a3c; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+  .sc-jar i{ position:absolute; left:6%; right:6%; bottom:5%; height:62%; border-radius:0 0 10px 10px; background:linear-gradient(#f2c94c, #e0a92a); }
+  .sc-jar b{ position:relative; z-index:1; font-size:clamp(6px, .75vw, 8.5px); font-weight:700; color:#3b2a10; background:#fff8e6; padding:2px 4px; border-radius:3px; text-align:center; }
+  /* price card on the shelf lip */
+  .sc-card{ all:unset; cursor:pointer; position:absolute; z-index:2; left:7%; bottom:4%; max-width:80%; padding:3px 6px 3px; border-radius:3px; background:linear-gradient(#2c4a6e, #1e3552); color:#e8f0fa; box-shadow:0 2px 3px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.2);
+    display:flex; flex-direction:column; transform:perspective(200px) rotateX(-12deg); transform-origin:50% 100%; transition:transform .3s; }
+  .sc-card b{ font-size:clamp(6.5px, .8vw, 9px); font-weight:700; letter-spacing:.02em; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sc-card em{ font-style:normal; font-size:clamp(7px, .85vw, 10px); font-weight:600; color:#ffe2a8; white-space:nowrap; }
+  .sc-card:hover{ transform:perspective(200px) rotateX(0deg) translateY(-2px); }
+  .sc-cub.is-out .sc-card em{ color:#ff9f8a; }
+  .sc-cub.is-out::before{ content:'หมดชั่วคราว'; position:absolute; z-index:2; top:38%; left:50%; transform:translate(-50%, -50%) rotate(-10deg); font-size:clamp(8px, 1vw, 11px); font-weight:800; color:rgba(255,236,210,.85); border:1.5px dashed rgba(255,236,210,.6); padding:2px 7px; border-radius:6px; white-space:nowrap; }
+  .sc-cub .sc-left{ top:-2px; right:-4px; font-size:clamp(7px, .8vw, 9.5px); }
+  .sc-hot{ position:absolute; top:-6px; left:-6px; z-index:2; font-size:clamp(6.5px, .75vw, 8.5px); font-weight:800; color:#fff; background:#e2552f; padding:1px 5px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); animation:sc-wig 2.4s ease-in-out infinite; }
+  .sc-cub.is-deco{ display:flex; align-items:flex-end; justify-content:center; gap:10%; padding-bottom:14%; box-sizing:border-box; }
+  .sc-cub.is-deco span{ font-size:clamp(16px, 2.4vw, 28px); opacity:.55; filter:sepia(.4) drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
+  .sc-doors{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; padding:6px 10px 8px; background:linear-gradient(#b96f30, #a65f26); border-radius:0 0 8px 8px; box-shadow:0 14px 20px -14px rgba(40,18,2,.8); }
+  .sc-doors i{ height:30px; border-radius:2px; background:linear-gradient(#c47b38, #b36b2e); box-shadow:inset 0 0 0 1px rgba(80,40,10,.25), inset 0 2px 0 rgba(255,210,150,.3); }
+  .sc-case .sc-sheen{ z-index:3; }
+  @media (max-width:760px){ .sc-grid{ --cols:3 !important; gap:7px; padding:7px; } .sc-top{ height:44px; } .sc-sack{ height:40px; overflow:hidden; } .sc-sack b{ font-size:6.5px; } .sc-sack small{ font-size:6px; } .sc-cub.x6{ display:none; } .sc-plant{ font-size:26px; }
+    .sc-lbl i{ font-size:15px; } .sc-lbl b, .sc-jar b{ font-size:7px; } .sc-card b{ font-size:8px; } .sc-card em{ font-size:8.5px; } .sc-cub.is-out::before{ font-size:10px; } .sc-hot{ font-size:7.5px; } .sc-cub .sc-left{ font-size:8.5px; } .sc-cub.is-deco span{ font-size:24px; } }
+  @media (prefers-reduced-motion: reduce){ .sc-pk, .sc-sack, .sc-plant, .sc-hot{ animation:none !important; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -14877,7 +14893,7 @@ async function loadRetailProducts(){
     changed = true;
   }
   if(changed) saveRetailProducts();
-  try{ if(!document.body.classList.contains('cust-mode') && document.querySelector('[data-sc-host]')) scLoadMap().then(()=>{ if(!scEdit) showcaseRefresh(); }); }catch(e){}
+  try{ if(!document.body.classList.contains('cust-mode')) showcaseRefresh(); }catch(e){}
 }
 async function saveRetailProducts(){
   try{
@@ -20580,15 +20596,15 @@ function showcaseHTML(){
   const recent = scRecent(), shelves = scShelves();
   const tick = recent.length ? recent.map(m=> `<span>🛍 ${cbEsc(m.productName)} ×${m.qty} <i>· ${scAgo(m.date)}</i></span>`).join('') : '<span>ตู้เพิ่งเปิด — ยังไม่มีของออกวันนี้</span>';
   return `<div class="sc-head">
-      <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>${scEdit ? 'แตะช่องในรูปเพื่อเลือกว่าวางสินค้าอะไร' : 'เลือกหยิบได้เลย แตะที่ช่องสินค้าเพื่อซื้อ'}</h3></div>
+      <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
       <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
-        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-edit title="กำหนดว่าช่องไหนในรูปวางสินค้าอะไร">${scEdit ? '✓ จัดเสร็จ' : '✏️ จัดตู้'}</button><button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button>`}</div>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button>`}</div>
     </div>
-    ${scPhotoHTML()}
+    ${scShelfHTML()}
     <div class="sc-tick" aria-label="สินค้าที่เพิ่งออกจากตู้"><span class="sc-tk-l">เพิ่งออกจากตู้</span><div class="sc-tk"><div class="sc-tk-in">${tick}${recent.length > 2 ? tick : ''}</div></div></div>`;
 }
 function showcaseBind(root){
-  scPhotoBind(root);
+  scShelfBind(root);
   root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(p) scBuy(p); });
   const l = root.querySelector('[data-sc-link]');
   if(l) l.onclick = async ()=>{ const url = location.origin + location.pathname + '?showcase';
@@ -20610,86 +20626,65 @@ function showcaseMountFooter(){
   const host = document.createElement('section'); host.className = 'sc-wrap'; host.dataset.scHost = ''; host.setAttribute('aria-label', 'ตู้โชว์หน้าร้าน');
   const bottom = foot.querySelector('.g-footer-bottom'); foot.insertBefore(host, bottom);
   host.innerHTML = showcaseHTML(); showcaseBind(host);
-  scLoadMap().then(showcaseRefresh).catch(()=>{});
 }
 
-/* ---- the real shelf photo as the cabinet: each cubby is a tappable spot mapped to products (staff can re-map) ---- */
-const SC_PHOTO = { src:'brand/showcase.jpg', w:1477, h:1108,
-  cols:[[75, 290], [305, 527], [540, 750], [762, 977], [990, 1207], [1220, 1432]], rows:[[140, 392], [398, 612], [618, 818], [826, 1022]] };
-// starting layout read off the photo (brand names / price tags); staff fix the rest in "จัดตู้"
-const SC_MAP_DEFAULT = { '0-0':['ศรีนวล'], '0-1':['แมวเป้า'], '0-2':['เทพสามตา'], '0-3':['ปักษ์ใต้'], '0-4':['ใบชาเขียว'],
-  '1-0':['เดอะรังสรรค์'], '1-1':['Colombia', 'Vanilla'], '1-2':['ใบชาไทยพรีเมี่ยม'], '1-3':['อาบัง'], '1-4':['ใบชาไต้หวันพรีเมี่ยม'], '1-5':['ชิซึโอกะ'],
-  '2-2':['มะลิ'], '2-3':['โกโก้'] };
-let scMap = null, scEdit = false;
-async function scLoadMap(){ try{ const r = await window.storage.get('shared_showcase_map', true); scMap = r && r.value ? JSON.parse(r.value) : null; }catch(e){ scMap = null; } }
-// cell → products: saved ids (or names), else the default keywords
-function scCellProducts(cell){
-  const items = scItems();
-  if(scMap && scMap[cell]) return scMap[cell].map(k=> items.find(p=> p.id === k || p.name === k)).filter(Boolean);
-  if(scMap) return [];
-  return (SC_MAP_DEFAULT[cell] || []).flatMap(kw=> items.filter(p=> p.name.includes(kw)));
+/* ---- the cabinet drawn as the shop's wooden cubby bookcase: one cubby per product line, packs standing inside,
+   a price card on the front lip, coffee sacks on top. A sold-out cubby stands empty with just its price card. ---- */
+const SC_SKINS = { black:['#1f1f23', '#3a3a40', '#e8722c'], white:['#f4f1ea', '#d9d3c7', '#2b2b2b'], kraft:['#caa06a', '#a77a45', '#3b2a18'],
+  gold:['#e9c56a', '#b68a2c', '#3b2a10'], red:['#d5402f', '#a52a1d', '#fff3d6'], green:['#4f9a43', '#2f6e2a', '#fff3d6'] };
+function scHash(s){ let h = 0; for(const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
+function scSkin(p, base){
+  const c = p.category || '', h = scHash(base);
+  const pool = c === 'เมล็ดกาแฟ' ? ['black', 'white', 'black', 'kraft'] : c === 'ใบชา/ชาผง' ? ['white', 'gold', 'red', 'green', 'white'] : c === 'ไส้ขนม' ? ['jar'] : ['white', 'white', 'kraft'];
+  return pool[h % pool.length];
 }
-function scPhotoHTML(){
-  const P = SC_PHOTO, placed = new Set();
+const scBase = n=> n.replace(/\s*\d+(\.\d+)?\s*(กรัม|g|กก\.?|kg|มล\.?|ml)\s*$/i, '').trim();
+const scSize = n=>{ const m = n.match(/(\d+(?:\.\d+)?)\s*(กรัม|g|กก\.?|kg|มล\.?|ml)\s*$/i); if(!m) return 0; const v = +m[1]; return /กก|kg/i.test(m[2]) ? v * 1000 : v; };
+function scGroups(){
+  const order = ['เมล็ดกาแฟ', 'ใบชา/ชาผง', 'ผงชงเครื่องดื่ม', 'ครีมเมอร์/นมผง', 'ไส้ขนม'];
+  const by = new Map(); scItems().forEach(p=>{ const k = (p.category || '') + '|' + scBase(p.name); if(!by.has(k)) by.set(k, []); by.get(k).push(p); });
+  return [...by.values()].map(list=> list.sort((a, b)=> scSize(a.name) - scSize(b.name)))
+    .sort((a, b)=>{ const ia = order.indexOf(a[0].category), ib = order.indexOf(b[0].category);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || scBase(a[0].name).localeCompare(scBase(b[0].name), 'th'); });
+}
+function scPackHTML(p, base, big){
+  const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), skin = scSkin(p, base), emoji = sklCat(p.category)[2];
+  const lbl = scBase(p.name).replace(/^(กาแฟ|ใบชา|ผง|รังสรรค์)\s*/, '').slice(0, 12) || scBase(p.name).slice(0, 12);
+  const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
+  if(v <= 0) return ''; // sold out: the cubby keeps only the price card
+  const inner = p.photo ? `<img src="${p.photo}" alt="">`
+    : skin === 'jar' ? `<span class="sc-jar"><i></i><b>${cbEsc(lbl)}</b></span>`
+    : `<span class="sc-bag k-${skin}"><span class="sc-lbl"><i>${emoji}</i><b>${cbEsc(lbl)}</b></span></span>`;
+  return `<button type="button" class="sc-pk${big ? ' big' : ''}${v < prodMin(p) ? ' low' : ''}" data-sc-buy="${idx}" style="--d:${(scHash(p.name) % 240 / 100).toFixed(2)}s" aria-label="${cbEsc(p.name)} ฿${p.price}">
+    ${inner}${v < prodMin(p) ? `<span class="sc-left">เหลือ ${v}</span>` : ''}${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</button>`;
+}
+function scShelfHTML(){
+  const groups = scGroups(), cols = 6, total = Math.max(cols, Math.ceil(groups.length / cols) * cols);
+  const deco = ['🥃', '🍷', '☕', '🫖', '🥤', '🍵', '🧋', '🍶'];
   const cells = [];
-  P.rows.forEach((ry, r)=> P.cols.forEach((cx, c)=>{ const id = `${r}-${c}`, list = scCellProducts(id); list.forEach(p=> placed.add(p));
-    if(!list.length && !scEdit) return;
-    const left = (cx[0] / P.w * 100).toFixed(2), top = (ry[0] / P.h * 100).toFixed(2), w = ((cx[1] - cx[0]) / P.w * 100).toFixed(2), h = ((ry[1] - ry[0]) / P.h * 100).toFixed(2);
-    const left0 = list.reduce((a, p)=> a + Math.max(0, Number(p.stock) || 0), 0), out = list.length && left0 <= 0;
-    const low = !out && list.some(p=> (Number(p.stock) || 0) > 0 && (Number(p.stock) || 0) < prodMin(p));
-    const prices = list.map(p=> Number(p.price) || 0).filter(Boolean), lo = Math.min(...prices), hi = Math.max(...prices);
-    const price = prices.length ? (lo === hi ? `฿${lo.toLocaleString('th-TH')}` : `฿${lo.toLocaleString('th-TH')}–${hi.toLocaleString('th-TH')}`) : '';
-    cells.push(`<button type="button" class="sc-cell${out ? ' is-out' : ''}${low ? ' is-low' : ''}${list.length ? '' : ' is-empty'}" data-sc-cell="${id}" style="left:${left}%;top:${top}%;width:${w}%;height:${h}%;--d:${((r * 6 + c) * 0.29 % 2.4).toFixed(2)}s"
-      aria-label="${list.length ? cbEsc(list.map(p=> p.name).join(', ')) : 'ช่องว่าง'}">
-      ${list.length ? `<span class="sc-pin"></span>${out ? '<span class="sc-stamp">หมดแล้ว</span>' : ''}<span class="sc-chip"><b>${cbEsc(list.length > 1 ? `${list.length} รายการ` : list[0].name.replace(/\s*(อาราบิก้า 100%|กรัม)/g, m=> m.trim() === 'กรัม' ? 'g' : ''))}</b>${price ? `<em data-s="฿${lo.toLocaleString('th-TH')}${hi > lo ? '+' : ''}">${price}</em>` : ''}</span>${low ? `<span class="sc-left">ใกล้หมด</span>` : ''}` : ''}
-      ${scEdit ? `<span class="sc-edit-n">${list.length ? '✎ ' + list.length : '+ ใส่สินค้า'}</span>` : ''}
-    </button>`); }));
-  const rest = scItems().filter(p=> !placed.has(p));
-  return `<div class="sc-photo${scEdit ? ' editing' : ''}"><div class="sc-pan" style="aspect-ratio:${P.w} / ${P.h}">
-      <img src="${P.src}" alt="ตู้สินค้าหน้าร้าน RANGSAN" draggable="false">${cells.join('')}<i class="sc-sheen" aria-hidden="true"></i></div></div>
-    ${rest.length ? `<div class="sc-more"><span class="sc-more-l">ของอื่นในร้าน</span><div class="sc-more-row">${rest.map(p=>{ const v = Number(p.stock) || 0;
-      return `<button type="button" class="sc-mi${v <= 0 ? ' is-out' : ''}" data-sc-pid="${retailProducts.indexOf(p)}"><span>${sklCat(p.category)[2]}</span><b>${cbEsc(p.name)}</b><em>${v <= 0 ? 'หมด' : '฿' + Number(p.price || 0).toLocaleString('th-TH')}</em></button>`; }).join('')}</div></div>` : ''}`;
+  for(let i = 0; i < total; i++){
+    const g = groups[i];
+    if(!g){ cells.push(`<div class="sc-cub is-deco${i - groups.length >= (3 - groups.length % 3) % 3 ? ' x6' : ''}" aria-hidden="true"><span>${deco[i % deco.length]}</span><span>${deco[(i + 3) % deco.length]}</span></div>`); continue; }
+    const base = scBase(g[0].name), avail = g.filter(p=> (Number(p.stock) || 0) > 0), out = !avail.length;
+    const maxSize = Math.max(...g.map(p=> scSize(p.name)));
+    const packs = g.slice(-3).map(p=> scPackHTML(p, base, g.length === 1 || scSize(p.name) === maxSize)).join('');
+    const prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
+    const first = avail[0] || g[0];
+    cells.push(`<div class="sc-cub${out ? ' is-out' : ''}">
+      <div class="sc-in">${packs}</div>
+      <button type="button" class="sc-card" data-sc-buy="${retailProducts.indexOf(first)}" aria-label="${cbEsc(base)}">
+        <b>${cbEsc(base)}</b><em>${out ? 'หมดชั่วคราว' : `Price ${lo.toLocaleString('th-TH')}${hi > lo ? '–' + hi.toLocaleString('th-TH') : ''}.-`}</em></button>
+    </div>`);
+  }
+  return `<div class="sc-case">
+      <div class="sc-top" aria-hidden="true"><span class="sc-sack"><b>017 / 001 / 804</b><small>20 KGS</small></span><span class="sc-sack s2"><b>RANGSAN</b><small>NET WEIGHT 20 KGS</small></span><span class="sc-sack s3"><b>017 / 001 / 804</b><small>20 KGS</small></span><span class="sc-plant">🪴</span></div>
+      <div class="sc-grid" style="--cols:${cols}">${cells.join('')}</div>
+      <div class="sc-doors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <i class="sc-sheen" aria-hidden="true"></i>
+    </div>`;
 }
-function scPhotoBind(root){
-  root.querySelectorAll('[data-sc-cell]').forEach(b=> b.onclick = ()=>{ const id = b.dataset.scCell;
-    if(scEdit){ scEditCell(id); return; }
-    const list = scCellProducts(id); if(!list.length) return;
-    if(list.length === 1) scBuy(list[0]); else scChoose(list, b); });
-  root.querySelectorAll('[data-sc-pid]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scPid]; if(p) scBuy(p); });
-  const e = root.querySelector('[data-sc-edit]'); if(e) e.onclick = ()=>{ scEdit = !scEdit; showcaseRefresh(); };
-}
-// several products share a cubby → pick one
-function scChoose(list, anchor){
-  const host = SC_PUBLIC() ? (document.getElementById('custBook') || document.body) : document.body;
-  const ov = document.createElement('div'); ov.className = 'sc-ov';
-  ov.innerHTML = `<div class="sc-sh sc-pick"><button type="button" class="sc-x" aria-label="ปิด">✕</button><h3>เลือกสินค้าในช่องนี้</h3>
-    ${list.map((p, i)=>{ const v = Number(p.stock) || 0, [tone, , emoji] = sklCat(p.category), [c1, c2] = SC_PACK[tone] || SC_PACK.pm;
-      return `<button type="button" class="sc-opt${v <= 0 ? ' is-out' : ''}" data-i="${i}" style="--c1:${c1};--c2:${c2}"><span class="sc-fig">${p.photo ? `<img src="${p.photo}" alt="">` : `<span class="sc-pack"><i>${emoji}</i></span>`}</span>
-        <span class="sc-opt-m"><b>${cbEsc(p.name)}</b><small>${v <= 0 ? 'หมดแล้ว' : `เหลือ ${v} ชิ้น`}</small></span><em>฿${Number(p.price || 0).toLocaleString('th-TH')}</em></button>`; }).join('')}</div>`;
-  host.appendChild(ov); requestAnimationFrame(()=> ov.classList.add('in'));
-  const close = ()=>{ ov.classList.remove('in'); setTimeout(()=> ov.remove(), 260); };
-  ov.querySelector('.sc-x').onclick = close; ov.addEventListener('click', e=>{ if(e.target === ov) close(); });
-  ov.querySelectorAll('[data-i]').forEach(b=> b.onclick = ()=>{ ov.remove(); scBuy(list[+b.dataset.i]); });
-}
-// staff: which products sit in a cubby
-function scEditCell(id){
-  const cur = new Set(scCellProducts(id).map(p=> p.id || p.name));
-  const items = scItems().slice().sort((a, b)=> a.name.localeCompare(b.name, 'th'));
-  const { ov, close } = rsSmallModal(`<h3>ช่อง ${id.split('-').map(n=> +n + 1).join(' · ')} — สินค้าที่วางในช่องนี้</h3>
-    <label class="skl-search skl-pick-s">${sklIcon('search', 16)}<input type="text" id="scEq" placeholder="ค้นหา…" autocomplete="off"></label>
-    <div class="sc-elist">${items.map(p=> `<label class="sc-erow" data-n="${cbEsc(p.name.toLowerCase())}"><input type="checkbox" value="${cbEsc(p.id || p.name)}"${cur.has(p.id || p.name) ? ' checked' : ''}><span>${sklCat(p.category)[2]}</span><b>${cbEsc(p.name)}</b><em>${Number(p.stock) || 0}</em></label>`).join('')}</div>
-    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="scEc">ยกเลิก</button><button type="button" class="btn small" id="scEs">บันทึกช่องนี้</button></div>`);
-  ov.querySelector('.cl-box').classList.add('cd-box');
-  const q = ov.querySelector('#scEq'); q.oninput = ()=>{ const v = q.value.trim().toLowerCase(); ov.querySelectorAll('.sc-erow').forEach(r=> r.hidden = !!v && !r.dataset.n.includes(v)); };
-  ov.querySelector('#scEc').onclick = close;
-  ov.querySelector('#scEs').onclick = async ()=>{
-    const pick = [...ov.querySelectorAll('.sc-erow input:checked')].map(x=> x.value);
-    if(!scMap){ const m = {}; SC_PHOTO.rows.forEach((_, r)=> SC_PHOTO.cols.forEach((_, c)=>{ const k = `${r}-${c}`; const l = scCellProducts(k); if(l.length) m[k] = l.map(p=> p.id || p.name); })); scMap = m; }
-    // re-read first so two staff arranging at once don't undo each other
-    try{ const r = await window.storage.get('shared_showcase_map', true); if(r && r.value) scMap = Object.assign(JSON.parse(r.value), {}); }catch(e){}
-    if(pick.length) scMap[id] = pick; else delete scMap[id];
-    try{ await window.storage.set('shared_showcase_map', JSON.stringify(scMap), true); flashSaved('จัดตู้แล้ว ✓'); }catch(e){ alert('บันทึกไม่สำเร็จ'); return; }
-    close(); showcaseRefresh(); };
+function scShelfBind(root){
+  root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(p) scBuy(p); });
 }
 
 /* ---- self-checkout sheet ---- */
@@ -20798,7 +20793,7 @@ async function startShowcase(){
     <p class="sc-foot">ภาพโดย zai Dan / Unsplash · สต๊อกอัปเดตอัตโนมัติ</p></div>`;
   const load = async ()=>{ try{
     const [prods, mv] = await Promise.all([scLoadArr('shared_retail_products'), scLoadArr('shared_stock_movements')]);
-    retailProducts = prods; stockMovements = mv; await scLoadMap(); showcaseRefresh(); }catch(e){ console.error('showcase load failed', e); } };
+    retailProducts = prods; stockMovements = mv; showcaseRefresh(); }catch(e){ console.error('showcase load failed', e); } };
   await Promise.all([load(), loadCbImages(['qr']).catch(()=>{})]);
   setInterval(()=>{ if(!document.hidden && !document.querySelector('.sc-ov')) load(); }, 20000);
 }
