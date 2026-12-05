@@ -3103,6 +3103,24 @@
   .skl-av img[src^="brand/packs/"], .cart-line-img img[src^="brand/packs/"], .pos-thumb img[src^="brand/packs/"]{ padding:3px; box-sizing:border-box; }
   .sc-pk img[src^="brand/packs/"]{ height:100%; width:auto; max-width:120%; filter:drop-shadow(0 8px 6px rgba(30,12,0,.5)); }
   .sc-fig.big img[src^="brand/packs/"]{ height:96%; filter:drop-shadow(0 8px 8px rgba(60,30,5,.3)); }
+  /* payment method switch (QR / cash) */
+  .pay-mode{ display:flex; gap:6px; padding:4px; margin:14px auto 10px; max-width:340px; border-radius:999px; background:rgba(255,255,255,.08); }
+  .pay-mode button{ all:unset; cursor:pointer; flex:1; text-align:center; padding:9px 8px; border-radius:999px; font-size:13px; font-weight:600; color:#C9C2B6; transition:background .2s, color .2s; }
+  .pay-mode button.on{ background:var(--gold); color:#1C1917; }
+  .pay-mode.sm{ margin:4px 0 12px; max-width:none; } .pay-mode.sm button{ font-size:12px; padding:8px 6px; }
+  .pay-cash{ max-width:320px; margin:6px auto 0; padding:16px; border-radius:18px; background:rgba(255,255,255,.06); border:1px solid rgba(220,167,61,.35); }
+  .pay-cash[hidden], #payQrPart[hidden]{ display:none; }
+  .pc-total{ display:flex; justify-content:space-between; align-items:baseline; } .pc-total span{ font-size:12.5px; color:#C9C2B6; } .pc-total b{ font-size:30px; color:#fff; font-family:'Fraunces',serif; }
+  .pc-f{ display:flex; flex-direction:column; gap:4px; margin-top:12px; font-size:12px; color:#C9C2B6; }
+  .pc-f input{ height:48px; border-radius:14px; border:1px solid rgba(220,167,61,.5); background:rgba(0,0,0,.25); color:#fff; font-size:22px; font-weight:700; text-align:right; padding:0 14px; outline:none; }
+  .pc-quick{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .pc-quick button{ all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; background:rgba(220,167,61,.15); color:var(--gold); font-size:13px; font-weight:600; }
+  .pc-change{ margin-top:12px; text-align:right; font-size:14px; color:#C9C2B6; } .pc-change b{ font-size:22px; color:#8FD19E; margin-left:6px; } .pc-change .short{ color:#FF9C8F; font-weight:600; }
+  .sc-mode{ display:flex; gap:6px; padding:4px; margin-top:14px; border-radius:999px; background:rgba(60,35,10,.08); }
+  .sc-mode button{ all:unset; cursor:pointer; flex:1; text-align:center; padding:10px 8px; border-radius:999px; font-size:14px; font-weight:600; color:#6b5032; }
+  .sc-mode button.on{ background:#1f150b; color:#f6ead6; }
+  .sc-cashnote{ margin-top:12px; padding:14px; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 1px rgba(120,80,40,.15); font-size:14px; text-align:center; }
+  .sc-cashnote b{ font-size:18px; } .sc-cashnote small{ display:block; margin-top:4px; font-size:12px; color:#8a6a45; }
+  .sc-cashnote[hidden], .sc-pay[hidden]{ display:none; }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -8896,7 +8914,7 @@ function instructorKPI(name){
     const pl = bookingPL(b);
     revenue += pl.revenue; profit += pl.profit; cost += pl.cost;
     // only count material sales that have a payment slip attached as proof
-    if(b.soldProductsSlip && b.soldProducts && b.soldProducts.length){
+    if((b.soldProductsSlip || b.soldProductsPay === 'cash' || b.soldProductsPay === 'mixed') && b.soldProducts && b.soldProducts.length){
       verifiedMaterialSales += b.soldProducts.reduce((s,p)=> s + p.price*p.qty, 0);
     }
   });
@@ -13639,7 +13657,9 @@ function openConfirmTaughtModal(bookingGroup){
       <div id="confirmCartWrap"></div>
     </div>
     <div style="margin-top:14px;">
-      <div class="modal-field-label">แนบสลิปการโอน (ต้องแนบถ้ามีขายสินค้า — แนบได้หลายรูป เช่น ลูกค้าโอนแยกหลายครั้ง)</div>
+      <div class="modal-field-label">ลูกค้าจ่ายค่าสินค้าด้วย</div>
+      <div class="pay-mode sm"><button type="button" class="on" data-cf-pay="transfer">📱 โอน (แนบสลิป)</button><button type="button" data-cf-pay="cash">💵 เงินสด</button><button type="button" data-cf-pay="mixed">โอน + เงินสด</button></div>
+      <div class="modal-field-label" id="cfSlipLbl">แนบสลิปการโอน (ต้องแนบถ้ามีขายสินค้า — แนบได้หลายรูป เช่น ลูกค้าโอนแยกหลายครั้ง)</div>
       <label class="btn ghost" style="cursor:pointer; text-align:center; display:block;">
         📎 เพิ่มรูปสลิป <span style="opacity:.7; font-size:12px;">(เลือกได้หลายรูปพร้อมกัน)</span>
         <input type="file" accept="image/*" multiple id="confirmSlipInput" style="display:none;">
@@ -13650,7 +13670,9 @@ function openConfirmTaughtModal(bookingGroup){
     <button class="btn-arrow" id="confirmTaughtBtn" style="justify-content:center; width:100%; margin-top:16px;">ยืนยัน & สร้างใบสรุป<span class="circ">✓</span></button>
   `;
 
-  pendingConfirmSlipDataUrl = null; pendingConfirmSlips = [];
+  pendingConfirmSlipDataUrl = null; pendingConfirmSlips = []; let confirmPay = 'transfer';
+  document.querySelectorAll('[data-cf-pay]').forEach(b=> b.onclick = ()=>{ confirmPay = b.dataset.cfPay; document.querySelectorAll('[data-cf-pay]').forEach(x=> x.classList.toggle('on', x === b));
+    const l = document.getElementById('cfSlipLbl'); if(l) l.textContent = confirmPay === 'cash' ? 'เงินสด — ไม่ต้องแนบสลิป (แนบรูปใบเสร็จ/หลักฐานได้ถ้ามี)' : confirmPay === 'mixed' ? 'แนบสลิปส่วนที่โอน (ส่วนที่เหลือรับเป็นเงินสด)' : 'แนบสลิปการโอน (ต้องแนบถ้ามีขายสินค้า — แนบได้หลายรูป เช่น ลูกค้าโอนแยกหลายครั้ง)'; });
   const confirmSlipInput = document.getElementById('confirmSlipInput');
   const paintConfirmSlips = ()=>{
     const prev = document.getElementById('confirmSlipPreview'); if(!prev) return;
@@ -13730,12 +13752,13 @@ function openConfirmTaughtModal(bookingGroup){
       const p = retailProducts[i];
       if(p && qty > 0) soldProducts.push({ name:p.name, price:p.price, qty });
     });
-    if(soldProducts.length && !pendingConfirmSlipDataUrl){
+    if(soldProducts.length && !pendingConfirmSlipDataUrl && confirmPay === 'transfer'){
       if(!confirm('ยังไม่ได้แนบสลิปการโอนสำหรับสินค้าที่ขาย ยอดนี้จะไม่ถูกนับเข้าสถิติ "ยอดขายวัตถุดิบในคอร์สสอน"\n\nต้องการดำเนินการต่อโดยไม่แนบสลิปหรือไม่?')) return;
     }
     const taughtBtn = document.getElementById('confirmTaughtBtn');
     if(taughtBtn.dataset.busy) return; // already confirming — ignore repeat taps
     taughtBtn.dataset.busy = '1'; taughtBtn.disabled = true;
+    window.__cfPay = soldProducts.length ? confirmPay : '';
     confirmBookingTaught(bookings, students, soldProducts, pendingConfirmSlips.slice(), manualPrice);
   };
   openModal('reportModalOverlay');
@@ -13767,6 +13790,7 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
       sharedBookings[idx].soldProducts = i===0 ? (soldProducts || []) : [];
       sharedBookings[idx].soldProductsSlip = i===0 ? (soldProductsSlip || '') : '';
       if(i===0 && slipKeys.length > 1) sharedBookings[idx].soldProductsSlips = slipKeys; else delete sharedBookings[idx].soldProductsSlips;
+      if(i===0 && window.__cfPay && window.__cfPay !== 'transfer') sharedBookings[idx].soldProductsPay = window.__cfPay; else delete sharedBookings[idx].soldProductsPay;
       if(manualPrice){
         // the whole class's price/cost sits on the first booking; the rest are 0 so totals aren't counted twice
         sharedBookings[idx].manualRevenue = i===0 ? manualPrice.revenue : 0;
@@ -17900,6 +17924,14 @@ async function openPaymentModal(items){
       </div>
       <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">รับชำระเงิน · ${items.length} รายการ</div>
     </div>
+    <div class="pay-mode" role="tablist" aria-label="วิธีชำระเงิน"><button type="button" class="on" data-pay-mode="qr">📱 โอน / QR พร้อมเพย์</button><button type="button" data-pay-mode="cash">💵 เงินสด</button></div>
+    <div id="payCashPart" class="pay-cash" hidden>
+      <div class="pc-total"><span>ยอดชำระ</span><b>฿${fmt(total)}</b></div>
+      <label class="pc-f"><span>รับเงินมา (บาท)</span><input type="number" inputmode="decimal" min="0" id="cashReceived" placeholder="${total}"></label>
+      <div class="pc-quick">${[...new Set([total, Math.ceil(total/100)*100, Math.ceil(total/500)*500, Math.ceil(total/1000)*1000])].filter(v=> v >= total).slice(0,4).map((v,i)=> `<button type="button" data-cash="${v}">${i === 0 ? 'พอดี ' : ''}฿${fmt(v)}</button>`).join('')}</div>
+      <div class="pc-change" id="cashChange">เงินทอน <b>฿0</b></div>
+    </div>
+    <div id="payQrPart">
     ${!qrSvg ? `
     <div style="text-align:center; margin:12px 0 18px;">
       <div class="mono" style="font-size:36px; font-weight:800; color:#fff; letter-spacing:.5px;">฿${fmt(total)}</div>
@@ -17955,11 +17987,28 @@ async function openPaymentModal(items){
       <div id="slipPreview" style="display:none; text-align:center; margin-top:8px;"></div>
       <div id="slipRequiredWarning" style="display:none; margin-top:10px; padding:9px 14px; border-radius:10px; background:var(--alert-soft); color:var(--alert); font-size:12.5px; font-weight:600; text-align:center;">⚠️ กรุณาแนบรูปสลิปการโอนก่อน ถึงจะบันทึกการขายได้</div>
     </div>
+    </div><!-- /payQrPart -->
     <button class="btn-arrow" id="confirmPaymentBtn" style="justify-content:center; width:100%; margin-top:18px; background:#9a9488; opacity:.75;">ยืนยันชำระแล้ว & บันทึกการขาย<span class="circ">✓</span></button>
   `;
 
   const retryQrBtn = document.getElementById('retryQrBtn');
   if(retryQrBtn) retryQrBtn.onclick = ()=> openPaymentModal(items);
+  // payment method: QR transfer (slip required) or cash (enter what was handed over → change)
+  let payMode = 'qr';
+  const cashIn = document.getElementById('cashReceived');
+  const cashOk = ()=> (Number(cashIn.value) || 0) >= total;
+  const paintPay = ()=>{
+    document.querySelectorAll('[data-pay-mode]').forEach(b=> b.classList.toggle('on', b.dataset.payMode === payMode));
+    document.getElementById('payCashPart').hidden = payMode !== 'cash'; document.getElementById('payQrPart').hidden = payMode === 'cash';
+    const rcv = Number(cashIn.value) || 0, ch = rcv - total;
+    document.getElementById('cashChange').innerHTML = rcv ? (ch >= 0 ? `เงินทอน <b>฿${fmt(ch)}</b>` : `<span class="short">ยังขาดอีก ฿${fmt(-ch)}</span>`) : 'เงินทอน <b>฿0</b>';
+    const ready = payMode === 'cash' ? cashOk() : !!pendingSlipDataUrl, btn = document.getElementById('confirmPaymentBtn');
+    btn.style.background = ready ? '' : '#9a9488'; btn.style.opacity = ready ? '1' : '.75';
+    btn.firstChild.textContent = payMode === 'cash' ? 'รับเงินสดแล้ว & บันทึกการขาย' : 'ยืนยันชำระแล้ว & บันทึกการขาย';
+  };
+  document.querySelectorAll('[data-pay-mode]').forEach(b=> b.onclick = ()=>{ payMode = b.dataset.payMode; paintPay(); if(payMode === 'cash') setTimeout(()=> cashIn.focus(), 50); });
+  document.querySelectorAll('[data-cash]').forEach(b=> b.onclick = ()=>{ cashIn.value = b.dataset.cash; paintPay(); });
+  cashIn.oninput = paintPay;
 
   const handleSlipFileChange = async (e)=>{
     const file = e.target.files[0];
@@ -17993,7 +18042,8 @@ async function openPaymentModal(items){
   let paymentSubmitting = false;
   document.getElementById('confirmPaymentBtn').onclick = async ()=>{
     if(paymentSubmitting) return;
-    if(!pendingSlipDataUrl){
+    if(payMode === 'cash' && !cashOk()){ cashIn.focus(); document.getElementById('cashChange').innerHTML = `<span class="short">ใส่จำนวนเงินที่รับมาให้ครบ ฿${fmt(total)}</span>`; return; }
+    if(payMode !== 'cash' && !pendingSlipDataUrl){
       const warnBox = document.getElementById('slipRequiredWarning');
       if(warnBox){
         warnBox.style.display = 'block';
@@ -18015,9 +18065,11 @@ async function openPaymentModal(items){
         seller: currentUser || '-',
         items,
         total,
+        payMethod: payMode === 'cash' ? 'cash' : 'transfer',
       };
+      if(payMode === 'cash'){ saleRecord.cashReceived = Number(cashIn.value) || total; saleRecord.cashChange = Math.max(0, saleRecord.cashReceived - total); }
       saleRecord.id = 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-      if(pendingSlipDataUrl){ // slip goes to its own key; if that upload fails, keep it inline so nothing is lost
+      if(payMode !== 'cash' && pendingSlipDataUrl){ // slip goes to its own key; if that upload fails, keep it inline so nothing is lost
         try{ const key = SLIP_KEY_PREFIX + saleRecord.id; await window.storage.set(key, pendingSlipDataUrl, true); slipCache.set(key, pendingSlipDataUrl); saleRecord.slipKey = key; saleRecord.slipSig = slipSigOf(pendingSlipDataUrl); }
         catch(e){ console.warn('slip upload failed, keeping it in the sale', e); saleRecord.slip = pendingSlipDataUrl; }
       }
@@ -18797,7 +18849,8 @@ function openSaleReceipt(sale){
       ${itemLines}
       <hr>
       <div class="line total"><span>ยอดรวม</span><span>${fmt(sale.total)}</span></div>
-      <div class="foot">✓ บันทึกแล้ว${hasSlip(sale) ? ' · แนบสลิปแล้ว 📎' : ''}</div>
+      ${sale.payMethod === 'cash' ? `<div class="line"><span>💵 เงินสด รับมา</span><span>${fmt(sale.cashReceived || sale.total)}</span></div><div class="line"><span>เงินทอน</span><span>${fmt(sale.cashChange || 0)}</span></div>` : ''}
+      <div class="foot">✓ บันทึกแล้ว${sale.payMethod === 'cash' ? ' · ชำระเงินสด 💵' : hasSlip(sale) ? ' · แนบสลิปแล้ว 📎' : ''}</div>
     </div>
     ${hasSlip(sale) ? `<div style="text-align:center; margin-top:6px;"><img src="${slipSrc(sale)}" data-slipkey="${sale.slipKey||''}" style="max-width:160px; border-radius:10px;"></div>` : ''}
     <button class="btn-arrow" id="saleReceiptOkBtn" style="justify-content:center; width:100%; margin-top:8px;">เรียบร้อย<span class="circ">✓</span></button>
@@ -19841,7 +19894,7 @@ function checkMyNotices(){
   if(fresh.length){
     fresh.forEach(n=> seen.add(n.id));
     const first = fresh.slice(0, 3).map(n=>{ if(n.kind === 'daily') return `📋 <b>สรุปยอดวันนี้</b> ${dailyB(n.total)}<br><span style="opacity:.8;">ค่าคอร์ส ${dailyB(n.course)} · สินค้า ${dailyB(n.product)}${n.out || n.low ? ` · สต๊อกหมด ${n.out} ใกล้หมด ${n.low}` : ' · สต๊อกยังพอ'}</span>`;
-      if(n.kind === 'showcase') return `🛍 <b>${cbEsc(n.name)}</b> ซื้อเองหน้าตู้โชว์<br><span style="opacity:.8;">${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · รอตรวจสลิป</span>`;
+      if(n.kind === 'showcase') return `🛍 <b>${cbEsc(n.name)}</b> ซื้อเองหน้าตู้โชว์<br><span style="opacity:.8;">${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ${n.cash ? '💵 รอรับเงินสด' : 'รอตรวจสลิป'}</span>`;
       if(n.kind === 'lowstock') return `📦 <b>${cbEsc(n.name)}</b> ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}<br><span style="opacity:.8;">เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}</span>`;
       const c = courseById(n.courseId); return `💰 <b>${cbEsc(n.name)}</b> ${n.late ? 'ส่งสลิปมัดจำ' : 'โอนมัดจำแล้ว'}<br><span style="opacity:.8;">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</span>`; });
     rsToast(first.join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0;">') + (fresh.length > 3 ? `<br>และอีก ${fresh.length - 3} รายการ` : '') + `<br><span style="opacity:.7;font-size:12px;">แตะ 🔔 ${fresh.some(n=> n.kind !== 'lowstock') ? 'เพื่อดูสลิป' : 'เพื่อดูรายละเอียด'}</span>`, 12000);
@@ -19872,7 +19925,7 @@ function openNoticePanel(){
       <small class="nt-at">${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'})} · ส่งอัตโนมัติ ${DAILY_HOUR}:00 น.</small>
       <span class="nt-acts"><button type="button" class="btn small ghost" data-nt-daily="${n.date}">📋 ดูสรุป</button></span></div></div>`;
     if(n.kind === 'showcase') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">🛍</span><div class="nt-main">
-      <b>${cbEsc(n.name)} <em>ซื้อเองหน้าตู้โชว์</em></b><small>${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ตัดสต๊อกแล้ว</small>
+      <b>${cbEsc(n.name)} <em>ซื้อเองหน้าตู้โชว์</em></b><small>${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ${n.cash ? '💵 เงินสด รอรับที่เคาน์เตอร์' : 'โอนแล้ว'} · ตัดสต๊อกแล้ว</small>
       <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${n.phone ? ` · 📞 ${cbEsc(n.phone)}` : ''}</small>
       <span class="nt-acts">${n.slipKey ? `<button type="button" class="btn small ghost" data-nt-slipkey="${cbEsc(n.slipKey)}">🧾 ดูสลิป</button>` : ''}</span></div></div>`;
     if(n.kind === 'lowstock') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">📦</span><div class="nt-main">
@@ -20788,7 +20841,7 @@ function scBuy(p0){
   const [tone, , emoji] = sklCat(p0.category), [c1, c2] = SC_PACK[tone] || SC_PACK.pm;
   const stock = Number(p0.stock) || 0, price = Number(p0.price) || 0;
   const ov = document.createElement('div'); ov.className = 'sc-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ซื้อ ' + p0.name);
-  const st = { qty:1, slip:'', busy:false };
+  const st = { qty:1, slip:'', busy:false, pay:'qr' };
   ov.innerHTML = `<div class="sc-sh">
     <button type="button" class="sc-x" aria-label="ปิด">✕</button>
     <div class="sc-sh-top" style="--c1:${c1}; --c2:${c2};">
@@ -20803,11 +20856,13 @@ function scBuy(p0){
     </div>
     <label class="sc-f"><span>ชื่อเล่น (ไว้เรียกรับของ)</span><input id="scName" type="text" autocomplete="nickname" placeholder="เช่น มายด์" maxlength="40"></label>
     <label class="sc-f"><span>เบอร์โทร (ไม่บังคับ)</span><input id="scPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" maxlength="20"></label>
-    <div class="sc-pay"><div class="sc-qr" id="scQr"><span>กำลังสร้าง QR…</span></div>
+    <div class="sc-mode"><button type="button" class="on" data-sc-pay="qr">📱 โอน / QR</button><button type="button" data-sc-pay="cash">💵 เงินสด</button></div>
+    <div class="sc-cashnote" id="scCash" hidden>💵 ชำระเงินสด <b id="scCashT">฿${price.toLocaleString('th-TH')}</b> ที่เคาน์เตอร์ตอนรับสินค้า<small>พนักงานจะรับเงินและยืนยันให้ · ไม่ต้องแนบสลิป</small></div>
+    <div class="sc-pay" id="scPayQr"><div class="sc-qr" id="scQr"><span>กำลังสร้าง QR…</span></div>
       <div class="sc-pay-r"><b>สแกนจ่ายด้วย PromptPay</b><small>ยอดในคิวอาร์ตรงกับราคารวมแล้ว</small>
         <label class="sc-slip"><input type="file" accept="image/*" id="scSlip" hidden><span id="scSlipT">📎 แนบสลิปที่โอนแล้ว</span></label></div></div>
     <button type="button" class="sc-go" id="scGo" disabled>ยืนยันการซื้อ</button>
-    <p class="sc-note">กดยืนยันแล้ว รับสินค้าที่เคาน์เตอร์ได้เลย · พนักงานจะตรวจสลิปให้</p>`}
+    <p class="sc-note" id="scNote">กดยืนยันแล้ว รับสินค้าที่เคาน์เตอร์ได้เลย · พนักงานจะตรวจสลิปให้</p>`}
   </div>`;
   host.appendChild(ov); requestAnimationFrame(()=> ov.classList.add('in'));
   const close = ()=>{ ov.classList.remove('in'); setTimeout(()=> ov.remove(), 260); document.removeEventListener('keydown', onKey); };
@@ -20816,7 +20871,10 @@ function scBuy(p0){
   ov.addEventListener('click', e=>{ if(e.target === ov && !st.busy) close(); });
   if(stock <= 0) return;
   const $ = s=> ov.querySelector(s), go = $('#scGo');
-  const ready = ()=>{ go.disabled = !($('#scName').value.trim() && st.slip) || st.busy; };
+  const ready = ()=>{ go.disabled = !($('#scName').value.trim() && (st.pay === 'cash' || st.slip)) || st.busy; go.textContent = st.busy ? go.textContent : st.pay === 'cash' ? 'ยืนยัน — จ่ายเงินสดที่เคาน์เตอร์' : 'ยืนยันการซื้อ'; };
+  ov.querySelectorAll('[data-sc-pay]').forEach(b=> b.onclick = ()=>{ st.pay = b.dataset.scPay; ov.querySelectorAll('[data-sc-pay]').forEach(x=> x.classList.toggle('on', x === b));
+    $('#scCash').hidden = st.pay !== 'cash'; $('#scPayQr').hidden = st.pay === 'cash';
+    $('#scNote').textContent = st.pay === 'cash' ? 'กดยืนยันแล้ว ชำระเงินสดและรับสินค้าที่เคาน์เตอร์ได้เลย' : 'กดยืนยันแล้ว รับสินค้าที่เคาน์เตอร์ได้เลย · พนักงานจะตรวจสลิปให้'; ready(); });
   let qrTok = 0;
   const paintQr = async ()=>{ const tok = ++qrTok, total = price * st.qty;
     try{ await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, total); if(tok !== qrTok) return;
@@ -20824,7 +20882,7 @@ function scBuy(p0){
     catch(e){ if(tok === qrTok) $('#scQr').innerHTML = cbImg.qr ? `<img src="${cbImg.qr}" alt="QR">` : '<span>สร้าง QR ไม่ได้ — สอบถามพนักงาน</span>'; } };
   paintQr();
   ov.querySelectorAll('[data-q]').forEach(b=> b.onclick = ()=>{ st.qty = Math.max(1, Math.min(stock, st.qty + Number(b.dataset.q)));
-    $('#scQ').textContent = st.qty; $('#scT').textContent = '฿' + (price * st.qty).toLocaleString('th-TH'); paintQr(); });
+    $('#scQ').textContent = st.qty; $('#scT').textContent = '฿' + (price * st.qty).toLocaleString('th-TH'); $('#scCashT').textContent = '฿' + (price * st.qty).toLocaleString('th-TH'); paintQr(); });
   $('#scName').oninput = ready;
   $('#scSlip').onchange = async e=>{ const f = e.target.files[0]; if(!f) return; $('#scSlipT').textContent = 'กำลังเตรียมรูป…';
     try{ st.slip = await resizeImageFile(f, 1300, 0.8); $('#scSlipT').textContent = '✅ แนบสลิปแล้ว (แตะเพื่อเปลี่ยน)'; }catch(err){ $('#scSlipT').textContent = '📎 แนบสลิปไม่สำเร็จ ลองอีกครั้ง'; st.slip = ''; }
@@ -20841,9 +20899,10 @@ function scBuy(p0){
       if((Number(p.stock) || 0) < qty) throw new Error(`ขออภัย ตอนนี้เหลือ ${Number(p.stock) || 0} ชิ้น`);
       const id = 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const rec = { id, date: rsLocalYMD(), time: new Date().toISOString(), seller: 'ลูกค้าซื้อเอง (ตู้โชว์)', self:true, buyer:{ name, phone },
-        items:[{ name:p.name, price:Number(p.price) || 0, qty }], total:(Number(p.price) || 0) * qty };
-      try{ const key = SLIP_KEY_PREFIX + id; await window.storage.set(key, st.slip, true); slipCache.set(key, st.slip); rec.slipKey = key; rec.slipSig = slipSigOf(st.slip); }
-      catch(e){ rec.slip = st.slip; }
+        items:[{ name:p.name, price:Number(p.price) || 0, qty }], total:(Number(p.price) || 0) * qty, payMethod: st.pay === 'cash' ? 'cash' : 'transfer' };
+      if(st.pay === 'cash') rec.cashPending = true; // staff take the money at the counter
+      else { try{ const key = SLIP_KEY_PREFIX + id; await window.storage.set(key, st.slip, true); slipCache.set(key, st.slip); rec.slipKey = key; rec.slipSig = slipSigOf(st.slip); }
+        catch(e){ rec.slip = st.slip; } }
       if(pub) standaloneSales = await scLoadArr('shared_standalone_sales');
       standaloneSales.push(rec);
       await queueArraySave('shared_standalone_sales', ()=> standaloneSales, v=> standaloneSales = v, saleIdOf);
@@ -20856,7 +20915,7 @@ function scBuy(p0){
       scNotify(rec).catch(()=>{});
       ov.querySelector('.sc-sh').innerHTML = `<div class="sc-done"><span class="sc-ok">✓</span><h3>ขอบคุณค่ะ คุณ${cbEsc(name)}</h3>
         <p>${cbEsc(p.name)} × ${qty} · ฿${rec.total.toLocaleString('th-TH')}</p><p class="sc-no">เลขที่ ${id.slice(2).toUpperCase()}</p>
-        <p class="sc-note">แจ้งชื่อที่เคาน์เตอร์เพื่อรับสินค้าได้เลย</p><button type="button" class="sc-go" id="scDone">เรียบร้อย</button></div>`;
+        <p class="sc-note">${rec.payMethod === 'cash' ? `💵 ชำระเงินสด ฿${rec.total.toLocaleString('th-TH')} ที่เคาน์เตอร์ แล้วรับสินค้าได้เลย` : 'แจ้งชื่อที่เคาน์เตอร์เพื่อรับสินค้าได้เลย'}</p><button type="button" class="sc-go" id="scDone">เรียบร้อย</button></div>`;
       st.busy = false; ov.querySelector('#scDone').onclick = close;
       showcaseRefresh();
       try{ if(document.getElementById('sellTab') && typeof renderSellTab === 'function') renderSellTab(); }catch(e){}
@@ -20869,11 +20928,11 @@ function scBuy(p0){
 async function scNotify(rec){
   await loadSharedNotices();
   const it = rec.items[0];
-  const n = { id:'shop|' + rec.id, kind:'showcase', name: rec.buyer.name, phone: rec.buyer.phone, item: it.name, qty: it.qty, total: rec.total, slipKey: rec.slipKey || '', to:[ADMIN_NAME], at:new Date().toISOString(), by:'ลูกค้า' };
+  const n = { id:'shop|' + rec.id, kind:'showcase', name: rec.buyer.name, phone: rec.buyer.phone, item: it.name, qty: it.qty, total: rec.total, slipKey: rec.slipKey || '', cash: rec.payMethod === 'cash', to:[ADMIN_NAME], at:new Date().toISOString(), by:'ลูกค้า' };
   sharedNotices = [n, ...sharedNotices.filter(x=> x.id !== n.id)].slice(0, NOTICE_KEEP);
   await window.storage.set('shared_notices', JSON.stringify(sharedNotices), true);
   if(!sharedLineRelayUrl) try{ const r = await window.storage.get('shared_line_relay_url', true); if(r && r.value) sharedLineRelayUrl = r.value; }catch(e){}
-  if(sharedLineRelayUrl) try{ await postLineGroup(['🛍 ลูกค้าซื้อเองหน้าตู้โชว์', '', `👤 ${n.name}${n.phone ? ' · 📞 ' + n.phone : ''}`, `• ${it.name} × ${it.qty}`, `💰 ฿${rec.total.toLocaleString('th-TH')} (แนบสลิปแล้ว — รอตรวจ)`].join('\n')); }catch(e){}
+  if(sharedLineRelayUrl) try{ await postLineGroup(['🛍 ลูกค้าซื้อเองหน้าตู้โชว์', '', `👤 ${n.name}${n.phone ? ' · 📞 ' + n.phone : ''}`, `• ${it.name} × ${it.qty}`, `💰 ฿${rec.total.toLocaleString('th-TH')} ${rec.payMethod === 'cash' ? '(💵 เงินสด — รอรับเงินที่เคาน์เตอร์)' : '(แนบสลิปแล้ว — รอตรวจ)'}`].join('\n')); }catch(e){}
   if(!SC_PUBLIC()) checkMyNotices();
 }
 
@@ -20905,7 +20964,9 @@ function dailyData(date){
   const cls = L.classes.filter(c=> c.date === date);
   const bills = (standaloneSales || []).filter(s=> s && s.date === date);
   const sum = arr=> (arr || []).reduce((t, p)=> t + (Number(p.price) || 0) * (Number(p.qty) || 0), 0);
-  const ch = { cls: cls.reduce((t, c)=> t + c.product$, 0), shop: bills.filter(s=> !s.self).reduce((t, s)=> t + sum(s.items), 0),
+  const cashBills = bills.filter(s=> s.payMethod === 'cash'), cashT = cashBills.reduce((t, s)=> t + sum(s.items), 0);
+  const clsCash = (sharedBookings || []).filter(b=> b.date === date && b.taught && b.soldProductsPay === 'cash').reduce((t, b)=> t + sum(b.soldProducts), 0);
+  const ch = { cash: cashT + clsCash, cashN: cashBills.length, cashPend: bills.filter(s=> s.cashPending).length, cls: cls.reduce((t, c)=> t + c.product$, 0), shop: bills.filter(s=> !s.self).reduce((t, s)=> t + sum(s.items), 0),
     self: bills.filter(s=> s.self).reduce((t, s)=> t + sum(s.items), 0), selfN: bills.filter(s=> s.self).length, bills: bills.length };
   const agg = {}; [...cls.flatMap(c=> c.items), ...bills.flatMap(s=> s.items || [])].forEach(it=>{ const a = agg[it.name] || (agg[it.name] = { name:it.name, qty:0, total:0 });
     a.qty += Number(it.qty) || 0; a.total += (Number(it.price) || 0) * (Number(it.qty) || 0); });
@@ -20927,7 +20988,8 @@ function dailyData(date){
 function dailyText(D){
   const t = D.r.course + D.r.product, L = [];
   L.push(`📋 RANGSAN Academy — สรุปยอดวันนี้`, dailyTh(D.date), '');
-  L.push(`💰 ยอดรวม ${dailyB(t)}`, `• ค่าคอร์ส ${dailyB(D.r.course)} (${D.r.classes} คลาส · ${D.r.students} คน)`, `• สินค้า ${dailyB(D.r.product)}${D.ch.self ? ` (ลูกค้าซื้อเองหน้าตู้ ${dailyB(D.ch.self)} · ${D.ch.selfN} บิล รอตรวจสลิป)` : ''}`);
+  L.push(`💰 ยอดรวม ${dailyB(t)}`, `• ค่าคอร์ส ${dailyB(D.r.course)} (${D.r.classes} คลาส · ${D.r.students} คน)`, `• สินค้า ${dailyB(D.r.product)}${D.ch.self ? ` (ลูกค้าซื้อเองหน้าตู้ ${dailyB(D.ch.self)} · ${D.ch.selfN} บิล)` : ''}`,
+    `• ชำระสินค้า: 💵 เงินสด ${dailyB(D.ch.cash)} · 📱 โอน ${dailyB(Math.max(0, D.r.product - D.ch.cash))}${D.ch.cashPend ? ` (รอรับเงินสดหน้าตู้ ${D.ch.cashPend} บิล)` : ''}`);
   if(D.top.length) L.push('', '🛍 ขายดีวันนี้', ...D.top.slice(0, 5).map((x, i)=> `${i + 1}. ${x.name} ×${x.qty} · ${dailyB(x.total)}`));
   L.push('', '📦 เช็คสต๊อก');
   if(!D.out.length && !D.low.length && !D.rawLow.length) L.push('✓ สต๊อกทุกรายการยังพอ');
@@ -20967,7 +21029,7 @@ function renderDailyX(){
   const tmrDays = []; for(let i = 1; i <= 7; i++) tmrDays.push(dailyAddDays(S.date, i));
   const cards = [
     { id:'sales', ic:'bag', col:'#2DA44E', title:'ยอดขายสินค้า', a:D.r.product, T:avg30(r=> r.product), tl:'เฉลี่ย/วัน', money:true,
-      sub:`${D.ch.bills} บิลหน้าร้าน${D.ch.selfN ? ` · ซื้อเองหน้าตู้ ${D.ch.selfN}` : ''}`, hist: days.map(d=> ({ d, v: (L.day[d] || {}).product || 0 })) },
+      sub:`💵 เงินสด ${idbBaht(D.ch.cash)} · 📱 โอน ${idbBaht(Math.max(0, D.r.product - D.ch.cash))}`, hist: days.map(d=> ({ d, v: (L.day[d] || {}).product || 0 })) },
     { id:'course', ic:'cap', col:'#3F6FD8', title:'ค่าคอร์ส', a:D.r.course, T:avg30(r=> r.course), tl:'เฉลี่ย/วัน', money:true,
       sub:`${D.r.classes} คลาส · ${D.r.students} คน${D.pendingTeach ? ` · รอยืนยัน ${D.pendingTeach}` : ''}`, hist: days.map(d=> ({ d, v: (L.day[d] || {}).course || 0 })) },
     { id:'stock', ic:'box', col: D.out.length ? '#D2553F' : D.low.length ? '#E0A030' : '#2DA44E', title:'เช็คสต๊อกสินค้า', a:okN, T:prods.length, tl:'ทั้งหมด', unit:'รายการพอ',
