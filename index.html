@@ -3009,6 +3009,21 @@
   .sc-pk.sc-twin{ cursor:default; pointer-events:none; height:72%; margin-right:-12%; filter:brightness(.78) saturate(.9); }
   .sc-hit{ all:unset; position:absolute; inset:0; z-index:5; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .sc-hit:focus-visible{ box-shadow:inset 0 0 0 3px #fff3d6; }
+  .sc-wrap:not(.is-arrange) .sc-hit-empty{ display:none; }
+  .sc-wrap.is-arrange .sc-cub{ outline:1.5px dashed rgba(255,240,215,.55); outline-offset:-5px; }
+  .sc-wrap.is-arrange .sc-cub:hover .sc-pk:not(.sc-twin){ transform:none; }
+  .sc-wrap.is-arrange .sc-cub.is-tools svg{ opacity:.35; }
+  .sc-wrap.is-arrange .sc-cub.is-picked{ outline:3px solid #ffe08a; outline-offset:-3px; box-shadow:0 0 0 4px rgba(255,224,138,.35), inset 0 0 30px rgba(255,224,138,.35); z-index:2; }
+  .sc-wrap.is-arrange .sc-cub.is-picked .sc-pk:not(.sc-twin){ transform:translateY(-8%) scale(1.06); }
+  .sc-wrap.is-arrange .sc-cub.is-drop{ animation:sc-drop 1.4s ease-in-out infinite; }
+  .sc-wrap.is-arrange .sc-cub.is-tools.is-drop::before{ content:'วางที่นี่'; position:absolute; z-index:3; inset:auto 0 42% 0; text-align:center; font-size:clamp(8px, 1.2cqw, 12px); font-weight:700; color:#fff3d6; }
+  @keyframes sc-drop{ 50%{ outline-color:rgba(255,240,215,.95); } }
+  .sc-arr-btn{ all:unset; cursor:pointer; font-size:11.5px; padding:5px 11px; border-radius:999px; background:rgba(60,35,10,.08); color:#5c4329; }
+  .sc-wrap.is-arrange .sc-arr-btn{ background:#ffe08a; color:#3a2200; font-weight:700; }
+  .sc-arr-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:0 0 12px; padding:10px 12px; border-radius:14px; background:#fff3cf; color:#3a2a14; font-size:13px; box-shadow:inset 0 0 0 1px rgba(170,120,20,.25); }
+  .sc-arr-bar p{ margin:0; } .sc-arr-bar span{ display:flex; flex-wrap:wrap; gap:6px; }
+  .sc-arr-bar button{ all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; background:#fff; font-size:12.5px; font-weight:600; box-shadow:inset 0 0 0 1px rgba(120,80,20,.2); }
+  .sc-arr-bar button.go{ background:#2a1d10; color:#fff3d6; box-shadow:none; }
   .sc-cub:hover .sc-pk:not(.sc-twin){ transform:translateY(-5%) rotate(-2deg) scale(1.04); }
   .sc-cub:active .sc-pk:not(.sc-twin){ transform:scale(.95); }
   .sc-cub:has(.sc-hit:active)::after{ background:rgba(255,240,210,.18); }
@@ -14613,6 +14628,7 @@ async function loadRetailProducts(){
     if(!okToApply()) return;
     retailProducts = (res && res.value) ? JSON.parse(res.value) : [];
     rememberBase('shared_retail_products', res && res.value);
+    if(!scArrange) await scLoadLayout();
   }catch(e){ console.error('load retail products failed, keeping existing data', e); return; }
 
   let changed = false;
@@ -20388,8 +20404,10 @@ function showcaseHTML(){
   return `<div class="sc-head">
       <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
       <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
-        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
     </div>
+    ${scArrange && !SC_PUBLIC() ? `<div class="sc-arr-bar"><p><b>โหมดจัดตู้</b> ${scPicked >= 0 ? 'แตะช่องปลายทาง — ถ้ามีสินค้าอยู่จะสลับกัน' : 'แตะสินค้าที่จะย้าย แล้วแตะช่องปลายทาง'}</p>
+      <span><button type="button" data-sc-act="add">＋ เพิ่มแถว</button><button type="button" data-sc-act="del">－ ลดแถว</button><button type="button" data-sc-act="reset">คืนค่าเดิม</button><button type="button" class="go" data-sc-act="done">เสร็จ</button></span></div>` : ''}
     ${scShelfHTML()}
     <div class="sc-tick" aria-label="สินค้าที่เพิ่งออกจากตู้"><span class="sc-tk-l">เพิ่งออกจากตู้</span><div class="sc-tk"><div class="sc-tk-in">${tick}${recent.length > 2 ? tick : ''}</div></div></div>`;
 }
@@ -20398,6 +20416,10 @@ function showcaseBind(root){
   const l = root.querySelector('[data-sc-link]');
   if(l) l.onclick = async ()=>{ const url = location.origin + location.pathname + '?showcase';
     try{ await navigator.clipboard.writeText(url); l.textContent = '✓ คัดลอกแล้ว'; setTimeout(()=> l.textContent = '🔗 ลิงก์ลูกค้า', 1800); }catch(e){ prompt('ลิงก์ตู้โชว์สำหรับลูกค้า', url); } };
+  root.classList.toggle('is-arrange', scArrange && !SC_PUBLIC());
+  const arr = root.querySelector('[data-sc-arr]');
+  if(arr) arr.onclick = ()=>{ scArrange = !scArrange; scPicked = -1; if(scArrange){ try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  root.querySelectorAll('[data-sc-act]').forEach(b=> b.onclick = ()=> scArrangeAct(b.dataset.scAct));
   const tog = root.querySelector('[data-sc-tog]');
   if(tog){ const set = min=>{ root.classList.toggle('is-min', min); tog.textContent = min ? '▾ เปิดตู้' : '▴ ย่อตู้'; };
     let min = false; try{ min = localStorage.getItem('sc_min') === '1'; }catch(e){} set(min);
@@ -20460,22 +20482,43 @@ const SC_TOOLS = [
   `<rect x="8" y="26" width="36" height="40" rx="2" fill="#f4f1ea"/><rect x="8" y="26" width="36" height="7" fill="#c3302a"/><path d="M20 40h12l-2 8h4l-2 14H20l-2-14h4z" fill="#3a3a40"/><rect x="54" y="38" width="34" height="28" rx="2" fill="#d9c7a6"/><rect x="58" y="44" width="26" height="9" rx="1" fill="#f4ecdd"/><rect x="58" y="56" width="16" height="3" rx="1" fill="#a58a5e"/>`,
 ];
 const scToolSVG = i=> `<svg viewBox="0 0 100 70" aria-hidden="true">${SC_TOOLS[i % SC_TOOLS.length]}</svg>`;
+/* ---- which cubby each product sits in: set by the team ("จัดตู้"), shared, so the customer page matches the shop ---- */
+const SC_COLS = 6;
+let scLayout = { slots:{}, rows:0 }, scArrange = false, scPicked = -1;
+const scKey = g=> (g[0].category || '') + '|' + scBase(g[0].name);
+async function scLoadLayout(){
+  try{ const r = await window.storage.get('shared_showcase_layout', true);
+    if(r && r.value){ const v = JSON.parse(r.value); if(v && typeof v === 'object') scLayout = { slots: v.slots || {}, rows: +v.rows || 0 }; } }catch(e){ console.warn('showcase layout load failed', e); }
+}
+async function scSaveLayout(){
+  try{ await window.storage.set('shared_showcase_layout', JSON.stringify({ ...scLayout, at: Date.now(), by: (typeof currentUser !== 'undefined' && currentUser) || '' }), true); }
+  catch(e){ rsToast('บันทึกการจัดตู้ไม่สำเร็จ ลองใหม่อีกครั้ง', 3000); }
+}
+function scPlace(groups){
+  const minRows = Math.max(2, Math.ceil((groups.length + 1) / SC_COLS));
+  let maxIdx = -1; groups.forEach(g=>{ const i = scLayout.slots[scKey(g)]; if(Number.isInteger(i) && i > maxIdx) maxIdx = i; });
+  const cells = new Array(Math.max(minRows, scLayout.rows || 0, Math.ceil((maxIdx + 1) / SC_COLS)) * SC_COLS).fill(null), rest = [];
+  groups.forEach(g=>{ const i = scLayout.slots[scKey(g)]; if(Number.isInteger(i) && i >= 0 && i < cells.length && !cells[i]) cells[i] = g; else rest.push(g); });
+  rest.forEach(g=>{ let i = cells.indexOf(null); if(i < 0){ cells.push(...new Array(SC_COLS).fill(null)); i = cells.indexOf(null); } cells[i] = g; });
+  return cells;
+}
+function scFreeze(cells){ const slots = {}; cells.forEach((g, i)=>{ if(g) slots[scKey(g)] = i; }); scLayout = { slots, rows: cells.length / SC_COLS }; }
 function scShelfHTML(){
-  const groups = scGroups(), cols = 6, total = Math.max(cols * 2, Math.ceil((groups.length + 1) / cols) * cols);
-  const cells = [];
+  const groups = scGroups(), place = scPlace(groups), total = place.length, cols = SC_COLS;
+  const cells = []; let empties = 0;
   for(let i = 0; i < total; i++){
-    const g = groups[i];
-    if(!g){ cells.push(`<div class="sc-cub is-tools" aria-hidden="true">${scToolSVG(i - groups.length)}</div>`); continue; }
+    const g = place[i];
+    if(!g){ cells.push(`<div class="sc-cub is-tools${scPicked >= 0 ? ' is-drop' : ''}">${scToolSVG(empties++)}<button type="button" class="sc-hit sc-hit-empty" data-sc-slot="${i}" aria-label="ช่องว่าง ${i + 1}" tabindex="${scArrange ? 0 : -1}"></button></div>`); continue; }
     const base = scBase(g[0].name), avail = g.filter(p=> (Number(p.stock) || 0) > 0), out = !avail.length;
     const show = avail.slice(-3), maxSize = Math.max(...show.map(p=> scSize(p.name)), 0);
     let packs = show.map(p=> scPackHTML(p, base, show.length === 1 || scSize(p.name) === maxSize ? 'l' : 'm', show.length > 1)).join('');
     if(show.length === 1) packs = `<span class="sc-pk z-l sc-twin" aria-hidden="true">${scBagHTML(show[0], base)}</span>` + packs; // stocked two deep, like the shop
     const prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
     const first = g[0];
-    cells.push(`<div class="sc-cub${out ? ' is-out' : ''}${show.length > 1 ? ' n' + show.length : ''}">
+    cells.push(`<div class="sc-cub${out ? ' is-out' : ''}${show.length > 1 ? ' n' + show.length : ''}${scPicked === i ? ' is-picked' : ''}${scPicked >= 0 && scPicked !== i ? ' is-drop' : ''}">
       <div class="sc-in">${packs}</div>
       <span class="sc-card"><b>${cbEsc(base)}</b><em>${out ? 'หมดชั่วคราว' : `Price ${lo.toLocaleString('th-TH')}${hi > lo ? '–' + hi.toLocaleString('th-TH') : ''}.-`}</em></span>
-      <button type="button" class="sc-hit" data-sc-cell="${(out ? [first] : avail).map(p=> retailProducts.indexOf(p)).join(',')}" aria-label="${cbEsc(base)}${out ? ' หมดชั่วคราว' : ''}"></button>
+      <button type="button" class="sc-hit" data-sc-slot="${i}" data-sc-cell="${(out ? [first] : avail).map(p=> retailProducts.indexOf(p)).join(',')}" aria-label="${cbEsc(base)}${out ? ' หมดชั่วคราว' : ''}"></button>
     </div>`);
   }
   return `<div class="sc-scroll"><div class="sc-case">
@@ -20492,12 +20535,34 @@ function scShelfHTML(){
 /* the whole cubby is one big tap target — packs standing side by side are too small to hit one by one */
 function scShelfBind(root){
   const inTab = !!root.closest('#tab-sell');
+  root.querySelectorAll('[data-sc-slot]').forEach(b=> b.addEventListener('click', e=>{ if(!scArrange) return; e.stopImmediatePropagation(); scArrangeTap(+b.dataset.scSlot); }, true));
   root.querySelectorAll('[data-sc-cell]').forEach(b=> b.onclick = ()=>{
+    if(scArrange) return;
     const list = b.dataset.scCell.split(',').map(i=> retailProducts[+i]).filter(p=> p && (Number(p.stock) || 0) > 0);
     if(!list.length){ rsToast(`${cbEsc(b.getAttribute('aria-label') || 'สินค้านี้')} — หมดชั่วคราว`, 2500); return; }
     if(list.length === 1) return inTab ? scAddToCart(list[0], b) : scBuy(list[0]);
     scPickSize(list, inTab, b);
   });
+}
+/* arrange mode: tap a product, then tap where it should go — the two cubbies swap (an empty cubby just takes it) */
+function scArrangeTap(i){
+  const cells = scPlace(scGroups());
+  if(scPicked < 0){ if(!cells[i]){ rsToast('แตะสินค้าที่จะย้ายก่อน แล้วค่อยแตะช่องปลายทาง', 2500); return; } scPicked = i; return showcaseRefresh(); }
+  if(scPicked === i){ scPicked = -1; return showcaseRefresh(); }
+  [cells[scPicked], cells[i]] = [cells[i], cells[scPicked]];
+  scFreeze(cells); scPicked = -1; showcaseRefresh(); scSaveLayout();
+}
+function scArrangeAct(act){
+  const cells = scPlace(scGroups()), rows = cells.length / SC_COLS;
+  if(act === 'done'){ scArrange = false; scPicked = -1; return showcaseRefresh(); }
+  if(act === 'add'){ scFreeze(cells); scLayout.rows = rows + 1; }
+  else if(act === 'del'){
+    if(cells.slice(-SC_COLS).some(Boolean)){ rsToast('แถวล่างสุดยังมีสินค้าอยู่ — ย้ายออกก่อนแล้วค่อยลดแถว', 3000); return; }
+    if((rows - 1) * SC_COLS <= scGroups().length){ rsToast('ลดแถวไม่ได้ ช่องจะไม่พอวางสินค้า', 3000); return; }
+    scFreeze(cells.slice(0, -SC_COLS));
+  }
+  else if(act === 'reset'){ if(!confirm('คืนตู้เป็นลำดับเดิม (เรียงตามหมวด)?')) return; scLayout = { slots:{}, rows:0 }; }
+  scPicked = -1; showcaseRefresh(); scSaveLayout();
 }
 /* several sizes in one cubby: a sheet with one big row per size */
 function scPickSize(list, inTab, cellEl){
@@ -20646,7 +20711,7 @@ async function startShowcase(){
     <section class="sc-wrap is-page" data-sc-host><p class="sc-loading">กำลังเปิดตู้…</p></section>
     <p class="sc-foot">ภาพโดย zai Dan / Unsplash · สต๊อกอัปเดตอัตโนมัติ</p></div>`;
   const load = async ()=>{ try{
-    const [prods, mv] = await Promise.all([scLoadArr('shared_retail_products'), scLoadArr('shared_stock_movements')]);
+    const [prods, mv] = await Promise.all([scLoadArr('shared_retail_products'), scLoadArr('shared_stock_movements'), scLoadLayout()]);
     retailProducts = prods; stockMovements = mv; showcaseRefresh(); }catch(e){ console.error('showcase load failed', e); } };
   await Promise.all([load(), loadCbImages(['qr']).catch(()=>{})]);
   setInterval(()=>{ if(!document.hidden && !document.querySelector('.sc-ov')) load(); }, 20000);
