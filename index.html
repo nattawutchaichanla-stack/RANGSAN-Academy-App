@@ -3098,6 +3098,11 @@
   .et-none{ font-size:12.5px; opacity:.6; margin:2px 0; }
   .et-log{ margin-top:10px; font-size:12px; opacity:.85; } .et-log summary{ cursor:pointer; } .et-log p{ margin:4px 0; }
   .et-sum{ margin:14px 0 4px; font-size:14px; text-align:center; } .et-sum b{ color:var(--gold); font-size:17px; } .et-sum .up{ color:#8FD19E; } .et-sum .down{ color:#FF9C8F; }
+  /* pack cut-outs keep their shape everywhere (never cropped) */
+  img[src^="brand/packs/"]{ object-fit:contain !important; }
+  .skl-av img[src^="brand/packs/"], .cart-line-img img[src^="brand/packs/"], .pos-thumb img[src^="brand/packs/"]{ padding:3px; box-sizing:border-box; }
+  .sc-pk img[src^="brand/packs/"]{ height:100%; width:auto; max-width:120%; filter:drop-shadow(0 8px 6px rgba(30,12,0,.5)); }
+  .sc-fig.big img[src^="brand/packs/"]{ height:96%; filter:drop-shadow(0 8px 8px rgba(60,30,5,.3)); }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -12473,13 +12478,13 @@ function bestSellingProductsHTML(){
   (sharedBookings||[]).forEach(b=>{
     (b.soldProducts||[]).forEach(p=>{
       const prod = (retailProducts||[]).find(rp=> rp.name===p.name);
-      addSale(p.name, p.qty, p.price, prod ? prod.photo : '');
+      addSale(p.name, p.qty, p.price, prod ? packImg(prod) : '');
     });
   });
   (standaloneSales||[]).forEach(s=>{
     (s.items||[]).forEach(p=>{
       const prod = (retailProducts||[]).find(rp=> rp.name===p.name);
-      addSale(p.name, p.qty, p.price, prod ? prod.photo : '');
+      addSale(p.name, p.qty, p.price, prod ? packImg(prod) : '');
     });
   });
   const ranked = Object.keys(counts).map(name=>({ name, ...counts[name] })).sort((a,b)=> b.qty - a.qty);
@@ -13487,7 +13492,7 @@ function renderConfirmCart(){
     total += subtotal;
     return `
       <div class="cart-line" data-idx="${i}">
-        <div class="cart-line-img">${p.photo ? `<img src="${p.photo}">` : '☕'}</div>
+        <div class="cart-line-img">${packImg(p) ? `<img src="${packImg(p)}">` : '☕'}</div>
         <div class="cart-line-info">
           <div class="cart-line-name">${p.name}</div>
           <div class="cart-line-price">฿${fmt(p.price)} x ${qty}</div>
@@ -13571,7 +13576,7 @@ function openConfirmTaughtModal(bookingGroup){
     const tilesHtml = pageItems.map(({p,i})=>`
       <div class="sell-tile ${confirmCart[i]>0?'on':''}" data-idx="${i}">
         <div class="sell-tile-cartbadge">${confirmCart[i]>0?confirmCart[i]:''}</div>
-        <div class="sell-tile-img">${p.photo ? `<img src="${p.photo}">` : `<span class="sell-tile-placeholder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>`}</div>
+        <div class="sell-tile-img">${packImg(p) ? `<img src="${packImg(p)}">` : `<span class="sell-tile-placeholder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>`}</div>
         <div class="sell-tile-body">
           <div class="sell-tile-name">${p.name}</div>
           <div class="sell-tile-price">฿${fmt(p.price)}</div>
@@ -17321,7 +17326,7 @@ function renderSellCart(){
     total += subtotal;
     return `
       <div class="cart-line" data-idx="${i}">
-        <div class="cart-line-img">${p.photo ? `<img src="${p.photo}">` : '☕'}</div>
+        <div class="cart-line-img">${packImg(p) ? `<img src="${packImg(p)}">` : '☕'}</div>
         <div class="cart-line-info">
           <div class="cart-line-name">${p.name}</div>
           <div class="cart-line-price">฿${fmt(p.price)} x ${qty}</div>
@@ -17420,7 +17425,7 @@ function renderSellTab(){
     const initial = (p.name||'?').trim().charAt(0);
     return `
       <div class="sell-carousel-card pos-row ${q>0?'on':''}" data-idx="${i}" role="button" tabindex="0" aria-label="เพิ่ม ${p.name}">
-        <span class="pos-thumb">${p.photo ? `<img src="${p.photo}" alt="">` : initial}</span>
+        <span class="pos-thumb">${packImg(p) ? `<img src="${packImg(p)}" alt="">` : initial}</span>
         <span class="pos-info"><span class="pos-name">${p.name}</span><span class="pos-price">฿${fmt(p.price)}</span></span>
         <span class="pos-ctrl">
           <button type="button" class="pos-minus" data-minus-idx="${i}" aria-label="ลดจำนวน ${p.name}">−</button>
@@ -20436,11 +20441,11 @@ function sklData(){
       status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ${s.unit}${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`,
       icon: left == null ? 'cap' : 'clock', badge: left == null ? (s.key === 'cups' ? 'ใช้ซ้ำ' : 'ไม่ได้ใช้') : left <= 0 ? 'ไม่พอสอน' : `~${left} คลาส` }; });
   const prod = prods.map((p, i)=>{ const v = Number(p.stock) || 0, min = prodMin(p), t = sklTone(v, min), [tone, icon, emoji] = sklCat(p.category);
-    return { ref:'prod:' + i, open:'prod:' + i, name:p.name, photo:p.photo || '', emoji, tone, icon, dot:t, v, min, ratio: min ? v / min : 9, price:Number(p.price) || 0, cost:Number(p.cost) || 0,
+    return { ref:'prod:' + i, open:'prod:' + i, name:p.name, photo:packImg(p), emoji, tone, icon, dot:t, v, min, ratio: min ? v / min : 9, price:Number(p.price) || 0, cost:Number(p.cost) || 0,
       status: t === 'out' ? 'หมดแล้ว' : `เหลือ ${sklQ(v)} ชิ้น${t === 'low' ? ` · ขั้นต่ำ ${sklQ(min)}` : ''}`, badge: p.category || 'สินค้า' }; });
   return { raw, prod, raws, prods };
 }
-const sklEmojiFor = name=>{ const p = (retailProducts || []).find(x=> x.name === name); return p ? { photo:p.photo || '', emoji:sklCat(p.category)[2] } : { emoji:'🛍️' }; };
+const sklEmojiFor = name=>{ const p = (retailProducts || []).find(x=> x.name === name); return p ? { photo:packImg(p), emoji:sklCat(p.category)[2] } : { emoji:'🛍️' }; };
 function stockOverviewHTML(){
   const { raw, prod, prods } = sklData();
   const asInv = o=> o.ref.startsWith('raw') ? { ...o, badge:'วัตถุดิบสอน', icon:'cap', tone:o.tone } : o;
@@ -20674,7 +20679,7 @@ function scPack(p, i){
   const st = v <= 0 ? 'out' : v < min ? 'low' : 'ok', idx = retailProducts.indexOf(p);
   const short = p.name.replace(/\s*\d+\s*(กรัม|g|ml|มล\.?)\s*$/i, '').trim();
   return `<button type="button" class="sc-item s-${st}" data-sc-buy="${idx}" style="--d:${(i * 0.37 % 3).toFixed(2)}s; --c1:${c1}; --c2:${c2};" aria-label="${cbEsc(p.name)} ราคา ${p.price} บาท${st === 'out' ? ' (หมด)' : ''}">
-    <span class="sc-fig">${p.photo ? `<img src="${p.photo}" alt="">` : `<span class="sc-pack"><i>${emoji}</i><b>${cbEsc(short.slice(0, 14))}</b></span>`}<span class="sc-refl" aria-hidden="true"></span></span>
+    <span class="sc-fig">${packImg(p) ? `<img src="${packImg(p)}" alt="">` : `<span class="sc-pack"><i>${emoji}</i><b>${cbEsc(short.slice(0, 14))}</b></span>`}<span class="sc-refl" aria-hidden="true"></span></span>
     ${st === 'out' ? '<span class="sc-stamp">หมดแล้ว</span>' : st === 'low' ? `<span class="sc-left">เหลือ ${v}</span>` : ''}
     <span class="sc-tag"><b>${cbEsc(p.name)}</b><em>฿${Number(p.price || 0).toLocaleString('th-TH')}</em></span>
   </button>`;
@@ -20741,7 +20746,7 @@ function scPackHTML(p, base, big){
   const lbl = scBase(p.name).replace(/^(กาแฟ|ใบชา|ผง|รังสรรค์)\s*/, '').slice(0, 12) || scBase(p.name).slice(0, 12);
   const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
   if(v <= 0) return ''; // sold out: the cubby keeps only the price card
-  const inner = p.photo ? `<img src="${p.photo}" alt="">`
+  const inner = packImg(p) ? `<img src="${packImg(p)}" alt="">`
     : skin === 'jar' ? `<span class="sc-jar"><i></i><b>${cbEsc(lbl)}</b></span>`
     : `<span class="sc-bag k-${skin}"><span class="sc-lbl"><i>${emoji}</i><b>${cbEsc(lbl)}</b></span></span>`;
   return `<button type="button" class="sc-pk${big ? ' big' : ''}${v < prodMin(p) ? ' low' : ''}" data-sc-buy="${idx}" style="--d:${(scHash(p.name) % 240 / 100).toFixed(2)}s" aria-label="${cbEsc(p.name)} ฿${p.price}">
@@ -20787,7 +20792,7 @@ function scBuy(p0){
   ov.innerHTML = `<div class="sc-sh">
     <button type="button" class="sc-x" aria-label="ปิด">✕</button>
     <div class="sc-sh-top" style="--c1:${c1}; --c2:${c2};">
-      <span class="sc-fig big">${p0.photo ? `<img src="${p0.photo}" alt="">` : `<span class="sc-pack"><i>${emoji}</i><b>${cbEsc(p0.name.slice(0, 16))}</b></span>`}</span>
+      <span class="sc-fig big">${packImg(p0) ? `<img src="${packImg(p0)}" alt="">` : `<span class="sc-pack"><i>${emoji}</i><b>${cbEsc(p0.name.slice(0, 16))}</b></span>`}</span>
       <div><span class="sc-cat">${cbEsc(p0.category || 'สินค้า')}</span><h3>${cbEsc(p0.name)}</h3>
         <p class="sc-price">฿${price.toLocaleString('th-TH')} <small>${stock <= 0 ? '· หมดแล้ว' : `· เหลือในตู้ ${stock} ชิ้น`}</small></p></div>
     </div>
@@ -21200,6 +21205,11 @@ function openEditTaught(group, back){
     }catch(err){ console.error('edit taught failed', err); alert('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); btn.disabled = false; btn.textContent = 'บันทึกการแก้ไข'; }
   };
 }
+
+/* ---- built-in pack shots (cut-outs of the real RANGSAN bags) used wherever a product has no photo of its own ---- */
+const PACK_IMG = [['ศรีนวล','srinuan'], ['แมวเป้า','maewblow'], ['เทพสามตา','thepsamta'], ['ใบชาเขียว','greentea'], ['ใบชาไทย','thaitea'],
+  ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ','jasmine']];
+function packImg(p){ if(!p) return ''; if(p.photo) return p.photo; const n = String(p.name || ''); const m = PACK_IMG.find(([k])=> n.includes(k)); return m ? `brand/packs/${m[1]}.webp` : ''; }
 
 /* ============================= INIT ============================= */
 async function refreshAllSharedData(){
