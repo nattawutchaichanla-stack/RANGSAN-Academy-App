@@ -2866,6 +2866,119 @@
     .pk-row{ padding:44px 0 34px; --pkpad:calc((100% - var(--pkw)) / 2); }
     .pk-slot{ scroll-snap-align:center; }
   }
+  /* ตู้โชว์หน้าร้าน — glass cabinet in the footer and on ?showcase */
+  .sc-wrap{ position:relative; z-index:2; margin:18px 32px 6px; font-family:'IBM Plex Sans Thai', system-ui, sans-serif; color:#2a1d10; }
+  .sc-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:0 4px 12px; }
+  .sc-kick{ display:inline-flex; align-items:center; gap:7px; font-size:11px; font-weight:600; letter-spacing:.02em; color:#5c4329; }
+  .sc-live{ width:7px; height:7px; border-radius:50%; background:#2fa66a; box-shadow:0 0 0 0 rgba(47,166,106,.6); animation:sc-ping 1.8s ease-out infinite; }
+  @keyframes sc-ping{ 0%{ box-shadow:0 0 0 0 rgba(47,166,106,.55); } 100%{ box-shadow:0 0 0 9px rgba(47,166,106,0); } }
+  .sc-head h3{ margin:4px 0 0; font-size:clamp(17px, 2vw, 22px); font-weight:650; letter-spacing:-.01em; color:#1f150b; }
+  .sc-stats{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .sc-stats > span{ font-size:11.5px; padding:5px 10px; border-radius:999px; background:rgba(255,250,240,.45); box-shadow:inset 0 1px 1px rgba(255,255,255,.7), 0 1px 2px rgba(60,35,10,.12); color:#4a3520; }
+  .sc-stats b{ font-weight:700; color:#1f150b; margin-right:2px; } .sc-stats .o b{ color:#b4452f; } .sc-stats .t b{ color:#2f8a5a; }
+  .sc-wrap .sc-link{ all:unset; cursor:pointer; font-size:11.5px; padding:5px 11px; border-radius:999px; background:#1f150b; color:#f6ead6; }
+  .sc-link:hover{ opacity:.85; }
+  /* the cabinet: walnut frame, lit interior, glass front */
+  .sc-cab{ position:relative; border-radius:26px 26px 14px 14px; padding:30px 14px 14px; background:linear-gradient(180deg, #6b4526, #4a2d17 60%, #3b2412);
+    box-shadow:inset 0 2px 0 rgba(255,220,170,.35), inset 0 -3px 6px rgba(0,0,0,.35), 0 22px 40px -18px rgba(40,20,5,.7), 0 2px 0 rgba(255,255,255,.25); }
+  .sc-cab::before{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:.35; mix-blend-mode:overlay;
+    background:repeating-linear-gradient(97deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(93deg, rgba(0,0,0,.12) 0 1px, transparent 1px 13px); }
+  .sc-crest{ position:absolute; top:7px; left:50%; transform:translateX(-50%); padding:2px 16px; border-radius:0 0 10px 10px; }
+  .sc-crest span{ font:700 11px/1 system-ui, sans-serif; letter-spacing:.42em; color:#e9c99a; text-shadow:0 1px 0 rgba(0,0,0,.5), 0 -1px 0 rgba(255,230,190,.2); }
+  .sc-glass{ position:relative; overflow:hidden; border-radius:16px; padding:8px 0 4px;
+    background:radial-gradient(120% 70% at 50% -10%, rgba(255,214,150,.55), transparent 60%), linear-gradient(180deg, #2c1d10, #1d130a);
+    box-shadow:inset 0 0 0 1px rgba(255,220,170,.18), inset 0 10px 30px rgba(0,0,0,.45); }
+  .sc-sheen{ position:absolute; inset:-20% -60%; pointer-events:none; background:linear-gradient(105deg, transparent 42%, rgba(255,255,255,.13) 47%, rgba(255,255,255,.04) 51%, transparent 56%);
+    animation:sc-sheen 9s ease-in-out infinite; }
+  @keyframes sc-sheen{ 0%, 55%{ transform:translateX(-38%); } 85%, 100%{ transform:translateX(38%); } }
+  .sc-glass::after{ content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(180deg, rgba(255,255,255,.07), transparent 22%, transparent 80%, rgba(255,255,255,.04)); }
+  .sc-shelf{ position:relative; padding:20px 0 0; }
+  .sc-shelf + .sc-shelf{ margin-top:2px; }
+  .sc-plaque{ position:absolute; z-index:2; left:14px; top:4px; font-size:10.5px; font-weight:600; color:#f3d9b0; letter-spacing:.02em; padding:2px 9px; border-radius:6px;
+    background:linear-gradient(#7a5532, #5a3b20); box-shadow:0 1px 0 rgba(255,230,190,.25) inset, 0 2px 4px rgba(0,0,0,.4); }
+  .sc-row{ display:flex; gap:18px; overflow-x:auto; scrollbar-width:none; padding:12px 18px 0; scroll-snap-type:x proximity; -webkit-mask-image:linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image:linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+  .sc-row::-webkit-scrollbar{ display:none; }
+  .sc-plate{ display:block; height:7px; margin:0 6px; border-radius:2px; background:linear-gradient(180deg, rgba(255,240,215,.55), rgba(255,240,215,.12) 40%, rgba(0,0,0,.35));
+    box-shadow:0 -1px 0 rgba(255,236,205,.6), 0 6px 14px rgba(0,0,0,.55), 0 -10px 22px -8px rgba(255,200,120,.45); }
+  /* one product on the shelf */
+  .sc-item{ all:unset; box-sizing:border-box; position:relative; flex:none; width:86px; display:flex; flex-direction:column; align-items:center; cursor:pointer; scroll-snap-align:center; -webkit-tap-highlight-color:transparent; padding-bottom:4px; }
+  .sc-fig{ position:relative; width:62px; height:82px; display:grid; place-items:end center; animation:sc-bob 3.6s ease-in-out var(--d) infinite alternate; transform-origin:50% 100%; transition:transform .35s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes sc-bob{ from{ transform:translateY(0); } to{ transform:translateY(-3px); } }
+  .sc-fig img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)); border-radius:8px; }
+  .sc-pack{ position:relative; width:56px; height:76px; border-radius:9px 9px 11px 11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; overflow:hidden;
+    background:linear-gradient(100deg, var(--c2) 0%, var(--c1) 30%, var(--c1) 62%, var(--c2) 100%); box-shadow:0 8px 10px -4px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.18); }
+  .sc-pack::before{ content:''; position:absolute; left:0; right:0; top:0; height:9px; background:repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px), linear-gradient(var(--c2), var(--c2)); }
+  .sc-pack::after{ content:''; position:absolute; top:6px; bottom:0; left:9px; width:7px; background:linear-gradient(90deg, rgba(255,255,255,.0), rgba(255,255,255,.45), rgba(255,255,255,0)); opacity:.7; }
+  .sc-pack i{ font-style:normal; font-size:21px; line-height:1; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:rgba(255,252,245,.92); box-shadow:0 1px 2px rgba(0,0,0,.2); margin-top:6px; }
+  .sc-pack b{ font-size:7.5px; line-height:1.15; font-weight:700; color:rgba(255,255,255,.95); text-align:center; padding:0 4px; max-height:18px; overflow:hidden; text-shadow:0 1px 1px rgba(0,0,0,.35); }
+  .sc-refl{ position:absolute; left:6px; right:6px; bottom:-10px; height:10px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.55), transparent); }
+  .sc-tag{ margin-top:12px; display:flex; flex-direction:column; align-items:center; gap:1px; max-width:86px; text-align:center; }
+  .sc-tag b{ font-size:10.5px; font-weight:500; line-height:1.25; color:#f2e3cb; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:26px; }
+  .sc-tag em{ font-style:normal; font-size:11px; font-weight:700; color:#1f150b; background:#f4d9a6; padding:1px 8px; border-radius:999px; margin-top:3px; box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 2px 4px rgba(0,0,0,.35); }
+  .sc-item:hover .sc-fig, .sc-item:focus-visible .sc-fig{ transform:translateY(-7px) scale(1.06) rotate(-2deg); animation-play-state:paused; }
+  .sc-item:active .sc-fig{ transform:translateY(-3px) scale(.97); }
+  .sc-item:focus-visible{ outline:2px solid #f4d9a6; outline-offset:4px; border-radius:12px; }
+  .sc-left{ position:absolute; top:-4px; right:4px; z-index:2; font-size:9.5px; font-weight:700; color:#3a2200; background:#ffc65c; padding:2px 6px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.35); animation:sc-wig 2.8s ease-in-out infinite; }
+  @keyframes sc-wig{ 0%, 86%, 100%{ transform:rotate(0); } 90%{ transform:rotate(-8deg); } 95%{ transform:rotate(6deg); } }
+  .sc-item.s-out .sc-fig{ filter:grayscale(.95) brightness(.6); animation:none; }
+  .sc-item.s-out .sc-tag em{ background:rgba(255,255,255,.18); color:#d9c8ae; text-decoration:line-through; }
+  .sc-stamp{ position:absolute; z-index:2; top:26px; left:50%; transform:translateX(-50%) rotate(-14deg); font-size:11px; font-weight:800; letter-spacing:.06em; color:#ff8a73; border:2px solid #ff8a73; border-radius:6px; padding:1px 6px; background:rgba(40,10,5,.55); white-space:nowrap; }
+  .sc-base{ height:12px; margin:10px 10px 0; border-radius:4px; background:linear-gradient(#2c1a0c, #1c1007); box-shadow:inset 0 1px 0 rgba(255,220,170,.15); }
+  .sc-empty{ color:#e9d4b1; text-align:center; padding:40px 10px; font-size:13px; margin:0; }
+  /* "just left the cabinet" ticker */
+  .sc-tick{ display:flex; align-items:center; gap:10px; margin:12px 4px 0; font-size:11.5px; color:#3b2a18; }
+  .sc-tk-l{ flex:none; font-weight:700; padding:4px 10px; border-radius:999px; background:#1f150b; color:#f6ead6; }
+  .sc-tk{ flex:1; min-width:0; overflow:hidden; -webkit-mask-image:linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); mask-image:linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); }
+  .sc-tk-in{ display:inline-flex; gap:26px; white-space:nowrap; animation:sc-marq 34s linear infinite; padding-left:10px; }
+  .sc-tk-in i{ font-style:normal; opacity:.65; }
+  @keyframes sc-marq{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  .sc-tick:hover .sc-tk-in{ animation-play-state:paused; }
+  /* self-checkout sheet */
+  .sc-ov{ position:fixed; inset:0; z-index:9500; display:flex; align-items:flex-end; justify-content:center; background:rgba(25,14,5,0); transition:background .25s; font-family:'IBM Plex Sans Thai', system-ui, sans-serif; }
+  .sc-ov.in{ background:rgba(25,14,5,.55); }
+  .sc-sh{ position:relative; width:min(460px, 100%); max-height:92vh; overflow:auto; box-sizing:border-box; padding:22px 20px calc(20px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0;
+    background:linear-gradient(#fbf5ea, #f3e7d3); color:#2a1d10; box-shadow:0 -20px 50px rgba(0,0,0,.35); transform:translateY(100%); transition:transform .42s cubic-bezier(.32,.72,0,1); }
+  .sc-ov.in .sc-sh{ transform:none; }
+  @media (min-width:700px){ .sc-ov{ align-items:center; } .sc-sh{ border-radius:28px; transform:translateY(30px) scale(.96); opacity:0; transition:transform .4s cubic-bezier(.32,.72,0,1), opacity .25s; } .sc-ov.in .sc-sh{ opacity:1; } }
+  .sc-x{ all:unset; cursor:pointer; position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:rgba(60,35,10,.08); color:#5c4329; }
+  .sc-sh-top{ display:flex; gap:16px; align-items:center; padding:6px 6px 16px; }
+  .sc-fig.big{ width:88px; height:112px; flex:none; border-radius:18px; place-items:center; background:radial-gradient(circle at 50% 30%, #fff8ec, #e9d6b6); box-shadow:inset 0 0 0 1px rgba(120,80,40,.15); animation:sc-bob 3s ease-in-out infinite alternate; }
+  .sc-fig.big .sc-pack{ width:58px; height:80px; }
+  .sc-cat{ font-size:11px; font-weight:600; color:#8a6a45; }
+  .sc-sh h3{ margin:3px 0 4px; font-size:18px; font-weight:650; line-height:1.3; }
+  .sc-price{ margin:0; font-size:20px; font-weight:750; color:#1f150b; } .sc-price small{ font-size:12px; font-weight:500; color:#8a6a45; }
+  .sc-soldout{ margin:6px 0 4px; padding:16px; border-radius:16px; background:rgba(180,69,47,.08); color:#8a3523; font-size:14px; text-align:center; }
+  .sc-step{ display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.6); box-shadow:inset 0 0 0 1px rgba(120,80,40,.12); font-size:13.5px; }
+  .sc-qty{ display:flex; align-items:center; gap:4px; background:#fff; border-radius:999px; padding:3px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .sc-qty button{ all:unset; cursor:pointer; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-size:18px; background:#f3e7d3; }
+  .sc-qty b{ min-width:26px; text-align:center; font-size:16px; }
+  .sc-total{ margin-left:auto; } .sc-total b{ font-size:17px; }
+  .sc-f{ display:block; margin-top:10px; } .sc-f span{ display:block; font-size:12px; color:#6b5032; margin:0 0 4px 4px; }
+  .sc-f input{ box-sizing:border-box; width:100%; height:44px; border-radius:14px; border:1px solid rgba(120,80,40,.2); background:#fff; padding:0 14px; font:16px 'IBM Plex Sans Thai', sans-serif; color:#2a1d10; outline:none; }
+  .sc-f input:focus{ border-color:#b98a5a; box-shadow:0 0 0 3px rgba(185,138,90,.18); }
+  .sc-pay{ display:flex; gap:14px; align-items:center; margin-top:14px; padding:12px; border-radius:18px; background:#fff; box-shadow:inset 0 0 0 1px rgba(120,80,40,.12); }
+  .sc-qr{ flex:none; width:132px; height:132px; display:grid; place-items:center; border-radius:12px; background:#fff; font-size:11px; color:#8a6a45; text-align:center; }
+  .sc-qr svg, .sc-qr img{ width:100%; height:100%; }
+  .sc-pay-r{ display:flex; flex-direction:column; gap:4px; min-width:0; } .sc-pay-r b{ font-size:14px; } .sc-pay-r small{ font-size:12px; color:#8a6a45; }
+  .sc-slip{ margin-top:8px; cursor:pointer; display:inline-block; padding:9px 12px; border-radius:12px; background:#f3e7d3; font-size:13px; font-weight:600; color:#5c4329; text-align:center; }
+  .sc-go{ all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; margin-top:14px; padding:14px; text-align:center; border-radius:16px; font-size:16px; font-weight:700; background:#1f150b; color:#f6ead6; }
+  .sc-go:disabled{ opacity:.35; cursor:not-allowed; }
+  .sc-note{ margin:10px 0 0; font-size:12px; color:#8a6a45; text-align:center; }
+  .sc-done{ text-align:center; padding:12px 4px 2px; } .sc-ok{ width:64px; height:64px; margin:0 auto 10px; border-radius:50%; display:grid; place-items:center; font-size:30px; background:#2f8a5a; color:#fff; animation:sc-pop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes sc-pop{ from{ transform:scale(.3); opacity:0; } }
+  .sc-done p{ margin:4px 0; } .sc-no{ font-size:12px; color:#8a6a45; letter-spacing:.08em; }
+  /* public page */
+  .sc-page{ position:relative; min-height:100vh; }
+  .sc-bg{ position:fixed; inset:0; background-size:cover; background-position:center; z-index:0; } .sc-bg::after{ content:''; position:absolute; inset:0; background:rgba(250,244,233,.28); }
+  .sc-pg{ position:relative; z-index:1; max-width:960px; margin:0 auto; padding:18px 14px 30px; }
+  .sc-top{ display:flex; justify-content:space-between; align-items:center; padding:10px 8px 6px; font-family:'IBM Plex Sans Thai', sans-serif; }
+  .sc-brand{ font-weight:750; color:#1f150b; } .sc-top a{ color:#1f150b; font-size:13px; text-decoration:none; padding:6px 12px; border-radius:999px; background:rgba(255,250,240,.55); }
+  .sc-wrap.is-page{ margin:6px 0 0; padding:18px; border-radius:30px; background:rgba(250,244,233,.42); -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3); box-shadow:inset 0 1px 1px rgba(255,255,255,.7), 0 18px 40px -20px rgba(40,20,5,.6); }
+  .sc-loading{ text-align:center; padding:60px 0; color:#4a3520; }
+  .sc-foot{ text-align:center; font-size:11px; color:#4a3520; opacity:.8; margin-top:14px; font-family:'IBM Plex Sans Thai', sans-serif; }
+  @container glass-footer (max-width:680px){ .sc-wrap{ margin:14px 16px 0; } }
+  @media (max-width:600px){ .sc-cab{ padding:28px 8px 10px; } .sc-row{ gap:12px; padding:12px 12px 0; } .sc-item{ width:78px; } .sc-head h3{ font-size:16px; } }
+  @media (prefers-reduced-motion: reduce){ .sc-fig, .sc-sheen, .sc-tk-in, .sc-left, .sc-live{ animation:none !important; } }
   .reg-room{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(46,125,79,.14); color:#2E7D4F; margin-left:4px; }
   .cd-busy{ font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(220,96,80,.18); color:#F7C9BF; margin:0 0 6px; }
   .cd-back{ all:unset; cursor:pointer; font-size:13px; color:#DCA73D; font-weight:700; margin-bottom:6px; display:inline-block; }
@@ -11488,6 +11601,7 @@ function initLgxFooter(){
   const root = document.getElementById('originFoot'); if(!root || root.dataset.lgx) return;
   root.dataset.lgx = '1'; root.className = 'lgwf-demo'; root.setAttribute('aria-label','RANGSAN Academy');
   root.innerHTML = lgxFooterHTML();
+  try{ showcaseMountFooter(); }catch(e){ console.error('showcase', e); }
   const scope = root.querySelector('.lgwf'), g = LGX.glass;
   Object.entries({ '--glass-blur':`${g.blur}px`, '--glass-opacity':g.opacity, '--glass-saturation':g.saturation, '--glass-tint':g.tint, '--glass-edge':g.edge, '--glass-distortion':g.distortion })
     .forEach(([k, v])=> scope.style.setProperty(k, v));
@@ -14721,12 +14835,14 @@ async function loadRetailProducts(){
     changed = true;
   }
   if(changed) saveRetailProducts();
+  try{ if(!document.body.classList.contains('cust-mode')) showcaseRefresh(); }catch(e){}
 }
 async function saveRetailProducts(){
   try{
     await queueArraySave('shared_retail_products', ()=> retailProducts, v=> retailProducts = v, p=> p.id || null);
     flashSaved();
     try{ refreshStockOverview(); lowStockCheckSoon(); }catch(e){}
+    try{ showcaseRefresh(); }catch(e){}
   }catch(e){ console.error('shared retail product save failed', e); }
 }
 
@@ -19579,11 +19695,13 @@ function checkMyNotices(){
   mine.filter(n=> new Date(n.at).getTime() <= recent).forEach(n=> seen.add(n.id));
   if(fresh.length){
     fresh.forEach(n=> seen.add(n.id));
-    const first = fresh.slice(0, 3).map(n=>{ if(n.kind === 'lowstock') return `📦 <b>${cbEsc(n.name)}</b> ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}<br><span style="opacity:.8;">เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}</span>`;
+    const first = fresh.slice(0, 3).map(n=>{ if(n.kind === 'showcase') return `🛍 <b>${cbEsc(n.name)}</b> ซื้อเองหน้าตู้โชว์<br><span style="opacity:.8;">${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · รอตรวจสลิป</span>`;
+      if(n.kind === 'lowstock') return `📦 <b>${cbEsc(n.name)}</b> ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}<br><span style="opacity:.8;">เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}</span>`;
       const c = courseById(n.courseId); return `💰 <b>${cbEsc(n.name)}</b> ${n.late ? 'ส่งสลิปมัดจำ' : 'โอนมัดจำแล้ว'}<br><span style="opacity:.8;">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</span>`; });
     rsToast(first.join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0;">') + (fresh.length > 3 ? `<br>และอีก ${fresh.length - 3} รายการ` : '') + `<br><span style="opacity:.7;font-size:12px;">แตะ 🔔 ${fresh.some(n=> n.kind !== 'lowstock') ? 'เพื่อดูสลิป' : 'เพื่อดูรายละเอียด'}</span>`, 12000);
     try{ if('Notification' in window && Notification.permission === 'granted'){
       const n = fresh[0]; const c = courseById(n.courseId);
+      if(n.kind === 'showcase') new Notification(`${n.name} ซื้อเองหน้าตู้โชว์`, { body:`${n.item} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')}`, tag:'rangsan-showcase' }); else
       if(n.kind === 'lowstock') new Notification(`${n.name} ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}`, { body:`เหลือ ${n.left} ${n.unit || ''} · ขั้นต่ำ ${n.min}`, tag:'rangsan-stock' }); else
       new Notification(fresh.length > 1 ? `ลูกค้าโอนมัดจำ ${fresh.length} คน` : `${n.name} โอนมัดจำแล้ว`, { body: `${c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : ''} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}`, tag:'rangsan-deposit' }); } }catch(e){}
   }
@@ -19602,6 +19720,10 @@ function openNoticePanel(){
   const mine = myNotices().slice(0, 40); const read = noticeSet(NOTICE_READ_KEY);
   const canAsk = 'Notification' in window && Notification.permission === 'default';
   const row = n=>{
+    if(n.kind === 'showcase') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">🛍</span><div class="nt-main">
+      <b>${cbEsc(n.name)} <em>ซื้อเองหน้าตู้โชว์</em></b><small>${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ตัดสต๊อกแล้ว</small>
+      <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${n.phone ? ` · 📞 ${cbEsc(n.phone)}` : ''}</small>
+      <span class="nt-acts">${n.slipKey ? `<button type="button" class="btn small ghost" data-nt-slipkey="${cbEsc(n.slipKey)}">🧾 ดูสลิป</button>` : ''}</span></div></div>`;
     if(n.kind === 'lowstock') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">📦</span><div class="nt-main">
       <b>${cbEsc(n.name)} <em class="warn">${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}</em></b><small>เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}${n.raw ? ' · วัตถุดิบสอน' : ''}</small>
       <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</small>
@@ -19620,6 +19742,11 @@ function openNoticePanel(){
   mine.forEach(n=> read.add(n.id)); noticeSetSave(NOTICE_READ_KEY, read); renderNoticeBell();
   ov.querySelectorAll('[data-nt-day]').forEach(b=> b.onclick = ()=>{ close(); openCalDay(b.dataset.ntDay); });
   ov.querySelectorAll('[data-nt-stock]').forEach(b=> b.onclick = ()=>{ close(); try{ switchTab('stock'); }catch(e){} });
+  ov.querySelectorAll('[data-nt-slipkey]').forEach(b=> b.onclick = async ()=>{ const k = b.dataset.ntSlipkey; let src = slipCache.get(k);
+    if(!src){ try{ const r = await window.storage.get(k, true); src = r && r.value; if(src) slipCache.set(k, src); }catch(e){} }
+    if(!src){ alert('ไม่พบรูปสลิป'); return; } close();
+    document.getElementById('reportModalBody').innerHTML = `<h3>🧾 สลิปลูกค้าซื้อเองหน้าตู้โชว์</h3><div style="text-align:center; margin-top:10px;"><img src="${src}" style="max-width:100%; border-radius:12px;"></div>`;
+    openModal('reportModalOverlay'); });
   const ask = ov.querySelector('#ntAsk'); if(ask) ask.onclick = async ()=>{ try{ await Notification.requestPermission(); }catch(e){} ask.remove(); };
 }
 
@@ -20375,6 +20502,191 @@ function openStockAlertSettings(){
     scheduleSave(); if(pc) await saveRetailProducts();
     close(); flashSaved('บันทึกค่าแจ้งเตือนแล้ว ✓'); refreshStockOverview(); lowStockCheckSoon();
   };
+}
+
+/* ============================= ตู้โชว์หน้าร้าน (showcase cabinet) =============================
+   An animated glass cabinet of the retail products, live from the stock list: what is on the shelf, what has run out,
+   what just left. Tapping an item opens a self-checkout sheet (PromptPay QR + slip) that records a walk-in sale and
+   deducts stock. Shown in the app's glass footer and as a public page (?showcase) customers can open on their phone. */
+const SC_PUBLIC = ()=> document.body.classList.contains('cust-mode');
+const SC_PACK = { pm:['#c99a62', '#8a5f33'], designer:['#9db8de', '#5b7bab'], data:['#93c29d', '#4f8a5d'], creator:['#c0a6e0', '#7d5fa8'] };
+const scFresh = { at:0 };
+function scItems(){ return (retailProducts || []).filter(p=> p && p.name && (Number(p.stock) || 0) < 999 && p.showcase !== false); }
+function scShelves(){
+  const by = new Map(); scItems().forEach(p=>{ const c = p.category || 'อื่นๆ'; if(!by.has(c)) by.set(c, []); by.get(c).push(p); });
+  let groups = [...by.entries()].sort((a, b)=> b[1].length - a[1].length);
+  if(groups.length > 4){ const rest = groups.slice(3).flatMap(g=> g[1]); groups = [...groups.slice(0, 3), ['อื่นๆ', rest]]; }
+  // on each shelf: what's available first, sold-out at the far end
+  return groups.map(([c, list])=> [c, list.slice().sort((a, b)=> ((Number(a.stock) || 0) <= 0) - ((Number(b.stock) || 0) <= 0) || a.name.localeCompare(b.name, 'th'))]);
+}
+function scAgo(iso){ const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.round(m / 60)} ชม.ที่แล้ว` : new Date(iso).toLocaleDateString('th-TH', { day:'numeric', month:'short' }); }
+function scRecent(){ return (stockMovements || []).filter(m=> m.type === 'sale' || m.type === 'out').slice().sort((a, b)=> (b.date || '').localeCompare(a.date || '')).slice(0, 10); }
+function scPack(p, i){
+  const v = Number(p.stock) || 0, min = prodMin(p), [tone, , emoji] = sklCat(p.category), [c1, c2] = SC_PACK[tone] || SC_PACK.pm;
+  const st = v <= 0 ? 'out' : v < min ? 'low' : 'ok', idx = retailProducts.indexOf(p);
+  const short = p.name.replace(/\s*\d+\s*(กรัม|g|ml|มล\.?)\s*$/i, '').trim();
+  return `<button type="button" class="sc-item s-${st}" data-sc-buy="${idx}" style="--d:${(i * 0.37 % 3).toFixed(2)}s; --c1:${c1}; --c2:${c2};" aria-label="${cbEsc(p.name)} ราคา ${p.price} บาท${st === 'out' ? ' (หมด)' : ''}">
+    <span class="sc-fig">${p.photo ? `<img src="${p.photo}" alt="">` : `<span class="sc-pack"><i>${emoji}</i><b>${cbEsc(short.slice(0, 14))}</b></span>`}<span class="sc-refl" aria-hidden="true"></span></span>
+    ${st === 'out' ? '<span class="sc-stamp">หมดแล้ว</span>' : st === 'low' ? `<span class="sc-left">เหลือ ${v}</span>` : ''}
+    <span class="sc-tag"><b>${cbEsc(p.name)}</b><em>฿${Number(p.price || 0).toLocaleString('th-TH')}</em></span>
+  </button>`;
+}
+function showcaseHTML(){
+  const items = scItems(), out = items.filter(p=> (Number(p.stock) || 0) <= 0).length;
+  const today = rsLocalYMD(), soldToday = (stockMovements || []).filter(m=> m.type === 'sale' && (m.date || '').slice(0, 10) === today).reduce((a, m)=> a + (Number(m.qty) || 0), 0);
+  const recent = scRecent(), shelves = scShelves();
+  const tick = recent.length ? recent.map(m=> `<span>🛍 ${cbEsc(m.productName)} ×${m.qty} <i>· ${scAgo(m.date)}</i></span>`).join('') : '<span>ตู้เพิ่งเปิด — ยังไม่มีของออกวันนี้</span>';
+  return `<div class="sc-head">
+      <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
+      <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button>`}</div>
+    </div>
+    <div class="sc-cab">
+      <div class="sc-crest" aria-hidden="true"><span>RANGSAN</span></div>
+      <div class="sc-glass">
+        ${shelves.length ? shelves.map(([c, list], si)=> `<div class="sc-shelf"><span class="sc-plaque">${cbEsc(c)}</span>
+          <div class="sc-row">${list.map((p, i)=> scPack(p, i + si * 3)).join('')}</div><i class="sc-plate" aria-hidden="true"></i></div>`).join('')
+          : '<p class="sc-empty">ยังไม่มีสินค้าในตู้ — เพิ่มสินค้าได้ที่หน้า คลัง</p>'}
+        <i class="sc-sheen" aria-hidden="true"></i>
+      </div>
+      <div class="sc-base" aria-hidden="true"></div>
+    </div>
+    <div class="sc-tick" aria-label="สินค้าที่เพิ่งออกจากตู้"><span class="sc-tk-l">เพิ่งออกจากตู้</span><div class="sc-tk"><div class="sc-tk-in">${tick}${recent.length > 2 ? tick : ''}</div></div></div>`;
+}
+function showcaseBind(root){
+  root.querySelectorAll('[data-sc-buy]').forEach(b=> b.onclick = ()=>{ const p = retailProducts[+b.dataset.scBuy]; if(p) scBuy(p); });
+  const l = root.querySelector('[data-sc-link]');
+  if(l) l.onclick = async ()=>{ const url = location.origin + location.pathname + '?showcase';
+    try{ await navigator.clipboard.writeText(url); l.textContent = '✓ คัดลอกแล้ว'; setTimeout(()=> l.textContent = '🔗 ลิงก์ลูกค้า', 1800); }catch(e){ prompt('ลิงก์ตู้โชว์สำหรับลูกค้า', url); } };
+  // keep the shelves gliding on their own when nobody touches them
+  root.querySelectorAll('.sc-row').forEach((row, i)=>{ if(row.__sc) return; row.__sc = 1; let pause = 0, dir = 1;
+    const go = ()=>{ if(!row.isConnected) return; if(Date.now() > pause && row.scrollWidth > row.clientWidth + 8 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        row.scrollLeft += 0.35 * dir; if(row.scrollLeft + row.clientWidth >= row.scrollWidth - 1) dir = -1; else if(row.scrollLeft <= 0) dir = 1; }
+      requestAnimationFrame(go); };
+    ['pointerdown', 'wheel', 'touchstart'].forEach(ev=> row.addEventListener(ev, ()=> pause = Date.now() + 6000, { passive:true }));
+    setTimeout(go, 1500 + i * 700); });
+}
+function showcaseRefresh(){
+  document.querySelectorAll('[data-sc-host]').forEach(h=>{ const sc = {}; h.querySelectorAll('.sc-row').forEach((r, i)=> sc[i] = r.scrollLeft);
+    h.innerHTML = showcaseHTML(); showcaseBind(h); h.querySelectorAll('.sc-row').forEach((r, i)=> r.scrollLeft = sc[i] || 0); });
+}
+function showcaseMountFooter(){
+  const foot = document.getElementById('lgwfFooter'); if(!foot || foot.querySelector('[data-sc-host]')) return;
+  const host = document.createElement('section'); host.className = 'sc-wrap'; host.dataset.scHost = ''; host.setAttribute('aria-label', 'ตู้โชว์หน้าร้าน');
+  const bottom = foot.querySelector('.g-footer-bottom'); foot.insertBefore(host, bottom);
+  host.innerHTML = showcaseHTML(); showcaseBind(host);
+}
+
+/* ---- self-checkout sheet ---- */
+async function scLoadArr(key){ const r = await window.storage.get(key, true); const v = r && r.value ? JSON.parse(r.value) : []; rememberBase(key, r && r.value); return v; }
+function scBuy(p0){
+  const host = SC_PUBLIC() ? (document.getElementById('custBook') || document.body) : document.body;
+  const [tone, , emoji] = sklCat(p0.category), [c1, c2] = SC_PACK[tone] || SC_PACK.pm;
+  const stock = Number(p0.stock) || 0, price = Number(p0.price) || 0;
+  const ov = document.createElement('div'); ov.className = 'sc-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ซื้อ ' + p0.name);
+  const st = { qty:1, slip:'', busy:false };
+  ov.innerHTML = `<div class="sc-sh">
+    <button type="button" class="sc-x" aria-label="ปิด">✕</button>
+    <div class="sc-sh-top" style="--c1:${c1}; --c2:${c2};">
+      <span class="sc-fig big">${p0.photo ? `<img src="${p0.photo}" alt="">` : `<span class="sc-pack"><i>${emoji}</i><b>${cbEsc(p0.name.slice(0, 16))}</b></span>`}</span>
+      <div><span class="sc-cat">${cbEsc(p0.category || 'สินค้า')}</span><h3>${cbEsc(p0.name)}</h3>
+        <p class="sc-price">฿${price.toLocaleString('th-TH')} <small>${stock <= 0 ? '· หมดแล้ว' : `· เหลือในตู้ ${stock} ชิ้น`}</small></p></div>
+    </div>
+    ${stock <= 0 ? `<div class="sc-soldout">สินค้านี้หมดจากตู้แล้ว 🙏 สอบถามพนักงานเพื่อสั่งเพิ่มได้เลย</div>` : `
+    <div class="sc-step">
+      <span>จำนวน</span><div class="sc-qty"><button type="button" data-q="-1" aria-label="ลด">−</button><b id="scQ">1</b><button type="button" data-q="1" aria-label="เพิ่ม">+</button></div>
+      <span class="sc-total">รวม <b id="scT">฿${price.toLocaleString('th-TH')}</b></span>
+    </div>
+    <label class="sc-f"><span>ชื่อเล่น (ไว้เรียกรับของ)</span><input id="scName" type="text" autocomplete="nickname" placeholder="เช่น มายด์" maxlength="40"></label>
+    <label class="sc-f"><span>เบอร์โทร (ไม่บังคับ)</span><input id="scPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" maxlength="20"></label>
+    <div class="sc-pay"><div class="sc-qr" id="scQr"><span>กำลังสร้าง QR…</span></div>
+      <div class="sc-pay-r"><b>สแกนจ่ายด้วย PromptPay</b><small>ยอดในคิวอาร์ตรงกับราคารวมแล้ว</small>
+        <label class="sc-slip"><input type="file" accept="image/*" id="scSlip" hidden><span id="scSlipT">📎 แนบสลิปที่โอนแล้ว</span></label></div></div>
+    <button type="button" class="sc-go" id="scGo" disabled>ยืนยันการซื้อ</button>
+    <p class="sc-note">กดยืนยันแล้ว รับสินค้าที่เคาน์เตอร์ได้เลย · พนักงานจะตรวจสลิปให้</p>`}
+  </div>`;
+  host.appendChild(ov); requestAnimationFrame(()=> ov.classList.add('in'));
+  const close = ()=>{ ov.classList.remove('in'); setTimeout(()=> ov.remove(), 260); document.removeEventListener('keydown', onKey); };
+  const onKey = e=>{ if(e.key === 'Escape' && !st.busy) close(); }; document.addEventListener('keydown', onKey);
+  ov.querySelector('.sc-x').onclick = ()=>{ if(!st.busy) close(); };
+  ov.addEventListener('click', e=>{ if(e.target === ov && !st.busy) close(); });
+  if(stock <= 0) return;
+  const $ = s=> ov.querySelector(s), go = $('#scGo');
+  const ready = ()=>{ go.disabled = !($('#scName').value.trim() && st.slip) || st.busy; };
+  let qrTok = 0;
+  const paintQr = async ()=>{ const tok = ++qrTok, total = price * st.qty;
+    try{ await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, total); if(tok !== qrTok) return;
+      $('#scQr').innerHTML = svg || (cbImg.qr ? `<img src="${cbImg.qr}" alt="QR">` : '<span>สร้าง QR ไม่ได้ — สอบถามพนักงาน</span>'); }
+    catch(e){ if(tok === qrTok) $('#scQr').innerHTML = cbImg.qr ? `<img src="${cbImg.qr}" alt="QR">` : '<span>สร้าง QR ไม่ได้ — สอบถามพนักงาน</span>'; } };
+  paintQr();
+  ov.querySelectorAll('[data-q]').forEach(b=> b.onclick = ()=>{ st.qty = Math.max(1, Math.min(stock, st.qty + Number(b.dataset.q)));
+    $('#scQ').textContent = st.qty; $('#scT').textContent = '฿' + (price * st.qty).toLocaleString('th-TH'); paintQr(); });
+  $('#scName').oninput = ready;
+  $('#scSlip').onchange = async e=>{ const f = e.target.files[0]; if(!f) return; $('#scSlipT').textContent = 'กำลังเตรียมรูป…';
+    try{ st.slip = await resizeImageFile(f, 1300, 0.8); $('#scSlipT').textContent = '✅ แนบสลิปแล้ว (แตะเพื่อเปลี่ยน)'; }catch(err){ $('#scSlipT').textContent = '📎 แนบสลิปไม่สำเร็จ ลองอีกครั้ง'; st.slip = ''; }
+    ready(); };
+  go.onclick = async ()=>{
+    if(go.disabled || st.busy) return; st.busy = true; ready(); go.textContent = 'กำลังบันทึก…';
+    const name = $('#scName').value.trim(), phone = $('#scPhone').value.trim(), qty = st.qty;
+    try{
+      const pub = SC_PUBLIC();
+      // stock may have moved since the cabinet was drawn: check against the latest copy before taking money for it
+      if(pub) retailProducts = await scLoadArr('shared_retail_products'); else await loadRetailProducts();
+      const p = retailProducts.find(x=> (p0.id && x.id === p0.id) || x.name === p0.name);
+      if(!p) throw new Error('สินค้านี้ถูกนำออกจากตู้แล้ว');
+      if((Number(p.stock) || 0) < qty) throw new Error(`ขออภัย ตอนนี้เหลือ ${Number(p.stock) || 0} ชิ้น`);
+      const id = 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const rec = { id, date: rsLocalYMD(), time: new Date().toISOString(), seller: 'ลูกค้าซื้อเอง (ตู้โชว์)', self:true, buyer:{ name, phone },
+        items:[{ name:p.name, price:Number(p.price) || 0, qty }], total:(Number(p.price) || 0) * qty };
+      try{ const key = SLIP_KEY_PREFIX + id; await window.storage.set(key, st.slip, true); slipCache.set(key, st.slip); rec.slipKey = key; rec.slipSig = slipSigOf(st.slip); }
+      catch(e){ rec.slip = st.slip; }
+      if(pub) standaloneSales = await scLoadArr('shared_standalone_sales');
+      standaloneSales.push(rec);
+      await queueArraySave('shared_standalone_sales', ()=> standaloneSales, v=> standaloneSales = v, saleIdOf);
+      p.stock = Math.max(0, (Number(p.stock) || 0) - qty);
+      if(pub) stockMovements = await scLoadArr('shared_stock_movements');
+      stockMovements.push({ date:new Date().toISOString(), productName:p.name, type:'sale', qty, note:`ลูกค้าซื้อเองหน้าตู้โชว์ · ${name}${phone ? ' ' + phone : ''}`, who:'ลูกค้า: ' + name, evidenceKey: rec.slipKey || '' });
+      saveStockMovements();
+      if(pub){ await queueArraySave('shared_retail_products', ()=> retailProducts, v=> retailProducts = v, x=> x.id || null); }
+      else { deductLinkedRawMaterial(p.name, qty); await saveRetailProducts(); scheduleSave(); }
+      scNotify(rec).catch(()=>{});
+      ov.querySelector('.sc-sh').innerHTML = `<div class="sc-done"><span class="sc-ok">✓</span><h3>ขอบคุณค่ะ คุณ${cbEsc(name)}</h3>
+        <p>${cbEsc(p.name)} × ${qty} · ฿${rec.total.toLocaleString('th-TH')}</p><p class="sc-no">เลขที่ ${id.slice(2).toUpperCase()}</p>
+        <p class="sc-note">แจ้งชื่อที่เคาน์เตอร์เพื่อรับสินค้าได้เลย</p><button type="button" class="sc-go" id="scDone">เรียบร้อย</button></div>`;
+      st.busy = false; ov.querySelector('#scDone').onclick = close;
+      showcaseRefresh();
+      try{ if(document.getElementById('sellTab') && typeof renderSellTab === 'function') renderSellTab(); }catch(e){}
+    }catch(err){
+      console.error('showcase purchase failed', err); st.busy = false; go.textContent = 'ยืนยันการซื้อ'; ready();
+      alert(err && err.message && /เหลือ|ถูกนำออก/.test(err.message) ? err.message : 'บันทึกไม่สำเร็จ กรุณาเช็คอินเทอร์เน็ตแล้วลองใหม่ หรือแจ้งพนักงาน');
+    }
+  };
+}
+async function scNotify(rec){
+  await loadSharedNotices();
+  const it = rec.items[0];
+  const n = { id:'shop|' + rec.id, kind:'showcase', name: rec.buyer.name, phone: rec.buyer.phone, item: it.name, qty: it.qty, total: rec.total, slipKey: rec.slipKey || '', to:[ADMIN_NAME], at:new Date().toISOString(), by:'ลูกค้า' };
+  sharedNotices = [n, ...sharedNotices.filter(x=> x.id !== n.id)].slice(0, NOTICE_KEEP);
+  await window.storage.set('shared_notices', JSON.stringify(sharedNotices), true);
+  if(!sharedLineRelayUrl) try{ const r = await window.storage.get('shared_line_relay_url', true); if(r && r.value) sharedLineRelayUrl = r.value; }catch(e){}
+  if(sharedLineRelayUrl) try{ await postLineGroup(['🛍 ลูกค้าซื้อเองหน้าตู้โชว์', '', `👤 ${n.name}${n.phone ? ' · 📞 ' + n.phone : ''}`, `• ${it.name} × ${it.qty}`, `💰 ฿${rec.total.toLocaleString('th-TH')} (แนบสลิปแล้ว — รอตรวจ)`].join('\n')); }catch(e){}
+  if(!SC_PUBLIC()) checkMyNotices();
+}
+
+/* ---- public page: ?showcase ---- */
+async function startShowcase(){
+  document.body.classList.add('cust-mode');
+  const root = document.createElement('div'); root.id = 'custBook'; root.className = 'sc-page'; document.body.appendChild(root);
+  root.innerHTML = `<div class="sc-bg" style="background-image:url('${LGX.photo}')"></div><div class="sc-pg">
+    <header class="sc-top"><span class="sc-brand">☕ RANGSAN Academy</span><a href="${location.pathname}?shop">ร้านค้าออนไลน์ →</a></header>
+    <section class="sc-wrap is-page" data-sc-host><p class="sc-loading">กำลังเปิดตู้…</p></section>
+    <p class="sc-foot">ภาพโดย zai Dan / Unsplash · สต๊อกอัปเดตอัตโนมัติ</p></div>`;
+  const load = async ()=>{ try{
+    const [prods, mv] = await Promise.all([scLoadArr('shared_retail_products'), scLoadArr('shared_stock_movements')]);
+    retailProducts = prods; stockMovements = mv; showcaseRefresh(); }catch(e){ console.error('showcase load failed', e); } };
+  await Promise.all([load(), loadCbImages(['qr']).catch(()=>{})]);
+  setInterval(()=>{ if(!document.hidden && !document.querySelector('.sc-ov')) load(); }, 20000);
 }
 
 /* ============================= INIT ============================= */
@@ -21997,6 +22309,7 @@ function openClassLinks(group){
 }
 
 (async function init(){
+  { if(new URLSearchParams(location.search).has('showcase')){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startShowcase(); return; } }
   { if(new URLSearchParams(location.search).has('shop')){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startShop(); return; } }
   { const cl = new URLSearchParams(location.search).get('class'); if(cl){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startCustomerClass(cl); return; } }
   { const bp = new URLSearchParams(location.search).get('book'); if(bp !== null){ const sp = document.getElementById('splashScreen'); if(sp) sp.remove(); startCustomerBooking(bp); return; } }
