@@ -3025,6 +3025,23 @@
   .sc-arr-bar p{ margin:0; } .sc-arr-bar span{ display:flex; flex-wrap:wrap; gap:6px; }
   .sc-arr-bar button{ all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; background:#fff; font-size:12.5px; font-weight:600; box-shadow:inset 0 0 0 1px rgba(120,80,20,.2); }
   .sc-arr-bar button.go{ background:#2a1d10; color:#fff3d6; box-shadow:none; }
+  .sc-wrap .sc-stk-btn.on{ background:#cfe9d6; color:#14432a; font-weight:700; }
+  .sc-stk-bar{ background:#e3f4e8; color:#14432a; box-shadow:inset 0 0 0 1px rgba(20,90,50,.22); }
+  .sc-wrap.is-stock .sc-cub:not(.is-tools){ outline:2px solid rgba(160,240,190,.7); outline-offset:-5px; }
+  .sc-wrap.is-stock .sc-cnt{ transform:translateX(-50%) scale(1.12); }
+  .qa h3{ margin:0 0 14px; font-size:19px; } .qa-k{ margin:0 0 2px; font-size:12px; font-weight:600; color:#e0b876; }
+  .qa-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .qa-row{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:16px; color:#2a1d10; background:#fffaf1; box-shadow:inset 0 0 0 1px rgba(120,80,40,.16); }
+  .qa-name{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .qa-name b{ font-size:14.5px; line-height:1.25; } .qa-name small{ font-size:12px; color:#6b5a45; }
+  .qa-name small .up{ color:#2f8a5a; font-weight:700; } .qa-name small .down{ color:#c0492b; font-weight:700; }
+  .qa-step{ flex:none; display:flex; align-items:center; gap:6px; }
+  .qa-step button{ all:unset; cursor:pointer; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-size:22px; font-weight:700; background:#2a1d10; color:#fff3d6; -webkit-tap-highlight-color:transparent; }
+  .qa-step button:active{ transform:scale(.94); }
+  .qa-step input{ width:64px; height:42px; box-sizing:border-box; border:1px solid rgba(120,80,40,.3); border-radius:12px; text-align:center; font-size:18px; font-weight:700; background:#fff; color:#2a1d10; -moz-appearance:textfield; }
+  .qa-step input::-webkit-inner-spin-button{ -webkit-appearance:none; }
+  .qa-note{ width:100%; box-sizing:border-box; padding:12px 14px; border-radius:12px; border:1px solid rgba(120,80,40,.25); font-size:14px; margin-bottom:12px; background:#fff; color:#2a1d10; }
+  .qa-save{ all:unset; cursor:pointer; display:block; width:100%; box-sizing:border-box; padding:14px; text-align:center; border-radius:16px; background:#2f8a5a; color:#fff; font-weight:700; }
+  .qa-save:disabled{ background:#cfc6b8; color:#fff; cursor:default; }
   .sc-cub:hover .sc-pk:not(.sc-twin){ transform:translateY(-5%) rotate(-2deg) scale(1.04); }
   .sc-cub:active .sc-pk:not(.sc-twin){ transform:scale(.95); }
   .sc-cub:has(.sc-hit:active)::after{ background:rgba(255,240,210,.18); }
@@ -14938,6 +14955,51 @@ function openStockAdjustEvidenceModal(i, before, val, sourceInput){
   openModal('reportModalOverlay');
 }
 
+/* ---------- quick stock adjust: อาจารย์โจ only — set the count with − / +, no photo needed, every change is logged ---------- */
+const isStockEditor = ()=> currentUser === ADMIN_NAME;
+function openQuickStockAdjust(indices, title){
+  if(!isStockEditor()){ rsToast('ปรับสต๊อกได้เฉพาะ ' + ADMIN_NAME, 2500); return; }
+  const items = indices.map(i=> ({ i, p: retailProducts[i] })).filter(o=> o.p).map(o=> ({ ...o, before: Number(o.p.stock) || 0, val: Number(o.p.stock) || 0 }));
+  if(!items.length) return;
+  const row = (o, k)=> `<div class="qa-row" data-qa="${k}">
+      <div class="qa-name"><b>${cbEsc(o.p.name)}</b><small>มีอยู่ ${o.before} · <span data-qa-d></span></small></div>
+      <div class="qa-step"><button type="button" data-qa-m aria-label="ลด">−</button><input type="number" inputmode="numeric" min="0" value="${o.val}" aria-label="จำนวนใหม่ ${cbEsc(o.p.name)}"><button type="button" data-qa-p aria-label="เพิ่ม">+</button></div>
+    </div>`;
+  const { ov, close } = rsSmallModal(`<div class="qa">
+      <p class="qa-k">📦 ปรับสต๊อก · เฉพาะ${ADMIN_NAME}</p><h3>${cbEsc(title || items[0].p.name)}</h3>
+      <div class="qa-list">${items.map(row).join('')}</div>
+      <input type="text" class="qa-note" placeholder="เหตุผล (ไม่บังคับ) เช่น นับสต๊อกจริง, ของเสีย, รับของเข้า" maxlength="120">
+      <button type="button" class="qa-save" disabled>บันทึก</button></div>`);
+  const save = ov.querySelector('.qa-save');
+  const paint = ()=>{ let changed = 0;
+    ov.querySelectorAll('[data-qa]').forEach(r=>{ const o = items[+r.dataset.qa], d = o.val - o.before, el = r.querySelector('[data-qa-d]');
+      el.textContent = d ? (d > 0 ? `เพิ่ม +${d}` : `ลด ${d}`) : 'ไม่เปลี่ยน'; el.className = d > 0 ? 'up' : d < 0 ? 'down' : '';
+      if(d) changed++; });
+    save.disabled = !changed; save.textContent = changed ? `บันทึก (${changed} รายการ)` : 'บันทึก'; };
+  ov.querySelectorAll('[data-qa]').forEach(r=>{ const o = items[+r.dataset.qa], inp = r.querySelector('input');
+    const set = n=>{ o.val = Math.max(0, Math.round(Number(n) || 0)); inp.value = o.val; paint(); };
+    r.querySelector('[data-qa-m]').onclick = ()=> set(o.val - 1);
+    r.querySelector('[data-qa-p]').onclick = ()=> set(o.val + 1);
+    inp.oninput = ()=>{ o.val = Math.max(0, Math.round(Number(inp.value) || 0)); paint(); };
+    inp.onblur = ()=> set(inp.value); });
+  save.onclick = async ()=>{
+    if(!isStockEditor()) return;
+    save.disabled = true; save.textContent = 'กำลังบันทึก…';
+    const note = ov.querySelector('.qa-note').value.trim();
+    items.forEach(o=>{ const d = o.val - o.before; if(!d) return;
+      // re-read the live count so a sale made meanwhile is not overwritten
+      const live = Number(o.p.stock) || 0, target = Math.max(0, live + d);
+      logStockMovement(o.p.name, d > 0 ? 'in' : 'out', Math.abs(d), (note ? note + ' · ' : '') + `ปรับโดย${ADMIN_NAME} (${live} → ${target})`, '');
+      o.p.stock = target; });
+    try{ await saveRetailProducts(); }catch(e){ console.error('quick adjust save', e); }
+    close(); flashSaved('ปรับสต๊อกแล้ว ✓');
+    try{ refreshStockOverview(); }catch(e){} try{ showcaseRefresh(); }catch(e){}
+    try{ if(document.getElementById('sellGallery') && typeof renderSellTab === 'function' && document.getElementById('tab-sell').classList.contains('active')) renderSellTab(); }catch(e){}
+  };
+  paint();
+  const first = ov.querySelector('.qa-step input'); if(first && items.length === 1) setTimeout(()=> first.select(), 50);
+}
+
 // ---------- PromptPay QR payment ----------
 // locked permanently — not configurable, not stored, not overridable by anyone (per owner request)
 const LOCKED_PROMPTPAY_ID = '0105567121929';
@@ -20239,7 +20301,7 @@ function stockOverviewHTML(){
       barStack: stack(topSold, topSold.length),
       barRows: salesRows || empty('ยังไม่มีการขายสินค้า', 'เกิดขึ้นเองเมื่อขายตอนยืนยันสอน หรือขายหน้าร้าน') })}
     ${card({ id:'mv', title:'เข้า-เบิกสต๊อก', count:mv.length, ph:'ค้นหาสินค้า / ผู้บันทึก…', phAll:'ค้นหาประวัติ…',
-      btn: btn('adjust', 'plus', 'ปรับสต๊อกสินค้า'),
+      btn: isStockEditor() ? btn('adjust', 'plus', 'ปรับสต๊อกสินค้า') : '',
       rows: mv.slice(0, 20).map(mvRow).join(''), empty: empty('ยังไม่มีประวัติ', 'บันทึกเองทุกครั้งที่ปรับ เบิก หรือขาย'),
       barIcon:'history', barTitle:'ประวัติทั้งหมด', barSub: mv.length ? `${mv.length} รายการ · เข้า ${mvIn} · ออก ${mv.length - mvIn}` : 'ยังไม่มีประวัติ',
       barStack: stack(mv.slice(0, 3).map(m=> sklAv(sklEmojiFor(m.productName), 40)), mv.length),
@@ -20273,7 +20335,7 @@ function sklPick(title, items){
 function bindStockOverview(root){
   root.querySelectorAll('[data-skl-open]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); const [t, i] = b.dataset.sklOpen.split(':');
     if(t === 'raw') openRawStockEdit(+i, true);
-    else if(t === 'prod'){ const p = retailProducts[+i]; if(p) openStockAdjustEvidenceModal(+i, Number(p.stock) || 0, null, null); }
+    else if(t === 'prod'){ if(retailProducts[+i]) openQuickStockAdjust([+i]); }
     else if(t === 'edit'){ if(window._openProductModal) window._openProductModal(+i); }
     else if(t === 'ev'){ const img = b.querySelector('img'); const src = (img && (img.dataset.slip || img.src)) || '';
       document.getElementById('reportModalBody').innerHTML = `<h3>📎 รูปหลักฐานการปรับสต๊อก</h3><div style="text-align:center; margin-top:10px;"><img src="${src}" data-slipkey="${img ? img.dataset.slipkey || '' : ''}" style="max-width:100%; border-radius:12px;"></div>`;
@@ -20283,7 +20345,7 @@ function bindStockOverview(root){
     else if(a === 'addProduct'){ if(window._openProductModal) window._openProductModal(null); }
     else if(a === 'rawIn'){ const { raw } = sklData(); sklPick('รับวัตถุดิบเข้า', raw.map(o=> ({ ...o, fn:()=> openRawStockEdit(+o.ref.split(':')[1], true) }))); }
     else if(a === 'adjust'){ const { prod } = sklData(); sklPick('ปรับสต๊อกสินค้า', prod.filter(o=> o.v < 999).sort((x, y)=> sklRank[x.dot] - sklRank[y.dot] || x.name.localeCompare(y.name, 'th'))
-      .map(o=> ({ ...o, fn:()=>{ const i = +o.ref.split(':')[1], p = retailProducts[i]; if(p) openStockAdjustEvidenceModal(i, Number(p.stock) || 0, null, null); } }))); } });
+      .map(o=> ({ ...o, fn:()=> openQuickStockAdjust([+o.ref.split(':')[1]]) }))); } });
   root.querySelectorAll('[data-skl-q]').forEach(inp=>{ const k = inp.dataset.sklQ; inp.oninput = ()=>{ __skl.q[k] = inp.value; sklFilter(root, k); }; sklFilter(root, k);
     inp.onclick = e=> e.stopPropagation(); });
   root.querySelectorAll('[data-skl-bar]').forEach(bar=>{ const id = bar.dataset.sklBar;
@@ -20410,8 +20472,9 @@ function showcaseHTML(){
   return `<div class="sc-head">
       <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
       <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
-        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button>${isStockEditor() ? `<button type="button" class="sc-arr-btn sc-stk-btn${scStockMode ? ' on' : ''}" data-sc-stk>${scStockMode ? '✓ ปรับสต๊อกอยู่' : '📦 ปรับสต๊อก'}</button>` : ''}<button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
     </div>
+    ${scStockMode && !SC_PUBLIC() && isStockEditor() ? `<div class="sc-arr-bar sc-stk-bar"><p><b>โหมดปรับสต๊อก</b> แตะช่องสินค้าเพื่อเพิ่ม/ลดจำนวน (เฉพาะ${ADMIN_NAME})</p><span><button type="button" class="go" data-sc-stk-done>เสร็จ</button></span></div>` : ''}
     ${scArrange && !SC_PUBLIC() ? `<div class="sc-arr-bar"><p><b>โหมดจัดตู้</b> ${scPicked >= 0 ? 'แตะช่องปลายทาง — ถ้ามีสินค้าอยู่จะสลับกัน' : 'แตะสินค้าที่จะย้าย แล้วแตะช่องปลายทาง'}</p>
       <span><button type="button" data-sc-act="add">＋ เพิ่มแถว</button><button type="button" data-sc-act="del">－ ลดแถว</button><button type="button" data-sc-act="reset">คืนค่าเดิม</button><button type="button" class="go" data-sc-act="done">เสร็จ</button></span></div>` : ''}
     ${scShelfHTML()}
@@ -20424,7 +20487,11 @@ function showcaseBind(root){
     try{ await navigator.clipboard.writeText(url); l.textContent = '✓ คัดลอกแล้ว'; setTimeout(()=> l.textContent = '🔗 ลิงก์ลูกค้า', 1800); }catch(e){ prompt('ลิงก์ตู้โชว์สำหรับลูกค้า', url); } };
   root.classList.toggle('is-arrange', scArrange && !SC_PUBLIC());
   const arr = root.querySelector('[data-sc-arr]');
-  if(arr) arr.onclick = ()=>{ scArrange = !scArrange; scPicked = -1; if(scArrange){ try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  root.classList.toggle('is-stock', scStockMode && !SC_PUBLIC());
+  const stk = root.querySelector('[data-sc-stk]'), stkDone = root.querySelector('[data-sc-stk-done]');
+  const stkToggle = ()=>{ scStockMode = !scStockMode && isStockEditor(); if(scStockMode){ scArrange = false; scPicked = -1; try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  if(stk) stk.onclick = stkToggle; if(stkDone) stkDone.onclick = stkToggle;
+  if(arr) arr.onclick = ()=>{ scArrange = !scArrange; scPicked = -1; if(scArrange) scStockMode = false; if(scArrange){ try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
   root.querySelectorAll('[data-sc-act]').forEach(b=> b.onclick = ()=> scArrangeAct(b.dataset.scAct));
   const tog = root.querySelector('[data-sc-tog]');
   if(tog){ const set = min=>{ root.classList.toggle('is-min', min); tog.textContent = min ? '▾ เปิดตู้' : '▴ ย่อตู้'; };
@@ -20490,7 +20557,7 @@ const SC_TOOLS = [
 const scToolSVG = i=> `<svg viewBox="0 0 100 70" aria-hidden="true">${SC_TOOLS[i % SC_TOOLS.length]}</svg>`;
 /* ---- which cubby each product sits in: set by the team ("จัดตู้"), shared, so the customer page matches the shop ---- */
 const SC_COLS = 6;
-let scLayout = { slots:{}, rows:0 }, scArrange = false, scPicked = -1;
+let scLayout = { slots:{}, rows:0 }, scArrange = false, scPicked = -1, scStockMode = false;
 const scKey = g=> (g[0].category || '') + '|' + scBase(g[0].name);
 async function scLoadLayout(){
   try{ const r = await window.storage.get('shared_showcase_layout', true);
@@ -20544,6 +20611,8 @@ function scShelfBind(root){
   root.querySelectorAll('[data-sc-slot]').forEach(b=> b.addEventListener('click', e=>{ if(!scArrange) return; e.stopImmediatePropagation(); scArrangeTap(+b.dataset.scSlot); }, true));
   root.querySelectorAll('[data-sc-cell]').forEach(b=> b.onclick = ()=>{
     if(scArrange) return;
+    if(scStockMode && !SC_PUBLIC()){ const g = scGroups().find(g=> g.some(p=> String(retailProducts.indexOf(p)) === b.dataset.scCell.split(',')[0]));
+      if(g) openQuickStockAdjust(g.map(p=> retailProducts.indexOf(p)), scBase(g[0].name)); return; }
     const list = b.dataset.scCell.split(',').map(i=> retailProducts[+i]).filter(p=> p && (Number(p.stock) || 0) > 0);
     if(!list.length){ rsToast(`${cbEsc(b.getAttribute('aria-label') || 'สินค้านี้')} — หมดชั่วคราว`, 2500); return; }
     if(list.length === 1) return inTab ? scAddToCart(list[0], b) : scBuy(list[0]);
