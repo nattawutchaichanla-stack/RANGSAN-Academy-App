@@ -15403,6 +15403,8 @@ function showLoginScreen(){
 }
 function hideLoginScreen(){
   document.getElementById('loginScreen').style.display = 'none';
+  // switching person: everything already on screen (names, admin-only buttons) was drawn for the previous one
+  if(window.__appRendered !== undefined && window.__appRendered !== (currentUser || '')) setTimeout(()=>{ try{ renderAll(); if(typeof checkMyNotices === 'function') checkMyNotices(); }catch(e){ console.error('re-render after login failed', e); } }, 0);
   const lv = document.querySelector('#loginScreen video'); if(lv) lv.pause();
   startAutoSync();
   startOverdueReminders();
@@ -18667,6 +18669,7 @@ function renderAll(){
   safe('Stock', renderStockTab);
   safe('Sell', renderSellTab);
   safe('LiveViews', rsRefreshLiveViews);
+  window.__appRendered = currentUser || '';
 }
 // full-screen views (instructor profile, commission) follow new data from other devices too — redrawn in place,
 // without the opening animation and keeping the scroll position; not while a sheet is open on top of them
