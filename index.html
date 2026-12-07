@@ -2695,6 +2695,34 @@
   .reg-dep{ display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(220,167,61,.16); color:#B07F1E; text-decoration:none; }
   @media (prefers-reduced-motion: reduce){ #rsBell.has svg{ animation:none; } }
   .nt-main b em.warn{ color:#F2C66D; }
+  .mn-box{ width:min(680px, 100%) !important; }
+  .mn h3{ margin:0 0 4px; }
+  .mn-seg{ display:flex; gap:6px; margin:12px 0 10px; padding:4px; border-radius:14px; background:rgba(239,232,214,.07); }
+  .mn-seg button{ all:unset; cursor:pointer; flex:1; text-align:center; padding:9px 10px; border-radius:10px; font-size:13.5px; font-weight:700; color:rgba(239,232,214,.7); }
+  .mn-seg button.on{ background:#EFE8D6; color:#1d2a20; } .mn-seg em{ font-style:normal; font-weight:600; opacity:.6; margin-left:4px; }
+  .mn-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .mn-q{ flex:1 1 160px; display:flex; align-items:center; gap:6px; padding:0 10px; border-radius:12px; background:rgba(239,232,214,.08); border:1px solid rgba(239,232,214,.2); }
+  .mn-q input{ all:unset; flex:1; min-width:0; padding:9px 0; font-size:15px; color:#EFE8D6; }
+  .mn-cov{ font-size:12.5px; color:rgba(239,232,214,.75); } .mn-cov select{ font:inherit; font-size:14px; padding:7px 8px; border-radius:10px; background:rgba(239,232,214,.1); color:#EFE8D6; border:1px solid rgba(239,232,214,.25); }
+  .mn-cov select option{ color:#1d2a20; }
+  .mn-all{ all:unset; cursor:pointer; padding:8px 12px; border-radius:999px; font-size:12.5px; font-weight:700; background:#F2C66D; color:#2a1d10; }
+  .mn-list{ max-height:52vh; overflow:auto; margin:0 -4px; padding:0 4px; }
+  .mn-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed rgba(239,232,214,.12); }
+  .mn-row.low .mn-tx b{ color:#FFB4A2; }
+  .mn-th{ flex:none; width:40px; height:40px; border-radius:10px; background:rgba(239,232,214,.1); display:grid; place-items:center; overflow:hidden; }
+  .mn-th img{ width:100%; height:100%; object-fit:contain; } .mn-th i{ font-style:normal; font-size:20px; }
+  .mn-tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .mn-tx b{ font-size:13.5px; line-height:1.3; } .mn-tx small{ font-size:11.5px; color:rgba(239,232,214,.6); }
+  .mn-sug{ all:unset; cursor:pointer; flex:none; padding:5px 9px; border-radius:999px; font-size:11.5px; font-weight:700; background:rgba(242,198,109,.16); color:#F2C66D; white-space:nowrap; }
+  .mn-sug.none{ cursor:default; background:transparent; color:rgba(239,232,214,.45); font-weight:500; }
+  .mn-sug.same{ background:rgba(155,224,175,.14); color:#9BE0AF; }
+  .mn-step{ flex:none; display:flex; align-items:center; gap:4px; }
+  .mn-step button{ all:unset; cursor:pointer; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:18px; font-weight:700; background:rgba(239,232,214,.12); color:#EFE8D6; }
+  .mn-step button:active{ transform:scale(.92); }
+  .mn-step input{ width:54px; height:34px; box-sizing:border-box; text-align:center; font:inherit; font-size:16px; font-weight:700; border-radius:10px; border:1px solid rgba(239,232,214,.25); background:rgba(239,232,214,.08); color:#EFE8D6; -moz-appearance:textfield; }
+  .mn-step input::-webkit-inner-spin-button{ -webkit-appearance:none; }
+  .mn-step input::placeholder{ color:rgba(239,232,214,.4); font-weight:500; }
+  .mn-empty{ text-align:center; padding:20px; color:rgba(239,232,214,.55); }
+  @media (max-width:520px){ .mn-row{ flex-wrap:wrap; } .mn-tx{ flex-basis:calc(100% - 50px); } .mn-sug{ margin-left:50px; } .mn-step{ margin-left:auto; } }
   .sv-sh{ margin:14px 0 6px; font-size:12.5px; font-weight:800; color:#F2C66D; } .sv-sh small{ font-weight:500; color:rgba(239,232,214,.55); margin-left:6px; }
   .sv-slist{ max-height:42vh; overflow:auto; }
   .sv-srow{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(239,232,214,.12); font-size:13px; }
@@ -3034,6 +3062,8 @@
   .qa-row{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:16px; color:#2a1d10; background:#fffaf1; box-shadow:inset 0 0 0 1px rgba(120,80,40,.16); }
   .qa-name{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .qa-name b{ font-size:14.5px; line-height:1.25; } .qa-name small{ font-size:12px; color:#6b5a45; }
   .qa-name small .up{ color:#2f8a5a; font-weight:700; } .qa-name small .down{ color:#c0492b; font-weight:700; }
+  .qa-min{ display:flex; align-items:center; gap:4px; margin-top:4px; font-size:11.5px; color:#6b5a45; }
+  .qa-min input{ width:46px; padding:3px 4px; border:1px solid rgba(120,80,40,.3); border-radius:8px; text-align:center; font-size:14px; background:#fff; color:#2a1d10; }
   .qa-step{ flex:none; display:flex; align-items:center; gap:6px; }
   .qa-step button{ all:unset; cursor:pointer; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-size:22px; font-weight:700; background:#2a1d10; color:#fff3d6; -webkit-tap-highlight-color:transparent; }
   .qa-step button:active{ transform:scale(.94); }
@@ -15018,12 +15048,16 @@ function openStockAdjustEvidenceModal(i, before, val, sourceInput){
 
 /* ---------- quick stock adjust: อาจารย์โจ only — set the count with − / +, no photo needed, every change is logged ---------- */
 const isStockEditor = ()=> currentUser === ADMIN_NAME;
+// a sheet keeps the product objects it was opened with; a background sync can swap in fresh copies meanwhile,
+// so changes must go onto the live copy (otherwise they land on an orphan and are never saved)
+function prodLive(p){ if(!p || (retailProducts || []).includes(p)) return p; return (retailProducts || []).find(x=> (p.id && x.id === p.id) || x.name === p.name) || p; }
 function openQuickStockAdjust(indices, title){
   if(!isStockEditor()){ rsToast('ปรับสต๊อกได้เฉพาะ ' + ADMIN_NAME, 2500); return; }
   const items = indices.map(i=> ({ i, p: retailProducts[i] })).filter(o=> o.p).map(o=> ({ ...o, before: Number(o.p.stock) || 0, val: Number(o.p.stock) || 0 }));
   if(!items.length) return;
   const row = (o, k)=> `<div class="qa-row" data-qa="${k}">
-      <div class="qa-name"><b>${cbEsc(o.p.name)}</b><small>มีอยู่ ${o.before} · <span data-qa-d></span></small></div>
+      <div class="qa-name"><b>${cbEsc(o.p.name)}</b><small>มีอยู่ ${o.before} · <span data-qa-d></span></small>
+        <label class="qa-min">แจ้งเตือนเมื่อต่ำกว่า <input type="number" inputmode="numeric" min="0" value="${o.p.minStock != null ? o.p.minStock : ''}" placeholder="3"> ชิ้น</label></div>
       <div class="qa-step"><button type="button" data-qa-m aria-label="ลด">−</button><input type="number" inputmode="numeric" min="0" value="${o.val}" aria-label="จำนวนใหม่ ${cbEsc(o.p.name)}"><button type="button" data-qa-p aria-label="เพิ่ม">+</button></div>
     </div>`;
   const { ov, close } = rsSmallModal(`<div class="qa">
@@ -15032,8 +15066,10 @@ function openQuickStockAdjust(indices, title){
       <input type="text" class="qa-note" placeholder="เหตุผล (ไม่บังคับ) เช่น นับสต๊อกจริง, ของเสีย, รับของเข้า" maxlength="120">
       <button type="button" class="qa-save" disabled>บันทึก</button></div>`);
   const save = ov.querySelector('.qa-save');
+  const minOf = r=>{ const v = r.querySelector('.qa-min input').value.trim(); return v === '' ? null : Math.max(0, Math.round(+v || 0)); };
   const paint = ()=>{ let changed = 0;
     ov.querySelectorAll('[data-qa]').forEach(r=>{ const o = items[+r.dataset.qa], d = o.val - o.before, el = r.querySelector('[data-qa-d]');
+      if(minOf(r) !== (o.p.minStock != null ? Number(o.p.minStock) : null)) changed++;
       el.textContent = d ? (d > 0 ? `เพิ่ม +${d}` : `ลด ${d}`) : 'ไม่เปลี่ยน'; el.className = d > 0 ? 'up' : d < 0 ? 'down' : '';
       if(d) changed++; });
     save.disabled = !changed; save.textContent = changed ? `บันทึก (${changed} รายการ)` : 'บันทึก'; };
@@ -15042,11 +15078,14 @@ function openQuickStockAdjust(indices, title){
     r.querySelector('[data-qa-m]').onclick = ()=> set(o.val - 1);
     r.querySelector('[data-qa-p]').onclick = ()=> set(o.val + 1);
     inp.oninput = ()=>{ o.val = Math.max(0, Math.round(Number(inp.value) || 0)); paint(); };
-    inp.onblur = ()=> set(inp.value); });
+    inp.onblur = ()=> set(inp.value);
+    r.querySelector('.qa-min input').oninput = paint; });
   save.onclick = async ()=>{
     if(!isStockEditor()) return;
     save.disabled = true; save.textContent = 'กำลังบันทึก…';
     const note = ov.querySelector('.qa-note').value.trim();
+    items.forEach(o=>{ o.p = prodLive(o.p); });
+    ov.querySelectorAll('[data-qa]').forEach(r=>{ const o = items[+r.dataset.qa], m = minOf(r); if(m === (o.p.minStock != null ? Number(o.p.minStock) : null)) return; if(m == null) delete o.p.minStock; else o.p.minStock = m; });
     items.forEach(o=>{ const d = o.val - o.before; if(!d) return;
       // re-read the live count so a sale made meanwhile is not overwritten
       const live = Number(o.p.stock) || 0, target = Math.max(0, live + d);
@@ -15054,7 +15093,7 @@ function openQuickStockAdjust(indices, title){
       o.p.stock = target; });
     try{ await saveRetailProducts(); }catch(e){ console.error('quick adjust save', e); }
     close(); flashSaved('ปรับสต๊อกแล้ว ✓');
-    try{ refreshStockOverview(); }catch(e){} try{ showcaseRefresh(); }catch(e){}
+    try{ refreshStockOverview(); }catch(e){} try{ showcaseRefresh(); }catch(e){} try{ lowStockCheckSoon(); }catch(e){}
     try{ if(document.getElementById('sellGallery') && typeof renderSellTab === 'function' && document.getElementById('tab-sell').classList.contains('active')) renderSellTab(); }catch(e){}
   };
   paint();
@@ -20479,25 +20518,92 @@ function openRawStockEdit(i, focusAdd){
     refreshStockOverview(); lowStockCheckSoon(); try{ if(document.getElementById('stockBody')) renderMaterialsTab(); }catch(e){}
   };
 }
+/* ---- minimum-stock settings: every item with its real usage, a suggested minimum and a − / + stepper ----
+   Suggested minimum = average use per day over the last 30 days × the days it should last (3 / 7 / 14). */
+function stockRates(){
+  const since = dailyAddDays(rsLocalYMD(), -30), sold = {}, raw = {};
+  (sharedBookings || []).forEach(b=>{ if(!b || !b.taught || !(b.date >= since)) return; (b.soldProducts || []).forEach(x=>{ sold[x.name] = (sold[x.name] || 0) + (Number(x.qty) || 0); }); });
+  (standaloneSales || []).forEach(s=>{ if(!s || !(s.date >= since)) return; (s.items || []).forEach(x=>{ sold[x.name] = (sold[x.name] || 0) + (Number(x.qty) || 0); }); });
+  (state.stockLog || []).forEach(e=>{ if(e.kind !== 'class' || !(String(e.date || e.at || '').slice(0, 10) >= since)) return; (e.items || []).forEach(x=>{ raw[x.key] = (raw[x.key] || 0) + (Number(x.qty) || 0); }); });
+  return { sold, raw, days:30 };
+}
+function suggestMin(kind, item, R, cover, current){
+  // no sales in 30 days → nothing to base a number on: keep what is set now
+  if(kind === 'prod'){ const n = R.sold[item.name] || 0; if(!n) return current != null ? current : 3; return Math.max(2, Math.ceil(n / R.days * cover)); }
+  const u = R.raw[item.key] || 0; if(!u) return +rawMin({ key:item.key }).toFixed(2);
+  return +Math.max(u / R.days * cover, rawPerClass(item.key) || 0).toFixed(2);
+}
 function openStockAlertSettings(){
-  const raws = state.stock || [], prods = retailProducts || [];
-  const { ov, close } = rsSmallModal(`<h3>⚙️ ตั้งค่าแจ้งเตือนสต๊อก</h3>
-    <p class="cl-hint">ใส่จำนวนขั้นต่ำของแต่ละรายการ — ต่ำกว่านี้แอปจะแจ้งเตือนที่ 🔔 และกลุ่ม LINE (ครั้งเดียวจนกว่าจะเติม) · เว้นว่าง = ค่าเริ่มต้น</p>
-    <div class="sv-sh">วัตถุดิบสำหรับสอน <small>ค่าเริ่มต้น = พอสอน 2 คลาส</small></div>
-    ${raws.map((s,i)=> `<div class="sv-srow"><span>${RAW_ICON[s.key] || '📦'} ${cbEsc(s.item)}</span><input type="number" inputmode="decimal" step="any" min="0" data-min-raw="${i}" value="${s.min != null ? s.min : ''}" placeholder="${(+rawMin({ key:s.key }).toFixed(2))}"><em>${cbEsc(s.unit)}</em></div>`).join('')}
-    <div class="sv-sh">สินค้าขาย <small>ค่าเริ่มต้น = 3 ชิ้น</small></div>
-    <div class="sv-slist">${prods.map((p,i)=> `<div class="sv-srow"><span>${cbEsc(p.name)} <small>(เหลือ ${Number(p.stock)||0})</small></span><input type="number" inputmode="numeric" min="0" data-min-prod="${i}" value="${p.minStock != null ? p.minStock : ''}" placeholder="3"><em>ชิ้น</em></div>`).join('')}</div>
-    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small ghost" id="svCancel">ยกเลิก</button><button type="button" class="btn small" id="svSave">บันทึก</button></div>`);
-  ov.querySelector('.cl-box').classList.add('cd-box');
-  ov.querySelector('#svCancel').onclick = close;
-  ov.querySelector('#svSave').onclick = async e=>{
-    e.currentTarget.disabled = true; let pc = false;
-    ov.querySelectorAll('[data-min-raw]').forEach(inp=>{ const s = raws[+inp.dataset.minRaw]; const v = inp.value.trim(); if(v === '') delete s.min; else s.min = Math.max(0, parseFloat(v) || 0); });
-    ov.querySelectorAll('[data-min-prod]').forEach(inp=>{ const p = prods[+inp.dataset.minProd]; const v = inp.value.trim(); const old = p.minStock;
-      if(v === '') delete p.minStock; else p.minStock = Math.max(0, parseInt(v, 10) || 0); if(old !== p.minStock) pc = true; });
-    scheduleSave(); if(pc) await saveRetailProducts();
-    close(); flashSaved('บันทึกค่าแจ้งเตือนแล้ว ✓'); refreshStockOverview(); lowStockCheckSoon();
+  const raws = state.stock || [], prods = (retailProducts || []).filter(p=> p && (Number(p.stock) || 0) < 999);
+  const R = stockRates();
+  const S = { tab:'prod', q:'', cover: Number(localStorage.getItem('rangsan_min_cover')) || 7,
+    prod: new Map(prods.map(p=> [p, p.minStock != null ? Number(p.minStock) : null])), raw: new Map(raws.map(s=> [s, s.min != null ? Number(s.min) : null])) };
+  const fmtN = v=> v == null ? '' : String(+(+v).toFixed(2));
+  const thumbOf = p=>{ const u = packImg(p); return u && !/^data:/.test(u) ? `<img src="${u}" alt="" loading="lazy">` : `<i>${(sklCat(p.category) || [])[2] || '📦'}</i>`; };
+  const rowHTML = (kind, it, i)=>{
+    const isP = kind === 'prod', cur = isP ? (Number(it.stock) || 0) : +(Number(it.stock) || 0).toFixed(2), unit = isP ? 'ชิ้น' : it.unit;
+    const val = S[kind].get(it), def = isP ? 3 : +rawMin({ key:it.key }).toFixed(2), eff = val != null ? val : def;
+    const sug = suggestMin(kind, it, R, S.cover, eff), used = isP ? (R.sold[it.name] || 0) : +(R.raw[it.key] || 0).toFixed(2);
+    const low = eff > 0 && cur < eff, name = isP ? it.name : it.item;
+    return `<div class="mn-row${low ? ' low' : ''}" data-mn="${kind}:${i}" data-s="${cbEsc(name.toLowerCase())}">
+      <span class="mn-th">${isP ? thumbOf(it) : `<i>${RAW_ICON[it.key] || '📦'}</i>`}</span>
+      <span class="mn-tx"><b>${cbEsc(name)}</b><small>${low ? '🔴 ' : ''}เหลือ ${cur} ${unit} · ${isP ? 'ขาย' : 'ใช้'} 30 วัน ${used}${used ? ` (${+(used / R.days).toFixed(2)}/วัน)` : ''}</small></span>
+      ${used ? `<button type="button" class="mn-sug${sug === eff ? ' same' : ''}" data-mn-sug="${sug}" title="ใช้ค่าแนะนำ">แนะนำ ${fmtN(sug)}</button>` : `<span class="mn-sug none" data-mn-sug="${sug}">${isP ? 'ยังไม่มียอดขาย' : 'ยังไม่มีการใช้'}</span>`}
+      <span class="mn-step"><button type="button" data-mn-d="-1" aria-label="ลด">−</button><input type="number" inputmode="decimal" min="0" step="${isP ? 1 : 'any'}" value="${fmtN(val)}" placeholder="${fmtN(def)}" aria-label="ขั้นต่ำ ${cbEsc(name)}"><button type="button" data-mn-d="1" aria-label="เพิ่ม">+</button></span>
+    </div>`; };
+  const { ov, close } = rsSmallModal(`<div class="mn">
+    <h3>⚙️ ขั้นต่ำแจ้งเตือนสต๊อก</h3>
+    <p class="cl-hint">ของเหลือน้อยกว่าขั้นต่ำ → แจ้งที่ 🔔 และขึ้นในสรุปยอด 18:00 · ช่องว่าง = ใช้ค่าเริ่มต้น</p>
+    <div class="mn-seg"><button type="button" data-mn-tab="prod">สินค้าขาย <em>${prods.length}</em></button><button type="button" data-mn-tab="raw">วัตถุดิบสอน <em>${raws.length}</em></button></div>
+    <div class="mn-bar"><label class="mn-q">🔍<input type="text" placeholder="ค้นหา…" autocomplete="off"></label>
+      <span class="mn-cov">ให้พอใช้ <select>${[3, 7, 14, 30].map(d=> `<option value="${d}"${d === S.cover ? ' selected' : ''}>${d} วัน</option>`).join('')}</select></span>
+      <button type="button" class="mn-all">✨ ใช้ค่าแนะนำทั้งหมด</button></div>
+    <div class="mn-list"></div>
+    <div class="cl-acts"><button type="button" class="btn small ghost" data-mn-x>ยกเลิก</button><button type="button" class="btn small" data-mn-save>บันทึก</button></div></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box', 'mn-box');
+  const list = ov.querySelector('.mn-list'), saveBtn = ov.querySelector('[data-mn-save]');
+  const items = ()=> S.tab === 'prod' ? prods : raws;
+  const changed = ()=>{ let n = 0; prods.forEach(p=>{ const v = S.prod.get(p); if((v == null ? null : v) !== (p.minStock != null ? Number(p.minStock) : null)) n++; });
+    raws.forEach(s=>{ const v = S.raw.get(s); if((v == null ? null : v) !== (s.min != null ? Number(s.min) : null)) n++; }); return n; };
+  const paintSave = ()=>{ const n = changed(); saveBtn.textContent = n ? `บันทึก (${n} รายการ)` : 'บันทึก'; };
+  const filter = ()=>{ const q = S.q.trim().toLowerCase(); list.querySelectorAll('.mn-row').forEach(r=> r.hidden = !!q && !r.dataset.s.includes(q)); };
+  const draw = ()=>{
+    ov.querySelectorAll('[data-mn-tab]').forEach(b=> b.classList.toggle('on', b.dataset.mnTab === S.tab));
+    const arr = items(); list.innerHTML = arr.length ? arr.map((it, i)=> rowHTML(S.tab, it, i)).join('') : '<p class="mn-empty">ยังไม่มีรายการ</p>';
+    list.querySelectorAll('.mn-row').forEach(r=>{ const [kind, i] = r.dataset.mn.split(':'), it = (kind === 'prod' ? prods : raws)[+i], inp = r.querySelector('input');
+      const isP = kind === 'prod', def = isP ? 3 : +rawMin({ key:it.key }).toFixed(2);
+      const set = v=>{ S[kind].set(it, v == null ? null : Math.max(0, isP ? Math.round(v) : +(+v).toFixed(2))); redrawRow(r, kind, it, +i); paintSave(); };
+      inp.oninput = ()=>{ const v = inp.value.trim(); S[kind].set(it, v === '' ? null : Math.max(0, isP ? Math.round(+v || 0) : +(+v || 0))); paintSave(); };
+      inp.onchange = ()=> set(inp.value.trim() === '' ? null : +inp.value);
+      r.querySelectorAll('[data-mn-d]').forEach(b=> b.onclick = ()=>{ const cur = S[kind].get(it), base = cur != null ? cur : def, step = isP ? 1 : (it.unit === 'กก.' || it.unit === 'ลิตร' ? 0.5 : 1);
+        set(Math.max(0, base + step * +b.dataset.mnD)); });
+      const sb = r.querySelector('button[data-mn-sug]'); if(sb) sb.onclick = e=> set(+e.currentTarget.dataset.mnSug); });
+    filter();
   };
+  const redrawRow = (r, kind, it, i)=>{ const tmp = document.createElement('div'); tmp.innerHTML = rowHTML(kind, it, i); const nr = tmp.firstElementChild; nr.hidden = r.hidden; r.replaceWith(nr);
+    // rebind just this row
+    const inp = nr.querySelector('input'), isP = kind === 'prod', def = isP ? 3 : +rawMin({ key:it.key }).toFixed(2);
+    const set = v=>{ S[kind].set(it, v == null ? null : Math.max(0, isP ? Math.round(v) : +(+v).toFixed(2))); redrawRow(nr, kind, it, i); paintSave(); };
+    inp.oninput = ()=>{ const v = inp.value.trim(); S[kind].set(it, v === '' ? null : Math.max(0, isP ? Math.round(+v || 0) : +(+v || 0))); paintSave(); };
+    inp.onchange = ()=> set(inp.value.trim() === '' ? null : +inp.value);
+    nr.querySelectorAll('[data-mn-d]').forEach(b=> b.onclick = ()=>{ const cur = S[kind].get(it), base = cur != null ? cur : def, step = isP ? 1 : (it.unit === 'กก.' || it.unit === 'ลิตร' ? 0.5 : 1); set(Math.max(0, base + step * +b.dataset.mnD)); });
+    const sb = nr.querySelector('button[data-mn-sug]'); if(sb) sb.onclick = e=> set(+e.currentTarget.dataset.mnSug); };
+  ov.querySelectorAll('[data-mn-tab]').forEach(b=> b.onclick = ()=>{ S.tab = b.dataset.mnTab; draw(); });
+  ov.querySelector('.mn-q input').oninput = e=>{ S.q = e.target.value; filter(); };
+  ov.querySelector('.mn-cov select').onchange = e=>{ S.cover = +e.target.value; try{ localStorage.setItem('rangsan_min_cover', String(S.cover)); }catch(_){} draw(); };
+  ov.querySelector('.mn-all').onclick = ()=>{ const kind = S.tab; let n = 0;
+    items().forEach(it=>{ const used = kind === 'prod' ? R.sold[it.name] : R.raw[it.key]; if(!used) return; S[kind].set(it, suggestMin(kind, it, R, S.cover)); n++; }); draw(); paintSave();
+    if(!n){ rsToast('ยังไม่มียอดขาย/การใช้ใน 30 วันที่ผ่านมา — ยังไม่มีค่าแนะนำ', 2500); return; }
+    rsToast(`ใส่ค่าแนะนำ ${n} รายการที่มียอด${kind === 'prod' ? 'ขาย' : 'ใช้'}แล้ว — กดบันทึกเพื่อใช้`, 2200); };
+  ov.querySelector('[data-mn-x]').onclick = close;
+  saveBtn.onclick = async ()=>{
+    saveBtn.disabled = true; let pc = false;
+    prods.forEach(p0=>{ const v = S.prod.get(p0), p = prodLive(p0), old = p.minStock != null ? Number(p.minStock) : null; if(v === old) return; if(v == null) delete p.minStock; else p.minStock = v; pc = true; });
+    raws.forEach(s=>{ const v = S.raw.get(s); if(v == null) delete s.min; else s.min = v; });
+    scheduleSave(); if(pc) await saveRetailProducts();
+    close(); flashSaved('บันทึกขั้นต่ำแล้ว ✓'); refreshStockOverview(); try{ showcaseRefresh(); }catch(e){} lowStockCheckSoon();
+  };
+  draw(); paintSave();
 }
 
 /* ============================= ตู้โชว์หน้าร้าน (showcase cabinet) =============================
