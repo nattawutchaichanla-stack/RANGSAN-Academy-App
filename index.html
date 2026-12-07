@@ -12610,16 +12610,16 @@ async function promptLineRelayUrl(){
 const ADMIN_NAME = 'อาจารย์โจ';
 
 // ---------- LINE ส่วนตัว: the daily summary pushed to the owner's own LINE via a tiny Apps Script (token stays in the script) ----------
-const LINE_ME_SCRIPT = "/**\n * RANGSAN Academy — ส่งสรุปยอดเข้า LINE ส่วนตัว (ผ่านบอท LINE ตัวเดิมของร้าน)\n *\n * ติดตั้ง (ทำครั้งเดียว):\n *  1. https://script.google.com → New project → ลบโค้ดเดิม วางไฟล์นี้ทั้งหมด → ตั้งชื่อ \"RANGSAN LINE ส่วนตัว\"\n *  2. เฟือง Project Settings → Script properties → Add script property 2 ตัว\n *       LINE_TOKEN  = Channel access token ของบอทร้าน (ตัวเดียวกับที่ใช้ส่งเข้ากลุ่ม)\n *                     LINE Developers → เลือก channel → แท็บ Messaging API → Channel access token\n *       MY_USER_ID  = \"Your user ID\" (ขึ้นต้นด้วย U)\n *     (ถ้าใส่สลับช่องกัน สคริปต์ก็ยังหาเจอเอง)\n *                     LINE Developers → channel เดียวกัน → แท็บ Basic settings → เลื่อนลงล่างสุด\n *  3. เพิ่มบอทร้านเป็นเพื่อนใน LINE ของตัวเอง (สแกน QR ในแท็บ Messaging API) — ถ้ายังไม่ได้เพิ่ม บอทจะส่งหาไม่ได้\n *  4. Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → Deploy → อนุญาตสิทธิ์\n *  5. คัดลอก Web app URL (ลงท้าย /exec) ไปวางในแอพ → หน้าสรุปยอดภายในวัน → LINE ฉัน\n *\n * Token อยู่ใน Script properties เท่านั้น แอพไม่เห็นและไม่ได้เก็บไว้ · สคริปต์นี้ส่งหาไอดีเดียว (MY_USER_ID) เท่านั้น\n */\nfunction doPost(e) {\n  try {\n    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    var text = String(body.message || '').slice(0, 4900);\n    if (!text) return out_({ ok: false, error: 'ไม่มีข้อความ' });\n    var c = creds_(), token = c.token, to = c.to;\n    if (!token || !to) return out_({ ok: false, error: !token && !to ? 'ยังไม่พบ token และ user ID ใน Script properties' : !token ? 'ยังไม่พบ Channel access token ใน Script properties' : 'ยังไม่พบ user ID (ขึ้นต้นด้วย U) ใน Script properties' });\n    var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {\n      method: 'post', contentType: 'application/json', muteHttpExceptions: true,\n      headers: { Authorization: 'Bearer ' + token },\n      payload: JSON.stringify({ to: to, messages: [{ type: 'text', text: text }] })\n    });\n    var code = res.getResponseCode();\n    if (code === 200) return out_({ ok: true });\n    return out_({ ok: false, error: 'LINE ตอบกลับ ' + code + ' — ' + res.getContentText().slice(0, 200) });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\nfunction doGet() {\n  var c = creds_();\n  return out_({ ok: true, ready: !!(c.token && c.to), token: !!c.token, userId: !!c.to });\n}\n// reads LINE_TOKEN / MY_USER_ID — and still finds them if the two were typed into the wrong boxes\n// (the user ID always looks like U + 32 hex characters; the channel access token is a long string)\nfunction creds_() {\n  var all = PropertiesService.getScriptProperties().getProperties(), token = all.LINE_TOKEN || '', to = all.MY_USER_ID || '';\n  Object.keys(all).forEach(function (k) {\n    [k, String(all[k] || '')].forEach(function (v) {\n      v = String(v).trim();\n      if (!to && /^U[0-9a-f]{32}$/.test(v)) to = v;\n      else if (!token && v.length > 100) token = v;\n    });\n  });\n  return { token: String(token).trim(), to: String(to).trim() };\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n";
+const LINE_ME_SCRIPT = "/**\n * RANGSAN Academy — ส่งสรุปยอดเข้า LINE ส่วนตัว (ผ่านบอท LINE ตัวเดิมของร้าน)\n *\n * ติดตั้ง (ทำครั้งเดียว):\n *  1. https://script.google.com → New project → ลบโค้ดเดิม วางไฟล์นี้ทั้งหมด → ตั้งชื่อ \"RANGSAN LINE ส่วนตัว\"\n *  2. เฟือง Project Settings → Script properties → Add script property 2 ตัว\n *       LINE_TOKEN  = Channel access token ของบอทร้าน (ตัวเดียวกับที่ใช้ส่งเข้ากลุ่ม)\n *                     LINE Developers → เลือก channel → แท็บ Messaging API → Channel access token\n *       MY_USER_ID  = \"Your user ID\" (ขึ้นต้นด้วย U)\n *     (ถ้าใส่สลับช่องกัน สคริปต์ก็ยังหาเจอเอง)\n *                     LINE Developers → channel เดียวกัน → แท็บ Basic settings → เลื่อนลงล่างสุด\n *  3. เพิ่มบอทร้านเป็นเพื่อนใน LINE ของตัวเอง (สแกน QR ในแท็บ Messaging API) — ถ้ายังไม่ได้เพิ่ม บอทจะส่งหาไม่ได้\n *  4. Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → Deploy → อนุญาตสิทธิ์\n *  5. คัดลอก Web app URL (ลงท้าย /exec) ไปวางในแอพ → หน้าสรุปยอดภายในวัน → LINE ฉัน\n *\n * เวอร์ชันนี้ส่งเป็นการ์ดพร้อมรูปสินค้าได้ (ถ้าส่งการ์ดไม่ผ่านจะส่งเป็นข้อความแทน)\n * Token อยู่ใน Script properties เท่านั้น แอพไม่เห็นและไม่ได้เก็บไว้ · สคริปต์นี้ส่งหาไอดีเดียว (MY_USER_ID) เท่านั้น\n */\nfunction doPost(e) {\n  try {\n    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    var text = String(body.message || '').slice(0, 4900);\n    if (!text) return out_({ ok: false, error: 'ไม่มีข้อความ' });\n    var c = creds_(), token = c.token, to = c.to;\n    if (!token || !to) return out_({ ok: false, error: !token && !to ? 'ยังไม่พบ token และ user ID ใน Script properties' : !token ? 'ยังไม่พบ Channel access token ใน Script properties' : 'ยังไม่พบ user ID (ขึ้นต้นด้วย U) ใน Script properties' });\n    var push = function (msg) {\n      return UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {\n        method: 'post', contentType: 'application/json', muteHttpExceptions: true,\n        headers: { Authorization: 'Bearer ' + token },\n        payload: JSON.stringify({ to: to, messages: [msg] })\n      });\n    };\n    var res = null;\n    // a card with product pictures when the app sends one; plain text if LINE refuses the card\n    if (body.flex) {\n      res = push({ type: 'flex', altText: String(body.altText || text).slice(0, 400), contents: body.flex });\n      if (res.getResponseCode() !== 200) res = null;\n    }\n    if (!res) res = push({ type: 'text', text: text });\n    var code = res.getResponseCode();\n    if (code === 200) return out_({ ok: true });\n    return out_({ ok: false, error: 'LINE ตอบกลับ ' + code + ' — ' + res.getContentText().slice(0, 200) });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\nfunction doGet() {\n  var c = creds_();\n  return out_({ ok: true, ready: !!(c.token && c.to), token: !!c.token, userId: !!c.to });\n}\n// reads LINE_TOKEN / MY_USER_ID — and still finds them if the two were typed into the wrong boxes\n// (the user ID always looks like U + 32 hex characters; the channel access token is a long string)\nfunction creds_() {\n  var all = PropertiesService.getScriptProperties().getProperties(), token = all.LINE_TOKEN || '', to = all.MY_USER_ID || '';\n  Object.keys(all).forEach(function (k) {\n    [k, String(all[k] || '')].forEach(function (v) {\n      v = String(v).trim();\n      if (!to && /^U[0-9a-f]{32}$/.test(v)) to = v;\n      else if (!token && v.length > 100) token = v;\n    });\n  });\n  return { token: String(token).trim(), to: String(to).trim() };\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n";
 let sharedLineMe = { url:'', auto:true, group:true };
 async function loadLineMe(){
   try{ const r = await window.storage.get('shared_line_me', true); if(r && r.value){ const v = JSON.parse(r.value); if(v && typeof v === 'object') sharedLineMe = { url: v.url || '', auto: v.auto !== false, group: v.group !== false }; } }
   catch(e){ console.warn('line me load failed', e); }
 }
 async function saveLineMe(){ await window.storage.set('shared_line_me', JSON.stringify({ ...sharedLineMe, at: new Date().toISOString(), by: currentUser || '' }), true); }
-async function postLineMe(msg, url){
+async function postLineMe(msg, url, card){
   url = url || sharedLineMe.url; if(!url) return { ok:false, error:'ยังไม่ได้ตั้งค่า LINE ส่วนตัว' };
-  try{ const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ message: msg }) });
+  try{ const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ message: msg, ...(card || {}) }) });
     const data = await res.json().catch(()=> ({ ok:false }));
     return data.ok ? { ok:true } : { ok:false, error: data.error || 'สคริปต์ตอบกลับไม่ถูกต้อง' }; }
   catch(err){ return { ok:false, error:'เชื่อมต่อ Apps Script ไม่ได้: ' + err.message }; }
@@ -20916,6 +20916,50 @@ function dailyText(D){
     else L.push('   ✅ วัตถุดิบพอสำหรับพรุ่งนี้'); }
   return L.join('\n');
 }
+/* the same summary as a LINE card (Flex Message) with the real pack pictures — the LINE ฉัน script sends it,
+   and falls back to the plain text above if LINE refuses the card (an older script just ignores it) */
+function dailyFlex(D){
+  const base = /^https:/.test(location.origin) && !/localhost|127\.0\.0\.1/.test(location.host) ? location.origin : 'https://project-ki0tw.vercel.app';
+  const total = D.r.course + D.r.product, isToday = D.date === rsLocalYMD(), dt = new Date(D.date + 'T00:00:00');
+  const prodBy = n=> (retailProducts || []).find(p=> p.name === n);
+  const imgOf = p=>{ if(!p) return ''; const m = PACK_IMG.find(([k])=> String(p.name || '').includes(k)); return m ? `${base}/brand/packs/png/${m[1]}.png` : ''; };
+  const emojiOf = p=>{ try{ return sklCat(p && p.category)[2] || '📦'; }catch(e){ return '📦'; } };
+  const thumb = (p, emoji)=>{ const u = imgOf(p);
+    return { type:'box', layout:'vertical', width:'46px', height:'46px', cornerRadius:'10px', backgroundColor:'#F4EEE3', justifyContent:'center', flex:0,
+      contents: u ? [{ type:'image', url:u, size:'full', aspectMode:'fit', aspectRatio:'1:1' }] : [{ type:'text', text: emoji || emojiOf(p), align:'center', size:'xl' }] }; };
+  const row = (p, name, sub, badge, color, emoji)=> ({ type:'box', layout:'horizontal', spacing:'md', alignItems:'center', contents:[
+    thumb(p, emoji),
+    { type:'box', layout:'vertical', flex:1, contents:[ { type:'text', text:name, size:'sm', weight:'bold', color:'#2A1D10', wrap:true, maxLines:2 },
+      ...(sub ? [{ type:'text', text:sub, size:'xs', color:'#8A7A66', wrap:true }] : []) ] },
+    { type:'text', text:badge, size:'sm', weight:'bold', color, flex:0, align:'end' } ] });
+  const head = (txt, color)=> ({ type:'text', text:txt, size:'sm', weight:'bold', color: color || '#2A1D10', margin:'lg' });
+  const more = n=> ({ type:'text', text:`…และอีก ${n} รายการ (ดูทั้งหมดในแอพ)`, size:'xs', color:'#8A7A66' });
+  const sec = (title, color, arr, fn, max)=> arr.length ? [ head(title, color), ...arr.slice(0, max).map(fn), ...(arr.length > max ? [more(arr.length - max)] : []) ] : [];
+  const stat = (label, val, sub)=> ({ type:'box', layout:'vertical', flex:1, backgroundColor:'#FFFFFF1A', cornerRadius:'12px', paddingAll:'10px', contents:[
+    { type:'text', text:label, size:'xxs', color:'#CDE7D5' }, { type:'text', text:val, size:'lg', weight:'bold', color:'#FFFFFF' }, { type:'text', text:sub, size:'xxs', color:'#CDE7D5', wrap:true } ] });
+  const body = [];
+  if(D.pendingTeach) body.push({ type:'text', text:`⚠️ ยังไม่กดยืนยันสอนเสร็จ ${D.pendingTeach} คลาส — ค่าคอร์สยังไม่นับ`, size:'xs', color:'#B4531B', wrap:true });
+  body.push(...sec('🏆 ขายดี', '#2A1D10', D.top, x=>{ const p = prodBy(x.name); return row(p, x.name, `ขาย ${x.qty} ชิ้น`, dailyB(x.total), '#2F8A5A'); }, 5));
+  body.push(...sec(`🔴 หมด ${D.out.length} รายการ`, '#C0392B', D.out, p=> row(p, p.name, '', 'หมด', '#C0392B'), 6));
+  body.push(...sec(`🟡 ใกล้หมด ${D.low.length} รายการ`, '#B07A00', D.low, p=> row(p, p.name, `ขั้นต่ำ ${prodMin(p)}`, `เหลือ ${p.stock}`, '#B07A00'), 6));
+  body.push(...sec('🧪 วัตถุดิบสอนใกล้หมด', '#6B4FA0', D.rawLow, x=> row(null, x.s.item, '', `${+x.v.toFixed(2)} ${x.s.unit}`, '#6B4FA0', '🧪'), 6));
+  if(!D.out.length && !D.low.length && !D.rawLow.length) body.push(head('📦 สต๊อก'), { type:'text', text:'✅ ทุกรายการยังพอ', size:'sm', color:'#2F8A5A' });
+  if(D.mvIn || D.mvOut) body.push({ type:'text', text:`↕️ เข้า-ออก: รับเข้า ${D.mvIn} · ออก ${D.mvOut} ชิ้น`, size:'xs', color:'#8A7A66', margin:'lg' });
+  if(D.tmrN) body.push({ type:'separator', margin:'lg' }, { type:'text', text:`📅 พรุ่งนี้สอน ${D.tmrN} คลาส · ${D.tmrStu} คน`, size:'sm', weight:'bold', color:'#2A1D10', margin:'lg' },
+    { type:'text', text: D.short.length ? `❗ วัตถุดิบไม่พอ: ${D.short.slice(0, 4).map(x=> x.s.item).join(', ')}` : '✅ วัตถุดิบพอสำหรับพรุ่งนี้', size:'xs', color: D.short.length ? '#C0392B' : '#2F8A5A', wrap:true });
+  const bubble = { type:'bubble', size:'mega',
+    header:{ type:'box', layout:'vertical', backgroundColor:'#14432A', paddingAll:'18px', contents:[
+      { type:'text', text:`สรุปยอด${isToday ? 'วันนี้' : 'ประจำวัน'} · RANGSAN Academy`, size:'xs', weight:'bold', color:'#CDE7D5' },
+      { type:'text', text: isNaN(dt) ? D.date : dt.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'short', year:'numeric' }), size:'xs', color:'#FFFFFFCC', margin:'xs' },
+      { type:'text', text: dailyB(total), size:'3xl', weight:'bold', color:'#FFFFFF', margin:'md' },
+      { type:'text', text:'ยอดรวม ค่าคอร์ส + สินค้า', size:'xxs', color:'#9FCDAE' },
+      { type:'box', layout:'horizontal', spacing:'sm', margin:'lg', contents:[
+        stat('🎓 ค่าคอร์ส', dailyB(D.r.course), `${D.r.classes} คลาส · ${D.r.students} คน`),
+        stat('🛍 สินค้า', dailyB(D.r.product), `เงินสด ${dailyB(D.ch.cash)} · โอน ${dailyB(Math.max(0, D.r.product - D.ch.cash))}`) ] } ] },
+    body:{ type:'box', layout:'vertical', spacing:'md', paddingAll:'16px', contents: body.length ? body : [{ type:'text', text:'ไม่มีรายการ', size:'sm', color:'#8A7A66' }] },
+    footer:{ type:'box', layout:'vertical', paddingAll:'12px', contents:[ { type:'button', style:'primary', color:'#14432A', height:'sm', action:{ type:'uri', label:'เปิดแอพ', uri: base + '/' } } ] } };
+  return { flex: bubble, altText: `สรุปยอด ${isNaN(dt) ? D.date : dt.toLocaleDateString('th-TH', { day:'numeric', month:'short' })} · ยอดรวม ${dailyB(total)}` };
+}
 /* ---- daily summary in the commission (ค่าคอม) layout: balance card + goal-style cards on the left, details on the right ---- */
 window._dx = { date:null, sel:'sales', detail:false };
 const DX_SVG = {
@@ -21045,7 +21089,7 @@ function renderDailyX(){
   wrap.querySelectorAll('[data-dx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderDailyX(); });
   wrap.querySelectorAll('[data-dx-me]').forEach(b=> b.onclick = async ()=>{
     if(!sharedLineMe.url){ openLineMeSetup(renderDailyX); return; }
-    b.disabled = true; const r = await postLineMe(dailyText(dailyData(S.date))); b.disabled = false;
+    b.disabled = true; const DD = dailyData(S.date); let card = null; try{ card = dailyFlex(DD); }catch(e){ console.error('daily card', e); } const r = await postLineMe(dailyText(DD), null, card); b.disabled = false;
     if(r.ok) rsToast && rsToast('💬 ส่งสรุปเข้า LINE ของคุณแล้ว', 1800); else alert('ส่งไม่สำเร็จ: ' + r.error); });
   wrap.querySelectorAll('[data-dx-meset]').forEach(b=> b.onclick = ()=> openLineMeSetup(renderDailyX));
   wrap.querySelectorAll('[data-dx-me]').forEach(b=> b.oncontextmenu = e=>{ e.preventDefault(); openLineMeSetup(renderDailyX); });
@@ -21078,7 +21122,7 @@ async function dailyTick(){
     if(!sharedLineRelayUrl) try{ await loadSharedLineRelayUrl(); }catch(e){}
     await loadLineMe();
     if(sharedLineRelayUrl && sharedLineMe.group) try{ await postLineGroup(dailyText(D)); }catch(e){ console.error('daily LINE failed', e); }
-    if(sharedLineMe.url && sharedLineMe.auto) try{ const r = await postLineMe(dailyText(D)); if(!r.ok) console.error('daily LINE me failed', r.error); }catch(e){ console.error('daily LINE me failed', e); }
+    if(sharedLineMe.url && sharedLineMe.auto) try{ let card = null; try{ card = dailyFlex(D); }catch(e){ console.error('daily card', e); } const r = await postLineMe(dailyText(D), null, card); if(!r.ok) console.error('daily LINE me failed', r.error); }catch(e){ console.error('daily LINE me failed', e); }
     await loadSharedNotices();
     const to = [...new Set([ADMIN_NAME, currentUser, ...(sharedBookings || []).filter(b=> b.date >= dailyAddDays(date, -45) && b.instructor && b.instructor !== 'ยังไม่ระบุ').map(b=> b.instructor)])];
     const n = { id:'daily|' + date, kind:'daily', date, total, course:D.r.course, product:D.r.product, out:D.out.length, low:D.low.length + D.rawLow.length, to, at:new Date().toISOString(), by:currentUser };
