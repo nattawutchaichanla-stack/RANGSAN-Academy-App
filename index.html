@@ -6481,10 +6481,6 @@ var qrcode = function() {
     <span class="ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 .9-3 2.2c0 3 6 1.4 6 4.3 0 1.3-1.3 2.2-3 2.2s-3-1.1-3-2.5"/></svg></span>
     <span class="lbl">กำไร</span>
   </button>
-  <button id="shopAdminBtn" type="button" class="sh-admin-btn" data-tab="shop">
-    <span class="ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
-    <span class="lbl">ร้านค้า</span>
-  </button>
   <button id="moreNavBtn" type="button">
     <span class="ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
     <span class="lbl">เพิ่มเติม</span>
@@ -9091,6 +9087,7 @@ const MORE_NAV_TABS = ['dashboard','menu','materials','schedule']; // tabs tucke
 const __tabLoadAt = new Map();
 function freshLoad(fn){ const t = __tabLoadAt.get(fn) || 0; if(Date.now() - t < 20000) return Promise.resolve(); __tabLoadAt.set(fn, Date.now()); return Promise.resolve(fn()).catch(()=>{ __tabLoadAt.delete(fn); }); }
 function switchTab(tab){
+  if(!document.getElementById('tab-' + tab)) tab = 'log';
   if(tab === 'stock'){ try{ __skl.anim = true; }catch(e){} }
   if(tab === 'stock' && __sklDirty) setTimeout(()=>{ try{ refreshStockOverview(); }catch(e){} }, 0);
   document.querySelectorAll('#tabs button[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
@@ -9113,7 +9110,7 @@ function switchTab(tab){
     Promise.all([loadRetailProducts, loadSharedBookings, loadStandaloneSales, loadStockMovements, loadCustomCategories].map(freshLoad)).then(()=>{ if(document.getElementById('stockOverview')) renderStockTab(); });
   }
   if(tab!=='dashboard'){ const iv = document.querySelector('#idashCard > video.idash-bg-video'); if(iv) iv.pause(); }
-  if(tab==='shop') renderShopTab(); document.body.classList.toggle('shop-tab-open', tab==='shop');
+  document.body.classList.remove('shop-tab-open'); // the in-app shop tab was removed (the ?shop catalog page still works)
   if(tab==='sell'){
     freshLoad(loadRetailProducts).then(()=>{ if(document.getElementById('tab-sell')) renderSellTab(); });
   }
@@ -9490,7 +9487,6 @@ function renderShell(){
     <section class="tabpanel" id="tab-dashboard"></section>
     <section class="tabpanel" id="tab-menu"></section>
     <section class="tabpanel" id="tab-pl"></section>
-    <section class="tabpanel" id="tab-shop"></section>
     <section class="tabpanel" id="tab-materials"></section>
     <section class="tabpanel" id="tab-schedule"></section>
     <section class="tabpanel active" id="tab-log"></section>
@@ -15453,7 +15449,6 @@ function hideLoginScreen(){
   if(!window.__watchersOn){ // start the minute-by-minute watchers once — logging in again used to stack another copy each time
     window.__watchersOn = true;
     setTimeout(watchLinkBookings, 9000); setInterval(watchLinkBookings, 60000);
-    setTimeout(watchShopOrders, 11000); setInterval(watchShopOrders, 60000);
   }
 }
 
