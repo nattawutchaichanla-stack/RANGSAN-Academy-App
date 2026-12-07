@@ -20890,20 +20890,30 @@ function dailyData(date){
   const short = Object.entries(need).map(([k, q])=>{ const s = (state.stock || []).find(x=> x.key === k); return s && (Number(s.stock) || 0) < q ? { s, need:+q.toFixed(2), have:Number(s.stock) || 0 } : null; }).filter(Boolean);
   return { date, r, cls, ch, top, out, low, rawLow, raws, mvIn, mvOut, pendingTeach, todayN: todayGroups.length, tmr, tmrN: tg.length, tmrStu: tg.reduce((t, g)=> t + g.length, 0), short };
 }
+/* LINE shows plain text in a proportional font: short lines, one item per line, clear section rules */
 function dailyText(D){
-  const t = D.r.course + D.r.product, L = [];
-  L.push(`📋 RANGSAN Academy — สรุปยอดวันนี้`, dailyTh(D.date), '');
-  L.push(`💰 ยอดรวม ${dailyB(t)}`, `• ค่าคอร์ส ${dailyB(D.r.course)} (${D.r.classes} คลาส · ${D.r.students} คน)`, `• สินค้า ${dailyB(D.r.product)}${D.ch.self ? ` (ลูกค้าซื้อเองหน้าตู้ ${dailyB(D.ch.self)} · ${D.ch.selfN} บิล)` : ''}`,
-    `• ชำระสินค้า: 💵 เงินสด ${dailyB(D.ch.cash)} · 📱 โอน ${dailyB(Math.max(0, D.r.product - D.ch.cash))}${D.ch.cashPend ? ` (รอรับเงินสดหน้าตู้ ${D.ch.cashPend} บิล)` : ''}`);
-  if(D.top.length) L.push('', '🛍 ขายดีวันนี้', ...D.top.slice(0, 5).map((x, i)=> `${i + 1}. ${x.name} ×${x.qty} · ${dailyB(x.total)}`));
-  L.push('', '📦 เช็คสต๊อก');
-  if(!D.out.length && !D.low.length && !D.rawLow.length) L.push('✓ สต๊อกทุกรายการยังพอ');
-  if(D.out.length) L.push(`หมด (${D.out.length}): ${D.out.map(p=> p.name).join(', ')}`);
-  if(D.low.length) L.push(`ใกล้หมด (${D.low.length}): ${D.low.map(p=> `${p.name} เหลือ ${p.stock}`).join(', ')}`);
-  if(D.rawLow.length) L.push(`วัตถุดิบสอน: ${D.rawLow.map(x=> `${x.s.item} เหลือ ${+x.v.toFixed(2)} ${x.s.unit}`).join(', ')}`);
-  if(D.mvIn || D.mvOut) L.push(`เข้า-ออกวันนี้: รับเข้า ${D.mvIn} · ออก ${D.mvOut} ชิ้น`);
-  if(D.pendingTeach) L.push('', `⚠️ ยังไม่กดยืนยันสอนเสร็จ ${D.pendingTeach} คลาส — ยอดค่าคอร์สจะยังไม่เข้า`);
-  if(D.tmrN) L.push('', `📅 พรุ่งนี้สอน ${D.tmrN} คลาส · ${D.tmrStu} คน`, D.short.length ? `❗ วัตถุดิบไม่พอ: ${D.short.map(x=> `${x.s.item} ต้องใช้ ${x.need} มี ${+x.have.toFixed(2)} ${x.s.unit}`).join(', ')}` : '✓ วัตถุดิบพอสำหรับพรุ่งนี้');
+  const t = D.r.course + D.r.product, L = [], HR = '━━━━━━━━━━━━━━', isToday = D.date === rsLocalYMD();
+  const list = (arr, fmt, max)=>{ const out = arr.slice(0, max).map(x=> '   • ' + fmt(x)); if(arr.length > max) out.push(`   …และอีก ${arr.length - max} รายการ`); return out; };
+  const dt = new Date(D.date + 'T00:00:00');
+  L.push(`📋 สรุปยอด${isToday ? 'วันนี้' : 'ประจำวัน'} · RANGSAN Academy`,
+    `🗓 ${isNaN(dt) ? D.date : dt.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'short', year:'numeric' })}`, HR);
+  L.push(`💰 ยอดรวม  ${dailyB(t)}`, '');
+  L.push(`🎓 ค่าคอร์ส  ${dailyB(D.r.course)}`, `     ${D.r.classes} คลาส · ${D.r.students} คน`);
+  L.push(`🛍 สินค้า  ${dailyB(D.r.product)}`);
+  if(D.r.product > 0 || D.ch.cash > 0) L.push(`     💵 เงินสด ${dailyB(D.ch.cash)} · 📱 โอน ${dailyB(Math.max(0, D.r.product - D.ch.cash))}`);
+  if(D.ch.self) L.push(`     🪟 ลูกค้าซื้อเองหน้าตู้ ${dailyB(D.ch.self)}`);
+  if(D.ch.cashPend) L.push(`     ⏳ รอรับเงินสดหน้าตู้ ${D.ch.cashPend} บิล`);
+  if(D.pendingTeach) L.push('', `⚠️ ยังไม่กดยืนยันสอนเสร็จ ${D.pendingTeach} คลาส`, '     ค่าคอร์สของคลาสนั้นยังไม่นับ');
+  if(D.top.length){ L.push(HR, '🏆 ขายดี'); D.top.slice(0, 5).forEach((x, i)=> L.push(`   ${i + 1}. ${x.name} ×${x.qty} · ${dailyB(x.total)}`)); }
+  L.push(HR, '📦 เช็คสต๊อก');
+  if(!D.out.length && !D.low.length && !D.rawLow.length) L.push('   ✅ ทุกรายการยังพอ');
+  if(D.out.length) L.push(`🔴 หมด ${D.out.length} รายการ`, ...list(D.out, p=> p.name, 8));
+  if(D.low.length){ if(D.out.length) L.push(''); L.push(`🟡 ใกล้หมด ${D.low.length} รายการ`, ...list(D.low, p=> `${p.name} — เหลือ ${p.stock}`, 8)); }
+  if(D.rawLow.length){ L.push('', `🧪 วัตถุดิบสอนใกล้หมด`, ...list(D.rawLow, x=> `${x.s.item} — เหลือ ${+x.v.toFixed(2)} ${x.s.unit}`, 8)); }
+  if(D.mvIn || D.mvOut) L.push('', `↕️ เข้า-ออก${isToday ? 'วันนี้' : ''}: รับเข้า ${D.mvIn} · ออก ${D.mvOut} ชิ้น`);
+  if(D.tmrN){ L.push(HR, `📅 พรุ่งนี้สอน ${D.tmrN} คลาส · ${D.tmrStu} คน`);
+    if(D.short.length) L.push('❗ วัตถุดิบไม่พอสำหรับพรุ่งนี้', ...list(D.short, x=> `${x.s.item} ต้องใช้ ${x.need} มี ${+x.have.toFixed(2)} ${x.s.unit || ''}`.trim(), 8));
+    else L.push('   ✅ วัตถุดิบพอสำหรับพรุ่งนี้'); }
   return L.join('\n');
 }
 /* ---- daily summary in the commission (ค่าคอม) layout: balance card + goal-style cards on the left, details on the right ---- */
