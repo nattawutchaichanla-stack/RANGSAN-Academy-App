@@ -4316,6 +4316,13 @@
   .kx-bal .dec{ color:rgba(255,255,255,.45); }
   .kx-hint{ position:relative; margin:4px 0 0; font-size:12px; color:rgba(255,255,255,.7); }
   .kx-acts{ position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:18px; }
+  .kx-acts.c5{ grid-template-columns:repeat(5,1fr); gap:4px; }
+  .lm h3{ margin:0 0 4px; } .lm .gcal-steps{ margin:10px 0 12px; } .lm input[type=url]{ width:100%; box-sizing:border-box; }
+  .lm-st{ display:inline-block; margin:6px 0 2px; padding:4px 10px; border-radius:999px; font-size:12.5px; background:rgba(255,255,255,.1); }
+  .lm-st.on{ background:rgba(76,175,80,.22); }
+  .lm-copy{ all:unset; cursor:pointer; display:inline-block; margin:0 0 12px; padding:9px 16px; border-radius:999px; background:#fff3d6; color:#2a1d10; font-size:13px; font-weight:700; }
+  .dx-meset{ all:unset; cursor:pointer; text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+  .lm-ck{ display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13.5px; cursor:pointer; }
   .kx-acts button{ display:flex; flex-direction:column; align-items:center; gap:7px; border:0; background:transparent; color:rgba(255,255,255,.78); font:inherit; font-size:12px; cursor:pointer; padding:0; }
   .kx-acts button span{ width:46px; height:46px; display:grid; place-items:center; border-radius:50%; color:#1B1B1B;
     background:linear-gradient(180deg,#FFFFFF 0%,#D9D9D9 100%); box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.08); }
@@ -12602,6 +12609,60 @@ async function promptLineRelayUrl(){
 }
 const ADMIN_NAME = 'อาจารย์โจ';
 
+// ---------- LINE ส่วนตัว: the daily summary pushed to the owner's own LINE via a tiny Apps Script (token stays in the script) ----------
+const LINE_ME_SCRIPT = "/**\n * RANGSAN Academy — ส่งสรุปยอดเข้า LINE ส่วนตัว (ผ่านบอท LINE ตัวเดิมของร้าน)\n *\n * ติดตั้ง (ทำครั้งเดียว):\n *  1. https://script.google.com → New project → ลบโค้ดเดิม วางไฟล์นี้ทั้งหมด → ตั้งชื่อ \"RANGSAN LINE ส่วนตัว\"\n *  2. เฟือง Project Settings → Script properties → Add script property 2 ตัว\n *       LINE_TOKEN  = Channel access token ของบอทร้าน (ตัวเดียวกับที่ใช้ส่งเข้ากลุ่ม)\n *                     LINE Developers → เลือก channel → แท็บ Messaging API → Channel access token\n *       MY_USER_ID  = \"Your user ID\" (ขึ้นต้นด้วย U)\n *                     LINE Developers → channel เดียวกัน → แท็บ Basic settings → เลื่อนลงล่างสุด\n *  3. เพิ่มบอทร้านเป็นเพื่อนใน LINE ของตัวเอง (สแกน QR ในแท็บ Messaging API) — ถ้ายังไม่ได้เพิ่ม บอทจะส่งหาไม่ได้\n *  4. Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → Deploy → อนุญาตสิทธิ์\n *  5. คัดลอก Web app URL (ลงท้าย /exec) ไปวางในแอพ → หน้าสรุปยอดภายในวัน → LINE ฉัน\n *\n * Token อยู่ใน Script properties เท่านั้น แอพไม่เห็นและไม่ได้เก็บไว้ · สคริปต์นี้ส่งหาไอดีเดียว (MY_USER_ID) เท่านั้น\n */\nfunction doPost(e) {\n  try {\n    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    var text = String(body.message || '').slice(0, 4900);\n    if (!text) return out_({ ok: false, error: 'ไม่มีข้อความ' });\n    var p = PropertiesService.getScriptProperties();\n    var token = p.getProperty('LINE_TOKEN'), to = p.getProperty('MY_USER_ID');\n    if (!token || !to) return out_({ ok: false, error: 'ยังไม่ได้ใส่ LINE_TOKEN / MY_USER_ID ใน Script properties' });\n    var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {\n      method: 'post', contentType: 'application/json', muteHttpExceptions: true,\n      headers: { Authorization: 'Bearer ' + token },\n      payload: JSON.stringify({ to: to, messages: [{ type: 'text', text: text }] })\n    });\n    var code = res.getResponseCode();\n    if (code === 200) return out_({ ok: true });\n    return out_({ ok: false, error: 'LINE ตอบกลับ ' + code + ' — ' + res.getContentText().slice(0, 200) });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\nfunction doGet() {\n  var p = PropertiesService.getScriptProperties();\n  return out_({ ok: true, ready: !!(p.getProperty('LINE_TOKEN') && p.getProperty('MY_USER_ID')) });\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n";
+let sharedLineMe = { url:'', auto:true, group:true };
+async function loadLineMe(){
+  try{ const r = await window.storage.get('shared_line_me', true); if(r && r.value){ const v = JSON.parse(r.value); if(v && typeof v === 'object') sharedLineMe = { url: v.url || '', auto: v.auto !== false, group: v.group !== false }; } }
+  catch(e){ console.warn('line me load failed', e); }
+}
+async function saveLineMe(){ await window.storage.set('shared_line_me', JSON.stringify({ ...sharedLineMe, at: new Date().toISOString(), by: currentUser || '' }), true); }
+async function postLineMe(msg, url){
+  url = url || sharedLineMe.url; if(!url) return { ok:false, error:'ยังไม่ได้ตั้งค่า LINE ส่วนตัว' };
+  try{ const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ message: msg }) });
+    const data = await res.json().catch(()=> ({ ok:false }));
+    return data.ok ? { ok:true } : { ok:false, error: data.error || 'สคริปต์ตอบกลับไม่ถูกต้อง' }; }
+  catch(err){ return { ok:false, error:'เชื่อมต่อ Apps Script ไม่ได้: ' + err.message }; }
+}
+function openLineMeSetup(after){
+  if(currentUser !== ADMIN_NAME){ rsToast('ตั้งค่า LINE ส่วนตัวได้เฉพาะ ' + ADMIN_NAME, 2500); return; }
+  const { ov, close } = rsSmallModal(`<div class="lm">
+    <h3>💬 ส่งสรุปเข้า LINE ส่วนตัว</h3>
+    <p class="hint">ใช้บอท LINE ตัวเดิมของร้าน ส่งสรุปยอดหาคุณคนเดียว · ตั้งค่าครั้งเดียว ใช้ได้ทุกเครื่อง</p>
+    <div class="lm-st ${sharedLineMe.url ? 'on' : ''}">${sharedLineMe.url ? '✅ เชื่อมแล้ว' : '⚪ ยังไม่ได้เชื่อม'}</div>
+    <ol class="gcal-steps">
+      <li>กด <b>คัดลอกโค้ด</b> → เปิด <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> → วางทับโค้ดเดิม</li>
+      <li>เฟือง <b>Project Settings → Script properties</b> ใส่ 2 ค่า<br><b>LINE_TOKEN</b> = Channel access token ของบอทร้าน (LINE Developers → Messaging API)<br><b>MY_USER_ID</b> = Your user ID (LINE Developers → Basic settings ล่างสุด)</li>
+      <li>เพิ่มบอทร้านเป็นเพื่อนใน LINE ของคุณ (ถ้ายังไม่ได้เพิ่ม)</li>
+      <li><b>Deploy → New deployment → Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → คัดลอก URL มาวางด้านล่าง</li>
+    </ol>
+    <button type="button" class="lm-copy" data-lm-copy>📋 คัดลอกโค้ด Apps Script</button>
+    <label class="gcal-lbl" for="lmUrl">Web app URL</label>
+    <input type="url" id="lmUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${idbEsc(sharedLineMe.url)}" autocomplete="off" spellcheck="false">
+    <label class="lm-ck"><input type="checkbox" id="lmAuto"${sharedLineMe.auto ? ' checked' : ''}> ส่งสรุปเข้า LINE ฉันอัตโนมัติทุกวัน ${DAILY_HOUR}:00 น.</label>
+    <label class="lm-ck"><input type="checkbox" id="lmGroup"${sharedLineMe.group ? ' checked' : ''}> ส่งเข้า LINE กลุ่มทีมด้วย</label>
+    <p class="hint" id="lmMsg" style="min-height:1em;"></p>
+    <div class="cl-acts">${sharedLineMe.url ? '<button type="button" class="btn small ghost" data-lm-off>ยกเลิกการเชื่อม</button>' : ''}<button type="button" class="btn small" data-lm-save>บันทึก + ส่งทดสอบ</button></div>
+  </div>`);
+  const msg = h=>{ const m = ov.querySelector('#lmMsg'); if(m) m.innerHTML = h; };
+  ov.querySelector('[data-lm-copy]').onclick = async e=>{ const b = e.currentTarget;
+    try{ await navigator.clipboard.writeText(LINE_ME_SCRIPT); }catch(_){ const ta = document.createElement('textarea'); ta.value = LINE_ME_SCRIPT; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(__){} ta.remove(); }
+    b.textContent = 'คัดลอกแล้ว ✓'; setTimeout(()=> b.textContent = '📋 คัดลอกโค้ด Apps Script', 2200); };
+  const off = ov.querySelector('[data-lm-off]');
+  if(off) off.onclick = async ()=>{ sharedLineMe = { url:'', auto:true, group:true }; await saveLineMe(); close(); flashSaved('ยกเลิกการเชื่อม LINE ส่วนตัวแล้ว'); if(after) after(); };
+  ov.querySelector('[data-lm-save]').onclick = async e=>{
+    const b = e.currentTarget, url = ov.querySelector('#lmUrl').value.trim();
+    if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ msg('⚠️ URL ต้องขึ้นต้นด้วย https://script.google.com/…'); return; }
+    b.disabled = true; msg('กำลังส่งข้อความทดสอบ…');
+    const r = await postLineMe(`✅ ทดสอบจาก RANGSAN Academy\nต่อจากนี้สรุปยอดภายในวันจะส่งมาที่นี่${ov.querySelector('#lmAuto').checked ? ` ทุกวัน ${DAILY_HOUR}:00 น.` : ''}`, url);
+    b.disabled = false;
+    if(!r.ok){ msg('⚠️ ส่งไม่สำเร็จ: ' + idbEsc(r.error) + '<br><small>เช็ค Script properties ทั้ง 2 ค่า, เพิ่มบอทเป็นเพื่อนแล้ว และ Deploy แบบ Who has access = Anyone</small>'); return; }
+    sharedLineMe = { url, auto: ov.querySelector('#lmAuto').checked, group: ov.querySelector('#lmGroup').checked };
+    try{ await saveLineMe(); }catch(err){ msg('⚠️ บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
+    close(); flashSaved('เชื่อม LINE ส่วนตัวแล้ว — เช็คข้อความทดสอบใน LINE ✓'); if(after) after();
+  };
+}
+
 // ---------- Google Calendar of the team — activities / busy days / company holidays go to a shared calendar ----------
 // the app posts to a small Apps Script web app (code below, copied from the settings sheet); it keeps app id → event id
 let sharedGcalUrl = '', sharedGcalInfo = null;
@@ -20853,6 +20914,7 @@ function openDailyX(date){
   const S = window._dx; S.date = date || rsLocalYMD(); S.sel = 'sales'; S.detail = false;
   const ov = cxEnsureShell(); ov.style.display = 'block'; document.documentElement.classList.add('kx-lock');
   renderDailyX(); requestAnimationFrame(()=> ov.classList.add('open')); ov.scrollTop = 0;
+  loadLineMe().then(()=>{ if(document.querySelector('#cxWrap [data-dx-me]')) renderDailyX(); });
 }
 function renderDailyX(){
   const wrap = document.getElementById('cxWrap'); if(!wrap) return;
@@ -20900,14 +20962,15 @@ function renderDailyX(){
       <p class="kx-bal">${money(total)}</p>
       <p class="kx-hint">ค่าคอร์ส ${idbBaht(D.r.course)} · สินค้า ${idbBaht(D.r.product)} · ${D.r.classes} คลาส ${D.r.students} คน</p>
       ${D.pendingTeach ? `<p class="kx-hint dx-warn">⚠️ ยังไม่กดยืนยันสอนเสร็จ ${D.pendingTeach} จาก ${D.todayN} คลาส — ค่าคอร์สยังไม่นับ</p>` : ''}
-      <div class="kx-acts">
+      <div class="kx-acts c5">
         <button type="button" data-dx-go="-1"><span>${CX_ICON.prev}</span>วันก่อน</button>
         <button type="button" data-dx-go="1" ${isToday ? 'disabled' : ''}><span>${CX_ICON.next}</span>${dailyAddDays(S.date, 1) === today ? 'ล่าสุด' : 'วันถัดไป'}</button>
         <button type="button" data-dx-copy><span>${DX_SVG.copy}</span>คัดลอก</button>
-        <button type="button" data-dx-line ${sharedLineRelayUrl ? '' : 'disabled'}><span>${DX_SVG.line}</span>LINE</button>
+        <button type="button" data-dx-line ${sharedLineRelayUrl ? '' : 'disabled'}><span>${DX_SVG.line}</span>LINE กลุ่ม</button>
+        <button type="button" data-dx-me ${sharedLineMe.url || currentUser === ADMIN_NAME ? '' : 'disabled'}><span>${DX_SVG.line}</span>LINE ฉัน</button>
       </div>
     </div>
-    <div class="kx-sec-h"><h2>ภาพรวมวันนี้</h2><span>ส่งอัตโนมัติทุกวัน ${DAILY_HOUR}:00 น.</span></div>
+    <div class="kx-sec-h"><h2>ภาพรวมวันนี้</h2><span>ส่งอัตโนมัติทุกวัน ${DAILY_HOUR}:00 น.${currentUser === ADMIN_NAME ? ` · <button type="button" class="dx-meset" data-dx-meset>⚙️ ตั้งค่า LINE ฉัน</button>` : ''}</span></div>
     <div class="kx-goals">${cards.map(gcard).join('')}</div>
   </section>`;
   // detail of the selected card
@@ -20967,6 +21030,12 @@ function renderDailyX(){
   wrap.querySelectorAll('[data-dx-go]').forEach(b=> b.onclick = ()=>{ const d = dailyAddDays(S.date, Number(b.dataset.dxGo)); if(d <= today){ S.date = d; renderDailyX(); } });
   wrap.querySelectorAll('[data-dx-sel]').forEach(b=> b.onclick = ()=>{ S.sel = b.dataset.dxSel; S.detail = true; renderDailyX(); if(matchMedia('(max-width:899px)').matches) document.getElementById('cxView').scrollTop = 0; });
   wrap.querySelectorAll('[data-dx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderDailyX(); });
+  wrap.querySelectorAll('[data-dx-me]').forEach(b=> b.onclick = async ()=>{
+    if(!sharedLineMe.url){ openLineMeSetup(renderDailyX); return; }
+    b.disabled = true; const r = await postLineMe(dailyText(dailyData(S.date))); b.disabled = false;
+    if(r.ok) rsToast && rsToast('💬 ส่งสรุปเข้า LINE ของคุณแล้ว', 1800); else alert('ส่งไม่สำเร็จ: ' + r.error); });
+  wrap.querySelectorAll('[data-dx-meset]').forEach(b=> b.onclick = ()=> openLineMeSetup(renderDailyX));
+  wrap.querySelectorAll('[data-dx-me]').forEach(b=> b.oncontextmenu = e=>{ e.preventDefault(); openLineMeSetup(renderDailyX); });
   wrap.querySelectorAll('[data-dx-copy]').forEach(b=> b.onclick = async ()=>{ const txt = dailyText(dailyData(S.date)); try{ await navigator.clipboard.writeText(txt); rsToast && rsToast('📋 คัดลอกสรุปแล้ว', 1500); }catch(e){ prompt('คัดลอกข้อความ', txt); } });
   wrap.querySelectorAll('[data-dx-line]').forEach(b=> b.onclick = async ()=>{ if(!sharedLineRelayUrl) return; b.disabled = true;
     try{ await postLineGroup(dailyText(dailyData(S.date))); rsToast && rsToast('💬 ส่งสรุปเข้า LINE กลุ่มแล้ว', 1800); }catch(e){ alert('ส่งไม่สำเร็จ'); } b.disabled = false; });
@@ -20994,7 +21063,9 @@ async function dailyTick(){
     try{ await Promise.all([typeof loadSharedBookings === 'function' ? loadSharedBookings() : null, loadRetailProducts(), loadStandaloneSales(), loadStockMovements()].filter(Boolean)); }catch(e){}
     const D = dailyData(date), total = D.r.course + D.r.product;
     if(!sharedLineRelayUrl) try{ await loadSharedLineRelayUrl(); }catch(e){}
-    if(sharedLineRelayUrl) try{ await postLineGroup(dailyText(D)); }catch(e){ console.error('daily LINE failed', e); }
+    await loadLineMe();
+    if(sharedLineRelayUrl && sharedLineMe.group) try{ await postLineGroup(dailyText(D)); }catch(e){ console.error('daily LINE failed', e); }
+    if(sharedLineMe.url && sharedLineMe.auto) try{ const r = await postLineMe(dailyText(D)); if(!r.ok) console.error('daily LINE me failed', r.error); }catch(e){ console.error('daily LINE me failed', e); }
     await loadSharedNotices();
     const to = [...new Set([ADMIN_NAME, currentUser, ...(sharedBookings || []).filter(b=> b.date >= dailyAddDays(date, -45) && b.instructor && b.instructor !== 'ยังไม่ระบุ').map(b=> b.instructor)])];
     const n = { id:'daily|' + date, kind:'daily', date, total, course:D.r.course, product:D.r.product, out:D.out.length, low:D.low.length + D.rawLow.length, to, at:new Date().toISOString(), by:currentUser };
