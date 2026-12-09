@@ -2524,6 +2524,14 @@
   .sc-stk-bar{ background:#e3f4e8; color:#14432a; box-shadow:inset 0 0 0 1px rgba(20,90,50,.22); }
   .sc-wrap.is-stock .sc-cub:not(.is-tools){ outline:2px solid rgba(160,240,190,.7); outline-offset:-5px; }
   .sc-wrap.is-stock .sc-cnt{ transform:translateX(-50%) scale(1.12); }
+  .sc-wrap .sc-use-btn.on{ background:#ffe2b8; color:#5a3206; font-weight:700; }
+  .sc-use-bar{ background:#fff1dc; color:#5a3206; box-shadow:inset 0 0 0 1px rgba(160,100,20,.25); }
+  .sc-wrap.is-use .sc-cub:not(.is-tools):not(.is-out){ outline:2px solid rgba(255,196,120,.85); outline-offset:-5px; }
+  .wd-why{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .wd-why button{ all:unset; cursor:pointer; padding:8px 12px; border-radius:999px; font-size:13px; font-weight:600; color:#5a3206; background:#fff6e8; box-shadow:inset 0 0 0 1px rgba(160,100,20,.3); -webkit-tap-highlight-color:transparent; }
+  .wd-why button.on{ background:#5a3206; color:#fff3d6; box-shadow:none; }
+  .wd-lbl{ margin:2px 0 6px; font-size:12px; font-weight:600; color:#6b5a45; }
+  .wd .qa-save{ background:#b8650f; }
   .qa h3{ margin:0 0 14px; font-size:19px; } .qa-k{ margin:0 0 2px; font-size:12px; font-weight:600; color:#e0b876; }
   .qa-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
   .qa-row{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:16px; color:#2a1d10; background:#fffaf1; box-shadow:inset 0 0 0 1px rgba(120,80,40,.16); }
@@ -14237,6 +14245,60 @@ function openQuickStockAdjust(indices, title){
   const first = ov.querySelector('.qa-step input'); if(first && items.length === 1) setTimeout(()=> first.select(), 50);
 }
 
+/* ---------- เบิกใช้: take packs out of the cabinet for use (teaching, tasting, shop use, spoiled…) — not a sale.
+   Any signed-in staff can do it; every line is logged as an 'out' movement with who and why. ---------- */
+const WD_WHY = ['ใช้สอน', 'ชงชิม / ทดลอง', 'ใช้ในร้าน', 'ของเสีย / หมดอายุ', 'แจกตัวอย่าง'];
+function openShowcaseWithdraw(list){
+  if(SC_PUBLIC() || !currentUser){ rsToast('เข้าสู่ระบบก่อนจึงจะเบิกได้', 2500); return; }
+  const items = list.map(p=> ({ p, have: Number(p.stock) || 0, val: list.length === 1 ? 1 : 0 }));
+  const base = scBase(list[0].name);
+  let why = WD_WHY[0];
+  const row = (o, k)=> `<div class="qa-row" data-wd="${k}">
+      <div class="qa-name"><b>${cbEsc(list.length > 1 ? (scSizeTag(o.p.name) || o.p.name) : o.p.name)}</b><small>มีอยู่ ${o.have} ${scUnit(o.p)} · <span data-wd-left></span></small></div>
+      <div class="qa-step"><button type="button" data-wd-m aria-label="ลด">−</button><input type="number" inputmode="numeric" min="0" max="${o.have}" value="${o.val}" aria-label="จำนวนที่เบิก ${cbEsc(o.p.name)}"><button type="button" data-wd-p aria-label="เพิ่ม">+</button></div>
+    </div>`;
+  const { ov, close } = rsSmallModal(`<div class="qa wd">
+      <p class="qa-k">📤 เบิกใช้ · บันทึกในชื่อ ${cbEsc(currentUser)}</p><h3>${cbEsc(base)}</h3>
+      <div class="qa-list">${items.map(row).join('')}</div>
+      <p class="wd-lbl">เบิกไปเพื่อ</p>
+      <div class="wd-why">${WD_WHY.map(w=> `<button type="button" data-wd-why="${cbEsc(w)}"${w === why ? ' class="on"' : ''}>${cbEsc(w)}</button>`).join('')}</div>
+      <input type="text" class="qa-note" placeholder="รายละเอียด (ไม่บังคับ) เช่น คลาส Latte Art รอบเช้า" maxlength="120">
+      <button type="button" class="qa-save" disabled>เบิก</button></div>`);
+  const save = ov.querySelector('.qa-save');
+  const paint = ()=>{ let n = 0;
+    ov.querySelectorAll('[data-wd]').forEach(r=>{ const o = items[+r.dataset.wd]; n += o.val;
+      r.querySelector('[data-wd-left]').textContent = o.val ? `เหลือ ${o.have - o.val}` : 'ไม่เบิก'; });
+    save.disabled = !n; save.textContent = n ? `เบิก ${n} ${scUnit(list[0])} · ${why}` : 'เลือกจำนวนที่จะเบิก'; };
+  ov.querySelectorAll('[data-wd]').forEach(r=>{ const o = items[+r.dataset.wd], inp = r.querySelector('input');
+    const set = n=>{ o.val = Math.min(o.have, Math.max(0, Math.round(Number(n) || 0))); inp.value = o.val; paint(); };
+    r.querySelector('[data-wd-m]').onclick = ()=> set(o.val - 1);
+    r.querySelector('[data-wd-p]').onclick = ()=> set(o.val + 1);
+    inp.oninput = ()=>{ const v = Math.round(Number(inp.value) || 0); o.val = Math.min(o.have, Math.max(0, v)); paint(); };
+    inp.onblur = ()=> set(inp.value); });
+  ov.querySelectorAll('[data-wd-why]').forEach(b=> b.onclick = ()=>{ why = b.dataset.wdWhy;
+    ov.querySelectorAll('[data-wd-why]').forEach(x=> x.classList.toggle('on', x === b)); paint(); });
+  save.onclick = async ()=>{
+    save.disabled = true; save.textContent = 'กำลังบันทึก…';
+    const note = ov.querySelector('.qa-note').value.trim();
+    let done = 0, short = [];
+    items.forEach(o=>{ if(!o.val) return;
+      o.p = prodLive(o.p);
+      // re-read the live count: a sale made meanwhile must not push the stock below zero
+      const live = Number(o.p.stock) || 0, q = Math.min(o.val, live);
+      if(q < o.val) short.push(o.p.name);
+      if(q <= 0) return;
+      logStockMovement(o.p.name, 'out', q, `เบิกใช้ · ${why}${note ? ' · ' + note : ''} · โดย${currentUser} (${live} → ${live - q})`, '');
+      o.p.stock = live - q; done += q; });
+    try{ await saveRetailProducts(); }catch(e){ console.error('withdraw save', e); }
+    close();
+    if(done) flashSaved(`เบิกแล้ว ${done} ${scUnit(list[0])} ✓`);
+    if(short.length) rsToast(`บางรายการมีไม่พอ เบิกเท่าที่มี: ${short.map(cbEsc).join(', ')}`, 3500);
+    try{ refreshStockOverview(); }catch(e){} try{ showcaseRefresh(); }catch(e){} try{ lowStockCheckSoon(); }catch(e){}
+  };
+  paint();
+  const first = ov.querySelector('.qa-step input'); if(first && items.length === 1) setTimeout(()=> first.select(), 50);
+}
+
 // ---------- PromptPay QR payment ----------
 // locked permanently — not configurable, not stored, not overridable by anyone (per owner request)
 const LOCKED_PROMPTPAY_ID = '0105567121929';
@@ -19566,8 +19628,9 @@ function showcaseHTML(){
   return `<div class="sc-head">
       <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
       <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
-        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button>${isStockEditor() ? `<button type="button" class="sc-arr-btn sc-stk-btn${scStockMode ? ' on' : ''}" data-sc-stk>${scStockMode ? '✓ ปรับสต๊อกอยู่' : '📦 ปรับสต๊อก'}</button>` : ''}<button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-arr-btn sc-use-btn${scUseMode ? ' on' : ''}" data-sc-use title="เบิกสินค้าออกจากตู้ไปใช้ (ไม่ใช่การขาย)">${scUseMode ? '✓ เบิกใช้อยู่' : '📤 เบิกใช้'}</button>${isStockEditor() ? `<button type="button" class="sc-arr-btn sc-stk-btn${scStockMode ? ' on' : ''}" data-sc-stk>${scStockMode ? '✓ ปรับสต๊อกอยู่' : '📦 ปรับสต๊อก'}</button>` : ''}<button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
     </div>
+    ${scUseMode && !SC_PUBLIC() ? `<div class="sc-arr-bar sc-use-bar"><p><b>โหมดเบิกใช้</b> แตะช่องสินค้าที่จะเบิกไปใช้ — สต๊อกลดทันที และบันทึกชื่อคนเบิกกับเหตุผล</p><span><button type="button" class="go" data-sc-use-done>เสร็จ</button></span></div>` : ''}
     ${scStockMode && !SC_PUBLIC() && isStockEditor() ? `<div class="sc-arr-bar sc-stk-bar"><p><b>โหมดปรับสต๊อก</b> แตะช่องสินค้าเพื่อเพิ่ม/ลดจำนวน (เฉพาะ${ADMIN_NAME})</p><span><button type="button" class="go" data-sc-stk-done>เสร็จ</button></span></div>` : ''}
     ${scArrange && !SC_PUBLIC() ? `<div class="sc-arr-bar"><p><b>โหมดจัดตู้</b> ${scPicked >= 0 ? 'แตะช่องปลายทาง — ถ้ามีสินค้าอยู่จะสลับกัน' : 'แตะสินค้าที่จะย้าย แล้วแตะช่องปลายทาง'}</p>
       <span><button type="button" data-sc-act="add">＋ เพิ่มแถว</button><button type="button" data-sc-act="del">－ ลดแถว</button><button type="button" data-sc-act="reset">คืนค่าเดิม</button><button type="button" class="go" data-sc-act="done">เสร็จ</button></span></div>` : ''}
@@ -19583,9 +19646,13 @@ function showcaseBind(root){
   const arr = root.querySelector('[data-sc-arr]');
   root.classList.toggle('is-stock', scStockMode && !SC_PUBLIC());
   const stk = root.querySelector('[data-sc-stk]'), stkDone = root.querySelector('[data-sc-stk-done]');
-  const stkToggle = ()=>{ scStockMode = !scStockMode && isStockEditor(); if(scStockMode){ scArrange = false; scPicked = -1; try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  const stkToggle = ()=>{ scStockMode = !scStockMode && isStockEditor(); if(scStockMode){ scArrange = false; scUseMode = false; scPicked = -1; try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  root.classList.toggle('is-use', scUseMode && !SC_PUBLIC());
+  const use = root.querySelector('[data-sc-use]'), useDone = root.querySelector('[data-sc-use-done]');
+  const useToggle = ()=>{ scUseMode = !scUseMode && !SC_PUBLIC(); if(scUseMode){ scArrange = false; scStockMode = false; scPicked = -1; try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  if(use) use.onclick = useToggle; if(useDone) useDone.onclick = useToggle;
   if(stk) stk.onclick = stkToggle; if(stkDone) stkDone.onclick = stkToggle;
-  if(arr) arr.onclick = ()=>{ scArrange = !scArrange; scPicked = -1; if(scArrange) scStockMode = false; if(scArrange){ try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
+  if(arr) arr.onclick = ()=>{ scArrange = !scArrange; scPicked = -1; if(scArrange){ scStockMode = false; scUseMode = false; } if(scArrange){ try{ localStorage.setItem('sc_min', '0'); }catch(e){} } showcaseRefresh(); };
   root.querySelectorAll('[data-sc-act]').forEach(b=> b.onclick = ()=> scArrangeAct(b.dataset.scAct));
   const tog = root.querySelector('[data-sc-tog]');
   if(tog){ const set = min=>{ root.classList.toggle('is-min', min); tog.textContent = min ? '▾ เปิดตู้' : '▴ ย่อตู้'; };
@@ -19649,7 +19716,7 @@ const SC_TOOLS = [
 const scToolSVG = i=> `<svg viewBox="0 0 100 70" aria-hidden="true">${SC_TOOLS[i % SC_TOOLS.length]}</svg>`;
 /* ---- which cubby each product sits in: set by the team ("จัดตู้"), shared, so the customer page matches the shop ---- */
 const SC_COLS = 6;
-let scLayout = { slots:{}, rows:0 }, scArrange = false, scPicked = -1, scStockMode = false;
+let scLayout = { slots:{}, rows:0 }, scArrange = false, scPicked = -1, scStockMode = false, scUseMode = false;
 const scKey = g=> (g[0].category || '') + '|' + scBase(g[0].name);
 async function scLoadLayout(){
   try{ const r = await window.storage.get('shared_showcase_layout', true);
@@ -19703,6 +19770,9 @@ function scShelfBind(root){
   root.querySelectorAll('[data-sc-slot]').forEach(b=> b.addEventListener('click', e=>{ if(!scArrange) return; e.stopImmediatePropagation(); scArrangeTap(+b.dataset.scSlot); }, true));
   root.querySelectorAll('[data-sc-cell]').forEach(b=> b.onclick = ()=>{
     if(scArrange) return;
+    if(scUseMode && !SC_PUBLIC()){ const list = b.dataset.scCell.split(',').map(i=> retailProducts[+i]).filter(p=> p && (Number(p.stock) || 0) > 0);
+      if(!list.length){ rsToast(`${cbEsc(b.getAttribute('aria-label') || 'สินค้านี้')} — หมด เบิกไม่ได้`, 2500); return; }
+      openShowcaseWithdraw(list); return; }
     if(scStockMode && !SC_PUBLIC()){ const g = scGroups().find(g=> g.some(p=> String(retailProducts.indexOf(p)) === b.dataset.scCell.split(',')[0]));
       if(g) openQuickStockAdjust(g.map(p=> retailProducts.indexOf(p)), scBase(g[0].name)); return; }
     const list = b.dataset.scCell.split(',').map(i=> retailProducts[+i]).filter(p=> p && (Number(p.stock) || 0) > 0);
