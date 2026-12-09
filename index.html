@@ -2405,6 +2405,25 @@
   .sc-stats{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
   .sc-stats > span{ font-size:11.5px; padding:5px 10px; border-radius:999px; background:rgba(255,250,240,.45); box-shadow:inset 0 1px 1px rgba(255,255,255,.7), 0 1px 2px rgba(60,35,10,.12); color:#4a3520; }
   .sc-stats b{ font-weight:700; color:#1f150b; margin-right:2px; } .sc-stats .o b{ color:#b4452f; } .sc-stats .t b{ color:#2f8a5a; }
+  .sc-wrap .sc-sales-btn{ all:unset; cursor:pointer; font-size:11.5px; padding:5px 11px; border-radius:999px; background:#2f8a5a; color:#fff; box-shadow:0 1px 2px rgba(60,35,10,.18); }
+  .sc-wrap .sc-sales-btn b{ color:#fff; }
+  .scs-big{ margin:6px 0 2px; font-size:40px; font-weight:800; letter-spacing:-.5px; color:#F2C66D; }
+  .scs-sub{ margin:0 0 14px; font-size:13px; color:rgba(239,232,214,.75); }
+  .scs-sec{ margin:16px 0 8px; font-size:12px; font-weight:700; letter-spacing:.3px; color:rgba(239,232,214,.6); }
+  .scs-bars{ display:flex; align-items:flex-end; gap:8px; height:120px; padding:6px 2px 0; }
+  .scs-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+  .scs-col i{ display:block; width:100%; max-width:46px; border-radius:8px 8px 3px 3px; background:rgba(239,232,214,.28); min-height:3px; }
+  .scs-col.on i{ background:#F2C66D; }
+  .scs-col b{ font-size:10.5px; font-weight:700; color:#EFE8D6; white-space:nowrap; }
+  .scs-col small{ font-size:10.5px; color:rgba(239,232,214,.6); }
+  .scs-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid rgba(239,232,214,.1); font-size:13.5px; }
+  .scs-row .n{ flex:1; min-width:0; } .scs-row .n small{ display:block; font-size:11.5px; color:rgba(239,232,214,.6); margin-top:2px; }
+  .scs-row .q{ color:rgba(239,232,214,.7); font-size:12.5px; } .scs-row .v{ font-weight:700; color:#F2C66D; min-width:64px; text-align:right; }
+  .scs-meter{ height:6px; border-radius:4px; background:rgba(239,232,214,.12); margin-top:5px; overflow:hidden; } .scs-meter i{ display:block; height:100%; background:#F2C66D; border-radius:4px; }
+  .scs-split{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .scs-split div{ padding:10px 12px; border-radius:12px; background:rgba(239,232,214,.07); font-size:12px; color:rgba(239,232,214,.7); }
+  .scs-split b{ display:block; font-size:17px; color:#EFE8D6; margin-top:2px; }
+  .scs-empty{ padding:18px 0; text-align:center; font-size:13px; color:rgba(239,232,214,.6); }
   .sc-wrap .sc-link{ all:unset; cursor:pointer; font-size:11.5px; padding:5px 11px; border-radius:999px; background:#1f150b; color:#f6ead6; }
   .sc-link:hover{ opacity:.85; }
   /* the cabinet: walnut frame, lit interior, glass front */
@@ -14245,6 +14264,63 @@ function openQuickStockAdjust(indices, title){
   const first = ov.querySelector('.qa-step input'); if(first && items.length === 1) setTimeout(()=> first.select(), 50);
 }
 
+/* ---------- ยอดตู้โชว์: what the cabinet has sold — staff sales at the sell tab plus customers buying from the showcase link ---------- */
+function scSalesIn(period){
+  const today = rsLocalYMD(), all = (standaloneSales || []).filter(x=> x && x.date);
+  if(period === 'today') return all.filter(x=> x.date === today);
+  if(period === 'month') return all.filter(x=> x.date.slice(0, 7) === today.slice(0, 7));
+  if(period === '7d'){ const d = new Date(); d.setDate(d.getDate() - 6); const from = rsLocalYMD(d); return all.filter(x=> x.date >= from && x.date <= today); }
+  return all;
+}
+function scSalesSum(list){
+  let t = 0, u = 0; list.forEach(x=>{ t += Number(x.total) || 0; (x.items || []).forEach(i=> u += Number(i.qty) || 0); });
+  return { t, u, n: list.length };
+}
+function openShowcaseSales(period){
+  period = period || 'today';
+  const P = [['today', 'วันนี้'], ['7d', '7 วัน'], ['month', 'เดือนนี้'], ['all', 'ทั้งหมด']];
+  const label = Object.fromEntries(P);
+  const thb = v=> '฿' + Math.round(v).toLocaleString('th-TH');
+  const list = scSalesIn(period), sum = scSalesSum(list);
+  // bars: the last 7 days for short periods, the last 6 months otherwise
+  let bars = [];
+  if(period === 'today' || period === '7d'){
+    for(let k = 6; k >= 0; k--){ const d = new Date(); d.setDate(d.getDate() - k); const ymd = rsLocalYMD(d);
+      bars.push({ l: d.toLocaleDateString('th-TH', { weekday:'short' }), v: scSalesSum(scSalesIn('all').filter(x=> x.date === ymd)).t, on: k === 0 }); }
+  } else {
+    const now = new Date();
+    for(let k = 5; k >= 0; k--){ const d = new Date(now.getFullYear(), now.getMonth() - k, 1), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      bars.push({ l: d.toLocaleDateString('th-TH', { month:'short' }), v: scSalesSum(scSalesIn('all').filter(x=> x.date.slice(0, 7) === ym)).t, on: k === 0 }); }
+  }
+  const max = Math.max(1, ...bars.map(b=> b.v));
+  const barsHTML = `<div class="scs-bars">${bars.map(b=> `<div class="scs-col${b.on ? ' on' : ''}"><b>${b.v ? (b.v >= 1000 ? (b.v / 1000).toFixed(1) + 'k' : b.v) : ''}</b><i style="height:${Math.round(b.v / max * 86)}px"></i><small>${cbEsc(b.l)}</small></div>`).join('')}</div>`;
+  // best sellers in the period
+  const by = new Map(); list.forEach(x=> (x.items || []).forEach(i=>{ const o = by.get(i.name) || { q:0, v:0 }; o.q += Number(i.qty) || 0; o.v += (Number(i.price) || 0) * (Number(i.qty) || 0); by.set(i.name, o); }));
+  const top = [...by.entries()].sort((a, b)=> b[1].v - a[1].v).slice(0, 6), topMax = Math.max(1, ...top.map(([, o])=> o.v));
+  const topHTML = top.length ? top.map(([n, o])=> `<div class="scs-row"><span class="n">${cbEsc(n)}<div class="scs-meter"><i style="width:${Math.round(o.v / topMax * 100)}%"></i></div></span><span class="q">×${o.q}</span><span class="v">${thb(o.v)}</span></div>`).join('')
+    : `<p class="scs-empty">ยังไม่มีการขาย${label[period]}</p>`;
+  const self = list.filter(x=> x.self), staff = list.filter(x=> !x.self);
+  const cash = list.filter(x=> x.payMethod === 'cash'), tr = list.filter(x=> x.payMethod === 'transfer');
+  const recent = list.slice().sort((a, b)=> String(b.time || b.date).localeCompare(String(a.time || a.date))).slice(0, 8);
+  const when = x=> { const d = x.time ? new Date(x.time) : null; return d && !isNaN(d) ? d.toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : x.date; };
+  const recentHTML = recent.map(x=> `<div class="scs-row"><span class="n">${cbEsc((x.items || []).map(i=> `${i.name} ×${i.qty}`).join(', '))}<small>${cbEsc(when(x))} · ${cbEsc(x.self ? 'ลูกค้าซื้อเอง' : (x.seller || '-'))}${x.payMethod === 'cash' ? ' · เงินสด' : x.payMethod === 'transfer' ? ' · โอน' : ''}</small></span><span class="v">${thb(Number(x.total) || 0)}</span></div>`).join('');
+  const { ov } = rsSmallModal(`<div class="scs">
+      <p class="qa-k">💰 ยอดตู้โชว์</p>
+      <div class="cl-tabs" role="tablist">${P.map(([k, t])=> `<button type="button" role="tab" data-scs-p="${k}" class="${k === period ? 'on' : ''}" aria-selected="${k === period}">${t}</button>`).join('')}</div>
+      <p class="scs-big">${thb(sum.t)}</p>
+      <p class="scs-sub">${label[period]} · ${sum.n} บิล · ${sum.u} ชิ้น${sum.n ? ` · เฉลี่ย ${thb(sum.t / sum.n)}/บิล` : ''}</p>
+      ${barsHTML}
+      <p class="scs-sec">ขายดี${label[period]}</p>${topHTML}
+      ${list.length ? `<p class="scs-sec">ขายโดย · ชำระเงิน</p><div class="scs-split">
+        <div>พนักงานขาย<b>${thb(scSalesSum(staff).t)}</b>${staff.length} บิล</div>
+        <div>ลูกค้าซื้อเองผ่านลิงก์<b>${thb(scSalesSum(self).t)}</b>${self.length} บิล</div>
+        <div>โอน<b>${thb(scSalesSum(tr).t)}</b>${tr.length} บิล</div>
+        <div>เงินสด<b>${thb(scSalesSum(cash).t)}</b>${cash.length} บิล${list.length - cash.length - tr.length ? ` · ไม่ระบุ ${list.length - cash.length - tr.length}` : ''}</div></div>
+      <p class="scs-sec">บิลล่าสุด</p>${recentHTML}` : ''}
+    </div>`);
+  ov.querySelectorAll('[data-scs-p]').forEach(b=> b.onclick = ()=> openShowcaseSales(b.dataset.scsP));
+}
+
 /* ---------- เบิกใช้: take packs out of the cabinet for use (teaching, tasting, shop use, spoiled…) — not a sale.
    Any signed-in staff can do it; every line is logged as an 'out' movement with who and why. ---------- */
 const WD_WHY = ['ใช้สอน', 'ชงชิม / ทดลอง', 'ใช้ในร้าน', 'ของเสีย / หมดอายุ', 'แจกตัวอย่าง'];
@@ -19628,7 +19704,7 @@ function showcaseHTML(){
   return `<div class="sc-head">
       <div><span class="sc-kick"><span class="sc-live"></span>ตู้โชว์หน้าร้าน · อัปเดตตามสต๊อกจริง</span><h3>เลือกหยิบได้เลย แตะที่สินค้าเพื่อซื้อ</h3></div>
       <div class="sc-stats"><span><b>${items.length - out}</b> พร้อมขาย</span><span class="o"><b>${out}</b> หมด</span><span class="t"><b>${soldToday}</b> ออกวันนี้</span>
-        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-arr-btn sc-use-btn${scUseMode ? ' on' : ''}" data-sc-use title="เบิกสินค้าออกจากตู้ไปใช้ (ไม่ใช่การขาย)">${scUseMode ? '✓ เบิกใช้อยู่' : '📤 เบิกใช้'}</button>${isStockEditor() ? `<button type="button" class="sc-arr-btn sc-stk-btn${scStockMode ? ' on' : ''}" data-sc-stk>${scStockMode ? '✓ ปรับสต๊อกอยู่' : '📦 ปรับสต๊อก'}</button>` : ''}<button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
+        ${SC_PUBLIC() ? '' : `<button type="button" class="sc-sales-btn" data-sc-sales title="ดูยอดขายหน้าตู้โชว์">💰 ยอดตู้ <b>฿${scSalesSum(scSalesIn('today')).t.toLocaleString('th-TH')}</b> วันนี้</button><button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-arr-btn sc-use-btn${scUseMode ? ' on' : ''}" data-sc-use title="เบิกสินค้าออกจากตู้ไปใช้ (ไม่ใช่การขาย)">${scUseMode ? '✓ เบิกใช้อยู่' : '📤 เบิกใช้'}</button>${isStockEditor() ? `<button type="button" class="sc-arr-btn sc-stk-btn${scStockMode ? ' on' : ''}" data-sc-stk>${scStockMode ? '✓ ปรับสต๊อกอยู่' : '📦 ปรับสต๊อก'}</button>` : ''}<button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
     </div>
     ${scUseMode && !SC_PUBLIC() ? `<div class="sc-arr-bar sc-use-bar"><p><b>โหมดเบิกใช้</b> แตะช่องสินค้าที่จะเบิกไปใช้ — สต๊อกลดทันที และบันทึกชื่อคนเบิกกับเหตุผล</p><span><button type="button" class="go" data-sc-use-done>เสร็จ</button></span></div>` : ''}
     ${scStockMode && !SC_PUBLIC() && isStockEditor() ? `<div class="sc-arr-bar sc-stk-bar"><p><b>โหมดปรับสต๊อก</b> แตะช่องสินค้าเพื่อเพิ่ม/ลดจำนวน (เฉพาะ${ADMIN_NAME})</p><span><button type="button" class="go" data-sc-stk-done>เสร็จ</button></span></div>` : ''}
@@ -19639,6 +19715,7 @@ function showcaseHTML(){
 }
 function showcaseBind(root){
   scShelfBind(root);
+  const ss = root.querySelector('[data-sc-sales]'); if(ss) ss.onclick = ()=> openShowcaseSales();
   const l = root.querySelector('[data-sc-link]');
   if(l) l.onclick = async ()=>{ const url = location.origin + location.pathname + '?showcase';
     try{ await navigator.clipboard.writeText(url); l.textContent = '✓ คัดลอกแล้ว'; setTimeout(()=> l.textContent = '🔗 ลิงก์ลูกค้า', 1800); }catch(e){ prompt('ลิงก์ตู้โชว์สำหรับลูกค้า', url); } };
