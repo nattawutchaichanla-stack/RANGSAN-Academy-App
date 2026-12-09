@@ -20415,7 +20415,8 @@ function openEditTaught(group, back){
 /* ---- built-in pack shots (cut-outs of the real RANGSAN bags) used wherever a product has no photo of its own ---- */
 const PACK_IMG = [['ศรีนวล','srinuan'], ['แมวเป้า','maewblow'], ['เทพสามตา','thepsamta'], ['ใบชาเขียว','greentea'], ['ใบชาไทย','thaitea'],
   ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ','jasmine'],
-  ['ไซรัปส้ม','syrup_orange'], ['ไซรัปเสาวรส','syrup_passion'], ['ไซรัปแอปเปิ้ล','syrup_apple'], ['ไซรัปบลูฮาวาย','syrup_bluehawaii'], ['ไซรัปคาราเมล','syrup_caramel']];
+  ['ไซรัปส้ม','syrup_orange'], ['ไซรัปเสาวรส','syrup_passion'], ['ไซรัปแอปเปิ้ล','syrup_apple'], ['ไซรัปบลูฮาวาย','syrup_bluehawaii'], ['ไซรัปคาราเมล','syrup_caramel'],
+  ['ผงปั่น','pw_frappe'], ['ผงมะนาว','pw_lime'], ['ผงครีมชีส','pw_creamcheese'], ['นมผงฮอกไกโด','pw_hokkaido']];
 function packImg(p){ if(!p) return ''; if(p.photo) return p.photo; const n = String(p.name || ''); const m = PACK_IMG.find(([k])=> n.includes(k)); return m ? `brand/packs/${m[1]}.webp` : ''; }
 
 /* ============================= INIT ============================= */
