@@ -19766,7 +19766,7 @@ function scBagHTML(p, base){
     : skin === 'jar' ? `<span class="sc-jar"><i></i><b>${cbEsc(lbl)}</b></span>`
     : `<span class="sc-bag k-${skin}"><span class="sc-lbl"><i>${emoji}</i><b>${cbEsc(lbl)}</b></span></span>`;
 }
-const scUnit = p=> p.category === 'ไส้ขนม' ? 'กระปุก' : 'ถุง';
+const scUnit = p=> p.category === 'ไส้ขนม' ? 'กระปุก' : p.category === 'ไซรัป' ? 'ขวด' : 'ถุง';
 const scSizeTag = n=>{ const g = scSize(n); return !g ? '' : g >= 1000 ? `${+(g / 1000).toFixed(1)}kg` : `${g}g`; };
 function scPackHTML(p, base, size, multi){
   const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), low = v < prodMin(p);
@@ -20414,7 +20414,8 @@ function openEditTaught(group, back){
 
 /* ---- built-in pack shots (cut-outs of the real RANGSAN bags) used wherever a product has no photo of its own ---- */
 const PACK_IMG = [['ศรีนวล','srinuan'], ['แมวเป้า','maewblow'], ['เทพสามตา','thepsamta'], ['ใบชาเขียว','greentea'], ['ใบชาไทย','thaitea'],
-  ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ','jasmine']];
+  ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ','jasmine'],
+  ['ไซรัปส้ม','syrup_orange'], ['ไซรัปเสาวรส','syrup_passion'], ['ไซรัปแอปเปิ้ล','syrup_apple'], ['ไซรัปบลูฮาวาย','syrup_bluehawaii'], ['ไซรัปคาราเมล','syrup_caramel']];
 function packImg(p){ if(!p) return ''; if(p.photo) return p.photo; const n = String(p.name || ''); const m = PACK_IMG.find(([k])=> n.includes(k)); return m ? `brand/packs/${m[1]}.webp` : ''; }
 
 /* ============================= INIT ============================= */
