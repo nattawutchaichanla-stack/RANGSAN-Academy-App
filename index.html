@@ -2551,6 +2551,22 @@
   .wd-why button.on{ background:#5a3206; color:#fff3d6; box-shadow:none; }
   .wd-lbl{ margin:2px 0 6px; font-size:12px; font-weight:600; color:#6b5a45; }
   .wd .qa-save{ background:#b8650f; }
+  .ce-range{ display:flex; gap:8px; align-items:center; margin:0 0 10px; font-size:13px; }
+  .ce-range input[type=date]{ flex:1; min-width:0; padding:8px 10px; border-radius:10px; border:0; font:inherit; background:#EFE8D6; color:#0B2A15; }
+  .ce-opt{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:13px; color:rgba(239,232,214,.8); }
+  .ce-list{ max-height:46vh; overflow:auto; margin:0 0 12px; border-radius:12px; background:rgba(239,232,214,.05); }
+  .ce-row{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-top:1px solid rgba(239,232,214,.08); font-size:13.5px; cursor:pointer; }
+  .ce-row:first-child{ border-top:0; }
+  .ce-row input{ margin-top:3px; accent-color:#F2C66D; }
+  .ce-row b{ display:block; color:#EFE8D6; } .ce-row small{ display:block; color:rgba(239,232,214,.65); font-size:12px; margin-top:2px; }
+  .ce-row .warn{ color:#F2C66D; }
+  .ce-canva{ margin:10px 0 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .ce-canva a, .ce-canva button{ all:unset; cursor:pointer; padding:10px 14px; border-radius:12px; font-size:13.5px; font-weight:700; background:#7D2AE8; color:#fff; }
+  .ce-canva button.ghost{ background:rgba(239,232,214,.1); color:#EFE8D6; font-weight:600; }
+  .ce-canva input{ flex:1; min-width:0; padding:9px 10px; border-radius:10px; border:0; font:inherit; font-size:13px; background:#EFE8D6; color:#0B2A15; }
+  .ce-how{ margin:12px 0 0; padding:12px 14px; border-radius:12px; background:rgba(242,198,109,.1); font-size:12.5px; line-height:1.6; color:rgba(239,232,214,.85); }
+  .ce-how ol{ margin:6px 0 0; padding-left:18px; }
+  .ce-how code{ background:rgba(239,232,214,.14); padding:1px 6px; border-radius:6px; color:#F2C66D; }
   .qa h3{ margin:0 0 14px; font-size:19px; } .qa-k{ margin:0 0 2px; font-size:12px; font-weight:600; color:#e0b876; }
   .qa-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
   .qa-row{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:16px; color:#2a1d10; background:#fffaf1; box-shadow:inset 0 0 0 1px rgba(120,80,40,.16); }
@@ -14264,6 +14280,92 @@ function openQuickStockAdjust(indices, title){
   const first = ov.querySelector('.qa-step input'); if(first && items.length === 1) setTimeout(()=> first.select(), 50);
 }
 
+/* ---------- ใบประกาศ → Canva: a CSV of the students who get a certificate, laid out for Canva's Bulk Create
+   (Apps → Bulk create → Upload data). One row per student; columns are the fields to connect on the template. ---------- */
+const CE_TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const CE_EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function ceDates(ymd){
+  const [y, m, d] = String(ymd || '').split('-').map(Number);
+  if(!y || !m || !d) return { th:'', en:'' };
+  return { th: `${d} ${CE_TH_MONTHS[m - 1]} ${y + 543}`, en: `${d} ${CE_EN_MONTHS[m - 1]} ${y}` };
+}
+// "คอร์ส 1: Basic Barista & Latte Art (Private/Semi-Private)" → "Basic Barista & Latte Art"
+function ceCourseName(c){ return String(c && c.name || '').replace(/^คอร์ส\s*\d+\s*[:：]\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
+function ceCsvCell(v){ v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function openCertExport(){
+  const today = rsLocalYMD(), d0 = new Date(); d0.setDate(d0.getDate() - 30);
+  let from = rsLocalYMD(d0), to = today, withGroup = false;
+  const picked = new Map();   // key → checked
+  const rowsIn = ()=> sharedBookings.filter(b=> b && !b.busy && !b.holiday && b.customerName && b.date >= from && b.date <= to && (withGroup || certIssued(b.courseId)))
+    .sort((a, b)=> (a.date || '').localeCompare(b.date || '') || (a.customerName || '').localeCompare(b.customerName || '', 'th'));
+  const keyOf = b=> b.syncKey || `${b.date}|${b.courseId}|${b.customerName}|${b.createdAt || ''}`;
+  const enOf = b=> (b.customerNameEn || '').trim() || thaiRomanize(b.customerName || '');
+  const line = b=>{
+    const set = certLangOf(b), lang = set || 'th', c = courseById(b.courseId), en = enOf(b), auto = !(b.customerNameEn || '').trim();
+    const main = lang === 'en' ? en : (b.customerName || '');
+    return { b, lang, unset: !set, main, line2: lang === 'both' ? en : '', th: b.customerName || '', en, auto, course: ceCourseName(c), courseFull: c ? c.name : '', dates: ceDates(b.date) };
+  };
+  const { ov, close } = rsSmallModal(`<div class="qa ce">
+      <p class="qa-k">🎓 ใบประกาศ → Canva</p><h3>ไฟล์รายชื่อสำหรับ Bulk Create</h3>
+      <div class="ce-range"><input type="date" data-ce-from value="${from}" aria-label="ตั้งแต่วันที่"><span>ถึง</span><input type="date" data-ce-to value="${to}" aria-label="ถึงวันที่"></div>
+      <label class="ce-opt"><input type="checkbox" data-ce-group> รวมคอร์ส Workshop / Group ด้วย (ปกติให้ใบเฉพาะคอร์ส Private)</label>
+      <div class="ce-list" data-ce-list></div>
+      <button type="button" class="qa-save" data-ce-go>ดาวน์โหลดไฟล์</button>
+      <div class="ce-canva" data-ce-canva></div>
+      <div class="ce-how"><b>วิธีใช้ใน Canva</b> (ต้องใช้ Canva Pro บนคอมพิวเตอร์)<ol>
+        <li>เปิดแบบใบประกาศใน Canva</li>
+        <li>เมนู <b>แอป</b> → <b>Bulk create</b> → <b>อัปโหลดข้อมูล</b> → เลือกไฟล์ที่ดาวน์โหลด</li>
+        <li>คลิกขวาที่กล่องข้อความบนใบ → <b>เชื่อมต่อข้อมูล</b> → เลือก <code>ชื่อบนใบ</code> <code>คอร์ส</code> <code>วันที่</code> (หรือ <code>Date</code> ถ้าเป็นใบภาษาอังกฤษ)</li>
+        <li>กด <b>ดำเนินการต่อ</b> → <b>สร้างงานออกแบบ</b> Canva จะทำใบให้ครบทุกคน</li></ol></div>
+    </div>`);
+  const list = ov.querySelector('[data-ce-list]'), go = ov.querySelector('[data-ce-go]');
+  const langTag = l=> l === 'en' ? 'ใบภาษาอังกฤษ' : l === 'both' ? 'ไทย + อังกฤษ' : 'ใบภาษาไทย';
+  const paint = ()=>{
+    const rows = rowsIn().map(line);
+    rows.forEach(r=>{ const k = keyOf(r.b); if(!picked.has(k)) picked.set(k, true); });
+    list.innerHTML = rows.length ? rows.map(r=>{ const k = keyOf(r.b);
+      return `<label class="ce-row"><input type="checkbox" data-ce-k="${cbEsc(k)}"${picked.get(k) ? ' checked' : ''}><span><b>${cbEsc(r.main)}${r.line2 ? ' / ' + cbEsc(r.line2) : ''}</b><small>${cbEsc(r.course)} · ${cbEsc(r.dates.th)} · ${r.unset ? 'ยังไม่ระบุภาษา ใช้ชื่อไทย' : langTag(r.lang)}${(r.lang !== 'th' && r.auto) ? ' · <span class="warn">ชื่ออังกฤษสะกดอัตโนมัติ ตรวจก่อนพิมพ์</span>' : ''}</small></span></label>`; }).join('')
+      : `<p class="scs-empty">ไม่มีผู้เรียนที่ได้ใบประกาศในช่วงวันที่นี้</p>`;
+    list.querySelectorAll('[data-ce-k]').forEach(c=> c.onchange = ()=>{ picked.set(c.dataset.ceK, c.checked); count(); });
+    count();
+  };
+  const count = ()=>{ const n = rowsIn().filter(b=> picked.get(keyOf(b))).length; go.disabled = !n; go.textContent = n ? `ดาวน์โหลดไฟล์ ${n} คน (.csv)` : 'เลือกผู้เรียนอย่างน้อย 1 คน'; };
+  ov.querySelector('[data-ce-from]').onchange = e=>{ from = e.target.value || from; paint(); };
+  ov.querySelector('[data-ce-to]').onchange = e=>{ to = e.target.value || to; paint(); };
+  ov.querySelector('[data-ce-group]').onchange = e=>{ withGroup = e.target.checked; paint(); };
+  go.onclick = ()=>{
+    const rows = rowsIn().filter(b=> picked.get(keyOf(b))).map(line);
+    if(!rows.length) return;
+    const head = ['ชื่อบนใบ', 'ชื่อบรรทัด 2', 'ชื่อไทย', 'ชื่ออังกฤษ', 'คอร์ส', 'คอร์สเต็ม', 'วันที่', 'Date', 'อาจารย์', 'เลขที่จอง', 'ภาษาใบ'];
+    const body = rows.map(r=> [r.main, r.line2, r.th, r.en, r.course, r.courseFull, r.dates.th, r.dates.en, r.b.instructor && r.b.instructor !== 'ยังไม่ระบุ' ? r.b.instructor : '', r.b.bookingNo || '', langTag(r.lang)]);
+    const csv = '﻿' + [head, ...body].map(a=> a.map(ceCsvCell).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+    a.download = `certificates_${from}_to_${to}.csv`;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    flashSaved(`ดาวน์โหลดรายชื่อ ${rows.length} คนแล้ว ✓`);
+  };
+  // the Canva template link is the team's own setting (kept in shared storage, never in the code)
+  const cv = ov.querySelector('[data-ce-canva]');
+  const paintCanva = async (editing)=>{
+    let url = ''; try{ const r = await window.storage.get('shared_cert_canva_url', true); url = r && r.value ? String(r.value) : ''; }catch(e){}
+    if(url && !editing){
+      cv.innerHTML = `<a href="${cbEsc(url)}" target="_blank" rel="noopener">🎨 เปิดแบบใบประกาศใน Canva</a><button type="button" class="ghost" data-ce-edit>เปลี่ยนลิงก์</button>`;
+      cv.querySelector('[data-ce-edit]').onclick = ()=> paintCanva(true);
+    } else {
+      cv.innerHTML = `<input type="url" placeholder="วางลิงก์แบบใบประกาศใน Canva (ครั้งเดียว)" value="${cbEsc(url)}" data-ce-url><button type="button" class="ghost" data-ce-save>บันทึก</button>`;
+      cv.querySelector('[data-ce-save]').onclick = async ()=>{
+        const v = cv.querySelector('[data-ce-url]').value.trim();
+        if(v && !/^https:\/\/(www\.)?canva\.com\//i.test(v)){ rsToast('ลิงก์ต้องเป็นของ canva.com', 2500); return; }
+        try{ await window.storage.set('shared_cert_canva_url', v, true); }catch(e){ rsToast('บันทึกลิงก์ไม่สำเร็จ', 2500); return; }
+        paintCanva(false);
+      };
+    }
+  };
+  paintCanva(false);
+  paint();
+}
+
 /* ---------- ยอดตู้โชว์: what the cabinet has sold — staff sales at the sell tab plus customers buying from the showcase link ---------- */
 function scSalesIn(period){
   const today = rsLocalYMD(), all = (standaloneSales || []).filter(x=> x && x.date);
@@ -15156,6 +15258,7 @@ function renderLogTab(){
       <div style="text-align:center; margin-top:10px;">
         <button class="btn small ghost" id="summarizeAvailabilityBtn">📅 สรุปคิวว่าง 2 เดือนให้ลูกค้า</button>
         <button class="btn small ghost" id="monthInfographicBtn">🖼️ อินโฟกราฟิกตารางเดือนนี้</button>
+        <button class="btn small ghost" id="certCanvaBtn">🎓 ใบประกาศ → Canva</button>
       </div>
       <div style="margin:14px 0; border-top:1px dashed var(--line);"></div>
       <div id="busyListSection"></div>
@@ -15626,6 +15729,7 @@ function renderLogTab(){
     setupRotatingAvatars();
   };
   renderCalendar();
+  const certBtn = document.getElementById('certCanvaBtn'); if(certBtn) certBtn.onclick = ()=> openCertExport();
   const infoBtn = document.getElementById('monthInfographicBtn');
   if(infoBtn) infoBtn.onclick = ()=> openMonthInfographic(window._calYear, window._calMonth);
   document.getElementById('calPrevBtn').onclick = ()=>{
