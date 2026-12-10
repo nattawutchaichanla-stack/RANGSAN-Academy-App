@@ -3484,6 +3484,16 @@
   .idb-comm .t{ margin:0; font-size:13px; font-weight:600; }
   .idb-comm .m{ margin:6px 0 0; font-size:12px; color:rgba(243,237,224,.78); }
   .idb-comm .m b{ font-family:'IBM Plex Mono', monospace; color:#F7D98A; font-weight:600; }
+  .qa.ol .ol-now{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.08); margin:0 0 12px; }
+  .qa.ol .ol-now b{ font-size:24px; color:#F7D98A; font-variant-numeric:tabular-nums; } .qa.ol .ol-now span{ font-size:12px; opacity:.8; line-height:1.5; }
+  .qa.ol .ol-note{ font-size:12.5px; opacity:.85; margin:10px 0 6px; min-height:1em; }
+  .qa.ol .ol-links{ display:flex; gap:8px; flex-wrap:wrap; }
+  .qa.ol .ol-links button, .qa.ol .ol-off{ all:unset; cursor:pointer; font-size:12.5px; font-weight:600; padding:7px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.3); }
+  .qa.ol .ol-off{ display:block; margin:8px auto 0; opacity:.75; }
+  .qa.ol .ol-cfg{ margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.15); }
+  .qa.ol .ol-cfg .hint{ font-size:11.5px; opacity:.75; line-height:1.55; margin:0 0 8px; } .qa.ol .ol-cfg code{ font-size:11px; }
+  .qa.ol .ol-h{ margin:0 0 6px; font-size:12.5px; font-weight:700; }
+  .qa.ol textarea.qa-note{ resize:vertical; font-size:13px; }
   .idb-comm .m.ol{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .idb-ol-edit{ margin-left:auto; border:1px solid rgba(243,237,224,.35); background:transparent; color:#F3EDE0; font:inherit; font-size:11.5px; font-weight:600; padding:3px 10px; min-height:26px; border-radius:999px; cursor:pointer; }
   .idb-comm .m .ok{ color:#8FD3A6; font-weight:600; } .idb-comm .m .down{ color:#F0A08C; font-weight:600; }
@@ -9498,7 +9508,7 @@ function idbCommHTML(ctx, LT, from, to, off){
   const C = idbComm(from); if(!C.on || !(C.threshold > 0) || !(C.rate > 0)) return '';
   const rate = C.rate/100, team = state.instructors||[];
   const online = idbOnline(from, to), teamTotal = idbSum(LT, from, to).total + online, ymOnl = String(from).slice(0, 7);
-  const onlineLine = C.mode === 'each' ? '' : `<p class="m ol">🌐 ยอดขายออนไลน์ <b>${idbBaht(online)}</b>${online ? ' (รวมในยอดทีมแล้ว)' : ''}${currentUser === ADMIN_NAME ? ` <button type="button" class="idb-ol-edit" data-online-edit="${ymOnl}">${online ? '✏️ แก้' : '+ ใส่ยอด'}</button>` : ''}</p>`;
+  const onlineLine = C.mode === 'each' ? '' : `<p class="m ol">🌐 ยอดขายออนไลน์ <b>${idbBaht(online)}</b>${online ? ' (รวมในยอดทีมแล้ว)' : ''}${((sharedOnlineSales || {})[ymOnl] || {}).src === 'app' ? ` · APP RANGSAN ${idbEsc(olWhen(sharedOnlineSales[ymOnl].at))}` : ''}${currentUser === ADMIN_NAME ? ` <button type="button" class="idb-ol-edit" data-online-edit="${ymOnl}">${olSource() ? '🔄 ดึงยอด' : online ? '✏️ แก้' : '🔗 เชื่อม / ใส่ยอด'}</button>` : ''}</p>`;
   const per = team.map(n=> ({ n, v: idbSum(n === ctx.who ? ctx.L : idbLedger(n), from, to).total })).sort((a,b)=> b.v - a.v);
   const thr = idbBaht(C.threshold), rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
   const nm = n=> n.replace('อาจารย์','อ.');
@@ -9749,6 +9759,9 @@ async function loadSharedTargets(){
   catch(e){ console.error('sales targets load failed, keeping existing', e); }
   try{ const r = await window.storage.get('shared_online_sales', true); sharedOnlineSales = r && r.value ? (JSON.parse(r.value) || {}) : {}; }
   catch(e){ console.error('online sales load failed, keeping existing', e); }
+  try{ const r = await window.storage.get('shared_online_source', true); sharedOnlineSource = r && r.value ? JSON.parse(r.value) : null; }
+  catch(e){ console.error('online source load failed, keeping existing', e); }
+  setTimeout(()=> olSync(), 1500); // pull the latest from APP RANGSAN once the app is up (throttled)
 }
 /* ยอดขายออนไลน์ — one figure per month (entered by the admin), counted into the TEAM total for the commission
    rule only; it is nobody's own sales, so it never adds to an instructor's own total or commission. */
@@ -9761,32 +9774,182 @@ function idbOnline(from, to){
 }
 function openOnlineSalesEdit(ym, done){
   if(currentUser !== ADMIN_NAME){ rsToast(`แก้ยอดขายออนไลน์ได้เฉพาะ ${ADMIN_NAME}`); return; }
-  const [Y, M] = ym.split('-').map(Number), mName = `${IDB_TH_MONTH[M - 1]} ${Y + 543}`, cur = idbOnlineMonth(ym);
-  const { ov, close } = rsSmallModal(`<div class="qa">
-      <p class="qa-k">🌐 ยอดขายออนไลน์</p><h3>${idbEsc(mName)}</h3>
-      <p class="qa-name" style="margin:0 0 6px;"><small>ยอดขายออนไลน์ทั้งเดือน (บาท)</small></p>
-      <input class="qa-note" type="text" inputmode="decimal" data-ol-amt value="${cur ? cur.toLocaleString('en-US') : ''}" placeholder="เช่น 245,000" aria-label="ยอดขายออนไลน์ (บาท)" style="font-size:18px;font-weight:700;margin-bottom:6px;">
-      <p class="hint" style="margin:0 0 4px;font-size:12.5px;opacity:.8;">นับรวมใน “ยอดทีม” ของเงื่อนไขค่าคอมเท่านั้น · ไม่บวกเป็นยอดของอาจารย์คนไหน</p>
-      <p class="hint" data-ol-msg style="margin:0 0 10px;min-height:1em;"></p>
-      <button type="button" class="qa-save" data-ol-save>บันทึก</button>
-    </div>`);
-  const inp = ov.querySelector('[data-ol-amt]'), msg = ov.querySelector('[data-ol-msg]'), btn = ov.querySelector('[data-ol-save]');
-  setTimeout(()=> inp.focus(), 50);
-  btn.onclick = async ()=>{
-    const raw = inp.value.replace(/[,\s฿]/g, ''), v = raw === '' ? 0 : Number(raw);
-    if(!isFinite(v) || v < 0){ msg.textContent = '⚠️ ใส่ตัวเลขให้ถูกต้อง'; return; }
-    btn.disabled = true; msg.textContent = 'กำลังบันทึก…';
-    try{
-      await backupBeforeSave('shared_online_sales');
-      const r = await window.storage.get('shared_online_sales', true); // re-read so another device's months are kept
-      const next = Object.assign({}, r && r.value ? JSON.parse(r.value) : {});
-      if(v > 0) next[ym] = { amount: Math.round(v), by: currentUser || '', at: new Date().toISOString() }; else delete next[ym];
-      await window.storage.set('shared_online_sales', JSON.stringify(next), true);
-      sharedOnlineSales = next;
-      close(); flashSaved(v > 0 ? `บันทึกยอดออนไลน์ ${mName} ${idbBaht(v)} แล้ว ✓` : `ลบยอดออนไลน์ ${mName} แล้ว`);
-      if(done) done();
-    }catch(e){ msg.textContent = 'บันทึกไม่สำเร็จ: ' + (e && e.message || e); btn.disabled = false; }
+  const [Y, M] = ym.split('-').map(Number), mName = `${IDB_TH_MONTH[M - 1]} ${Y + 543}`;
+  let showCfg = !olSource(), showManual = false;
+  const { ov, close } = rsSmallModal('<div class="qa ol" data-ol-root></div>');
+  const root = ov.querySelector('[data-ol-root]');
+  const paint = (note)=>{
+    const src = olSource(), r = (sharedOnlineSales || {})[ym] || null, cur = idbOnlineMonth(ym);
+    const fromApp = r && r.src === 'app';
+    root.innerHTML = `<p class="qa-k">🌐 ยอดขายออนไลน์</p><h3>${idbEsc(mName)}</h3>
+      <div class="ol-now"><b>${idbBaht(cur)}</b><span>${fromApp ? `ดึงจาก APP RANGSAN · ${idbEsc(olWhen(r.at))} · ${r.orders || 0} ออเดอร์${r.excluded ? ` · ตัดบัญชีภายใน ${r.excluded} ออเดอร์ (${idbBaht(r.excludedAmt || 0)})` : ''}` : r ? `ใส่เอง · ${idbEsc(olWhen(r.at))}` : 'ยังไม่มียอด'}</span></div>
+      ${src ? `<button type="button" class="qa-save" data-ol-pull>🔄 ดึงยอดจาก APP RANGSAN ตอนนี้</button>` : ''}
+      <p class="hint ol-note" data-ol-msg>${note || 'นับรวมใน “ยอดทีม” ของเงื่อนไขค่าคอมเท่านั้น · ไม่บวกเป็นยอดของอาจารย์คนไหน'}</p>
+      <div class="ol-links"><button type="button" data-ol-tcfg>${src ? '⚙️ ตั้งค่าการเชื่อม APP RANGSAN' : '🔗 เชื่อม APP RANGSAN'}</button>${src ? '' : `<button type="button" data-ol-tman>✏️ ใส่ยอดเอง</button>`}</div>
+      ${showCfg ? `<div class="ol-cfg">
+        <p class="ol-h">เชื่อมฐานข้อมูล APP RANGSAN</p>
+        <p class="hint">เอาจาก Vercel ของ APP RANGSAN → Settings → Environment Variables (<code>VITE_SUPABASE_URL</code> และ <code>VITE_SUPABASE_KEY</code>) หรือ Supabase → Project Settings → API (anon public) · วางในช่องนี้เท่านั้น ไม่ต้องส่งในแชท</p>
+        <input class="qa-note" data-ol-url placeholder="https://xxxx.supabase.co" value="${idbEsc(src ? src.url : '')}" aria-label="Supabase URL ของ APP RANGSAN" autocomplete="off">
+        <input class="qa-note" data-ol-key type="password" placeholder="${src ? 'เว้นว่าง = ใช้ key เดิม' : 'anon public key'}" aria-label="anon key ของ APP RANGSAN" autocomplete="off">
+        <p class="ol-h">ไม่นับออเดอร์ของบัญชีเหล่านี้ (คั่นด้วย ,)</p>
+        <textarea class="qa-note" data-ol-ex rows="2" aria-label="บัญชีที่ไม่นับ">${idbEsc((src ? src.exclude : OL_EXCLUDE_DEFAULT).join(', '))}</textarea>
+        <button type="button" class="qa-save" data-ol-csave>เชื่อมและดึงยอด</button>
+        ${src ? `<button type="button" class="ol-off" data-ol-coff>ยกเลิกการเชื่อม</button>` : ''}
+      </div>` : ''}
+      ${showManual && !src ? `<div class="ol-cfg"><p class="ol-h">ใส่ยอดเอง (บาท)</p>
+        <input class="qa-note" type="text" inputmode="decimal" data-ol-amt value="${cur ? cur.toLocaleString('en-US') : ''}" placeholder="เช่น 245,000" aria-label="ยอดขายออนไลน์ (บาท)">
+        <button type="button" class="qa-save" data-ol-save>บันทึก</button></div>` : ''}`;
+    const msg = root.querySelector('[data-ol-msg]');
+    const busy = (b, on, t)=>{ if(!b) return; b.disabled = on; if(t) b.textContent = t; };
+    const after = ()=>{ if(done) done(); };
+    root.querySelector('[data-ol-tcfg]').onclick = ()=>{ showCfg = !showCfg; showManual = false; paint(); };
+    const tm = root.querySelector('[data-ol-tman]'); if(tm) tm.onclick = ()=>{ showManual = !showManual; showCfg = false; paint(); };
+    const pull = root.querySelector('[data-ol-pull]');
+    if(pull) pull.onclick = async ()=>{
+      busy(pull, true, '⏳ กำลังดึงยอด…');
+      const res = await olSync({ force:true, months:[ym] });
+      paint(res.ok ? `✓ ดึงยอดแล้ว ${idbBaht(idbOnlineMonth(ym))}` : `⚠️ ดึงยอดไม่สำเร็จ: ${res.error}`); if(res.ok) after();
+    };
+    const cs = root.querySelector('[data-ol-csave]');
+    if(cs) cs.onclick = async ()=>{
+      const url = root.querySelector('[data-ol-url]').value.trim().replace(/\/+$/, '');
+      const key = root.querySelector('[data-ol-key]').value.trim() || (src && src.url === url ? src.key : '');
+      const exclude = root.querySelector('[data-ol-ex]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
+      const bad = olCheckConn(url, key); if(bad){ msg.textContent = '⚠️ ' + bad; return; }
+      busy(cs, true, '⏳ กำลังทดสอบ…');
+      const test = await olFetchMonth({ url, key, exclude }, ym);
+      if(!test.ok){ msg.textContent = `⚠️ เชื่อมไม่สำเร็จ: ${test.error}`; busy(cs, false, 'เชื่อมและดึงยอด'); return; }
+      try{
+        await backupBeforeSave('shared_online_source');
+        const next = { url, key, exclude, by: currentUser || '', at: new Date().toISOString() };
+        await window.storage.set('shared_online_source', JSON.stringify(next), true);
+        sharedOnlineSource = next;
+        await olSaveMonths({ [ym]: test });
+        showCfg = false; paint(`✓ เชื่อมแล้ว · ${mName} ได้ ${idbBaht(test.amount)} จาก ${test.orders} ออเดอร์`); after();
+        olSync({ force:true }); // the other recent month too
+      }catch(e){ msg.textContent = 'บันทึกไม่สำเร็จ: ' + (e && e.message || e); busy(cs, false, 'เชื่อมและดึงยอด'); }
+    };
+    const off = root.querySelector('[data-ol-coff]');
+    if(off) off.onclick = async ()=>{
+      if(!confirm('ยกเลิกการเชื่อม APP RANGSAN? (ยอดที่ดึงมาแล้วยังอยู่)')) return;
+      try{ await backupBeforeSave('shared_online_source'); await window.storage.set('shared_online_source', '', true); sharedOnlineSource = null; showCfg = true; paint('ยกเลิกการเชื่อมแล้ว'); }
+      catch(e){ msg.textContent = 'ไม่สำเร็จ: ' + (e && e.message || e); }
+    };
+    const sv = root.querySelector('[data-ol-save]');
+    if(sv) sv.onclick = async ()=>{
+      const raw = root.querySelector('[data-ol-amt]').value.replace(/[,\s฿]/g, ''), v = raw === '' ? 0 : Number(raw);
+      if(!isFinite(v) || v < 0){ msg.textContent = '⚠️ ใส่ตัวเลขให้ถูกต้อง'; return; }
+      busy(sv, true, 'กำลังบันทึก…');
+      try{ await olSaveMonths({ [ym]: v > 0 ? { amount: Math.round(v), src:'manual' } : null }); close(); flashSaved(v > 0 ? `บันทึกยอดออนไลน์ ${mName} ${idbBaht(v)} แล้ว ✓` : `ลบยอดออนไลน์ ${mName} แล้ว`); after(); }
+      catch(e){ msg.textContent = 'บันทึกไม่สำเร็จ: ' + (e && e.message || e); busy(sv, false, 'บันทึก'); }
+    };
   };
+  paint();
+}
+/* ---- APP RANGSAN → ยอดขายออนไลน์: reads the month's orders straight from APP RANGSAN's database (its public "order"
+   table, same as its own รายงานออเดอร์ละเอียด), skips cancelled orders and the company's own accounts, and keeps one
+   total per month in shared_online_sales. Any device refreshes it at most every 10 minutes; the admin can force it. ---- */
+let sharedOnlineSource = null; // { url, key, exclude:[…], by, at }
+const OL_EXCLUDE_DEFAULT = ['ห้องสอน', 'ห้อง RD', 'ห้องRD', 'งานออกบูธ', 'Coffee Catering', 'บางซ่อน', 'SCG', 'สุวรรณภูมิ'];
+function olSource(){ const s = sharedOnlineSource; return s && s.url && s.key ? Object.assign({ exclude: OL_EXCLUDE_DEFAULT }, s) : null; }
+function olWhen(iso){ try{ return new Date(iso).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } }
+function olCheckConn(url, key){
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return 'URL ต้องเป็นแบบ https://xxxx.supabase.co';
+  if(!key) return 'ใส่ anon key';
+  if(/^sb_secret_/i.test(key)) return 'นี่คือ secret key — ใช้ anon / publishable key เท่านั้น';
+  if(/^eyJ/.test(key)){ try{ const p = JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if(p.role !== 'anon') return `key นี้เป็น "${p.role}" — ใช้ anon key เท่านั้น`; }catch(e){ return 'key ไม่ถูกต้อง'; } }
+  else if(!/^sb_publishable_/i.test(key)) return 'key ไม่ถูกต้อง';
+  return '';
+}
+const olNorm = s=> String(s || '').toLowerCase().replace(/\s+/g, '');
+const olPick = (o, ks)=>{ for(const k of ks){ const v = o && o[k]; if(v !== undefined && v !== null && v !== '') return v; } return ''; };
+function olBkkYmd(v){ const d = new Date(v); if(isNaN(d)) return ''; return new Date(d.getTime() + 7*3600e3).toISOString().slice(0, 10); }
+// one month's online sales from APP RANGSAN
+async function olFetchMonth(src, ym){
+  try{
+    const [Y, M] = ym.split('-').map(Number);
+    const lo = new Date(Date.UTC(Y, M - 1, 0)).toISOString().slice(0, 10) + 'T00:00:00Z'; // a day of slack each side; exact Bangkok dates are filtered below
+    const hi = new Date(Date.UTC(Y, M, 2)).toISOString().slice(0, 10) + 'T00:00:00Z';
+    const head = { apikey: src.key, Authorization: `Bearer ${src.key}` };
+    let rows = null, lastErr = '';
+    for(const col of ['Timestamp', 'created_at', 'CreatedAt']){
+      const out = []; let ok = true;
+      for(let from = 0; from < 20000; from += 1000){
+        const q = `${src.url}/rest/v1/order?select=*&${encodeURIComponent(col)}=gte.${encodeURIComponent(lo)}&${encodeURIComponent(col)}=lt.${encodeURIComponent(hi)}&order=${encodeURIComponent(col)}.asc&limit=1000&offset=${from}`;
+        const r = await fetch(q, { headers: head });
+        if(!r.ok){ ok = false; const t = await r.text().catch(()=> ''); lastErr = r.status === 401 || r.status === 403 ? 'key ไม่ถูกต้องหรือไม่มีสิทธิ์อ่าน' : r.status === 404 ? 'ไม่พบตาราง order' : `${r.status} ${t.slice(0, 120)}`; break; }
+        const part = await r.json(); out.push(...part); if(part.length < 1000) break;
+      }
+      if(ok){ rows = out; break; }
+      if(!/column|42703|PGRST/i.test(lastErr)) break; // only a missing date column is worth another try
+    }
+    if(!rows) return { ok:false, error: lastErr || 'อ่านข้อมูลไม่ได้' };
+    const ex = (src.exclude || []).map(olNorm).filter(Boolean);
+    const by = new Map();
+    rows.forEach(o=>{
+      const id = String(olPick(o, ['OrderID', 'orderid', 'order_id', 'ID', 'id'])).trim(); if(!id) return;
+      const day = olBkkYmd(olPick(o, ['Timestamp', 'timestamp', 'CreatedAt', 'created_at'])); if(day.slice(0, 7) !== ym) return;
+      const cur = by.get(id) || { id, who: '', status: '', total: 0, items: 0, ship: 0 };
+      cur.who = cur.who || [olPick(o, ['Username', 'username']), olPick(o, ['UserEmail', 'useremail', 'User', 'user'])].join(' ');
+      cur.status = cur.status || String(olPick(o, ['Status', 'status']));
+      cur.total = Math.max(cur.total, Number(olPick(o, ['Total', 'total'])) || 0);
+      cur.ship = Math.max(cur.ship, Number(olPick(o, ['ShippingCost', 'Shipping', 'shippingCost', 'shipping'])) || 0);
+      const its = Array.isArray(o.Items) ? o.Items : null;
+      if(its) its.forEach(it=>{ cur.items += (Number(olPick(it, ['qty', 'Qty'])) || 0) * (Number(olPick(it, ['price', 'Price'])) || 0); });
+      else cur.items += (Number(olPick(o, ['Qty', 'qty'])) || 0) * (Number(olPick(o, ['Price', 'price'])) || 0);
+      by.set(id, cur);
+    });
+    let amount = 0, orders = 0, excluded = 0, excludedAmt = 0, cancelled = 0;
+    by.forEach(o=>{
+      const st = o.status.toLowerCase(); if(st.includes('ยกเลิก') || st.includes('cancel')){ cancelled++; return; }
+      const v = o.total > 0 ? o.total : o.items + o.ship;
+      const w = olNorm(o.who);
+      if(ex.some(k=> w.includes(k))){ excluded++; excludedAmt += v; return; }
+      amount += v; orders++;
+    });
+    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled };
+  }catch(e){ return { ok:false, error: (e && e.message) || String(e) }; }
+}
+// merge month results into shared_online_sales (re-read first so other devices' months are kept); null removes a month
+async function olSaveMonths(map){
+  const r = await window.storage.get('shared_online_sales', true);
+  const next = Object.assign({}, r && r.value ? JSON.parse(r.value) : {}); let changed = false;
+  for(const ym in map){
+    const v = map[ym];
+    if(!v){ if(next[ym]){ delete next[ym]; changed = true; } continue; }
+    const rec = v.src === 'manual' ? { amount: v.amount, src:'manual', by: currentUser || '', at: new Date().toISOString() }
+      : { amount: v.amount, src:'app', orders: v.orders, excluded: v.excluded, excludedAmt: v.excludedAmt, by:'APP RANGSAN', at: new Date().toISOString() };
+    const old = next[ym];
+    if(!old || old.amount !== rec.amount || old.src !== rec.src || old.orders !== rec.orders || v.src === 'manual' || Date.now() - new Date(old.at || 0) > 3600e3){ next[ym] = rec; changed = true; }
+  }
+  if(changed){ await backupBeforeSave('shared_online_sales'); await window.storage.set('shared_online_sales', JSON.stringify(next), true); }
+  sharedOnlineSales = next;
+  return changed;
+}
+let olLastSync = 0, olSyncing = null;
+// refresh this month and last month from APP RANGSAN (at most every 10 min unless forced)
+function olSync(opts){
+  const o = opts || {}, src = olSource();
+  if(!src) return Promise.resolve({ ok:false, error:'ยังไม่ได้เชื่อม APP RANGSAN' });
+  if(olSyncing) return olSyncing;
+  if(!o.force && Date.now() - olLastSync < 10*60e3) return Promise.resolve({ ok:true, skipped:true });
+  const t = new Date(), ymOf = d=> `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const months = o.months || [ymOf(t), ymOf(new Date(t.getFullYear(), t.getMonth() - 1, 1))];
+  olSyncing = (async ()=>{
+    const got = {}; let err = '';
+    for(const ym of months){ const r = await olFetchMonth(src, ym); if(r.ok) got[ym] = r; else err = r.error; }
+    olLastSync = Date.now();
+    if(!Object.keys(got).length) return { ok:false, error: err };
+    try{
+      const changed = await olSaveMonths(got);
+      if(changed){
+        if(document.getElementById('idashBox')) try{ renderInstructorDashboard({ quiet:true }); }catch(e){}
+        const cx = document.getElementById('cxView'); if(cx && cx.style.display !== 'none') try{ renderCommX(); }catch(e){}
+      }
+      return { ok:true };
+    }catch(e){ return { ok:false, error: (e && e.message) || String(e) }; }
+  })().finally(()=>{ olSyncing = null; });
+  return olSyncing;
 }
 function idbTargetList(){ const t = sharedTargets && Array.isArray(sharedTargets.items) ? sharedTargets.items : IDB_TARGET_DEFAULT; return t.filter(x=> x && Number(x.amount) > 0); }
 const idbProdKey = n=> String(n||'').trim().toLowerCase();
@@ -10522,6 +10685,7 @@ function cxEnsureShell(){
 }
 function openCommStatement(who){ openCommX(who); }
 function openCommX(who, opts){
+  olSync();
   const team = state.instructors || [], S = window._cx;
   S.who = team.includes(who) ? who : (team.includes(currentUser) ? currentUser : (team[0] || null));
   S.off = (typeof opts === 'object' && opts && Number.isFinite(opts.off)) ? opts.off : 0; S.sel = 'comm'; S.detail = false;
@@ -10552,14 +10716,14 @@ function renderCommX(){
   if(C.mode !== 'each' && C.personal > 0) goals.push({ id:'mine', ic:'target', col:'#3F6FD8', title:'ยอดของฉัน · ขั้นต่ำ', a:K.own.total, T:C.personal, sub:'ยอดของฉัน' });
   idbTargetList().forEach(t=>{ const [ic,col] = cxTargetIcon(t); goals.push({ id:t.id, t, ic, col, title:t.label, a: idbTargetActual(t, LT, M.from, M.to), T:Number(t.amount)||0, mine: t.src === 'online' ? undefined : idbTargetActual(t, LW, M.from, M.to) }); });
   // ยอดขายออนไลน์ — its own card (unless the admin already set a target for it); counted into the team total above
-  if(!idbTargetList().some(t=> t.src === 'online')) goals.push({ id:'online', online:true, ic:'globe', col:'#1F9AA5', title:'ยอดขายออนไลน์', a: idbOnline(M.from, M.to), T:0 });
+  if(!idbTargetList().some(t=> t.src === 'online')) goals.push({ id:'online', online:true, ic:'globe', col:'#1F9AA5', title:'ยอดขายออนไลน์', a: idbOnline(M.from, M.to), T:0, rec: (sharedOnlineSales || {})[M.ym] || null });
   const gcard = g=>{ const pct = g.T ? g.a/g.T*100 : 0, done = pct >= 100;
     if(g.online) return `<button type="button" class="kx-goal" data-kx-online>
       <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${kxIcon(g.ic)}</span><b>${idbEsc(g.title)}</b>${isAdmin ? `<span class="kx-chev">${CX_ICON.chev}</span>` : ''}</div>
       <div class="kx-goal-b">
-        <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${g.a ? 'รวมในยอดทีมแล้ว' : 'ยังไม่ได้ใส่ยอด'}</span></div>
+        <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${g.rec && g.rec.src === 'app' ? `APP RANGSAN · ${idbEsc(olWhen(g.rec.at))}` : g.a ? 'รวมในยอดทีมแล้ว' : olSource() ? 'ยังไม่มียอด' : 'ยังไม่ได้ใส่ยอด'}</span></div>
         <div class="kx-prog"><i style="width:${g.a ? 100 : 0}%;background:${g.col}"></i></div>
-        <div class="kx-row sm"><span>นับเข้ายอดทีมค่าคอม · ไม่นับเป็นยอดของใคร</span><span class="p">${isAdmin ? (g.a ? 'แตะเพื่อแก้' : 'แตะเพื่อใส่ยอด') : ''}</span></div>
+        <div class="kx-row sm"><span>นับเข้ายอดทีมค่าคอม · ไม่นับเป็นยอดของใคร</span><span class="p">${isAdmin ? (olSource() ? 'แตะเพื่อดึงใหม่' : g.a ? 'แตะเพื่อแก้' : 'แตะเพื่อใส่ยอด') : ''}</span></div>
       </div></button>`;
     return `<button type="button" class="kx-goal${S.sel === g.id ? ' sel' : ''}" data-kx-sel="${idbEsc(g.id)}">
       <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${kxIcon(g.ic)}</span><b>${idbEsc(g.title)}</b><span class="kx-chev">${CX_ICON.chev}</span></div>
