@@ -2757,6 +2757,7 @@
 
   .fee-preview{ font-size:13px; color:#EFE8D6; padding:8px 12px; border-radius:12px; background:rgba(239,232,214,.08); }
   .fee-preview b{ color:#DCA73D; }
+  .cf-edit-toggle{ all:unset; cursor:pointer; align-self:flex-start; font-size:12.5px; font-weight:700; color:var(--gold); padding:4px 2px; }
   .mp-box{ margin-top:14px; padding:12px 14px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); }
   .mp-title{ font-size:12.5px; font-weight:700; color:var(--gold); margin-bottom:8px; }
   .mp-row{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
@@ -13054,7 +13055,14 @@ function openConfirmTaughtModal(bookingGroup){
     <p class="hint">${booking.instructor} · ${course ? course.name : '-'} · ${dateStr}</p>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <input type="number" id="confirmStudentsInput" class="pill" min="1" value="${groupSize>1 ? groupSize : (course ? course.students : 1)}" placeholder="จำนวนผู้เรียนจริง">
-      ${isManualPricedCourse(booking.courseId) ? '' : `<div class="fee-preview" id="confirmFeePreview"></div>`}
+      ${isManualPricedCourse(booking.courseId) ? '' : `<div class="fee-preview" id="confirmFeePreview"></div>
+      <button type="button" class="cf-edit-toggle" id="cfFeeEditToggle">✏️ แก้ยอดค่าคอร์ส (เช่น ให้ส่วนลด / ราคาพิเศษ)</button>
+      <div class="mp-box" id="cfFeeEditBox" hidden>
+        <div class="mp-title">💰 ยอดค่าคอร์สที่เก็บจริง</div>
+        <label class="mp-row"><span>ยอดค่าคอร์ส (บาท)</span><input type="number" inputmode="decimal" min="0" id="cfFeeEditInput" class="pill" placeholder="เช่น 9000"></label>
+        <label class="mp-row"><span>เหตุผล</span><input type="text" id="cfFeeEditNote" class="pill" maxlength="80" placeholder="เช่น ส่วนลดศิษย์เก่า 10%"></label>
+        <div class="mp-profit" id="cfFeeEditDiff"></div>
+      </div>`}
     </div>
     ${isManualPricedCourse(booking.courseId) ? `
     <div class="mp-box">
@@ -13153,6 +13161,17 @@ function openConfirmTaughtModal(bookingGroup){
       : `🔒 ไพรเวท คิดราคาเหมาคอร์ส: <b>${fmt(pl.revenue)}</b> <span style="opacity:.7;">(ไม่ขึ้นกับจำนวนคน)</span>`;
   };
   if(feeBox){ document.getElementById('confirmStudentsInput').addEventListener('input', refreshFeePreview); refreshFeePreview(); }
+  // optional: change the course fee for this class (discount / special price) — saved like a manual price, with a reason
+  const feeTg = document.getElementById('cfFeeEditToggle'), feeEd = document.getElementById('cfFeeEditBox'), feeIn = document.getElementById('cfFeeEditInput');
+  const calcFee = ()=> classPL(booking.courseId, Number(document.getElementById('confirmStudentsInput').value)||1);
+  const paintFeeDiff = ()=>{ const out = document.getElementById('cfFeeEditDiff'); if(!out || !feeIn) return;
+    const base = calcFee().revenue, v = feeIn.value === '' ? base : Number(feeIn.value)||0, d = v - base;
+    out.innerHTML = d ? `จากราคาปกติ ${fmt(base)} → <b style="color:${d<0?'#FF9C8F':'#8FD19E'};">${d>0?'+':''}${fmt(d)}</b>` : `เท่าราคาปกติ ${fmt(base)}`; };
+  if(feeTg){
+    feeTg.onclick = ()=>{ const open = feeEd.hidden; feeEd.hidden = !open; feeTg.textContent = open ? '✕ ไม่แก้ยอด ใช้ราคาปกติ' : '✏️ แก้ยอดค่าคอร์ส (เช่น ให้ส่วนลด / ราคาพิเศษ)';
+      if(open){ feeIn.value = calcFee().revenue; paintFeeDiff(); feeIn.focus(); feeIn.select(); } };
+    feeIn.oninput = paintFeeDiff; document.getElementById('confirmStudentsInput').addEventListener('input', paintFeeDiff);
+  }
   const mpRev = document.getElementById('confirmManualRevenue'), mpCost = document.getElementById('confirmManualCost');
   const refreshManualProfit = ()=>{
     const out = document.getElementById('confirmManualProfit'); if(!out) return;
@@ -13167,6 +13186,14 @@ function openConfirmTaughtModal(bookingGroup){
     if(mpRev){
       if(mpRev.value === '' ){ alert('กรุณากรอกราคาขายของคอร์สนี้'); mpRev.focus(); return; }
       manualPrice = { revenue: Number(mpRev.value)||0, cost: Number(mpCost.value)||0 };
+    }
+    if(feeEd && !feeEd.hidden && feeIn.value !== ''){
+      const base = calcFee(), v = Math.max(0, Number(feeIn.value)||0);
+      if(Math.round(v) !== Math.round(base.revenue)){
+        const why = (document.getElementById('cfFeeEditNote').value || '').trim();
+        if(!confirm(`บันทึกค่าคอร์สคลาสนี้เป็น ${fmt(v)} (ราคาปกติ ${fmt(base.revenue)})${why ? `\nเหตุผล: ${why}` : ''} ?`)) return;
+        manualPrice = { revenue: v, cost: base.cost, note: why, base: base.revenue, by: currentUser || '' };
+      }
     }
     const soldProducts = [];
     Object.keys(confirmCart).forEach(i=>{
@@ -13218,6 +13245,9 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
         sharedBookings[idx].manualRevenue = i===0 ? manualPrice.revenue : 0;
         sharedBookings[idx].manualCost = i===0 ? manualPrice.cost : 0;
         if(i===0){ booking.manualRevenue = manualPrice.revenue; booking.manualCost = manualPrice.cost; }
+        if(manualPrice.base != null){ // a changed fee on a normally-priced course — keep what it was and why
+          if(i===0){ sharedBookings[idx].feeEdit = { base: manualPrice.base, note: manualPrice.note || '', by: manualPrice.by || '', at: new Date().toISOString() }; booking.feeEdit = sharedBookings[idx].feeEdit; }
+        }
       }
     }
   });
@@ -13282,6 +13312,7 @@ function openTaughtReport(booking, students, soldProducts, slipKeys){
       <div class="line"><span>ผู้เรียน</span><span>${students} คน</span></div>
       <hr>
       <div class="line"><span>รายได้ค่าคอร์ส</span><span>${fmt(pl.revenue)}</span></div>
+      ${booking.feeEdit ? `<div class="line" style="font-size:11px;opacity:.75;"><span>แก้จากราคาปกติ ${fmt(booking.feeEdit.base)}${booking.feeEdit.note ? ' · ' + idbEsc(booking.feeEdit.note) : ''}</span><span></span></div>` : ''}
       <div class="line"><span>ต้นทุนวัตถุดิบ</span><span>${fmt(pl.cost)}</span></div>
       <div class="line total"><span>กำไรค่าคอร์ส</span><span>${fmt(pl.profit)}</span></div>
       ${productLines ? `<hr>${productLines}<div class="line total"><span>รวมยอดขายสินค้า</span><span>${fmt(retailTotal)}</span></div>` : ''}
@@ -20951,7 +20982,7 @@ function openEditTaught(group, back){
       live.soldProducts = st.items.filter(x=> x.qty > 0);
       live.soldProductsSlip = slips[0] || '';
       if(slips.length > 1) live.soldProductsSlips = slips; else delete live.soldProductsSlips;
-      if(st.manual){ live.manualRevenue = st.rev; live.manualCost = st.cost; } else if(!isManualPricedCourse(live.courseId)){ delete live.manualRevenue; delete live.manualCost; }
+      if(st.manual){ live.manualRevenue = st.rev; live.manualCost = st.cost; } else if(!isManualPricedCourse(live.courseId)){ delete live.manualRevenue; delete live.manualCost; delete live.feeEdit; }
       const after = bookingPL(live), pt = prodTotal();
       const parts = [];
       if(st.students !== before.students) parts.push(`ผู้เรียน ${before.students}→${st.students}`);
