@@ -2560,18 +2560,10 @@
   .ce-row input{ margin-top:3px; accent-color:#F2C66D; }
   .ce-row b{ display:block; color:#EFE8D6; } .ce-row small{ display:block; color:rgba(239,232,214,.65); font-size:12px; margin-top:2px; }
   .ce-row .warn{ color:#F2C66D; }
-  .ce-canva{ margin:10px 0 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .ce-canva a, .ce-canva button{ all:unset; cursor:pointer; padding:10px 14px; border-radius:12px; font-size:13.5px; font-weight:700; background:#7D2AE8; color:#fff; }
-  .ce-canva button.ghost{ background:rgba(239,232,214,.1); color:#EFE8D6; font-weight:600; }
-  .ce-canva input{ flex:1; min-width:0; padding:9px 10px; border-radius:10px; border:0; font:inherit; font-size:13px; background:#EFE8D6; color:#0B2A15; }
   .cm-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 8px; }
-  .cm-btn{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:700; background:#7D2AE8; color:#fff; -webkit-tap-highlight-color:transparent; }
+  .cm-btn{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:700; background:#0B4A26; color:#fff; -webkit-tap-highlight-color:transparent; }
   .cm-btn[disabled]{ opacity:.6; cursor:progress; }
-  .cm-btn.ghost{ background:rgba(125,42,232,.12); color:#5B1FB0; font-weight:600; }
-  .cm-done{ font-size:12px; color:var(--muted, #6b6b6b); }
-  .ce-how{ margin:12px 0 0; padding:12px 14px; border-radius:12px; background:rgba(242,198,109,.1); font-size:12.5px; line-height:1.6; color:rgba(239,232,214,.85); }
-  .ce-how ol{ margin:6px 0 0; padding-left:18px; }
-  .ce-how code{ background:rgba(239,232,214,.14); padding:1px 6px; border-radius:6px; color:#F2C66D; }
+  .cm-btn.ghost{ background:rgba(11,74,38,.1); color:#0B4A26; font-weight:600; }
   .qa h3{ margin:0 0 14px; font-size:19px; } .qa-k{ margin:0 0 2px; font-size:12px; font-weight:600; color:#e0b876; }
   .qa-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
   .qa-row{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:16px; color:#2a1d10; background:#fffaf1; box-shadow:inset 0 0 0 1px rgba(120,80,40,.16); }
@@ -14285,8 +14277,9 @@ function openQuickStockAdjust(indices, title){
   const first = ov.querySelector('.qa-step input'); if(first && items.length === 1) setTimeout(()=> first.select(), 50);
 }
 
-/* ---------- ใบประกาศ → Canva: a CSV of the students who get a certificate, laid out for Canva's Bulk Create
-   (Apps → Bulk create → Upload data). One row per student; columns are the fields to connect on the template. ---------- */
+/* ---------- ใบประกาศ (Acknowledgment) PDF — made right in the app from the team's certificate design.
+   brand/cert/acknowledgment_bg.jpg is the design with the name, course and date wiped; this fills them in
+   at the original spots (A4 landscape, positions in points from the Canva export) and saves a PDF. ---------- */
 const CE_TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const CE_EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function ceDates(ymd){
@@ -14296,136 +14289,137 @@ function ceDates(ymd){
 }
 // "คอร์ส 1: Basic Barista & Latte Art (Private/Semi-Private)" → "Basic Barista & Latte Art"
 function ceCourseName(c){ return String(c && c.name || '').replace(/^คอร์ส\s*\d+\s*[:：]\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
-function ceCsvCell(v){ v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-// one student → the values the Canva fields can take (the Apps Script maps them onto the design's own fields)
-function certPayload(b){
-  const set = certLangOf(b), lang = set || 'th', c = courseById(b.courseId);
-  const en = (b.customerNameEn || '').trim() || thaiRomanize(b.customerName || ''), d = ceDates(b.date);
-  return { name: lang === 'en' ? en : (b.customerName || ''), name_th: b.customerName || '', name_en: en, lang,
-    course: ceCourseName(c), course_full: c ? c.name : '', date_th: d.th, date_en: d.en,
-    instructor: b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '', booking_no: b.bookingNo || '' };
+// the line printed under "In recognition of your participation in the"
+const CERT_COURSE_LINE = {
+  c1: 'Basic Barista & Latte Art Training Program',
+  c2: 'Basic Barista & Coffee Business Fundamentals Training Program',
+  c4: 'Specialty Latte Art Training Program',
+  c7: 'Espresso Machine & Grinder Training Program'
+};
+function certCourseLine(courseId){
+  if(CERT_COURSE_LINE[courseId]) return CERT_COURSE_LINE[courseId];
+  const n = ceCourseName(courseById(courseId));
+  return !n ? 'Coffee Training Program' : /[฀-๿]/.test(n) ? n : (/program$/i.test(n) ? n : n + ' Training Program');
 }
-function certMakeHTML(b){
-  const c = b.cert;
-  const links = c ? `${c.pdf ? `<a class="cm-btn ghost" href="${cbEsc(c.pdf)}" target="_blank" rel="noopener">📄 PDF</a>` : ''}${c.edit ? `<a class="cm-btn ghost" href="${cbEsc(c.edit)}" target="_blank" rel="noopener">🎨 แก้ใน Canva</a>` : ''}<span class="cm-done">สร้างแล้ว ${cbEsc(new Date(c.at).toLocaleDateString('th-TH', { day:'numeric', month:'short' }))}${c.by ? ' · ' + cbEsc(c.by) : ''}</span>` : '';
-  return `<div class="cm-row"><button type="button" class="cm-btn" data-cert-make="${b._idx}">🎓 ${c ? 'สร้างใบใหม่' : 'สร้างใบประกาศ (Canva + PDF)'}</button>${links}</div>`;
+// which name(s) go on the certificate: one page per name ('both' = a Thai page and an English page)
+function certNames(b){
+  const lang = certLangOf(b), th = (b.customerName || '').trim(), en = (b.customerNameEn || '').trim() || thaiRomanize(th);
+  if(lang === 'en') return [en || th];
+  if(lang === 'both') return [th, en].filter(Boolean);
+  return [th || en];
 }
-async function certServiceUrl(){
-  try{ const r = await window.storage.get('shared_cert_service_url', true); return r && r.value ? String(r.value).trim() : ''; }catch(e){ return ''; }
+const CERT_BG = 'brand/cert/acknowledgment_bg.jpg';
+let certAssets = null;
+function certLoadAssets(){
+  if(certAssets) return certAssets;
+  certAssets = (async ()=>{
+    const img = new Image(); img.decoding = 'async';
+    const imgP = new Promise((ok, no)=>{ img.onload = ()=> ok(img); img.onerror = ()=> no(new Error('โหลดแบบใบประกาศไม่สำเร็จ')); });
+    img.src = CERT_BG;
+    const faces = [new FontFace('RSCertThai', 'url(brand/cert/cert-thai.woff2)'), new FontFace('RSCertSerif', 'url(brand/cert/cert-serif.woff2)')];
+    await Promise.all(faces.map(f=> f.load().then(ff=> document.fonts.add(ff))));
+    await Promise.all([imgP, rsLoadLib(RS_JSPDF)]);
+    return img;
+  })();
+  certAssets.catch(()=>{ certAssets = null; });
+  return certAssets;
 }
-async function certMakeForBooking(b, btn, done){
-  const url = await certServiceUrl();
-  if(!url){ rsToast('ยังไม่ได้ตั้งค่าระบบสร้างใบประกาศ — กดปุ่ม 🎓 ใบประกาศ → Canva แล้ววางลิงก์ Apps Script', 4000); openCertExport(); return; }
-  if(b.cert && !confirm(`${b.customerName} มีใบประกาศแล้ว สร้างใบใหม่อีกใบ?`)) return;
+// one certificate page as a JPEG data URL (2339×1654 px ≈ 200 dpi)
+function certDrawPage(img, name, courseLine, dateEn){
+  const W = img.naturalWidth || 2339, H = img.naturalHeight || 1654, k = W / 841.89, cx = 420.95 * k;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const fit = (text, family, pt, minPt, maxW)=>{ let s = pt; g.font = `${s * k}px ${family}`; while(s > minPt && g.measureText(text).width > maxW * k){ s -= .5; g.font = `${s * k}px ${family}`; } return s; };
+  const thai = t=> /[฀-๿]/.test(t);
+  // name — gold, centred on the rule's line (baseline 256pt)
+  g.fillStyle = '#D49D60';
+  if(thai(name)) fit(name, 'RSCertThai', 50, 26, 640); else fit(name, 'RSCertSerif', 38, 20, 640);
+  g.fillText(name, cx, 256.2 * k);
+  // course + date — grey body text, 16pt
+  g.fillStyle = '#49494D';
+  fit(courseLine, thai(courseLine) ? 'RSCertThai' : 'RSCertSerif', thai(courseLine) ? 19 : 16, 10, 660);
+  g.fillText(courseLine, cx, 327.5 * k);
+  g.font = `${16 * k}px RSCertSerif`;
+  g.fillText(`Presented on ${dateEn}`, cx, 393.3 * k);
+  return cv.toDataURL('image/jpeg', 0.9);
+}
+// certificates for one or more students → one PDF (a page per name), shown in the PDF sheet
+async function certMakePdf(list, fileName, btn){
   const label = btn ? btn.textContent : '';
-  if(btn){ btn.disabled = true; btn.textContent = '⏳ กำลังสร้างใน Canva…'; }
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ กำลังสร้าง PDF…'; }
   try{
-    const ctl = new AbortController(), timer = setTimeout(()=> ctl.abort(), 150000);
-    const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(certPayload(b)), redirect:'follow', signal: ctl.signal });
-    clearTimeout(timer);
-    const out = await res.json();
-    if(!out || !out.ok) throw new Error(out && out.error || 'ไม่ทราบสาเหตุ');
-    b.cert = { pdf: out.pdfUrl || '', edit: out.editUrl || '', design: out.designId || '', at: new Date().toISOString(), by: currentUser || '' };
-    await saveSharedBookings();
-    flashSaved(`สร้างใบประกาศ ${b.customerName} แล้ว ✓`);
-    if(out.pdfUrl) window.open(out.pdfUrl, '_blank', 'noopener');
+    const img = await certLoadAssets();
+    const pages = [];
+    list.forEach(b=>{ const line = certCourseLine(b.courseId), d = ceDates(b.date).en; certNames(b).forEach(n=> pages.push(certDrawPage(img, n, line, d))); });
+    if(!pages.length) throw new Error('ไม่มีชื่อผู้เรียน');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation:'landscape', unit:'pt', format:'a4', compress:true });
+    pages.forEach((src, i)=>{ if(i) pdf.addPage('a4', 'landscape'); pdf.addImage(src, 'JPEG', 0, 0, 841.89, 595.28); });
+    pdf.setProperties({ title: fileName.replace(/\.pdf$/, '') });
+    const blob = pdf.output('blob'), file = new File([blob], fileName, { type:'application/pdf' }), url = URL.createObjectURL(blob);
+    const canShare = !!(navigator.canShare && navigator.canShare({ files:[file] }));
+    const body = pdfSheet(`<p class="pdf-ok">✓ ใบประกาศพร้อมแล้ว</p><p class="pdf-name">${idbEsc(fileName)} · ${pages.length} ใบ</p>
+      <div class="pdf-btns top">
+        ${canShare ? `<button type="button" class="pdf-go" data-pdf-share>แชร์ / บันทึกลงไฟล์ / ส่ง LINE</button>` : ''}
+        <a class="pdf-go${canShare ? ' alt' : ''}" href="${url}" download="${idbEsc(fileName)}" target="_blank" rel="noopener">${canShare ? 'เปิดไฟล์ PDF' : 'ดาวน์โหลด / เปิด PDF'}</a>
+      </div>
+      <div class="pdf-pages">${pages.map((src, i)=> `<figure><img class="pdf-prev" src="${src}" alt="ใบที่ ${i + 1}"><figcaption>ใบที่ ${i + 1} / ${pages.length}</figcaption></figure>`).join('')}</div>`);
+    const sb = body.querySelector('[data-pdf-share]');
+    if(sb) sb.onclick = async ()=>{ try{ await navigator.share({ files:[file], title: fileName.replace(/\.pdf$/, '') }); }catch(e){ if(e && e.name !== 'AbortError') rsToast('แชร์ไม่สำเร็จ — กด "เปิดไฟล์ PDF" แล้วบันทึกจากหน้านั้น', 4000); } };
+    return true;
   }catch(e){
-    rsToast(`สร้างใบประกาศไม่สำเร็จ: ${String(e && e.name === 'AbortError' ? 'Canva ใช้เวลานานเกินไป ลองใหม่อีกครั้ง' : (e && e.message || e)).slice(0, 160)}`, 6000);
+    console.error('certificate pdf failed', e);
+    rsToast(`สร้างใบประกาศไม่สำเร็จ: ${String(e && e.message || e).slice(0, 140)}`, 5000);
+    return false;
   }finally{
     if(btn){ btn.disabled = false; btn.textContent = label; }
-    try{ done && done(); }catch(e){}
   }
 }
+const certFileSafe = s=> String(s || '').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+function certMakeHTML(b){
+  return `<div class="cm-row"><button type="button" class="cm-btn" data-cert-pdf="${b._idx}">📄 PDF ใบประกาศ</button></div>`;
+}
+function certPdfForBooking(b, btn){
+  return certMakePdf([b], `ใบประกาศ-${certFileSafe(b.customerName)}-${b.date || ''}.pdf`, btn);
+}
+// header button: every student who gets a certificate in a date range → one PDF
 function openCertExport(){
   const today = rsLocalYMD(), d0 = new Date(); d0.setDate(d0.getDate() - 30);
   let from = rsLocalYMD(d0), to = today, withGroup = false;
-  const picked = new Map();   // key → checked
+  const picked = new Map();
   const rowsIn = ()=> sharedBookings.filter(b=> b && !b.busy && !b.holiday && b.customerName && b.date >= from && b.date <= to && (withGroup || certIssued(b.courseId)))
     .sort((a, b)=> (a.date || '').localeCompare(b.date || '') || (a.customerName || '').localeCompare(b.customerName || '', 'th'));
   const keyOf = b=> b.syncKey || `${b.date}|${b.courseId}|${b.customerName}|${b.createdAt || ''}`;
-  const enOf = b=> (b.customerNameEn || '').trim() || thaiRomanize(b.customerName || '');
-  const line = b=>{
-    const set = certLangOf(b), lang = set || 'th', c = courseById(b.courseId), en = enOf(b), auto = !(b.customerNameEn || '').trim();
-    const main = lang === 'en' ? en : (b.customerName || '');
-    return { b, lang, unset: !set, main, line2: lang === 'both' ? en : '', th: b.customerName || '', en, auto, course: ceCourseName(c), courseFull: c ? c.name : '', dates: ceDates(b.date) };
-  };
+  const langTag = b=>{ const l = certLangOf(b); return l === 'en' ? 'ชื่ออังกฤษ' : l === 'both' ? 'ไทย + อังกฤษ (2 ใบ)' : l === 'th' ? 'ชื่อไทย' : 'ยังไม่ระบุภาษา ใช้ชื่อไทย'; };
   const { ov, close } = rsSmallModal(`<div class="qa ce">
-      <p class="qa-k">🎓 ใบประกาศ → Canva</p><h3>ไฟล์รายชื่อสำหรับ Bulk Create</h3>
+      <p class="qa-k">🎓 ใบประกาศ</p><h3>สร้าง PDF ใบประกาศหลายคนพร้อมกัน</h3>
       <div class="ce-range"><input type="date" data-ce-from value="${from}" aria-label="ตั้งแต่วันที่"><span>ถึง</span><input type="date" data-ce-to value="${to}" aria-label="ถึงวันที่"></div>
       <label class="ce-opt"><input type="checkbox" data-ce-group> รวมคอร์ส Workshop / Group ด้วย (ปกติให้ใบเฉพาะคอร์ส Private)</label>
       <div class="ce-list" data-ce-list></div>
-      <button type="button" class="qa-save" data-ce-go>ดาวน์โหลดไฟล์</button>
-      <div class="ce-canva" data-ce-canva></div>
-      <div class="ce-auto" data-ce-auto></div>
-      <div class="ce-how"><b>วิธีใช้ใน Canva</b> (ต้องใช้ Canva Pro บนคอมพิวเตอร์)<ol>
-        <li>เปิดแบบใบประกาศใน Canva</li>
-        <li>เมนู <b>แอป</b> → <b>Bulk create</b> → <b>อัปโหลดข้อมูล</b> → เลือกไฟล์ที่ดาวน์โหลด</li>
-        <li>คลิกขวาที่กล่องข้อความบนใบ → <b>เชื่อมต่อข้อมูล</b> → เลือก <code>ชื่อบนใบ</code> <code>คอร์ส</code> <code>วันที่</code> (หรือ <code>Date</code> ถ้าเป็นใบภาษาอังกฤษ)</li>
-        <li>กด <b>ดำเนินการต่อ</b> → <b>สร้างงานออกแบบ</b> Canva จะทำใบให้ครบทุกคน</li></ol></div>
+      <button type="button" class="qa-save" data-ce-go>สร้าง PDF</button>
     </div>`);
   const list = ov.querySelector('[data-ce-list]'), go = ov.querySelector('[data-ce-go]');
-  const langTag = l=> l === 'en' ? 'ใบภาษาอังกฤษ' : l === 'both' ? 'ไทย + อังกฤษ' : 'ใบภาษาไทย';
+  const chosen = ()=> rowsIn().filter(b=> picked.get(keyOf(b)));
+  const count = ()=>{ const n = chosen().length; go.disabled = !n; go.textContent = n ? `📄 สร้าง PDF ${n} คน` : 'เลือกผู้เรียนอย่างน้อย 1 คน'; };
   const paint = ()=>{
-    const rows = rowsIn().map(line);
-    rows.forEach(r=>{ const k = keyOf(r.b); if(!picked.has(k)) picked.set(k, true); });
-    list.innerHTML = rows.length ? rows.map(r=>{ const k = keyOf(r.b);
-      return `<label class="ce-row"><input type="checkbox" data-ce-k="${cbEsc(k)}"${picked.get(k) ? ' checked' : ''}><span><b>${cbEsc(r.main)}${r.line2 ? ' / ' + cbEsc(r.line2) : ''}</b><small>${cbEsc(r.course)} · ${cbEsc(r.dates.th)} · ${r.unset ? 'ยังไม่ระบุภาษา ใช้ชื่อไทย' : langTag(r.lang)}${(r.lang !== 'th' && r.auto) ? ' · <span class="warn">ชื่ออังกฤษสะกดอัตโนมัติ ตรวจก่อนพิมพ์</span>' : ''}</small></span></label>`; }).join('')
+    const rows = rowsIn();
+    rows.forEach(b=>{ const k = keyOf(b); if(!picked.has(k)) picked.set(k, true); });
+    list.innerHTML = rows.length ? rows.map(b=>{ const k = keyOf(b);
+      return `<label class="ce-row"><input type="checkbox" data-ce-k="${cbEsc(k)}"${picked.get(k) ? ' checked' : ''}><span><b>${cbEsc(certNames(b).join(' / '))}</b><small>${cbEsc(certCourseLine(b.courseId))} · ${cbEsc(ceDates(b.date).th)} · ${langTag(b)}</small></span></label>`; }).join('')
       : `<p class="scs-empty">ไม่มีผู้เรียนที่ได้ใบประกาศในช่วงวันที่นี้</p>`;
     list.querySelectorAll('[data-ce-k]').forEach(c=> c.onchange = ()=>{ picked.set(c.dataset.ceK, c.checked); count(); });
     count();
   };
-  const count = ()=>{ const n = rowsIn().filter(b=> picked.get(keyOf(b))).length; go.disabled = !n; go.textContent = n ? `ดาวน์โหลดไฟล์ ${n} คน (.csv)` : 'เลือกผู้เรียนอย่างน้อย 1 คน'; };
   ov.querySelector('[data-ce-from]').onchange = e=>{ from = e.target.value || from; paint(); };
   ov.querySelector('[data-ce-to]').onchange = e=>{ to = e.target.value || to; paint(); };
   ov.querySelector('[data-ce-group]').onchange = e=>{ withGroup = e.target.checked; paint(); };
-  go.onclick = ()=>{
-    const rows = rowsIn().filter(b=> picked.get(keyOf(b))).map(line);
-    if(!rows.length) return;
-    const head = ['ชื่อบนใบ', 'ชื่อบรรทัด 2', 'ชื่อไทย', 'ชื่ออังกฤษ', 'คอร์ส', 'คอร์สเต็ม', 'วันที่', 'Date', 'อาจารย์', 'เลขที่จอง', 'ภาษาใบ'];
-    const body = rows.map(r=> [r.main, r.line2, r.th, r.en, r.course, r.courseFull, r.dates.th, r.dates.en, r.b.instructor && r.b.instructor !== 'ยังไม่ระบุ' ? r.b.instructor : '', r.b.bookingNo || '', langTag(r.lang)]);
-    const csv = '﻿' + [head, ...body].map(a=> a.map(ceCsvCell).join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
-    a.download = `certificates_${from}_to_${to}.csv`;
-    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    flashSaved(`ดาวน์โหลดรายชื่อ ${rows.length} คนแล้ว ✓`);
+  go.onclick = async ()=>{
+    const rows = chosen(); if(!rows.length) return;
+    const ok = await certMakePdf(rows, `ใบประกาศ-${from}-ถึง-${to}.pdf`, go);
+    if(ok) close();
+    else count();
   };
-  // the Canva template link is the team's own setting (kept in shared storage, never in the code)
-  const cv = ov.querySelector('[data-ce-canva]');
-  const paintCanva = async (editing)=>{
-    let url = ''; try{ const r = await window.storage.get('shared_cert_canva_url', true); url = r && r.value ? String(r.value) : ''; }catch(e){}
-    if(url && !editing){
-      cv.innerHTML = `<a href="${cbEsc(url)}" target="_blank" rel="noopener">🎨 เปิดแบบใบประกาศใน Canva</a><button type="button" class="ghost" data-ce-edit>เปลี่ยนลิงก์</button>`;
-      cv.querySelector('[data-ce-edit]').onclick = ()=> paintCanva(true);
-    } else {
-      cv.innerHTML = `<input type="url" placeholder="วางลิงก์แบบใบประกาศใน Canva (ครั้งเดียว)" value="${cbEsc(url)}" data-ce-url><button type="button" class="ghost" data-ce-save>บันทึก</button>`;
-      cv.querySelector('[data-ce-save]').onclick = async ()=>{
-        const v = cv.querySelector('[data-ce-url]').value.trim();
-        if(v && !/^https:\/\/(www\.)?canva\.com\//i.test(v)){ rsToast('ลิงก์ต้องเป็นของ canva.com', 2500); return; }
-        try{ await window.storage.set('shared_cert_canva_url', v, true); }catch(e){ rsToast('บันทึกลิงก์ไม่สำเร็จ', 2500); return; }
-        paintCanva(false);
-      };
-    }
-  };
-  paintCanva(false);
-  // the certificate service (Apps Script) — makes each certificate in Canva + PDF from the class card
-  const au = ov.querySelector('[data-ce-auto]');
-  const paintAuto = async (editing)=>{
-    const url = await certServiceUrl();
-    if(url && !editing){
-      au.innerHTML = `<p class="ce-opt" style="margin:12px 0 0;">⚡ สร้างใบอัตโนมัติ: <b style="color:#F2C66D;">เปิดใช้แล้ว</b> — กด “🎓 สร้างใบประกาศ” ที่การ์ดคลาสได้เลย <button type="button" class="cm-btn ghost" data-ce-auto-edit style="margin-left:auto;">เปลี่ยน</button></p>`;
-      au.querySelector('[data-ce-auto-edit]').onclick = ()=> paintAuto(true);
-    } else {
-      au.innerHTML = `<div class="ce-canva"><input type="url" placeholder="ลิงก์ Apps Script สร้างใบอัตโนมัติ (…/exec)" value="${cbEsc(url)}" data-ce-auto-url><button type="button" class="ghost" data-ce-auto-save>บันทึก</button></div>`;
-      au.querySelector('[data-ce-auto-save]').onclick = async ()=>{
-        const v = au.querySelector('[data-ce-auto-url]').value.trim();
-        if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(v)){ rsToast('ต้องเป็นลิงก์ Web app ของ Apps Script ที่ลงท้ายด้วย /exec', 3000); return; }
-        try{ await window.storage.set('shared_cert_service_url', v, true); }catch(e){ rsToast('บันทึกไม่สำเร็จ', 2500); return; }
-        paintAuto(false);
-      };
-    }
-  };
-  paintAuto(false);
   paint();
 }
 
@@ -15321,7 +15315,7 @@ function renderLogTab(){
       <div style="text-align:center; margin-top:10px;">
         <button class="btn small ghost" id="summarizeAvailabilityBtn">📅 สรุปคิวว่าง 2 เดือนให้ลูกค้า</button>
         <button class="btn small ghost" id="monthInfographicBtn">🖼️ อินโฟกราฟิกตารางเดือนนี้</button>
-        <button class="btn small ghost" id="certCanvaBtn">🎓 ใบประกาศ → Canva</button>
+        <button class="btn small ghost" id="certCanvaBtn">🎓 ใบประกาศ PDF</button>
       </div>
       <div style="margin:14px 0; border-top:1px dashed var(--line);"></div>
       <div id="busyListSection"></div>
@@ -16063,8 +16057,8 @@ function renderLogTab(){
         renderBookingCards();
       };
     });
-    container.querySelectorAll('[data-cert-make]').forEach(btn=>{
-      btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.certMake)); if(bk) certMakeForBooking(bk, btn, ()=> renderBookingCards()); };
+    container.querySelectorAll('[data-cert-pdf]').forEach(btn=>{
+      btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.certPdf)); if(bk) certPdfForBooking(bk, btn); };
     });
     container.querySelectorAll('[data-en-name]').forEach(btn=>{
       btn.onclick = (e)=>{
