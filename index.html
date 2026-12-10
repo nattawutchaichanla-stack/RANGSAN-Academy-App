@@ -9793,7 +9793,9 @@ function openOnlineSalesEdit(ym, done){
         <input class="qa-note" data-ol-key type="password" placeholder="${src ? 'เว้นว่าง = ใช้ key เดิม' : 'anon public key'}" aria-label="anon key ของ APP RANGSAN" autocomplete="off">
         <p class="ol-h">ไม่นับออเดอร์ของบัญชีเหล่านี้ (คั่นด้วย ,)</p>
         <textarea class="qa-note" data-ol-ex rows="2" aria-label="บัญชีที่ไม่นับ">${idbEsc((src ? src.exclude : OL_EXCLUDE_DEFAULT).join(', '))}</textarea>
-        <p class="ol-h">ไม่นับสินค้าที่ชื่อมีคำเหล่านี้ (คอร์สนับในแอปสอนแล้ว)</p>
+        <p class="ol-h">ไม่นับสินค้าในหมวดของ APP RANGSAN (คั่นด้วย ,)</p>
+        <textarea class="qa-note" data-ol-exc rows="1" aria-label="หมวดที่ไม่นับ">${idbEsc((src ? src.excludeCats : OL_EXCLUDE_CATS_DEFAULT).join(', '))}</textarea>
+        <p class="ol-h">และไม่นับสินค้าที่ชื่อมีคำเหล่านี้ (คอร์สนับในแอปสอนแล้ว)</p>
         <textarea class="qa-note" data-ol-exi rows="2" aria-label="สินค้าที่ไม่นับ">${idbEsc((src ? src.excludeItems : OL_EXCLUDE_ITEMS_DEFAULT).join(', '))}</textarea>
         <button type="button" class="qa-save" data-ol-csave>เชื่อมและดึงยอด</button>
         ${src ? `<button type="button" class="ol-off" data-ol-coff>ยกเลิกการเชื่อม</button>` : ''}
@@ -9818,13 +9820,14 @@ function openOnlineSalesEdit(ym, done){
       const key = root.querySelector('[data-ol-key]').value.trim() || (src && src.url === url ? src.key : '');
       const exclude = root.querySelector('[data-ol-ex]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
       const excludeItems = root.querySelector('[data-ol-exi]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
+      const excludeCats = root.querySelector('[data-ol-exc]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
       const bad = olCheckConn(url, key); if(bad){ msg.textContent = '⚠️ ' + bad; return; }
       busy(cs, true, '⏳ กำลังทดสอบ…');
-      const test = await olFetchMonth({ url, key, exclude, excludeItems }, ym);
+      const test = await olFetchMonth({ url, key, exclude, excludeItems, excludeCats }, ym);
       if(!test.ok){ msg.textContent = `⚠️ เชื่อมไม่สำเร็จ: ${test.error}`; busy(cs, false, 'เชื่อมและดึงยอด'); return; }
       try{
         await backupBeforeSave('shared_online_source');
-        const next = { url, key, exclude, excludeItems, by: currentUser || '', at: new Date().toISOString() };
+        const next = { url, key, exclude, excludeItems, excludeCats, by: currentUser || '', at: new Date().toISOString() };
         await window.storage.set('shared_online_source', JSON.stringify(next), true);
         sharedOnlineSource = next;
         await olSaveMonths({ [ym]: test });
@@ -9855,8 +9858,20 @@ function openOnlineSalesEdit(ym, done){
 let sharedOnlineSource = null; // { url, key, exclude:[…], by, at }
 const OL_EXCLUDE_DEFAULT = ['ห้องสอน', 'ห้อง RD', 'ห้องRD', 'งานออกบูธ', 'Coffee Catering', 'บางซ่อน', 'SCG', 'สุวรรณภูมิ'];
 // course sales live in this app's bookings already, so course lines sold through APP RANGSAN are left out (no double count)
-const OL_EXCLUDE_ITEMS_DEFAULT = ['คอร์ส', 'course', 'workshop', 'เวิร์กช็อป', 'เวิร์คช็อป'];
-function olSource(){ const s = sharedOnlineSource; return s && s.url && s.key ? Object.assign({ exclude: OL_EXCLUDE_DEFAULT, excludeItems: OL_EXCLUDE_ITEMS_DEFAULT }, s) : null; }
+const OL_EXCLUDE_ITEMS_DEFAULT = ['คอร์ส', 'course', 'workshop', 'เวิร์กช็อป', 'เวิร์คช็อป', 'basic barista', 'group class'];
+const OL_EXCLUDE_CATS_DEFAULT = ['คอร์ส']; // APP RANGSAN product categories left out (its course products sit in "คอร์ส")
+function olSource(){ const s = sharedOnlineSource; return s && s.url && s.key ? Object.assign({ exclude: OL_EXCLUDE_DEFAULT, excludeItems: OL_EXCLUDE_ITEMS_DEFAULT, excludeCats: OL_EXCLUDE_CATS_DEFAULT }, s) : null; }
+// ids + names of APP RANGSAN products in the left-out categories (best effort — keywords still apply if this can't be read)
+async function olCatProducts(src, head){
+  const ids = new Set(), names = new Set(), cats = (src.excludeCats || []).map(c=> String(c).trim()).filter(Boolean);
+  if(!cats.length) return { ids, names, ok:true };
+  try{
+    const q = `${src.url}/rest/v1/products?select=*&Category=in.(${cats.map(c=> '"' + c.replace(/"/g, '') + '"').map(encodeURIComponent).join(',')})&limit=2000`;
+    const r = await fetch(q, { headers: head }); if(!r.ok) return { ids, names, ok:false };
+    (await r.json()).forEach(p=>{ const id = String(olPick(p, ['ProductID', 'id', 'productid', 'product_id'])).trim(); const n = olNorm(olPick(p, ['ProductName', 'name', 'productname'])); if(id) ids.add(id); if(n) names.add(n); });
+    return { ids, names, ok:true };
+  }catch(e){ return { ids, names, ok:false }; }
+}
 function olWhen(iso){ try{ return new Date(iso).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } }
 function olCheckConn(url, key){
   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return 'URL ต้องเป็นแบบ https://xxxx.supabase.co';
@@ -9890,6 +9905,8 @@ async function olFetchMonth(src, ym){
     }
     if(!rows) return { ok:false, error: lastErr || 'อ่านข้อมูลไม่ได้' };
     const ex = (src.exclude || []).map(olNorm).filter(Boolean), exI = (src.excludeItems || []).map(olNorm).filter(Boolean);
+    const CP = await olCatProducts(src, head);
+    const isCourse = (id, nm)=> (id && CP.ids.has(id)) || (nm && (CP.names.has(nm) || CP.names.has(olNorm(String(nm).split('\n')[0])) || exI.some(k=> nm.includes(k))));
     const by = new Map();
     rows.forEach(o=>{
       const id = String(olPick(o, ['OrderID', 'orderid', 'order_id', 'ID', 'id'])).trim(); if(!id) return;
@@ -9903,8 +9920,9 @@ async function olFetchMonth(src, ym){
       its.forEach(it=>{
         const v = (Number(olPick(it, ['qty', 'Qty'])) || 0) * (Number(olPick(it, ['price', 'Price'])) || 0);
         const nm = olNorm(olPick(it, ['name', 'Itemname', 'ItemName', 'itemname', 'item_name']));
+        const pid = String(olPick(it, ['id', 'ProductID', 'productId', 'productID', 'productid'])).trim();
         cur.items += v; cur.lines++;
-        if(nm && exI.some(k=> nm.includes(k))){ cur.skip += v; cur.skipN++; }
+        if(isCourse(pid, nm)){ cur.skip += v; cur.skipN++; }
       });
       by.set(id, cur);
     });
@@ -9921,7 +9939,7 @@ async function olFetchMonth(src, ym){
       }
       amount += v; orders++;
     });
-    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled, course, courseAmt: Math.round(courseAmt) };
+    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled, course, courseAmt: Math.round(courseAmt), catOk: CP.ok };
   }catch(e){ return { ok:false, error: (e && e.message) || String(e) }; }
 }
 // merge month results into shared_online_sales (re-read first so other devices' months are kept); null removes a month
