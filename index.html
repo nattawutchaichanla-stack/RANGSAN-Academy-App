@@ -3493,7 +3493,7 @@
   .qa.ol .ol-list-btn{ all:unset; box-sizing:border-box; display:block; width:100%; text-align:center; cursor:pointer; margin-top:8px; padding:11px; border-radius:14px; border:1px solid rgba(255,255,255,.3); font-weight:700; font-size:14px; }
   .qa.ol .ol-list-btn:disabled{ opacity:.6; cursor:wait; }
   .qa.ol .ol-det{ margin-top:12px; }
-  .qa.ol .ol-tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px; }
+  .qa.ol .ol-tabs{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
   .qa.ol .ol-tabs button{ all:unset; cursor:pointer; text-align:center; padding:8px 4px; border-radius:12px; background:rgba(255,255,255,.06); font-size:12px; font-weight:700; line-height:1.3; border:1px solid transparent; }
   .qa.ol .ol-tabs button small{ display:block; font-weight:500; opacity:.8; font-size:11px; font-variant-numeric:tabular-nums; }
   .qa.ol .ol-tabs button.on{ border-color:var(--c); color:var(--c); background:rgba(255,255,255,.1); }
@@ -9524,8 +9524,8 @@ function idbCommFromLabel(C){ const [y, m] = String(C.from || '').split('-').map
 function idbCommHTML(ctx, LT, from, to, off){
   const C = idbComm(from); if(!C.on || !(C.threshold > 0) || !(C.rate > 0)) return '';
   const rate = C.rate/100, team = state.instructors||[];
-  const online = idbOnline(from, to), teamTotal = idbSum(LT, from, to).total + online, ymOnl = String(from).slice(0, 7);
-  const onlineLine = C.mode === 'each' ? '' : `<p class="m ol">🌐 ยอดขายออนไลน์ <b>${idbBaht(online)}</b>${online ? ' (รวมในยอดทีมแล้ว)' : ''}${((sharedOnlineSales || {})[ymOnl] || {}).src === 'app' ? ` · APP RANGSAN ${idbEsc(olWhen(sharedOnlineSales[ymOnl].at))}` : ''}${currentUser === ADMIN_NAME ? ` <button type="button" class="idb-ol-edit" data-online-edit="${ymOnl}">${olSource() ? '🔄 ดึงยอด' : online ? '✏️ แก้' : '🔗 เชื่อม / ใส่ยอด'}</button>` : ''}</p>`;
+  const online = idbOnline(from, to), shopApp = idbOnlineShop(from, to), teamTotal = idbSum(LT, from, to).total + online + shopApp, ymOnl = String(from).slice(0, 7);
+  const onlineLine = C.mode === 'each' ? '' : `<p class="m ol">🌐 ยอดขายออนไลน์ <b>${idbBaht(online)}</b>${online ? ' (รวมในยอดทีมแล้ว)' : ''}${((sharedOnlineSales || {})[ymOnl] || {}).src === 'app' ? ` · APP RANGSAN ${idbEsc(olWhen(sharedOnlineSales[ymOnl].at))}` : ''}${shopApp ? ` · 🛍 9punsit → ตู้โชว์ <b>${idbBaht(shopApp)}</b>` : ''}${currentUser === ADMIN_NAME ? ` <button type="button" class="idb-ol-edit" data-online-edit="${ymOnl}">${olSource() ? '🔄 ดึงยอด' : online ? '✏️ แก้' : '🔗 เชื่อม / ใส่ยอด'}</button>` : ''}</p>`;
   const per = team.map(n=> ({ n, v: idbSum(n === ctx.who ? ctx.L : idbLedger(n), from, to).total })).sort((a,b)=> b.v - a.v);
   const thr = idbBaht(C.threshold), rt = `${String(C.rate).replace(/\.0+$/,'')}%`;
   const nm = n=> n.replace('อาจารย์','อ.');
@@ -9687,7 +9687,7 @@ function commApprRows(who, K){
   const row = (ic, l, sub, v, ok)=> `<li><span class="i ${ok === undefined ? '' : ok ? 'y' : 'n'}">${ok === undefined ? ic : ok ? '✓' : '✕'}</span><div class="m"><b>${l}</b>${sub ? `<span>${sub}</span>` : ''}</div><b class="v">${v}</b></li>`;
   return (C.mode === 'each'
       ? row('', 'ยอดขายของฉัน', `เป้า ${idbBaht(C.threshold)}`, idbBaht(K.own.total), K.own.total >= C.threshold)
-      : row('', 'ยอดทั้งทีม', `เป้า ${idbBaht(C.threshold)}${K.online ? ` · รวมออนไลน์ ${idbBaht(K.online)}` : ''}`, idbBaht(K.team), K.teamOk)
+      : row('', 'ยอดทั้งทีม', `เป้า ${idbBaht(C.threshold)}${K.online ? ` · รวมออนไลน์ ${idbBaht(K.online)}` : ''}${K.shopApp ? ` · ตู้โชว์ (APP RANGSAN) ${idbBaht(K.shopApp)}` : ''}`, idbBaht(K.team), K.teamOk)
         + row(C.personal > 0 ? '' : '฿', `ยอดของ ${idbEsc(nm)}`, C.personal > 0 ? `ขั้นต่ำ ${idbBaht(C.personal)}` : '', idbBaht(K.own.total), C.personal > 0 ? K.ownOk : undefined))
     + row('%', 'อัตราค่าคอม', `${rt} ของยอด ${idbEsc(nm)}`, rt);
 }
@@ -9784,6 +9784,15 @@ async function loadSharedTargets(){
    rule only; it is nobody's own sales, so it never adds to an instructor's own total or commission. */
 let sharedOnlineSales = {}; // { 'YYYY-MM': { amount, by, at } }
 function idbOnlineMonth(ym){ const r = sharedOnlineSales && sharedOnlineSales[ym]; return r && Number(r.amount) > 0 ? Number(r.amount) : 0; }
+// APP RANGSAN orders of the showcase accounts (9punsit…) — counted as ตู้โชว์ sales, by day
+function idbOnlineShop(from, to){
+  let v = 0;
+  for(const ym in (sharedOnlineSales || {})){
+    const r = sharedOnlineSales[ym]; if(!r || !r.shopDays) continue;
+    for(const d in r.shopDays) if(d >= from && d <= to) v += Number(r.shopDays[d]) || 0;
+  }
+  return Math.round(v);
+}
 function idbOnline(from, to){
   const a = String(from || '').slice(0, 7), b = String(to || '').slice(0, 7); let v = 0;
   for(const ym in (sharedOnlineSales || {})) if(ym >= a && ym <= b) v += idbOnlineMonth(ym);
@@ -9799,7 +9808,7 @@ function openOnlineSalesEdit(ym, done){
     const src = olSource(), r = (sharedOnlineSales || {})[ym] || null, cur = idbOnlineMonth(ym);
     const fromApp = r && r.src === 'app';
     root.innerHTML = `<p class="qa-k">🌐 ยอดขายออนไลน์</p><h3>${idbEsc(mName)}</h3>
-      <div class="ol-now"><b>${idbBaht(cur)}</b><span>${fromApp ? `ดึงจาก APP RANGSAN · ${idbEsc(olWhen(r.at))} · ${r.orders || 0} ออเดอร์${r.excluded ? ` · ตัดบัญชีภายใน ${r.excluded} ออเดอร์ (${idbBaht(r.excludedAmt || 0)})` : ''}${r.course ? ` · ตัดคอร์ส ${r.course} รายการ (${idbBaht(r.courseAmt || 0)})` : ''}` : r ? `ใส่เอง · ${idbEsc(olWhen(r.at))}` : 'ยังไม่มียอด'}</span></div>
+      <div class="ol-now"><b>${idbBaht(cur)}</b><span>${fromApp ? `ดึงจาก APP RANGSAN · ${idbEsc(olWhen(r.at))} · ${r.orders || 0} ออเดอร์${r.excluded ? ` · ตัดบัญชีภายใน ${r.excluded} ออเดอร์ (${idbBaht(r.excludedAmt || 0)})` : ''}${r.course ? ` · ตัดคอร์ส ${r.course} รายการ (${idbBaht(r.courseAmt || 0)})` : ''}${r.shop ? ` · 🛍 ย้ายไปยอดตู้โชว์ ${r.shopN} ออเดอร์ (${idbBaht(r.shop)})` : ''}` : r ? `ใส่เอง · ${idbEsc(olWhen(r.at))}` : 'ยังไม่มียอด'}</span></div>
       ${src ? `<button type="button" class="qa-save" data-ol-pull>🔄 ดึงยอดจาก APP RANGSAN ตอนนี้</button>
         <button type="button" class="ol-list-btn" data-ol-list>${detail ? '▲ ซ่อนรายการออเดอร์' : '📋 ดูรายการออเดอร์'}</button>` : ''}
       ${detail ? olDetailHTML(detail, tab) : ''}
@@ -9812,6 +9821,8 @@ function openOnlineSalesEdit(ym, done){
         <input class="qa-note" data-ol-key type="password" placeholder="${src ? 'เว้นว่าง = ใช้ key เดิม' : 'anon public key'}" aria-label="anon key ของ APP RANGSAN" autocomplete="off">
         <p class="ol-h">ไม่นับออเดอร์ของบัญชีเหล่านี้ (คั่นด้วย ,)</p>
         <textarea class="qa-note" data-ol-ex rows="2" aria-label="บัญชีที่ไม่นับ">${idbEsc((src ? src.exclude : OL_EXCLUDE_DEFAULT).join(', '))}</textarea>
+        <p class="ol-h">บัญชีที่นับเป็นยอดตู้โชว์แทน (คั่นด้วย ,)</p>
+        <textarea class="qa-note" data-ol-shop rows="1" aria-label="บัญชีที่นับเป็นยอดตู้โชว์">${idbEsc((src ? src.toShop : OL_SHOP_DEFAULT).join(', '))}</textarea>
         <p class="ol-h">ไม่นับสินค้าในหมวดของ APP RANGSAN (คั่นด้วย ,)</p>
         <textarea class="qa-note" data-ol-exc rows="1" aria-label="หมวดที่ไม่นับ">${idbEsc((src ? src.excludeCats : OL_EXCLUDE_CATS_DEFAULT).join(', '))}</textarea>
         <p class="ol-h">และไม่นับสินค้าที่ชื่อมีคำเหล่านี้ (คอร์สนับในแอปสอนแล้ว)</p>
@@ -9852,13 +9863,14 @@ function openOnlineSalesEdit(ym, done){
       const exclude = root.querySelector('[data-ol-ex]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
       const excludeItems = root.querySelector('[data-ol-exi]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
       const excludeCats = root.querySelector('[data-ol-exc]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
+      const toShop = root.querySelector('[data-ol-shop]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
       const bad = olCheckConn(url, key); if(bad){ msg.textContent = '⚠️ ' + bad; return; }
       busy(cs, true, '⏳ กำลังทดสอบ…');
-      const test = await olFetchMonth({ url, key, exclude, excludeItems, excludeCats }, ym);
+      const test = await olFetchMonth({ url, key, exclude, excludeItems, excludeCats, toShop }, ym);
       if(!test.ok){ msg.textContent = `⚠️ เชื่อมไม่สำเร็จ: ${test.error}`; busy(cs, false, 'เชื่อมและดึงยอด'); return; }
       try{
         await backupBeforeSave('shared_online_source');
-        const next = { url, key, exclude, excludeItems, excludeCats, by: currentUser || '', at: new Date().toISOString() };
+        const next = { url, key, exclude, excludeItems, excludeCats, toShop, by: currentUser || '', at: new Date().toISOString() };
         await window.storage.set('shared_online_source', JSON.stringify(next), true);
         sharedOnlineSource = next;
         await olSaveMonths({ [ym]: test });
@@ -9886,14 +9898,14 @@ function openOnlineSalesEdit(ym, done){
 // order-by-order list for the online sheet: what was counted, and what was left out and why
 function olDetailHTML(d, tab){
   const L = d.list || [];
-  const groups = [['ok', 'นับ', '#7BD389'], ['course', 'ตัดคอร์ส', '#F2B35B'], ['internal', 'บัญชีภายใน', '#9FB4FF'], ['cancel', 'ยกเลิก', '#FF8A8A']];
+  const groups = [['ok', 'นับ', '#7BD389'], ['shop', 'ตู้โชว์', '#7FD6E0'], ['course', 'ตัดคอร์ส', '#F2B35B'], ['internal', 'ภายใน', '#9FB4FF'], ['cancel', 'ยกเลิก', '#FF8A8A']];
   const inTab = o=> tab === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === tab;
-  const sumOf = k=> L.filter(o=> k === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === k).reduce((a, o)=> a + (k === 'ok' ? o.v : k === 'cancel' ? o.v : o.cut), 0);
+  const sumOf = k=> L.filter(o=> k === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === k).reduce((a, o)=> a + (k === 'ok' || k === 'shop' || k === 'cancel' ? o.v : o.cut), 0);
   const cnt = k=> L.filter(o=> k === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === k).length;
   const dd = ymd=>{ const [y, m, dd] = String(ymd).split('-').map(Number); return y ? `${dd} ${IDB_TH_MONTH[m - 1]}` : ''; };
   const rows = L.filter(inTab);
   const row = o=>{
-    const amt = tab === 'ok' ? o.v : tab === 'cancel' ? o.v : o.cut;
+    const amt = tab === 'ok' || tab === 'shop' || tab === 'cancel' ? o.v : o.cut;
     const lines = (o.L || []).map(l=> `<li class="${l.c ? 'c' : ''}">${idbEsc(l.n)}${l.q > 1 ? ` ×${l.q}` : ''}<span>${l.c ? 'คอร์ส · ' : ''}${idbBaht(l.v)}</span></li>`).join('');
     return `<div class="ol-o"><div class="ol-o-h"><span><b>${idbEsc(o.name || '-')}</b><small>${dd(o.day)} · #${idbEsc(o.id)}${o.status ? ` · ${idbEsc(o.status)}` : ''}</small></span><em>${idbBaht(amt)}</em></div>
       <ul>${lines}${o.ship ? `<li>ค่าส่ง<span>${idbBaht(o.ship)}</span></li>` : ''}${tab === 'ok' && o.cut ? `<li class="c">ไม่นับส่วนคอร์ส<span>−${idbBaht(o.cut)}</span></li>` : ''}</ul></div>`;
@@ -9909,13 +9921,14 @@ function olDetailHTML(d, tab){
 let sharedOnlineSource = null; // { url, key, exclude:[…], by, at }
 // APP RANGSAN account names as they really are: "Rangsan Bangson" (rs002), "RANGSAN SCG" (rs003), "Rangsan Suvarnabhumi", "ห้องสอน" (rs000), "ห้องRD V18"
 const OL_EXCLUDE_DEFAULT = ['ห้องสอน', 'ห้อง RD', 'ห้องRD', 'งานออกบูธ', 'Coffee Catering', 'บางซ่อน', 'Bangson', 'SCG', 'สุวรรณภูมิ', 'Suvarnabhumi'];
-const OL_EXCLUDE_ALWAYS = ['Bangson', 'SCG', 'Suvarnabhumi']; // own branches — kept even in a list saved before these names were known
+const OL_EXCLUDE_ALWAYS = ['Bangson', 'SCG', 'Suvarnabhumi'];
+const OL_SHOP_DEFAULT = ['9punsit']; // accounts whose APP RANGSAN orders count as ตู้โชว์ sales instead of online // own branches — kept even in a list saved before these names were known
 // course sales live in this app's bookings already, so course lines sold through APP RANGSAN are left out (no double count)
 const OL_EXCLUDE_ITEMS_DEFAULT = ['คอร์ส', 'course', 'workshop', 'เวิร์กช็อป', 'เวิร์คช็อป', 'basic barista', 'group class'];
 const OL_EXCLUDE_CATS_DEFAULT = ['คอร์ส']; // APP RANGSAN product categories left out (its course products sit in "คอร์ส")
 function olSource(){
   const s = sharedOnlineSource; if(!(s && s.url && s.key)) return null;
-  const o = Object.assign({ exclude: OL_EXCLUDE_DEFAULT, excludeItems: OL_EXCLUDE_ITEMS_DEFAULT, excludeCats: OL_EXCLUDE_CATS_DEFAULT }, s);
+  const o = Object.assign({ exclude: OL_EXCLUDE_DEFAULT, excludeItems: OL_EXCLUDE_ITEMS_DEFAULT, excludeCats: OL_EXCLUDE_CATS_DEFAULT, toShop: OL_SHOP_DEFAULT }, s);
   const have = new Set((o.exclude || []).map(olNorm));
   o.exclude = (o.exclude || []).concat(OL_EXCLUDE_ALWAYS.filter(k=> !have.has(olNorm(k))));
   return o;
@@ -9964,6 +9977,7 @@ async function olFetchMonth(src, ym){
     }
     if(!rows) return { ok:false, error: lastErr || 'อ่านข้อมูลไม่ได้' };
     const ex = (src.exclude || []).map(olNorm).filter(Boolean), exI = (src.excludeItems || []).map(olNorm).filter(Boolean);
+    const toShop = (src.toShop || OL_SHOP_DEFAULT).map(olNorm).filter(Boolean);
     const CP = await olCatProducts(src, head);
     const isCourse = (id, nm)=> (id && CP.ids.has(id)) || (nm && (CP.names.has(nm) || CP.names.has(olNorm(String(nm).split('\n')[0])) || exI.some(k=> nm.includes(k))));
     const by = new Map();
@@ -9988,7 +10002,8 @@ async function olFetchMonth(src, ym){
       });
       by.set(id, cur);
     });
-    let amount = 0, orders = 0, excluded = 0, excludedAmt = 0, cancelled = 0, course = 0, courseAmt = 0;
+    let amount = 0, orders = 0, excluded = 0, excludedAmt = 0, cancelled = 0, course = 0, courseAmt = 0, shop = 0, shopN = 0;
+    const shopDays = {};
     const list = []; // order-by-order detail (shown on demand, never stored)
     by.forEach(o=>{
       const base = { id: o.id, day: o.day, at: o.at, name: o.name, status: o.status, ship: Math.round(o.ship), L: o.L };
@@ -10002,11 +10017,12 @@ async function olFetchMonth(src, ym){
         course += o.skipN; courseAmt += cut; v -= cut;
         if(o.skipN === o.lines){ list.push(Object.assign(base, { kind:'course', v: 0, cut: Math.round(cut) })); return; }
       }
+      if(toShop.some(k=> w.includes(k))){ shop += v; shopN++; shopDays[o.day] = Math.round((shopDays[o.day] || 0) + v); list.push(Object.assign(base, { kind:'shop', v: Math.round(v), cut: Math.round(cut) })); return; }
       amount += v; orders++;
       list.push(Object.assign(base, { kind:'ok', v: Math.round(v), cut: Math.round(cut) }));
     });
     list.sort((a, b)=> String(b.at).localeCompare(String(a.at)));
-    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled, course, courseAmt: Math.round(courseAmt), catOk: CP.ok, list };
+    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled, course, courseAmt: Math.round(courseAmt), shop: Math.round(shop), shopN, shopDays, catOk: CP.ok, list };
   }catch(e){ return { ok:false, error: (e && e.message) || String(e) }; }
 }
 // merge month results into shared_online_sales (re-read first so other devices' months are kept); null removes a month
@@ -10017,9 +10033,9 @@ async function olSaveMonths(map){
     const v = map[ym];
     if(!v){ if(next[ym]){ delete next[ym]; changed = true; } continue; }
     const rec = v.src === 'manual' ? { amount: v.amount, src:'manual', by: currentUser || '', at: new Date().toISOString() }
-      : { amount: v.amount, src:'app', orders: v.orders, excluded: v.excluded, excludedAmt: v.excludedAmt, course: v.course || 0, courseAmt: v.courseAmt || 0, by:'APP RANGSAN', at: new Date().toISOString() };
+      : { amount: v.amount, src:'app', orders: v.orders, excluded: v.excluded, excludedAmt: v.excludedAmt, course: v.course || 0, courseAmt: v.courseAmt || 0, shop: v.shop || 0, shopN: v.shopN || 0, shopDays: v.shopDays || {}, by:'APP RANGSAN', at: new Date().toISOString() };
     const old = next[ym];
-    if(!old || old.amount !== rec.amount || old.src !== rec.src || old.orders !== rec.orders || old.courseAmt !== rec.courseAmt || v.src === 'manual' || Date.now() - new Date(old.at || 0) > 3600e3){ next[ym] = rec; changed = true; }
+    if(!old || old.amount !== rec.amount || old.src !== rec.src || old.orders !== rec.orders || old.courseAmt !== rec.courseAmt || old.shop !== rec.shop || v.src === 'manual' || Date.now() - new Date(old.at || 0) > 3600e3){ next[ym] = rec; changed = true; }
   }
   if(changed){ await backupBeforeSave('shared_online_sales'); await window.storage.set('shared_online_sales', JSON.stringify(next), true); }
   sharedOnlineSales = next;
@@ -10055,13 +10071,14 @@ const idbProdKey = n=> String(n||'').trim().toLowerCase();
 function idbProdCats(){ const m = {}; (retailProducts||[]).forEach(p=>{ if(p && p.name) m[idbProdKey(p.name)] = p.category || ''; }); return m; }
 function idbTargetActual(t, L, from, to){
   if(t.src === 'online') return L && L.who ? 0 : idbOnline(from, to); // the team's figure; nobody's own
-  if(t.src === 'total' || t.src === 'course' || t.src === 'product'){ const s = idbSum(L, from, to); return t.src === 'total' ? s.total : t.src === 'course' ? s.course : s.product; }
+  const shopApp = L && L.who ? 0 : idbOnlineShop(from, to); // the 9punsit orders: team showcase sales, nobody's own
+  if(t.src === 'total' || t.src === 'course' || t.src === 'product'){ const s = idbSum(L, from, to); return t.src === 'total' ? s.total + shopApp : t.src === 'course' ? s.course : s.product + shopApp; }
   if(t.src === 'courseId') return L.classes.reduce((v,c)=> v + (c.date >= from && c.date <= to && c.courseId === t.ref ? c.course$ : 0), 0);
   if(t.src === 'productCat'){
     const cats = idbProdCats(); let v = 0; const add = it=>{ if((cats[idbProdKey(it.name)]||'') === t.ref) v += it.total; };
     L.classes.forEach(c=>{ if(c.date >= from && c.date <= to) c.items.forEach(add); });
     L.sales.forEach(s=>{ if(s.date >= from && s.date <= to) s.items.forEach(add); });
-    return v;
+    return v + (/ตู้โชว์/.test(String(t.label || '') + String(t.ref || '')) ? shopApp : 0);
   }
   return 0;
 }
@@ -10533,11 +10550,11 @@ function renderProductSales(){
 function commCalc(who, from, to, LT, LW){
   const C = idbComm(from), rate = C.rate/100;
   LT = LT || idbLedger(null); LW = LW || idbLedger(who);
-  const online = idbOnline(from, to), team = idbSum(LT, from, to).total + online, own = idbSum(LW, from, to);
+  const online = idbOnline(from, to), shopApp = idbOnlineShop(from, to), team = idbSum(LT, from, to).total + online + shopApp, own = idbSum(LW, from, to);
   const teamOk = C.mode === 'each' ? true : team >= C.threshold;
   const ownMin = C.mode === 'each' ? C.threshold : (C.personal || 0), ownOk = own.total >= ownMin;
   const unlocked = !!(C.on && C.threshold > 0 && teamOk && ownOk);
-  return { C, rate, team, online, own, teamOk, ownOk, ownMin, unlocked, amount: unlocked ? own.total*rate : 0, potential: own.total*rate };
+  return { C, rate, team, online, shopApp, own, teamOk, ownOk, ownMin, unlocked, amount: unlocked ? own.total*rate : 0, potential: own.total*rate };
 }
 let __cs = { who:null, ym:null };
 function commStatementHTML(who, ym){
@@ -14762,15 +14779,19 @@ function openShowcaseSales(period){
   const label = Object.fromEntries(P);
   const thb = v=> '฿' + Math.round(v).toLocaleString('th-TH');
   const list = scSalesIn(period), sum = scSalesSum(list);
+  // + the 9punsit orders placed through APP RANGSAN (pulled with the online sales), by day
+  const today = rsLocalYMD(), pFrom = period === 'today' ? today : period === '7d' ? (()=>{ const d = new Date(); d.setDate(d.getDate() - 6); return rsLocalYMD(d); })() : period === 'month' ? today.slice(0, 8) + '01' : '0000-00-00';
+  const appShop = idbOnlineShop(pFrom, today);
+  sum.t += appShop;
   // bars: the last 7 days for short periods, the last 6 months otherwise
   let bars = [];
   if(period === 'today' || period === '7d'){
     for(let k = 6; k >= 0; k--){ const d = new Date(); d.setDate(d.getDate() - k); const ymd = rsLocalYMD(d);
-      bars.push({ l: d.toLocaleDateString('th-TH', { weekday:'short' }), v: scSalesSum(scSalesIn('all').filter(x=> x.date === ymd)).t, on: k === 0 }); }
+      bars.push({ l: d.toLocaleDateString('th-TH', { weekday:'short' }), v: scSalesSum(scSalesIn('all').filter(x=> x.date === ymd)).t + idbOnlineShop(ymd, ymd), on: k === 0 }); }
   } else {
     const now = new Date();
     for(let k = 5; k >= 0; k--){ const d = new Date(now.getFullYear(), now.getMonth() - k, 1), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      bars.push({ l: d.toLocaleDateString('th-TH', { month:'short' }), v: scSalesSum(scSalesIn('all').filter(x=> x.date.slice(0, 7) === ym)).t, on: k === 0 }); }
+      bars.push({ l: d.toLocaleDateString('th-TH', { month:'short' }), v: scSalesSum(scSalesIn('all').filter(x=> x.date.slice(0, 7) === ym)).t + idbOnlineShop(ym + '-01', ym + '-31'), on: k === 0 }); }
   }
   const max = Math.max(1, ...bars.map(b=> b.v));
   const barsHTML = `<div class="scs-bars">${bars.map(b=> `<div class="scs-col${b.on ? ' on' : ''}"><b>${b.v ? (b.v >= 1000 ? (b.v / 1000).toFixed(1) + 'k' : b.v) : ''}</b><i style="height:${Math.round(b.v / max * 86)}px"></i><small>${cbEsc(b.l)}</small></div>`).join('')}</div>`;
@@ -14788,7 +14809,8 @@ function openShowcaseSales(period){
       <p class="qa-k">💰 ยอดตู้โชว์</p>
       <div class="cl-tabs" role="tablist">${P.map(([k, t])=> `<button type="button" role="tab" data-scs-p="${k}" class="${k === period ? 'on' : ''}" aria-selected="${k === period}">${t}</button>`).join('')}</div>
       <p class="scs-big">${thb(sum.t)}</p>
-      <p class="scs-sub">${label[period]} · ${sum.n} บิล · ${sum.u} ชิ้น${sum.n ? ` · เฉลี่ย ${thb(sum.t / sum.n)}/บิล` : ''}</p>
+      <p class="scs-sub">${label[period]} · ${sum.n} บิล · ${sum.u} ชิ้น${sum.n && !appShop ? ` · เฉลี่ย ${thb(sum.t / sum.n)}/บิล` : ''}</p>
+      ${appShop ? `<p class="scs-sub">รวม 🛍 9punsit สั่งผ่าน APP RANGSAN <b>${thb(appShop)}</b> · หน้าตู้ ${thb(sum.t - appShop)}</p>` : ''}
       ${barsHTML}
       <p class="scs-sec">ขายดี${label[period]}</p>${topHTML}
       ${list.length ? `<p class="scs-sec">ขายโดย · ชำระเงิน</p><div class="scs-split">
