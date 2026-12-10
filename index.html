@@ -3490,6 +3490,23 @@
   .qa.ol .ol-links{ display:flex; gap:8px; flex-wrap:wrap; }
   .qa.ol .ol-links button, .qa.ol .ol-off{ all:unset; cursor:pointer; font-size:12.5px; font-weight:600; padding:7px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.3); }
   .qa.ol .ol-off{ display:block; margin:8px auto 0; opacity:.75; }
+  .qa.ol .ol-list-btn{ all:unset; box-sizing:border-box; display:block; width:100%; text-align:center; cursor:pointer; margin-top:8px; padding:11px; border-radius:14px; border:1px solid rgba(255,255,255,.3); font-weight:700; font-size:14px; }
+  .qa.ol .ol-list-btn:disabled{ opacity:.6; cursor:wait; }
+  .qa.ol .ol-det{ margin-top:12px; }
+  .qa.ol .ol-tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px; }
+  .qa.ol .ol-tabs button{ all:unset; cursor:pointer; text-align:center; padding:8px 4px; border-radius:12px; background:rgba(255,255,255,.06); font-size:12px; font-weight:700; line-height:1.3; border:1px solid transparent; }
+  .qa.ol .ol-tabs button small{ display:block; font-weight:500; opacity:.8; font-size:11px; font-variant-numeric:tabular-nums; }
+  .qa.ol .ol-tabs button.on{ border-color:var(--c); color:var(--c); background:rgba(255,255,255,.1); }
+  .qa.ol .ol-list{ max-height:52vh; overflow:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:8px; padding-right:2px; }
+  .qa.ol .ol-o{ background:rgba(255,255,255,.06); border-radius:12px; padding:10px 12px; }
+  .qa.ol .ol-o-h{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .qa.ol .ol-o-h b{ display:block; font-size:13.5px; } .qa.ol .ol-o-h small{ display:block; font-size:11px; opacity:.7; margin-top:1px; }
+  .qa.ol .ol-o-h em{ font-style:normal; font-weight:800; color:#F7D98A; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .qa.ol .ol-o ul{ list-style:none; margin:6px 0 0; padding:6px 0 0; border-top:1px dashed rgba(255,255,255,.15); font-size:12px; }
+  .qa.ol .ol-o li{ display:flex; justify-content:space-between; gap:10px; padding:2px 0; opacity:.9; }
+  .qa.ol .ol-o li span{ white-space:nowrap; font-variant-numeric:tabular-nums; opacity:.85; }
+  .qa.ol .ol-o li.c{ color:#F2B35B; }
+  .qa.ol .ol-empty{ text-align:center; opacity:.6; font-size:13px; padding:14px 0; }
   .qa.ol .ol-cfg{ margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.15); }
   .qa.ol .ol-cfg .hint{ font-size:11.5px; opacity:.75; line-height:1.55; margin:0 0 8px; } .qa.ol .ol-cfg code{ font-size:11px; }
   .qa.ol .ol-h{ margin:0 0 6px; font-size:12.5px; font-weight:700; }
@@ -9775,7 +9792,7 @@ function idbOnline(from, to){
 function openOnlineSalesEdit(ym, done){
   if(currentUser !== ADMIN_NAME){ rsToast(`แก้ยอดขายออนไลน์ได้เฉพาะ ${ADMIN_NAME}`); return; }
   const [Y, M] = ym.split('-').map(Number), mName = `${IDB_TH_MONTH[M - 1]} ${Y + 543}`;
-  let showCfg = !olSource(), showManual = false;
+  let showCfg = !olSource(), showManual = false, detail = null, tab = 'ok';
   const { ov, close } = rsSmallModal('<div class="qa ol" data-ol-root></div>');
   const root = ov.querySelector('[data-ol-root]');
   const paint = (note)=>{
@@ -9783,7 +9800,9 @@ function openOnlineSalesEdit(ym, done){
     const fromApp = r && r.src === 'app';
     root.innerHTML = `<p class="qa-k">🌐 ยอดขายออนไลน์</p><h3>${idbEsc(mName)}</h3>
       <div class="ol-now"><b>${idbBaht(cur)}</b><span>${fromApp ? `ดึงจาก APP RANGSAN · ${idbEsc(olWhen(r.at))} · ${r.orders || 0} ออเดอร์${r.excluded ? ` · ตัดบัญชีภายใน ${r.excluded} ออเดอร์ (${idbBaht(r.excludedAmt || 0)})` : ''}${r.course ? ` · ตัดคอร์ส ${r.course} รายการ (${idbBaht(r.courseAmt || 0)})` : ''}` : r ? `ใส่เอง · ${idbEsc(olWhen(r.at))}` : 'ยังไม่มียอด'}</span></div>
-      ${src ? `<button type="button" class="qa-save" data-ol-pull>🔄 ดึงยอดจาก APP RANGSAN ตอนนี้</button>` : ''}
+      ${src ? `<button type="button" class="qa-save" data-ol-pull>🔄 ดึงยอดจาก APP RANGSAN ตอนนี้</button>
+        <button type="button" class="ol-list-btn" data-ol-list>${detail ? '▲ ซ่อนรายการออเดอร์' : '📋 ดูรายการออเดอร์'}</button>` : ''}
+      ${detail ? olDetailHTML(detail, tab) : ''}
       <p class="hint ol-note" data-ol-msg>${note || 'นับรวมใน “ยอดทีม” ของเงื่อนไขค่าคอมเท่านั้น · ไม่บวกเป็นยอดของอาจารย์คนไหน'}</p>
       <div class="ol-links"><button type="button" data-ol-tcfg>${src ? '⚙️ ตั้งค่าการเชื่อม APP RANGSAN' : '🔗 เชื่อม APP RANGSAN'}</button>${src ? '' : `<button type="button" data-ol-tman>✏️ ใส่ยอดเอง</button>`}</div>
       ${showCfg ? `<div class="ol-cfg">
@@ -9808,10 +9827,22 @@ function openOnlineSalesEdit(ym, done){
     const after = ()=>{ if(done) done(); };
     root.querySelector('[data-ol-tcfg]').onclick = ()=>{ showCfg = !showCfg; showManual = false; paint(); };
     const tm = root.querySelector('[data-ol-tman]'); if(tm) tm.onclick = ()=>{ showManual = !showManual; showCfg = false; paint(); };
+    const lb = root.querySelector('[data-ol-list]');
+    if(lb) lb.onclick = async ()=>{
+      if(detail){ detail = null; paint(); return; }
+      busy(lb, true, '⏳ กำลังโหลดรายการ…');
+      const res = await olFetchMonth(src, ym);
+      if(!res.ok){ busy(lb, false, '📋 ดูรายการออเดอร์'); msg.textContent = `⚠️ โหลดรายการไม่สำเร็จ: ${res.error}`; return; }
+      detail = res; tab = 'ok';
+      try{ await olSaveMonths({ [ym]: res }); }catch(e){}
+      paint(); after();
+    };
+    root.querySelectorAll('[data-ol-tab]').forEach(b=> b.onclick = ()=>{ tab = b.dataset.olTab; paint(); const l = root.querySelector('.ol-list'); if(l) l.scrollIntoView({ block:'nearest' }); });
     const pull = root.querySelector('[data-ol-pull]');
     if(pull) pull.onclick = async ()=>{
       busy(pull, true, '⏳ กำลังดึงยอด…');
       const res = await olSync({ force:true, months:[ym] });
+      if(res.ok && detail){ const d = await olFetchMonth(src, ym); if(d.ok) detail = d; }
       paint(res.ok ? `✓ ดึงยอดแล้ว ${idbBaht(idbOnlineMonth(ym))}` : `⚠️ ดึงยอดไม่สำเร็จ: ${res.error}`); if(res.ok) after();
     };
     const cs = root.querySelector('[data-ol-csave]');
@@ -9851,6 +9882,26 @@ function openOnlineSalesEdit(ym, done){
     };
   };
   paint();
+}
+// order-by-order list for the online sheet: what was counted, and what was left out and why
+function olDetailHTML(d, tab){
+  const L = d.list || [];
+  const groups = [['ok', 'นับ', '#7BD389'], ['course', 'ตัดคอร์ส', '#F2B35B'], ['internal', 'บัญชีภายใน', '#9FB4FF'], ['cancel', 'ยกเลิก', '#FF8A8A']];
+  const inTab = o=> tab === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === tab;
+  const sumOf = k=> L.filter(o=> k === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === k).reduce((a, o)=> a + (k === 'ok' ? o.v : k === 'cancel' ? o.v : o.cut), 0);
+  const cnt = k=> L.filter(o=> k === 'course' ? (o.kind === 'course' || (o.kind === 'ok' && o.cut > 0)) : o.kind === k).length;
+  const dd = ymd=>{ const [y, m, dd] = String(ymd).split('-').map(Number); return y ? `${dd} ${IDB_TH_MONTH[m - 1]}` : ''; };
+  const rows = L.filter(inTab);
+  const row = o=>{
+    const amt = tab === 'ok' ? o.v : tab === 'cancel' ? o.v : o.cut;
+    const lines = (o.L || []).map(l=> `<li class="${l.c ? 'c' : ''}">${idbEsc(l.n)}${l.q > 1 ? ` ×${l.q}` : ''}<span>${l.c ? 'คอร์ส · ' : ''}${idbBaht(l.v)}</span></li>`).join('');
+    return `<div class="ol-o"><div class="ol-o-h"><span><b>${idbEsc(o.name || '-')}</b><small>${dd(o.day)} · #${idbEsc(o.id)}${o.status ? ` · ${idbEsc(o.status)}` : ''}</small></span><em>${idbBaht(amt)}</em></div>
+      <ul>${lines}${o.ship ? `<li>ค่าส่ง<span>${idbBaht(o.ship)}</span></li>` : ''}${tab === 'ok' && o.cut ? `<li class="c">ไม่นับส่วนคอร์ส<span>−${idbBaht(o.cut)}</span></li>` : ''}</ul></div>`;
+  };
+  return `<div class="ol-det">
+    <div class="ol-tabs">${groups.map(([k, t, c])=> `<button type="button" data-ol-tab="${k}" class="${tab === k ? 'on' : ''}" style="--c:${c}">${t} ${cnt(k)}<small>${idbBaht(sumOf(k))}</small></button>`).join('')}</div>
+    <div class="ol-list">${rows.length ? rows.map(row).join('') : '<p class="ol-empty">ไม่มีรายการ</p>'}</div>
+  </div>`;
 }
 /* ---- APP RANGSAN → ยอดขายออนไลน์: reads the month's orders straight from APP RANGSAN's database (its public "order"
    table, same as its own รายงานออเดอร์ละเอียด), skips cancelled orders and the company's own accounts, and keeps one
@@ -9911,7 +9962,8 @@ async function olFetchMonth(src, ym){
     rows.forEach(o=>{
       const id = String(olPick(o, ['OrderID', 'orderid', 'order_id', 'ID', 'id'])).trim(); if(!id) return;
       const day = olBkkYmd(olPick(o, ['Timestamp', 'timestamp', 'CreatedAt', 'created_at'])); if(day.slice(0, 7) !== ym) return;
-      const cur = by.get(id) || { id, who: '', status: '', total: 0, items: 0, ship: 0, skip: 0, skipN: 0, lines: 0 };
+      const cur = by.get(id) || { id, day, at: olPick(o, ['Timestamp', 'timestamp', 'CreatedAt', 'created_at']), name: '', who: '', status: '', total: 0, items: 0, ship: 0, skip: 0, skipN: 0, lines: 0, L: [] };
+      cur.name = cur.name || String(olPick(o, ['Username', 'username', 'UserEmail', 'useremail']) || '').trim();
       cur.who = cur.who || [olPick(o, ['Username', 'username']), olPick(o, ['UserEmail', 'useremail', 'User', 'user'])].join(' ');
       cur.status = cur.status || String(olPick(o, ['Status', 'status']));
       cur.total = Math.max(cur.total, Number(olPick(o, ['Total', 'total'])) || 0);
@@ -9921,25 +9973,32 @@ async function olFetchMonth(src, ym){
         const v = (Number(olPick(it, ['qty', 'Qty'])) || 0) * (Number(olPick(it, ['price', 'Price'])) || 0);
         const nm = olNorm(olPick(it, ['name', 'Itemname', 'ItemName', 'itemname', 'item_name']));
         const pid = String(olPick(it, ['id', 'ProductID', 'productId', 'productID', 'productid'])).trim();
+        const crs = isCourse(pid, nm);
         cur.items += v; cur.lines++;
-        if(isCourse(pid, nm)){ cur.skip += v; cur.skipN++; }
+        cur.L.push({ n: String(olPick(it, ['name', 'Itemname', 'ItemName', 'itemname', 'item_name']) || pid || '-').split('\n')[0].slice(0, 80), q: Number(olPick(it, ['qty', 'Qty'])) || 0, v: Math.round(v), c: crs });
+        if(crs){ cur.skip += v; cur.skipN++; }
       });
       by.set(id, cur);
     });
     let amount = 0, orders = 0, excluded = 0, excludedAmt = 0, cancelled = 0, course = 0, courseAmt = 0;
+    const list = []; // order-by-order detail (shown on demand, never stored)
     by.forEach(o=>{
-      const st = o.status.toLowerCase(); if(st.includes('ยกเลิก') || st.includes('cancel')){ cancelled++; return; }
+      const base = { id: o.id, day: o.day, at: o.at, name: o.name, status: o.status, ship: Math.round(o.ship), L: o.L };
+      const st = o.status.toLowerCase(); if(st.includes('ยกเลิก') || st.includes('cancel')){ cancelled++; list.push(Object.assign(base, { kind:'cancel', v: Math.round(o.total || o.items + o.ship), cut: 0 })); return; }
       let v = o.total > 0 ? o.total : o.items + o.ship;
       const w = olNorm(o.who);
-      if(ex.some(k=> w.includes(k))){ excluded++; excludedAmt += v; return; }
+      if(ex.some(k=> w.includes(k))){ excluded++; excludedAmt += v; list.push(Object.assign(base, { kind:'internal', v: Math.round(v), cut: Math.round(v) })); return; }
+      let cut = 0;
       if(o.skipN){ // take the course lines out; an order that is only courses drops out whole
-        const cut = o.skipN === o.lines ? v : Math.min(v, o.skip);
+        cut = o.skipN === o.lines ? v : Math.min(v, o.skip);
         course += o.skipN; courseAmt += cut; v -= cut;
-        if(o.skipN === o.lines) return;
+        if(o.skipN === o.lines){ list.push(Object.assign(base, { kind:'course', v: 0, cut: Math.round(cut) })); return; }
       }
       amount += v; orders++;
+      list.push(Object.assign(base, { kind:'ok', v: Math.round(v), cut: Math.round(cut) }));
     });
-    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled, course, courseAmt: Math.round(courseAmt), catOk: CP.ok };
+    list.sort((a, b)=> String(b.at).localeCompare(String(a.at)));
+    return { ok:true, amount: Math.round(amount), orders, excluded, excludedAmt: Math.round(excludedAmt), cancelled, course, courseAmt: Math.round(courseAmt), catOk: CP.ok, list };
   }catch(e){ return { ok:false, error: (e && e.message) || String(e) }; }
 }
 // merge month results into shared_online_sales (re-read first so other devices' months are kept); null removes a month
