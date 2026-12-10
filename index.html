@@ -9907,11 +9907,19 @@ function olDetailHTML(d, tab){
    table, same as its own รายงานออเดอร์ละเอียด), skips cancelled orders and the company's own accounts, and keeps one
    total per month in shared_online_sales. Any device refreshes it at most every 10 minutes; the admin can force it. ---- */
 let sharedOnlineSource = null; // { url, key, exclude:[…], by, at }
-const OL_EXCLUDE_DEFAULT = ['ห้องสอน', 'ห้อง RD', 'ห้องRD', 'งานออกบูธ', 'Coffee Catering', 'บางซ่อน', 'SCG', 'สุวรรณภูมิ'];
+// APP RANGSAN account names as they really are: "Rangsan Bangson" (rs002), "RANGSAN SCG" (rs003), "Rangsan Suvarnabhumi", "ห้องสอน" (rs000), "ห้องRD V18"
+const OL_EXCLUDE_DEFAULT = ['ห้องสอน', 'ห้อง RD', 'ห้องRD', 'งานออกบูธ', 'Coffee Catering', 'บางซ่อน', 'Bangson', 'SCG', 'สุวรรณภูมิ', 'Suvarnabhumi'];
+const OL_EXCLUDE_ALWAYS = ['Bangson', 'SCG', 'Suvarnabhumi']; // own branches — kept even in a list saved before these names were known
 // course sales live in this app's bookings already, so course lines sold through APP RANGSAN are left out (no double count)
 const OL_EXCLUDE_ITEMS_DEFAULT = ['คอร์ส', 'course', 'workshop', 'เวิร์กช็อป', 'เวิร์คช็อป', 'basic barista', 'group class'];
 const OL_EXCLUDE_CATS_DEFAULT = ['คอร์ส']; // APP RANGSAN product categories left out (its course products sit in "คอร์ส")
-function olSource(){ const s = sharedOnlineSource; return s && s.url && s.key ? Object.assign({ exclude: OL_EXCLUDE_DEFAULT, excludeItems: OL_EXCLUDE_ITEMS_DEFAULT, excludeCats: OL_EXCLUDE_CATS_DEFAULT }, s) : null; }
+function olSource(){
+  const s = sharedOnlineSource; if(!(s && s.url && s.key)) return null;
+  const o = Object.assign({ exclude: OL_EXCLUDE_DEFAULT, excludeItems: OL_EXCLUDE_ITEMS_DEFAULT, excludeCats: OL_EXCLUDE_CATS_DEFAULT }, s);
+  const have = new Set((o.exclude || []).map(olNorm));
+  o.exclude = (o.exclude || []).concat(OL_EXCLUDE_ALWAYS.filter(k=> !have.has(olNorm(k))));
+  return o;
+}
 // ids + names of APP RANGSAN products in the left-out categories (best effort — keywords still apply if this can't be read)
 async function olCatProducts(src, head){
   const ids = new Set(), names = new Set(), cats = (src.excludeCats || []).map(c=> String(c).trim()).filter(Boolean);
