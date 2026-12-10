@@ -2564,6 +2564,11 @@
   .ce-canva a, .ce-canva button{ all:unset; cursor:pointer; padding:10px 14px; border-radius:12px; font-size:13.5px; font-weight:700; background:#7D2AE8; color:#fff; }
   .ce-canva button.ghost{ background:rgba(239,232,214,.1); color:#EFE8D6; font-weight:600; }
   .ce-canva input{ flex:1; min-width:0; padding:9px 10px; border-radius:10px; border:0; font:inherit; font-size:13px; background:#EFE8D6; color:#0B2A15; }
+  .cm-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 8px; }
+  .cm-btn{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:700; background:#7D2AE8; color:#fff; -webkit-tap-highlight-color:transparent; }
+  .cm-btn[disabled]{ opacity:.6; cursor:progress; }
+  .cm-btn.ghost{ background:rgba(125,42,232,.12); color:#5B1FB0; font-weight:600; }
+  .cm-done{ font-size:12px; color:var(--muted, #6b6b6b); }
   .ce-how{ margin:12px 0 0; padding:12px 14px; border-radius:12px; background:rgba(242,198,109,.1); font-size:12.5px; line-height:1.6; color:rgba(239,232,214,.85); }
   .ce-how ol{ margin:6px 0 0; padding-left:18px; }
   .ce-how code{ background:rgba(239,232,214,.14); padding:1px 6px; border-radius:6px; color:#F2C66D; }
@@ -14292,6 +14297,45 @@ function ceDates(ymd){
 // "คอร์ส 1: Basic Barista & Latte Art (Private/Semi-Private)" → "Basic Barista & Latte Art"
 function ceCourseName(c){ return String(c && c.name || '').replace(/^คอร์ส\s*\d+\s*[:：]\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
 function ceCsvCell(v){ v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+// one student → the values the Canva fields can take (the Apps Script maps them onto the design's own fields)
+function certPayload(b){
+  const set = certLangOf(b), lang = set || 'th', c = courseById(b.courseId);
+  const en = (b.customerNameEn || '').trim() || thaiRomanize(b.customerName || ''), d = ceDates(b.date);
+  return { name: lang === 'en' ? en : (b.customerName || ''), name_th: b.customerName || '', name_en: en, lang,
+    course: ceCourseName(c), course_full: c ? c.name : '', date_th: d.th, date_en: d.en,
+    instructor: b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '', booking_no: b.bookingNo || '' };
+}
+function certMakeHTML(b){
+  const c = b.cert;
+  const links = c ? `${c.pdf ? `<a class="cm-btn ghost" href="${cbEsc(c.pdf)}" target="_blank" rel="noopener">📄 PDF</a>` : ''}${c.edit ? `<a class="cm-btn ghost" href="${cbEsc(c.edit)}" target="_blank" rel="noopener">🎨 แก้ใน Canva</a>` : ''}<span class="cm-done">สร้างแล้ว ${cbEsc(new Date(c.at).toLocaleDateString('th-TH', { day:'numeric', month:'short' }))}${c.by ? ' · ' + cbEsc(c.by) : ''}</span>` : '';
+  return `<div class="cm-row"><button type="button" class="cm-btn" data-cert-make="${b._idx}">🎓 ${c ? 'สร้างใบใหม่' : 'สร้างใบประกาศ (Canva + PDF)'}</button>${links}</div>`;
+}
+async function certServiceUrl(){
+  try{ const r = await window.storage.get('shared_cert_service_url', true); return r && r.value ? String(r.value).trim() : ''; }catch(e){ return ''; }
+}
+async function certMakeForBooking(b, btn, done){
+  const url = await certServiceUrl();
+  if(!url){ rsToast('ยังไม่ได้ตั้งค่าระบบสร้างใบประกาศ — กดปุ่ม 🎓 ใบประกาศ → Canva แล้ววางลิงก์ Apps Script', 4000); openCertExport(); return; }
+  if(b.cert && !confirm(`${b.customerName} มีใบประกาศแล้ว สร้างใบใหม่อีกใบ?`)) return;
+  const label = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ กำลังสร้างใน Canva…'; }
+  try{
+    const ctl = new AbortController(), timer = setTimeout(()=> ctl.abort(), 150000);
+    const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(certPayload(b)), redirect:'follow', signal: ctl.signal });
+    clearTimeout(timer);
+    const out = await res.json();
+    if(!out || !out.ok) throw new Error(out && out.error || 'ไม่ทราบสาเหตุ');
+    b.cert = { pdf: out.pdfUrl || '', edit: out.editUrl || '', design: out.designId || '', at: new Date().toISOString(), by: currentUser || '' };
+    await saveSharedBookings();
+    flashSaved(`สร้างใบประกาศ ${b.customerName} แล้ว ✓`);
+    if(out.pdfUrl) window.open(out.pdfUrl, '_blank', 'noopener');
+  }catch(e){
+    rsToast(`สร้างใบประกาศไม่สำเร็จ: ${String(e && e.name === 'AbortError' ? 'Canva ใช้เวลานานเกินไป ลองใหม่อีกครั้ง' : (e && e.message || e)).slice(0, 160)}`, 6000);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = label; }
+    try{ done && done(); }catch(e){}
+  }
+}
 function openCertExport(){
   const today = rsLocalYMD(), d0 = new Date(); d0.setDate(d0.getDate() - 30);
   let from = rsLocalYMD(d0), to = today, withGroup = false;
@@ -14312,6 +14356,7 @@ function openCertExport(){
       <div class="ce-list" data-ce-list></div>
       <button type="button" class="qa-save" data-ce-go>ดาวน์โหลดไฟล์</button>
       <div class="ce-canva" data-ce-canva></div>
+      <div class="ce-auto" data-ce-auto></div>
       <div class="ce-how"><b>วิธีใช้ใน Canva</b> (ต้องใช้ Canva Pro บนคอมพิวเตอร์)<ol>
         <li>เปิดแบบใบประกาศใน Canva</li>
         <li>เมนู <b>แอป</b> → <b>Bulk create</b> → <b>อัปโหลดข้อมูล</b> → เลือกไฟล์ที่ดาวน์โหลด</li>
@@ -14363,6 +14408,24 @@ function openCertExport(){
     }
   };
   paintCanva(false);
+  // the certificate service (Apps Script) — makes each certificate in Canva + PDF from the class card
+  const au = ov.querySelector('[data-ce-auto]');
+  const paintAuto = async (editing)=>{
+    const url = await certServiceUrl();
+    if(url && !editing){
+      au.innerHTML = `<p class="ce-opt" style="margin:12px 0 0;">⚡ สร้างใบอัตโนมัติ: <b style="color:#F2C66D;">เปิดใช้แล้ว</b> — กด “🎓 สร้างใบประกาศ” ที่การ์ดคลาสได้เลย <button type="button" class="cm-btn ghost" data-ce-auto-edit style="margin-left:auto;">เปลี่ยน</button></p>`;
+      au.querySelector('[data-ce-auto-edit]').onclick = ()=> paintAuto(true);
+    } else {
+      au.innerHTML = `<div class="ce-canva"><input type="url" placeholder="ลิงก์ Apps Script สร้างใบอัตโนมัติ (…/exec)" value="${cbEsc(url)}" data-ce-auto-url><button type="button" class="ghost" data-ce-auto-save>บันทึก</button></div>`;
+      au.querySelector('[data-ce-auto-save]').onclick = async ()=>{
+        const v = au.querySelector('[data-ce-auto-url]').value.trim();
+        if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(v)){ rsToast('ต้องเป็นลิงก์ Web app ของ Apps Script ที่ลงท้ายด้วย /exec', 3000); return; }
+        try{ await window.storage.set('shared_cert_service_url', v, true); }catch(e){ rsToast('บันทึกไม่สำเร็จ', 2500); return; }
+        paintAuto(false);
+      };
+    }
+  };
+  paintAuto(false);
   paint();
 }
 
@@ -15879,6 +15942,7 @@ function renderLogTab(){
               : ` <button type="button" class="en-name is-auto" data-en-name="${b._idx}" title="ระบบสะกดให้ — แตะเพื่อยืนยันหรือแก้">${thaiRomanize(b.customerName)} ✎</button>`) : ''}${b.age ? ` · <span class="tk-age">อายุ ${b.age}</span>` : ''}${b.customerPhone ? ` · <a href="tel:${String(b.customerPhone).replace(/[^\d+]/g,'')}" style="color:inherit;">📞 ${b.customerPhone}</a>` : ''}</div>` : ''}
           ${(b.customerName || b.customerPhone) ? vipBadgeHTML(customerHistory(b.customerName, b.customerPhone, b.date, b.syncKey)) : ''}
           ${b.customerName && certIssued(b.courseId) && certLangOf(b) ? certLineHTML(certLangOf(b), b.customerName, b.customerNameEn || '', '') : ''}
+          ${b.customerName && certIssued(b.courseId) ? certMakeHTML(b) : ''}
           ${b.form ? cbDetailsHTML(b) : ''}
           <select data-assign-instructor="${b._idx}" class="select-light tk-instructor" style="margin:0 0 8px;">
             <option value="">— เลือกอาจารย์ผู้สอน —</option>
@@ -15998,6 +16062,9 @@ function renderLogTab(){
         saveSharedBookings();
         renderBookingCards();
       };
+    });
+    container.querySelectorAll('[data-cert-make]').forEach(btn=>{
+      btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.certMake)); if(bk) certMakeForBooking(bk, btn, ()=> renderBookingCards()); };
     });
     container.querySelectorAll('[data-en-name]').forEach(btn=>{
       btn.onclick = (e)=>{
