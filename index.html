@@ -3930,6 +3930,8 @@
   .kx-an-k{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:10px 0 0; font-size:11px; color:#8A8A8A; }
   .kx-an-k i{ width:10px; height:10px; border-radius:3px; } .kx-an-k .k1{ background:#2B2B2B; } .kx-an-k .k2{ background:#DADADA; margin-left:6px; }
   .kx-tx-h{ margin:20px 2px 10px; font-size:16.5px; font-weight:700; color:#1C1C1C; }
+  .kx-shop-btn{ all:unset; box-sizing:border-box; display:block; width:100%; text-align:center; cursor:pointer; margin:0 0 10px; padding:11px; border-radius:14px; background:#fff; border:1px solid rgba(31,154,165,.4); color:#167C85; font-weight:700; font-size:14px; }
+  .kx-shop-btn:disabled{ opacity:.6; cursor:wait; }
   .kx-tx{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
   .kx-tx li{ display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; background:#fff; }
   .kx-tx .m{ flex:1; min-width:0; }
@@ -10775,6 +10777,9 @@ function cxMonth(off){
     long: ms.toLocaleDateString('th-TH',{ month:'long', year:'numeric' }), short: ms.toLocaleDateString('th-TH',{ month:'short' }), shortY: ms.toLocaleDateString('th-TH',{ month:'short', year:'2-digit' }) };
 }
 // the rows under a detail: where the money came from (my sales only)
+// targets whose figure includes the 9punsit orders (see idbTargetActual)
+function cxShopApplies(t){ return !!t && (t.src === 'total' || t.src === 'product' || (t.src === 'productCat' && /ตู้โชว์/.test(String(t.label || '') + String(t.ref || '')))); }
+const cxShopCache = {}; // 'ym|from|to' → 9punsit orders loaded from APP RANGSAN this session (not stored)
 function cxTx(sel, LW, from, to, rate, unlocked){
   const cats = idbProdCats(), rows = [];
   const classes = LW.classes.filter(c=> c.date >= from && c.date <= to), sales = LW.sales.filter(s=> s.date >= from && s.date <= to);
@@ -10893,6 +10898,15 @@ function renderCommX(){
   const avg = hist.reduce((t,h)=> t + (isComm ? h.got : h.v), 0)/hist.length;
   const hmx = Math.max(1, ...hist.map(h=> h.v), isComm ? 0 : (Number(g.T)||0));
   const tx = cxTx(isComm ? 'comm' : g.t, LW, M.from, M.to, K.rate, K.unlocked);
+  // the whole team's lines behind this goal — what makes up the card's figure, 9punsit's APP RANGSAN orders included
+  const ttx = isComm || !g.t ? [] : cxTx(g.t, LT, M.from, M.to);
+  const shopIn = !isComm && g.t && cxShopApplies(g.t), shopOrders = shopIn ? (cxShopCache[M.ym + '|' + M.from + '|' + M.to] || null) : null;
+  if(shopIn){
+    if(shopOrders) shopOrders.forEach(o=> ttx.push({ ic:'bag', col:'#1F9AA5', t:`🛍 9punsit · #${o.id}`, s:`${new Date(o.day+'T00:00:00').toLocaleDateString('th-TH',{ day:'numeric', month:'short' })} · ${(o.L || []).filter(l=> !l.c).map(l=> l.n + (l.q > 1 ? ' ×' + l.q : '')).join(', ') || 'APP RANGSAN'}`, v:o.v, d:o.day }));
+    else for(const ym in (sharedOnlineSales || {})){ const days = (sharedOnlineSales[ym] || {}).shopDays || {}; for(const d in days) if(d >= M.from && d <= M.to && days[d]) ttx.push({ ic:'bag', col:'#1F9AA5', t:'🛍 9punsit · สั่งผ่าน APP RANGSAN', s:new Date(d+'T00:00:00').toLocaleDateString('th-TH',{ day:'numeric', month:'short' }), v:Number(days[d]) || 0, d }); }
+    ttx.sort((a,b)=> (b.d||'').localeCompare(a.d||'') || b.v - a.v);
+  }
+  const ttxSum = ttx.reduce((t, r)=> t + (Number(r.v) || 0), 0);
   const pct = g.T ? g.a/g.T*100 : 0;
   const short = [!K.teamOk ? `ทีมอีก ${idbBaht(C.threshold - K.team)}` : '', !K.ownOk ? `ของฉันอีก ${idbBaht(K.ownMin - K.own.total)}` : ''].filter(Boolean).join(' · ');
   const subtitle = isComm ? (!C.on ? 'ระบบค่าคอมปิดอยู่' : K.unlocked ? `ถึงเงื่อนไขแล้ว ได้ ${rt} ของยอดตัวเอง 🎉` : M.cur ? `${short} ปลดล็อกค่าคอม สู้ๆ 💪` : `เดือนนี้ไม่ถึงเงื่อนไข (${short.replace(/อีก/g,'ขาด')})`)
@@ -10922,6 +10936,10 @@ function renderCommX(){
     ${tx.length ? `<ul class="kx-tx">${tx.slice(0, 40).map(r=> `<li><span class="kx-ic sm" style="color:${r.col}">${kxIcon(r.ic)}${r.c !== undefined && r.c ? '<i class="ok">' + CX_ICON.up + '</i>' : ''}</span>
         <div class="m"><b>${idbEsc(r.t)}</b><span>${idbEsc(r.s)}</span></div>
         <div class="r">${r.c !== undefined ? `<b>${r.c === null ? '—' : r.c ? '+' + idbBaht(r.c) : idbBaht(0)}</b><span>ยอด ${idbBaht(r.v)}</span>` : `<b>+${idbBaht(r.v)}</b>`}</div></li>`).join('')}</ul>${tx.length > 40 ? `<p class="kx-more">และอีก ${tx.length-40} รายการ</p>` : ''}` : `<p class="kx-empty">ยังไม่มีรายการในเดือนนี้</p>`}
+    ${isComm || !g.t ? '' : `<h4 class="kx-tx-h">ยอดทีมในเป้านี้ · ${ttx.length} รายการ · ${idbBaht(ttxSum)}</h4>
+      ${shopIn && olSource() && !shopOrders && idbOnlineShop(M.from, M.to) ? `<button type="button" class="kx-shop-btn" data-kx-shop>📋 ดูรายละเอียดออเดอร์ 9punsit</button>` : ''}
+      ${ttx.length ? `<ul class="kx-tx">${ttx.slice(0, 80).map(r=> `<li><span class="kx-ic sm" style="color:${r.col}">${kxIcon(r.ic)}</span>
+        <div class="m"><b>${idbEsc(r.t)}</b><span>${idbEsc(r.s)}</span></div><div class="r"><b>+${idbBaht(r.v)}</b></div></li>`).join('')}</ul>${ttx.length > 80 ? `<p class="kx-more">และอีก ${ttx.length-80} รายการ</p>` : ''}` : `<p class="kx-more">ยังไม่มียอดในเดือนนี้</p>`}`}
     <div class="kx-fab-pad"></div>
     <button type="button" class="kx-fab" data-kx-pdf>${CX_ICON.pdf}<span>บันทึกใบสรุปค่าคอม PDF</span></button>
   </section>`;
@@ -10934,6 +10952,16 @@ function renderCommX(){
   const ko = wrap.querySelector('[data-kx-online]'); if(ko) ko.onclick = ()=>{ if(isAdmin) openOnlineSalesEdit(M.ym, ()=>{ renderCommX(); if(document.getElementById('idashBox')) renderInstructorDashboard({ quiet:true }); }); else rsToast(`ยอดขายออนไลน์ ${M.long} · ใส่ได้เฉพาะ ${ADMIN_NAME}`); };
   wrap.querySelectorAll('[data-kx-sel]').forEach(b=> b.onclick = ()=>{ S.sel = b.dataset.kxSel; S.detail = true; renderCommX(); const d = wrap.querySelector('.kx-detail'); if(d && matchMedia('(max-width:899px)').matches) document.getElementById('cxView').scrollTop = 0; });
   wrap.querySelectorAll('[data-kx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderCommX(); });
+  const ksb = wrap.querySelector('[data-kx-shop]');
+  if(ksb) ksb.onclick = async ()=>{
+    const src = olSource(); if(!src) return;
+    ksb.disabled = true; ksb.textContent = '⏳ กำลังโหลดออเดอร์…';
+    const rows = []; let err = '';
+    for(let ym = M.from.slice(0, 7); ym <= M.to.slice(0, 7); ){ const r = await olFetchMonth(src, ym); if(r.ok) rows.push(...r.list.filter(o=> o.kind === 'shop' && o.day >= M.from && o.day <= M.to)); else err = r.error; const [y, m] = ym.split('-').map(Number); ym = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; }
+    if(err && !rows.length){ ksb.disabled = false; ksb.textContent = '📋 ดูรายละเอียดออเดอร์ 9punsit'; rsToast('โหลดออเดอร์ไม่สำเร็จ: ' + err, 4000); return; }
+    cxShopCache[M.ym + '|' + M.from + '|' + M.to] = rows;
+    renderCommX();
+  };
   wrap.querySelectorAll('[data-kx-ps]').forEach(b=> b.onclick = ()=>{ openProductSales(S.who); __ps.off = S.off; renderProductSales(); });
   wrap.querySelectorAll('[data-kx-pdf]').forEach(b=> b.onclick = ()=> exportCommPdf(S.who, M.ym));
   wrap.querySelectorAll('[data-kx-appr]').forEach(b=> b.onclick = ()=> openCommApprove(S.who, M, K));
