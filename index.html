@@ -9162,7 +9162,7 @@ function idbLedger(who){
     const bill = 's|'+(s.id||s.time||s.date);
     sales.push({ date:s.date, time:s.time||0, seller:s.seller, total:t, items:(s.items||[]).map(p=> ({ name:p.name, qty:Number(p.qty)||0, price:Number(p.price)||0, total:(Number(p.price)||0)*(Number(p.qty)||0), where:'shop', date:s.date, ref:'ขายหน้าร้าน', cust:s.customerName||'', bill })) });
   });
-  return { day, classes, sales };
+  return { day, classes, sales, who: who || null };
 }
 function idbSum(L, from, to){ // inclusive ISO dates
   const o = { course:0, product:0, profit:0, classes:0, students:0 };
@@ -9467,7 +9467,7 @@ function idbTeam(ctx){
 
 /* ---------- monthly sales targets — shared, set by the admin, shown to everyone ---------- */
 // each target counts one slice of a month's money: everything, all course fees, one course, all products, or one product category
-const IDB_TARGET_SRC = [['total','ยอดรวม (ค่าคอร์ส + สินค้า)'],['course','ค่าคอร์สทุกคอร์ส'],['courseId','คอร์สที่เลือก'],['product','สินค้าทั้งหมด'],['productCat','สินค้าหมวดที่เลือก']];
+const IDB_TARGET_SRC = [['total','ยอดรวม (ค่าคอร์ส + สินค้า)'],['course','ค่าคอร์สทุกคอร์ส'],['courseId','คอร์สที่เลือก'],['product','สินค้าทั้งหมด'],['productCat','สินค้าหมวดที่เลือก'],['online','ยอดขายออนไลน์']];
 const IDB_TARGET_DEFAULT = [
   { id:'t_total', label:'ยอดรวมทั้งหมด', src:'total', ref:'', amount:150000 },
   { id:'t_c7', label:'คอร์สเครื่องชง + เครื่องบด', src:'courseId', ref:'c7', amount:100000 },
@@ -9792,6 +9792,7 @@ function idbTargetList(){ const t = sharedTargets && Array.isArray(sharedTargets
 const idbProdKey = n=> String(n||'').trim().toLowerCase();
 function idbProdCats(){ const m = {}; (retailProducts||[]).forEach(p=>{ if(p && p.name) m[idbProdKey(p.name)] = p.category || ''; }); return m; }
 function idbTargetActual(t, L, from, to){
+  if(t.src === 'online') return L && L.who ? 0 : idbOnline(from, to); // the team's figure; nobody's own
   if(t.src === 'total' || t.src === 'course' || t.src === 'product'){ const s = idbSum(L, from, to); return t.src === 'total' ? s.total : t.src === 'course' ? s.course : s.product; }
   if(t.src === 'courseId') return L.classes.reduce((v,c)=> v + (c.date >= from && c.date <= to && c.courseId === t.ref ? c.course$ : 0), 0);
   if(t.src === 'productCat'){
@@ -10399,6 +10400,7 @@ const KX_ICON_LIB = {
   flame:['ไฟแรง','<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.9 3.2-5.6 3.9-9.8 2.6 1.6 4 3.6 4.2 6 .9-.6 1.5-1.6 1.6-2.8 1.9 1.7 3.3 4 3.3 6.6 0 3.6-2.6 6.2-6.5 6.2Z"/>'],
   bolt:['พลังงาน','<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z"/>'],
   gift:['ของขวัญ','<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8C10 4 6.5 4.5 7 6.5S12 8 12 8ZM12 8c2-4 5.5-3.5 5-1.5S12 8 12 8Z"/>'],
+  globe:['ออนไลน์','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5Z"/>'],
   calendar:['ปฏิทิน','<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/>'],
 };
 const KX_ICON_COLORS = ['#2DA44E','#3F6FD8','#E07A1F','#9A5BD6','#D64545','#C9A227','#1F9AA5','#8A5E0E','#161616'];
@@ -10466,6 +10468,7 @@ const CX_ICON = {
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/></svg>',
 };
 function cxDefaultIcon(t){
+  if(t.src === 'online') return ['globe','#1F9AA5'];
   if(t.src === 'total' || t.src === 'course') return ['chart','#2DA44E'];
   if(t.src === 'product' || t.src === 'productCat') return ['box','#E07A1F'];
   const c = courseById(t.ref) || {}; const n = c.name || '';
@@ -10547,8 +10550,17 @@ function renderCommX(){
   const gauge = C.mode === 'each' ? K.own.total : K.team;
   const goals = [{ id:'comm', ic:C.icon || 'coin', col:C.color || '#2DA44E', title: C.mode === 'each' ? 'ปลดล็อกค่าคอม' : 'ยอดทีม · ปลดล็อกค่าคอม', a:gauge, T:C.threshold, sub: C.mode === 'each' ? 'ยอดของฉัน' : 'ยอดทีม' }];
   if(C.mode !== 'each' && C.personal > 0) goals.push({ id:'mine', ic:'target', col:'#3F6FD8', title:'ยอดของฉัน · ขั้นต่ำ', a:K.own.total, T:C.personal, sub:'ยอดของฉัน' });
-  idbTargetList().forEach(t=>{ const [ic,col] = cxTargetIcon(t); goals.push({ id:t.id, t, ic, col, title:t.label, a: idbTargetActual(t, LT, M.from, M.to), T:Number(t.amount)||0, mine: idbTargetActual(t, LW, M.from, M.to) }); });
+  idbTargetList().forEach(t=>{ const [ic,col] = cxTargetIcon(t); goals.push({ id:t.id, t, ic, col, title:t.label, a: idbTargetActual(t, LT, M.from, M.to), T:Number(t.amount)||0, mine: t.src === 'online' ? undefined : idbTargetActual(t, LW, M.from, M.to) }); });
+  // ยอดขายออนไลน์ — its own card (unless the admin already set a target for it); counted into the team total above
+  if(!idbTargetList().some(t=> t.src === 'online')) goals.push({ id:'online', online:true, ic:'globe', col:'#1F9AA5', title:'ยอดขายออนไลน์', a: idbOnline(M.from, M.to), T:0 });
   const gcard = g=>{ const pct = g.T ? g.a/g.T*100 : 0, done = pct >= 100;
+    if(g.online) return `<button type="button" class="kx-goal" data-kx-online>
+      <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${kxIcon(g.ic)}</span><b>${idbEsc(g.title)}</b>${isAdmin ? `<span class="kx-chev">${CX_ICON.chev}</span>` : ''}</div>
+      <div class="kx-goal-b">
+        <div class="kx-row"><span class="v">${idbBaht(g.a)}</span><span class="t">${g.a ? 'รวมในยอดทีมแล้ว' : 'ยังไม่ได้ใส่ยอด'}</span></div>
+        <div class="kx-prog"><i style="width:${g.a ? 100 : 0}%;background:${g.col}"></i></div>
+        <div class="kx-row sm"><span>นับเข้ายอดทีมค่าคอม · ไม่นับเป็นยอดของใคร</span><span class="p">${isAdmin ? (g.a ? 'แตะเพื่อแก้' : 'แตะเพื่อใส่ยอด') : ''}</span></div>
+      </div></button>`;
     return `<button type="button" class="kx-goal${S.sel === g.id ? ' sel' : ''}" data-kx-sel="${idbEsc(g.id)}">
       <div class="kx-goal-h"><span class="kx-ic" style="color:${g.col}">${kxIcon(g.ic)}</span><b>${idbEsc(g.title)}</b><span class="kx-chev">${CX_ICON.chev}</span></div>
       <div class="kx-goal-b">
@@ -10635,6 +10647,7 @@ function renderCommX(){
   wrap.querySelectorAll('[data-kx-gear]').forEach(b=> b.onclick = ()=> openGoalSettings());
   wrap.querySelectorAll('[data-kx-who]').forEach(b=> b.onclick = ()=>{ S.who = b.dataset.kxWho; renderCommX(); });
   wrap.querySelectorAll('[data-kx-off]').forEach(b=> b.onclick = ()=>{ S.off = Math.max(-RS_MONTH_BACK, Math.min(0, Number(b.dataset.kxOff))); renderCommX(); });
+  const ko = wrap.querySelector('[data-kx-online]'); if(ko) ko.onclick = ()=>{ if(isAdmin) openOnlineSalesEdit(M.ym, ()=>{ renderCommX(); if(document.getElementById('idashBox')) renderInstructorDashboard({ quiet:true }); }); else rsToast(`ยอดขายออนไลน์ ${M.long} · ใส่ได้เฉพาะ ${ADMIN_NAME}`); };
   wrap.querySelectorAll('[data-kx-sel]').forEach(b=> b.onclick = ()=>{ S.sel = b.dataset.kxSel; S.detail = true; renderCommX(); const d = wrap.querySelector('.kx-detail'); if(d && matchMedia('(max-width:899px)').matches) document.getElementById('cxView').scrollTop = 0; });
   wrap.querySelectorAll('[data-kx-back]').forEach(b=> b.onclick = ()=>{ S.detail = false; renderCommX(); });
   wrap.querySelectorAll('[data-kx-ps]').forEach(b=> b.onclick = ()=>{ openProductSales(S.who); __ps.off = S.off; renderProductSales(); });
