@@ -2416,6 +2416,10 @@
   .scs-col.on i{ background:#F2C66D; }
   .scs-col b{ font-size:10.5px; font-weight:700; color:#EFE8D6; white-space:nowrap; }
   .scs-col small{ font-size:10.5px; color:rgba(239,232,214,.6); }
+  .scs-app-btn{ all:unset; box-sizing:border-box; display:block; width:100%; text-align:center; cursor:pointer; margin:10px 0 4px; padding:10px; border-radius:12px; border:1px solid rgba(239,232,214,.3); font-weight:700; font-size:13.5px; color:#EFE8D6; }
+  .scs-app-btn:disabled{ opacity:.6; cursor:wait; }
+  .scs-ord ul{ list-style:none; margin:-4px 0 6px; padding:0 0 4px 10px; font-size:12px; color:rgba(239,232,214,.75); }
+  .scs-ord li{ display:flex; justify-content:space-between; gap:10px; padding:1px 0; } .scs-ord li span:last-child{ white-space:nowrap; font-variant-numeric:tabular-nums; }
   .scs-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid rgba(239,232,214,.1); font-size:13.5px; }
   .scs-row .n{ flex:1; min-width:0; } .scs-row .n small{ display:block; font-size:11.5px; color:rgba(239,232,214,.6); margin-top:2px; }
   .scs-row .q{ color:rgba(239,232,214,.7); font-size:12.5px; } .scs-row .v{ font-weight:700; color:#F2C66D; min-width:64px; text-align:right; }
@@ -14810,7 +14814,8 @@ function openShowcaseSales(period){
       <div class="cl-tabs" role="tablist">${P.map(([k, t])=> `<button type="button" role="tab" data-scs-p="${k}" class="${k === period ? 'on' : ''}" aria-selected="${k === period}">${t}</button>`).join('')}</div>
       <p class="scs-big">${thb(sum.t)}</p>
       <p class="scs-sub">${label[period]} · ${sum.n} บิล · ${sum.u} ชิ้น${sum.n && !appShop ? ` · เฉลี่ย ${thb(sum.t / sum.n)}/บิล` : ''}</p>
-      ${appShop ? `<p class="scs-sub">รวม 🛍 9punsit สั่งผ่าน APP RANGSAN <b>${thb(appShop)}</b> · หน้าตู้ ${thb(sum.t - appShop)}</p>` : ''}
+      ${appShop ? `<p class="scs-sub">รวม 🛍 9punsit สั่งผ่าน APP RANGSAN <b>${thb(appShop)}</b> · หน้าตู้ ${thb(sum.t - appShop)}</p>
+        ${olSource() ? `<button type="button" class="scs-app-btn" data-scs-app>📋 ดูรายละเอียดออเดอร์ 9punsit</button><div data-scs-app-list></div>` : ''}` : ''}
       ${barsHTML}
       <p class="scs-sec">ขายดี${label[period]}</p>${topHTML}
       ${list.length ? `<p class="scs-sec">ขายโดย · ชำระเงิน</p><div class="scs-split">
@@ -14821,6 +14826,23 @@ function openShowcaseSales(period){
       <p class="scs-sec">บิลล่าสุด</p>${recentHTML}` : ''}
     </div>`);
   ov.querySelectorAll('[data-scs-p]').forEach(b=> b.onclick = ()=> openShowcaseSales(b.dataset.scsP));
+  // 9punsit orders in this period, read live from APP RANGSAN (not stored here)
+  const ab = ov.querySelector('[data-scs-app]'), box = ov.querySelector('[data-scs-app-list]');
+  if(ab) ab.onclick = async ()=>{
+    if(box.innerHTML){ box.innerHTML = ''; ab.textContent = '📋 ดูรายละเอียดออเดอร์ 9punsit'; return; }
+    const src = olSource(); if(!src) return;
+    ab.disabled = true; ab.textContent = '⏳ กำลังโหลดออเดอร์…';
+    const yms = Object.keys(sharedOnlineSales || {}).filter(ym=> (sharedOnlineSales[ym] || {}).shop && ym >= pFrom.slice(0, 7) && ym <= today.slice(0, 7)).sort().reverse();
+    const rows = []; let err = '';
+    for(const ym of yms){ const r = await olFetchMonth(src, ym); if(r.ok) rows.push(...r.list.filter(o=> o.kind === 'shop' && o.day >= pFrom && o.day <= today)); else err = r.error; }
+    rows.sort((a, b)=> String(b.at).localeCompare(String(a.at)));
+    const dd = ymd=>{ const [y, m, d] = String(ymd).split('-').map(Number); return y ? `${d} ${IDB_TH_MONTH[m - 1]}` : ''; };
+    box.innerHTML = rows.length ? `<p class="scs-sec">ออเดอร์ 9punsit · ${rows.length} ออเดอร์ · ${thb(rows.reduce((a, o)=> a + o.v, 0))}</p>` + rows.map(o=> `<div class="scs-ord">
+        <div class="scs-row"><span class="n"><b>#${cbEsc(o.id)}</b><small>${cbEsc(dd(o.day))} · ${cbEsc(o.status || '-')}</small></span><span class="v">${thb(o.v)}</span></div>
+        <ul>${(o.L || []).filter(l=> !l.c).map(l=> `<li><span>${cbEsc(l.n)}${l.q ? ` ×${l.q}` : ''}</span><span>${thb(l.v)}</span></li>`).join('')}${o.ship ? `<li><span>ค่าส่ง</span><span>${thb(o.ship)}</span></li>` : ''}</ul></div>`).join('')
+      : `<p class="scs-empty">${err ? 'โหลดไม่สำเร็จ: ' + cbEsc(err) : 'ไม่มีออเดอร์ในช่วงนี้'}</p>`;
+    ab.disabled = false; ab.textContent = '▲ ซ่อนรายละเอียดออเดอร์';
+  };
 }
 
 /* ---------- เบิกใช้: take packs out of the cabinet for use (teaching, tasting, shop use, spoiled…) — not a sale.
