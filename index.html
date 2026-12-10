@@ -9812,7 +9812,7 @@ function openOnlineSalesEdit(ym, done){
     };
     const cs = root.querySelector('[data-ol-csave]');
     if(cs) cs.onclick = async ()=>{
-      const url = root.querySelector('[data-ol-url]').value.trim().replace(/\/+$/, '');
+      const url = root.querySelector('[data-ol-url]').value.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '').replace(/\/+$/, ''); // accept the …/rest/v1/ form too
       const key = root.querySelector('[data-ol-key]').value.trim() || (src && src.url === url ? src.key : '');
       const exclude = root.querySelector('[data-ol-ex]').value.split(/[,\n]/).map(s=> s.trim()).filter(Boolean);
       const bad = olCheckConn(url, key); if(bad){ msg.textContent = '⚠️ ' + bad; return; }
