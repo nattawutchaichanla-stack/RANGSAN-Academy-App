@@ -16409,7 +16409,7 @@ function renderLogTab(){
           })()}
           <div class="ac-stamp ${b.taught?'is-taught':''}">${b.taught?`สอนแล้ว ${b.taughtStudents||0} คน`:'จองแล้ว'}</div>
           ${confirmButtonHtml}
-          ${b.taught && isTaughtEditor() && ((Number(b.taughtStudents)||0) > 0 || (b.soldProducts||[]).length || b.manualRevenue > 0) ? `<button class="btn small ghost" data-edit-taught="${b._idx}" style="margin-top:8px; white-space:nowrap;">✏️ แก้ไขยอด</button>` : ''}
+          ${b.taught && isTaughtEditor(b) && ((Number(b.taughtStudents)||0) > 0 || (b.soldProducts||[]).length || b.manualRevenue > 0) ? `<button class="btn small ghost" data-edit-taught="${b._idx}" style="margin-top:8px; white-space:nowrap;">✏️ แก้ไขยอด</button>` : ''}
         </div>
         ${needsInstructor ? '' : `<div class="ac-avatar" style="background:${color}; cursor:pointer; width:50px; height:50px;" data-profile-instructor="${b.instructor}" data-profile-course="${b.courseId}" data-profile-date="${b.date}" data-profile-note="${(b.note||'').replace(/"/g,'&quot;')}">${avatarContent}</div>`}
         <button class="ac-del" data-del-booking="${b._idx}" title="ลบการจองนี้" style="position:static; flex:none; margin-top:2px;">✕</button>
@@ -19212,7 +19212,7 @@ function openCalDay(dateStr, keepScroll){
       <div class="cd-acts">
         <button type="button" class="btn small ghost" data-cd-link="${i}">🔗 ลิงก์ลูกค้า</button>
         ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
-        ${taught ? (isTaughtEditor() ? `<button type="button" class="btn small" data-cd-edit="${i}">✏️ แก้ไขยอด</button>` : '') : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
+        ${taught ? (isTaughtEditor(taughtPrimary(g) || b) ? `<button type="button" class="btn small" data-cd-edit="${i}">✏️ แก้ไขยอด</button>` : '') : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
       </div></div>`;
   }).join('');
   const { ov, close } = rsSmallModal(`<h3>📅 ${cbEsc(calThDate(dateStr, true))}</h3>
@@ -20898,16 +20898,26 @@ async function dailyTick(){
 }
 setTimeout(dailyTick, 25000); setInterval(dailyTick, 60000);
 
-/* ---- แก้ไขยอดคลาสที่ยืนยันสอนแล้ว — admin only (อาจารย์โจ). Changes students, course fee, products sold and slips;
+/* ---- แก้ไขยอดคลาสที่ยืนยันสอนแล้ว — the admin (อาจารย์โจ), or the class's own instructor until that month's commission
+   has been confirmed/approved. Changes students, course fee, products sold and slips;
    stock moves with the product change, and every edit is kept on the booking (editLog) so it can be traced. ---- */
-const isTaughtEditor = ()=> currentUser === ADMIN_NAME;
+function isTaughtEditor(b){
+  if(currentUser === ADMIN_NAME) return true;
+  if(!b || !currentUser || b.instructor !== currentUser) return false;
+  try{ if(commApprovals && commApprovals[commApprKey(String(b.date || '').slice(0, 7), currentUser)]) return false; }catch(e){} // month already confirmed → locked
+  return true;
+}
+function taughtEditLockMsg(b){
+  if(b && b.instructor === currentUser) return `เดือนนี้ยืนยันค่าคอมไปแล้ว — ให้ ${ADMIN_NAME} แก้ให้`;
+  return `แก้ไขยอดได้เฉพาะผู้สอนคลาสนี้ หรือ ${ADMIN_NAME}`;
+}
 function taughtPrimary(group){
   const live = group.map(bkLive).filter(b=> b && b.taught);
   return live.find(b=> (Number(b.taughtStudents) || 0) > 0 || (b.soldProducts || []).length || b.manualRevenue > 0) || live[0] || null;
 }
 function openEditTaught(group, back){
-  if(!isTaughtEditor()){ alert(`แก้ไขยอดได้เฉพาะ ${ADMIN_NAME} เท่านั้น`); return; }
   const b = taughtPrimary(group); if(!b){ alert('ยังไม่มีคลาสที่ยืนยันสอนในกลุ่มนี้'); return; }
+  if(!isTaughtEditor(b)){ alert(taughtEditLockMsg(b)); return; }
   const c = courseById(b.courseId), pl0 = bookingPL(b);
   const st = { students: Number(b.taughtStudents) || group.length || 1, manual: b.manualRevenue != null || b.manualCost != null,
     rev: pl0.revenue, cost: pl0.cost, items: (b.soldProducts || []).map(p=> ({ name:p.name, price:Number(p.price) || 0, qty:Number(p.qty) || 0 })),
@@ -20915,7 +20925,7 @@ function openEditTaught(group, back){
   const before = { students: st.students, revenue: pl0.revenue, cost: pl0.cost, products: st.items.map(x=> ({ ...x })), slips: st.slips.length };
   const { ov, close } = rsSmallModal(`<h3>✏️ แก้ไขยอดคลาส</h3>
     <p class="hint">${cbEsc(b.instructor || '-')} · ${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/, '') : '-')} · ${cbEsc(calThDate(b.date))}</p>
-    <p class="et-lock">🔒 แก้ไขได้เฉพาะ ${cbEsc(ADMIN_NAME)} · ระบบเก็บประวัติการแก้ไขทุกครั้ง</p>
+    <p class="et-lock">🔒 แก้ได้เฉพาะผู้สอนคลาสนี้และ ${cbEsc(ADMIN_NAME)} · ระบบเก็บประวัติการแก้ไขทุกครั้ง</p>
     <label class="et-f"><span>จำนวนผู้เรียน</span><input type="number" min="1" inputmode="numeric" id="etStu" class="pill" value="${st.students}"></label>
     <div class="et-box">
       <div class="et-h"><b>💰 ค่าคอร์ส</b><label class="et-sw"><input type="checkbox" id="etManual"${st.manual ? ' checked' : ''}> กำหนดยอดเอง</label></div>
@@ -20963,7 +20973,7 @@ function openEditTaught(group, back){
   paint();
   $('#etX').onclick = ()=>{ close(); if(back) setTimeout(back, 30); };
   $('#etSave').onclick = async ()=>{
-    if(!isTaughtEditor()) return;
+    if(!isTaughtEditor(b)) return;
     const btn = $('#etSave'); if(btn.disabled) return; btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
     try{
       const live = bkLive(b);
