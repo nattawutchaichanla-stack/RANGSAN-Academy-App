@@ -2160,7 +2160,8 @@
   .ccx-acts{ margin-left:auto; display:flex; gap:8px; }
   .ccx-btn{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border-radius:999px; background:#0B2A15; color:#F2E9D2 !important; font-size:13px; font-weight:700; text-decoration:none; box-shadow:0 6px 14px -8px rgba(11,42,21,.7); }
   .ccx-btn.ghost{ background:transparent; color:#165028 !important; box-shadow:inset 0 0 0 1.5px #C9DCCC; } .ccx-btn:active{ transform:scale(.97); }
-  .ccx-pay{ text-align:center; box-shadow:0 12px 30px -22px rgba(11,42,21,.4), 0 0 0 2px #D9B25F; }
+  .ccx-pay{ text-align:center; } .ccx-pay.due{ box-shadow:0 12px 30px -22px rgba(11,42,21,.4), 0 0 0 2px #D9B25F; }
+  .ccx-pay.paid .ccx-pay-amt{ color:#2E8B57; }
   .ccx-pay .ccx-h{ text-align:left; } .ccx-pay-amt{ font-family:'Noto Serif Thai', serif; font-size:38px; font-weight:800; color:#0B2A15; font-variant-numeric:tabular-nums; }
   .ccx-pay-qr{ width:220px; height:220px; margin:10px auto 8px; padding:10px; background:#fff; border-radius:16px; box-shadow:0 0 0 1px #E8DFCB; display:flex; align-items:center; justify-content:center; }
   .ccx-pay-qr svg{ width:100%; height:100%; display:block; }
@@ -2764,6 +2765,80 @@
 
   .fee-preview{ font-size:13px; color:#EFE8D6; padding:8px 12px; border-radius:12px; background:rgba(239,232,214,.08); }
   .fee-preview b{ color:#DCA73D; }
+  /* ---- ใบชำระเงิน (receipt) ---- */
+  #rcpOv{ position:fixed; inset:0; z-index:5000; overflow:auto; -webkit-overflow-scrolling:touch; background:#F6F1E6; opacity:0; transition:opacity .2s ease; }
+  #rcpOv.in{ opacity:1; } body.rcp-open{ overflow:hidden; }
+  .rcp{ --rf:#0B2A15; --rm:#8A7D66; --rc:#FFFDF7; --rbg:#ECE4D3; --rg:#2E8B57; --ra:#B97C12; --rb:#3C6E9F; --rl:#E6DCC6;
+    width:100%; padding:28px 0 40px; color:var(--rf); font-family:inherit; }
+  .rcp *{ box-sizing:border-box; }
+  .rcp-shell{ max-width:1000px; margin:0 auto; padding:0 16px; }
+  .rcp-shell > .rcp-head, .rcp-shell > .rcp-stack{ background:var(--rbg); }
+  .rcp-shell{ display:flex; flex-direction:column; }
+  .rcp-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 0; border-radius:26px 26px 0 0; }
+  .rcp-stack{ display:flex; flex-direction:column; gap:12px; padding:16px 18px 20px; border-radius:0 0 26px 26px; }
+  .rcp-logo{ display:flex; align-items:center; gap:10px; } .rcp-logo b{ display:block; font-family:'Noto Serif Thai', serif; font-size:17px; letter-spacing:.12em; line-height:1; } .rcp-logo small{ font-size:10px; letter-spacing:.32em; color:var(--rm); }
+  .rcp-mark{ width:36px; height:36px; border-radius:11px; background:var(--rf); color:#E9C877; display:flex; align-items:center; justify-content:center; } .rcp-mark .rcp-i{ width:19px; height:19px; }
+  .rcp-tools{ display:flex; gap:8px; }
+  .rcp-i{ width:16px; height:16px; flex:none; }
+  .rcp-ob{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 13px; border-radius:10px; background:var(--rc); box-shadow:inset 0 0 0 1px var(--rl); font-size:13px; font-weight:600; color:var(--rf); }
+  .rcp-ob:hover{ background:#fff; } .rcp-ob:focus-visible, .rcp-act:focus-visible{ outline:2px solid var(--rg); outline-offset:2px; }
+  .rcp-ob.ic{ width:36px; padding:0; justify-content:center; } .rcp-ob.sm{ height:32px; font-size:12.5px; text-decoration:none; }
+  .rcp-ob:disabled{ opacity:.6; cursor:wait; }
+  .rcp-card{ background:var(--rc); border-radius:18px; padding:18px 20px; }
+  .rcp-mute{ margin:0; font-size:13px; color:var(--rm); line-height:1.55; } .rcp-mute.sm{ font-size:12px; margin-top:10px; } .rcp-mute b{ color:var(--rf); font-weight:600; }
+  .rcp-kpi{ display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .rcp-kpi-l{ display:flex; flex-direction:column; gap:8px; flex:1; min-width:240px; }
+  .rcp-kpi-tags{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .rcp-kpi-tags .rcp-mute{ font-size:12px; }
+  .rcp-badge{ display:inline-flex; align-items:center; gap:5px; padding:3px 10px 3px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .rcp-badge .rcp-i{ width:13px; height:13px; }
+  .rcp-badge.ok{ background:rgba(46,139,87,.12); color:var(--rg); } .rcp-badge.due{ background:rgba(185,124,18,.13); color:var(--ra); }
+  .rcp-badge.dep{ background:rgba(60,110,159,.12); color:var(--rb); } .rcp-badge.muted{ background:#EFE9DC; color:var(--rm); }
+  .rcp-title{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.01em; }
+  .rcp-kpi-r{ display:flex; flex-direction:column; gap:2px; align-items:flex-end; text-align:right; } .rcp-kpi-r small{ font-size:12px; font-weight:600; color:var(--rm); }
+  .rcp-big{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .rcp-big.due{ color:var(--ra); }
+  .rcp-row-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .rcp-h{ margin:0; font-size:15px; font-weight:700; } .rcp-h.sm{ font-size:13px; font-weight:600; color:var(--rm); margin-bottom:10px; }
+  .rcp-b{ margin:0 0 4px; font-size:14px; font-weight:700; }
+  /* timeline — horizontal on wide screens, vertical on phones */
+  .rcp-tl-h{ display:flex; align-items:flex-start; } .rcp-tl-v{ display:none; }
+  .rcp-st{ flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; min-width:0; }
+  .rcp-st-bar{ display:flex; align-items:center; gap:8px; width:100%; } .rcp-st-bar i{ flex:1; height:2px; border-radius:2px; background:var(--rl); } .rcp-st-bar i.on{ background:var(--rg); } .rcp-st-bar i.none{ background:transparent; }
+  .rcp-st-bar span, .rcp-vs-l span{ width:38px; height:38px; flex:none; border-radius:11px; display:flex; align-items:center; justify-content:center; background:#F0EADD; color:var(--rm); }
+  .rcp-st.done .rcp-st-bar span, .rcp-vs.done .rcp-vs-l span{ background:var(--rg); color:#fff; }
+  .rcp-st.warn .rcp-st-bar span, .rcp-vs.warn .rcp-vs-l span{ background:rgba(185,124,18,.14); color:var(--ra); box-shadow:inset 0 0 0 1.5px var(--ra); }
+  .rcp-st-t, .rcp-vs-t{ display:flex; flex-direction:column; gap:2px; } .rcp-st-t{ text-align:center; padding:0 4px; }
+  .rcp-st-t b, .rcp-vs-t b{ font-size:13.5px; font-weight:600; } .rcp-st-t small, .rcp-vs-t small{ font-size:11.5px; color:var(--rm); }
+  .rcp-st.warn small, .rcp-vs.warn small{ color:var(--ra); font-weight:600; }
+  .rcp-vs{ display:flex; gap:12px; } .rcp-vs-l{ display:flex; flex-direction:column; align-items:center; } .rcp-vs-l i{ width:2px; flex:1; min-height:14px; margin:4px 0; border-radius:2px; background:var(--rl); } .rcp-vs-l i.on{ background:var(--rg); }
+  .rcp-vs-t{ padding:7px 0 18px; }
+  /* body */
+  .rcp-split{ display:flex; gap:12px; align-items:flex-start; } .rcp-main{ flex:1; display:flex; flex-direction:column; gap:12px; min-width:0; } .rcp-side{ width:300px; flex:none; display:flex; flex-direction:column; gap:12px; }
+  .rcp-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .rcp-items-h{ display:flex; flex-direction:column; gap:1px; margin-bottom:14px; } .rcp-items-h small{ font-size:12px; color:var(--rm); } .rcp-items-h b{ font-size:14px; }
+  .rcp-item{ display:flex; align-items:center; gap:12px; } .rcp-thumb{ width:50px; height:50px; border-radius:10px; overflow:hidden; background:#EFE9DC; flex:none; } .rcp-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .rcp-item-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .rcp-item-t b{ font-size:14px; font-weight:600; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .rcp-item-t small{ font-size:12px; color:var(--rm); }
+  .rcp-amt{ font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .rcp-sep{ height:1px; background:var(--rl); margin:16px 0; }
+  .rcp-lines{ display:flex; flex-direction:column; gap:10px; } .rcp-lines div{ display:flex; justify-content:space-between; gap:12px; font-size:13.5px; } .rcp-lines span{ color:var(--rm); } .rcp-lines b{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .rcp-lines .disc b{ color:var(--rb); } .rcp-lines em{ font-style:normal; font-size:11.5px; font-weight:700; color:var(--rb); background:rgba(60,110,159,.1); padding:1px 6px; border-radius:5px; margin-left:4px; }
+  .rcp-total{ display:flex; justify-content:space-between; align-items:baseline; } .rcp-total span{ font-size:14px; font-weight:600; } .rcp-total b{ font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; } .rcp-total b.due{ color:var(--ra); }
+  .rcp-pm{ display:flex; align-items:center; gap:12px; } .rcp-pm-ic{ width:38px; height:38px; border-radius:10px; flex:none; display:flex; align-items:center; justify-content:center; background:#fff; box-shadow:inset 0 0 0 1px var(--rl); }
+  .rcp-pm b{ display:block; font-size:14px; } .rcp-pm small{ font-size:12px; color:var(--rm); }
+  .rcp-qrwrap{ margin-top:14px; text-align:center; } .rcp-qr{ width:210px; height:210px; margin:0 auto; padding:10px; border-radius:14px; background:#fff; box-shadow:inset 0 0 0 1px var(--rl); display:flex; align-items:center; justify-content:center; } .rcp-qr svg{ width:100%; height:100%; display:block; }
+  .rcp-lock{ display:flex; align-items:center; justify-content:center; gap:5px; margin:10px 0 0; font-size:12px; font-weight:600; color:var(--ra); } .rcp-lock .rcp-i{ width:13px; height:13px; }
+  .rcp-acts{ display:flex; flex-direction:column; gap:10px; }
+  .rcp-act{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; padding:13px 14px; border-radius:14px; background:#F8F4EA; transition:background .15s; } .rcp-act:hover{ background:#fff; }
+  .rcp-act b{ flex:1; font-size:14px; font-weight:700; } .rcp-act .chev{ color:var(--rm); }
+  .rcp-act-ic{ width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; }
+  .rcp-act-ic.b{ background:rgba(60,110,159,.12); color:var(--rb); } .rcp-act-ic.t{ background:rgba(46,139,87,.12); color:var(--rg); } .rcp-act-ic.o{ background:rgba(214,120,40,.12); color:#C46A22; } .rcp-act-ic.s{ background:rgba(11,42,21,.08); color:var(--rf); }
+  .rcp-foot{ margin:14px 0 0; text-align:center; font-size:11.5px; line-height:1.6; color:rgba(138,125,102,.75); }
+  @media (max-width: 860px){ .rcp-split{ flex-direction:column; align-items:stretch; } .rcp-main, .rcp-side{ width:100%; } }
+  @media (max-width: 640px){ .rcp{ padding-top:14px; } .rcp-shell{ padding:0 10px; } .rcp-head{ padding:12px 12px 0; } .rcp-stack{ padding:12px; }
+    .rcp-tl-h{ display:none; } .rcp-tl-v{ display:block; } .rcp-two{ grid-template-columns:1fr; } .rcp-ob span{ display:none; } .rcp-ob:not(.ic):not(.sm){ width:36px; padding:0; justify-content:center; }
+    .rcp-kpi-r{ align-items:flex-start; text-align:left; } .rcp-title{ font-size:20px; } .rcp-card{ padding:16px; } }
+  @media (prefers-reduced-motion: reduce){ #rcpOv{ transition:none; } }
+  @media print{ body.rcp-printing > *:not(#rcpOv){ display:none !important; } body.rcp-printing #rcpOv{ position:static; overflow:visible; background:#fff; opacity:1; }
+    body.rcp-printing [data-html2canvas-ignore]{ display:none !important; } body.rcp-printing .rcp{ padding:0; } }
   .bal-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0 8px; }
   .bal-chip{ font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
   .bal-chip.due{ background:rgba(217,178,95,.18); color:#8A6416; } .bal-chip.ok{ background:rgba(76,160,96,.15); color:#2E7A44; }
@@ -7685,6 +7760,7 @@ async function syncBookingsFromGoogleForm(){
             if(freshRow(r, 2)) notifyItems.push({ key: syncKey, late: true }); } // slip added/changed by editing the response — tell the instructor
           const amt0 = amountIdx>=0 ? parseFloat(String(r[amountIdx]||'').replace(/[^\d.]/g,'')) : 0;
           if(amt0 > 0 && existing.depositAmount !== amt0){ existing.depositAmount = amt0; changed = true; }
+          if(!existing.formAt){ const ts0 = parseFormTimestamp(r[0]); if(ts0 && !isNaN(ts0)){ existing.formAt = new Date(ts0).toISOString(); changed = true; } }
           if(!existing.allergy && allergy){ existing.allergy = allergy; changed = true; }
           if(!existing.occupation && occupation){ existing.occupation = occupation; changed = true; }
           if(!existing.income && income){ existing.income = income; changed = true; }
@@ -7714,6 +7790,7 @@ async function syncBookingsFromGoogleForm(){
         ...(ackLangForm ? { ackLangForm } : {}),
         source: 'google_form',
         syncKey,
+        ...(()=>{ const ts0 = parseFormTimestamp(r[0]); return ts0 && !isNaN(ts0) ? { formAt: new Date(ts0).toISOString() } : {}; })(),
         taught: false,
         ...(slipIdx>=0 && String(r[slipIdx]||'').trim() ? { depositSlip: String(r[slipIdx]).trim().split(/[,\s]+/)[0] } : {}),
         ...(amountIdx>=0 && parseFloat(String(r[amountIdx]||'').replace(/[^\d.]/g,'')) > 0 ? { depositAmount: parseFloat(String(r[amountIdx]).replace(/[^\d.]/g,'')) } : {}),
@@ -22468,6 +22545,7 @@ function ccGcal(b){
     + '&details=' + encodeURIComponent(`ห้องเรียน: ${(roomById(b.room) || {}).name || 'ทีมงานจะแจ้งก่อนวันเรียน'}\nติดต่อ ${CC_PHONE}`);
 }
 async function startCustomerClass(id){
+  window._ccOpenPay = new URLSearchParams(location.search).get('pay') === '1'; // balance links open the receipt straight away
   document.body.classList.add('cust-mode');
   const root = document.createElement('div'); root.id = 'custBook'; root.classList.add('cc-mode', 'ccx'); document.body.appendChild(root);
   root.innerHTML = `<div class="ccx-boot"><div class="ccx-brand">Rangsan</div><div class="ccx-cap">ACADEMY</div><span class="ccx-spin"></span><p>กำลังเตรียมคลาสของคุณ…</p></div>`;
@@ -22547,14 +22625,15 @@ async function startCustomerClass(id){
         <div class="ccx-stub"><div><small>ที่นั่ง</small><b>${seatNo || '–'}</b></div><div><small>ผู้เรียน</small><b>${cbEsc(me.customerName || '')}</b></div>
           <div class="ccx-acts">${b.taught ? '' : `<a class="ccx-btn" href="${ccGcal(b)}" target="_blank" rel="noopener">＋ ปฏิทิน</a>`}<a class="ccx-btn ghost" href="${CC_MAP}" target="_blank" rel="noopener">📍 แผนที่</a></div></div>
       </article>
-      ${(()=>{ const x = bkBalance(b); if(!x || x.paid) return '';
-        return `<section class="ccx-card ccx-pay"><div class="ccx-h"><h3>💳 ชำระส่วนที่เหลือ</h3><span>🔒 ล็อกยอดแล้ว</span></div>
-          <div class="ccx-pay-amt">฿${fmt(x.amount)}</div>
-          <div class="ccx-pay-qr" data-cc-qr><span class="bal-spin"></span></div>
-          <p class="ccx-pay-note">สแกนด้วยแอปธนาคาร ยอดจะขึ้นเอง (แก้ไม่ได้)<br>PromptPay · บริษัท ไชยจันลา จำกัด</p>
-          <div class="ccx-pay-rows"><span>ราคาคอร์ส ฿${fmt(x.total)}</span><span>มัดจำแล้ว ฿${fmt(x.deposit)}</span></div>
-          <div class="ccx-pay-acts"><button type="button" class="ccx-btn" data-cc-qrsave>⬇ บันทึกรูป QR</button><a class="ccx-btn ghost" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 แจ้งโอนแล้ว</a></div>
-          <p class="ccx-pay-note sm">โอนแล้วส่งสลิปให้ทีมงานทาง LINE หรือโทร ${CC_PHONE}</p></section>`; })()}
+      ${(()=>{ const P = payState(b); if(P.status === 'none') return '';
+        const lbl = { paid:'✓ ชำระครบแล้ว', due:'🔒 ล็อกยอดแล้ว', deposit:'ชำระมัดจำแล้ว' }[P.status];
+        return `<section class="ccx-card ccx-pay ${P.status}"><div class="ccx-h"><h3>${P.status === 'due' ? '💳 ชำระส่วนที่เหลือ' : '🧾 การชำระเงิน'}</h3><span>${lbl}</span></div>
+          <div class="ccx-pay-amt">฿${fmt(P.status === 'due' ? P.due : P.paid)}</div>
+          ${P.status === 'due' ? `<div class="ccx-pay-qr" data-cc-qr><span class="bal-spin"></span></div>
+          <p class="ccx-pay-note">สแกนด้วยแอปธนาคาร ยอดจะขึ้นเอง (แก้ไม่ได้)<br>PromptPay · บริษัท ไชยจันลา จำกัด</p>` : `<p class="ccx-pay-note">${P.status === 'paid' ? 'ชำระครบแล้ว ขอบคุณครับ ☕' : 'ได้รับมัดจำแล้ว · ทีมงานจะแจ้งยอดคงเหลือก่อนวันเรียน'}</p>`}
+          <div class="ccx-pay-rows"><span>ราคาคอร์ส ฿${fmt(P.total)}</span><span>ชำระแล้ว ฿${fmt(P.paid)}</span></div>
+          <div class="ccx-pay-acts"><button type="button" class="ccx-btn" data-cc-rcp>🧾 ดูใบชำระเงิน</button>${P.status === 'due' ? `<button type="button" class="ccx-btn ghost" data-cc-qrsave>⬇ บันทึกรูป QR</button>` : ''}</div>
+          ${P.status === 'due' ? `<p class="ccx-pay-note sm">โอนแล้วส่งสลิปให้ทีมงานทาง LINE หรือโทร ${CC_PHONE}</p>` : ''}</section>`; })()}
       <section class="ccx-card"><div class="ccx-h"><h3>ตารางวันเรียน</h3><span>${agenda.length} ช่วง</span></div><ol class="ccx-agenda">${agendaHTML}</ol></section>
       ${room ? `<section class="ccx-card"><div class="ccx-h"><h3>${info ? info.icon : '🚪'} ${cbEsc(room.name)}</h3><span>${room.cap ? `${room.cap} ที่นั่ง` : ''}</span></div>
         ${info ? `<div class="ccx-feats">${info.lines.map(l=> `<span>${cbEsc(l)}</span>`).join('')}</div>` : ''}
@@ -22573,7 +22652,9 @@ async function startCustomerClass(id){
       const box = (n, l)=> `<div><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`;
       cd.innerHTML = `<small>${dd === 0 ? 'วันนี้! เริ่มเรียนในอีก' : 'เริ่มเรียนในอีก'}</small><div class="ccx-boxes">${box(dd,'วัน')}${box(hh,'ชั่วโมง')}${box(mm,'นาที')}</div>`; };
     paint(); tick = setInterval(()=>{ if(!cd.isConnected){ clearInterval(tick); return; } paint(); }, 30000);
-    { const x = bkBalance(b), qb = root.querySelector('[data-cc-qr]');
+    root.querySelectorAll('[data-cc-rcp]').forEach(x=> x.onclick = ()=> openPayReceipt(b));
+    if(window._ccOpenPay){ window._ccOpenPay = false; if(payState(b).status !== 'none') setTimeout(()=> openPayReceipt(b), 350); }
+    { const x = bkBalance(b) && !bkBalance(b).paid ? bkBalance(b) : null, qb = root.querySelector('[data-cc-qr]');
       if(x && qb){ (async ()=>{ await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, x.amount); if(qb.isConnected) qb.innerHTML = svg || '<small>สร้าง QR ไม่สำเร็จ — โทรหาทีมงานได้เลย</small>'; })();
         const sv = root.querySelector('[data-cc-qrsave]'); if(sv) sv.onclick = ()=> balSaveQr(x.amount, 'ชำระส่วนที่เหลือค่าคอร์ส'); } }
     root.querySelectorAll('[data-cc-i]').forEach(t=> t.onclick = ()=>{ cur = +t.dataset.ccI; selRoom = null; showPhoto = false; draw(); });
@@ -22634,12 +22715,14 @@ function openBalance(b0, done){
   const paint = ()=>{
     const x = bkBalance(b);
     if(x && x.paid){
-      root.innerHTML = head + rows(x) + `<p class="bal-ok">✓ รับชำระครบแล้ว · ${cbEsc(commApprDate(x.paid.at))} · ${cbEsc(x.paid.by || '')}</p>`
+      root.innerHTML = head + rows(x) + `<p class="bal-ok">✓ รับชำระครบแล้ว · ${cbEsc(commApprDate(x.paid.at))} · ${cbEsc(x.paid.by || '')}</p>
+        <div class="bal-acts"><button type="button" class="bal-alt" data-bal-rcp>🧾 ดูใบชำระเงิน / ใบเสร็จ</button></div>`
         + (isAdmin ? `<button type="button" class="bal-link" data-bal-unpay>ยกเลิกสถานะ "ชำระครบ"</button>` : '');
     } else if(x){
       root.innerHTML = head + `<div class="bal-lock">🔒 ล็อกยอดแล้ว — QR นี้จ่ายได้ ฿${fmt(x.amount)} เท่านั้น</div>
         <div class="bal-qr" data-bal-qr><span class="bal-spin"></span></div>` + rows(x)
         + `<div class="bal-acts"><button type="button" class="qa-save" data-bal-send>🔗 ส่งลิงก์ให้ลูกค้า (มี QR ในลิงก์)</button>
+           <button type="button" class="bal-alt" data-bal-rcp>🧾 ดูใบชำระเงิน</button>
            <button type="button" class="bal-alt" data-bal-png>⬇ บันทึกรูป QR</button>
            <button type="button" class="bal-alt ok" data-bal-paid>✓ ลูกค้าโอนครบแล้ว</button></div>
         <p class="bal-meta">ล็อกโดย ${cbEsc(x.by || '-')} · ${cbEsc(commApprDate(x.at))}</p>
@@ -22667,7 +22750,8 @@ function openBalance(b0, done){
       };
     }
     const q = s=> root.querySelector(s);
-    if(q('[data-bal-send]')) q('[data-bal-send]').onclick = async ()=>{ const u = await bkEnsureShare(b);
+    if(q('[data-bal-rcp]')) q('[data-bal-rcp]').onclick = ()=> openPayReceipt(b);
+    if(q('[data-bal-send]')) q('[data-bal-send]').onclick = async ()=>{ const u = (await bkEnsureShare(b)) + '&pay=1';
       const text = `RANGSAN Academy · ชำระส่วนที่เหลือค่าคอร์ส ฿${fmt(bkBalance(b).amount)}\nเปิดลิงก์แล้วสแกน QR ได้เลย (ล็อกยอดไว้แล้ว)\n${u}`;
       if(navigator.share){ try{ await navigator.share({ text }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
       try{ await navigator.clipboard.writeText(text); rsToast('คัดลอกข้อความ + ลิงก์แล้ว ✓'); }catch(e){ prompt('คัดลอกข้อความนี้', text); } };
@@ -22679,6 +22763,169 @@ function openBalance(b0, done){
     if(q('[data-bal-unpay]')) q('[data-bal-unpay]').onclick = async ()=>{ await save(x=>{ const nb = Object.assign({}, x.balance); delete nb.paid; x.balance = nb; }, 'ยกเลิกสถานะชำระครบแล้ว'); paint(); };
   };
   paint();
+}
+
+/* ---------- ใบชำระเงิน (payment receipt) — the "receipt" layout (status + total banner, journey timeline, learner/class
+   cards, fee breakdown, payment card with the locked PromptPay QR, quick actions) in RANGSAN colours. Same view for the
+   customer (class link, ?pay=1 opens it straight away) and for staff (from 💳 on the class card). ---------- */
+const RCP_IC = {
+  check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  wallet:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  card:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  coffee:'<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+  cap:'<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>', lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>', user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+};
+const rcpIc = (k, cls)=> `<svg class="rcp-i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RCP_IC[k] || ''}</svg>`;
+// everything the receipt needs, worked out from the booking
+function payState(b){
+  const x = b.balance || null, full = bkFullPrice(b);
+  const fe = b.feeEdit && Number(b.manualRevenue) >= 0 ? b.feeEdit : null;
+  const total = x && Number(x.total) > 0 ? Number(x.total) : fe ? Number(b.manualRevenue) : full;
+  const listPrice = fe && Number(fe.base) > total ? Number(fe.base) : total;
+  const deposit = x ? Number(x.deposit) || 0 : Number(b.depositAmount) || 0;
+  const rest = x ? Number(x.amount) || 0 : 0;
+  const paidRest = x && x.paid ? rest : 0;
+  const paid = deposit + paidRest;
+  const due = x ? (x.paid ? 0 : rest) : null; // null = the remaining amount hasn't been locked yet
+  const status = x && x.paid ? 'paid' : x ? 'due' : deposit > 0 ? 'deposit' : 'none';
+  return { x, total, listPrice, discount: Math.max(0, listPrice - total), discountNote: fe ? fe.note || '' : '', deposit, rest, paidRest, paid, due, status };
+}
+function rcpDate(iso, withTime){ if(!iso) return ''; const d = new Date(iso); if(isNaN(d)) return '';
+  return d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' }) + (withTime ? ' · ' + d.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' }) + ' น.' : ''); }
+function payReceiptHTML(b, opt){
+  opt = opt || {};
+  const S = payState(b), c = courseById(b.courseId), cname = c ? c.name.replace(/^คอร์ส\s*\d+:\s*/, '') : 'คลาสเรียน';
+  const cshort = cname.replace(/\s*\((.*)\)\s*$/, ''), ctag = (cname.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
+  const room = b.room ? roomById(b.room) : null, who = b.instructor && b.instructor !== 'ยังไม่ระบุ' ? b.instructor : '';
+  const no = b.bookingNo || (b.syncKey ? 'RS-' + String(b.syncKey).replace(/\W/g, '').slice(-6).toUpperCase() : '');
+  const bookedAt = b.createdAt || b.formAt || '';
+  const classDay = new Date(b.date + 'T00:00:00'), classPassed = b.taught || b.date < rsLocalYMD();
+  const badge = { paid:['ok', 'check', 'ชำระครบแล้ว'], due:['due', 'clock', 'รอชำระส่วนที่เหลือ'], deposit:['dep', 'wallet', 'ชำระมัดจำแล้ว'], none:['muted', 'clock', 'รอชำระเงิน'] }[S.status];
+  // journey: booked → deposit → rest → class day → certificate / done
+  const steps = [
+    { l:'จองคลาส', d: bookedAt ? rcpDate(bookedAt) : 'รับการจองแล้ว', ic:'cart', done:true },
+    { l:'ชำระมัดจำ', d: S.deposit > 0 ? `฿${fmt(S.deposit)}${b.formAt ? ' · ' + rcpDate(b.formAt) : ''}` : 'รอชำระ', ic:'wallet', done: S.deposit > 0 },
+    { l:'ชำระส่วนที่เหลือ', d: S.status === 'paid' ? `฿${fmt(S.paidRest)} · ${rcpDate(S.x.paid.at)}` : S.due ? `ค้าง ฿${fmt(S.due)}` : 'ทีมงานจะแจ้งยอด', ic:'card', done: S.status === 'paid', warn: S.status === 'due' },
+    { l:'วันเรียน', d: classDay.toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short' }) + ' · ' + ccTimeText(b).replace(/\s*\(.*\)/, ''), ic:'coffee', done: classPassed },
+    certIssued(b.courseId) ? { l:'รับใบประกาศ', d: b.taught ? 'พร้อมรับแล้ว' : 'หลังเรียนจบ', ic:'cap', done: !!b.taught } : { l:'จบคอร์ส', d: b.taught ? 'เรียนจบแล้ว' : 'หลังเรียนจบ', ic:'cap', done: !!b.taught }
+  ];
+  const active = steps.reduce((k, s, i)=> s.done ? i : k, 0);
+  const stepH = steps.map((s, i)=> `<div class="rcp-st${s.done ? ' done' : ''}${s.warn ? ' warn' : ''}"><div class="rcp-st-bar"><i class="${i === 0 ? 'none' : i <= active && s.done ? 'on' : ''}"></i><span>${rcpIc(s.ic)}</span><i class="${i === steps.length - 1 ? 'none' : i < active && steps[i + 1].done ? 'on' : ''}"></i></div><div class="rcp-st-t"><b>${s.l}</b><small>${cbEsc(s.d)}</small></div></div>`).join('');
+  const stepV = steps.map((s, i)=> `<div class="rcp-vs${s.done ? ' done' : ''}${s.warn ? ' warn' : ''}"><div class="rcp-vs-l"><span>${rcpIc(s.ic)}</span>${i < steps.length - 1 ? `<i class="${s.done && steps[i + 1].done ? 'on' : ''}"></i>` : ''}</div><div class="rcp-vs-t"><b>${s.l}</b><small>${cbEsc(s.d)}</small></div></div>`).join('');
+  const payBox = S.status === 'due'
+    ? `<div class="rcp-qrwrap"><div class="rcp-qr" data-rcp-qr><span class="bal-spin"></span></div>
+        <p class="rcp-lock">${rcpIc('lock')} ล็อกยอด ฿${fmt(S.due)} · สแกนแล้วยอดขึ้นเอง</p></div>` : '';
+  const acts = [
+    S.status === 'due' ? ['qr', 'บันทึกรูป QR', 'b', 'data-rcp-qrsave'] : null,
+    !b.taught ? ['cal', 'เพิ่มลงปฏิทิน', 't', `data-rcp-href="${cbEsc(ccGcal(b))}"`] : null,
+    ['pin', 'เส้นทางมาเรียน', 'o', `data-rcp-href="${cbEsc(CC_MAP)}"`],
+    ['phone', 'ติดต่อทีมงาน', 's', `data-rcp-href="tel:${CC_PHONE.replace(/\s/g, '')}"`]
+  ].filter(Boolean);
+  return `<div class="rcp" data-rcp>
+    <div class="rcp-shell">
+      <div class="rcp-head"><div class="rcp-logo"><span class="rcp-mark">${rcpIc('coffee')}</span><div><b>RANGSAN</b><small>ACADEMY</small></div></div>
+        <div class="rcp-tools" data-html2canvas-ignore>
+          <button type="button" class="rcp-ob" data-rcp-pdf>${rcpIc('dl')}<span>ดาวน์โหลด</span></button>
+          <button type="button" class="rcp-ob ic" data-rcp-print aria-label="พิมพ์ใบชำระเงิน">${rcpIc('print')}</button>
+          ${opt.close ? `<button type="button" class="rcp-ob ic" data-rcp-close aria-label="ปิด">${rcpIc('x')}</button>` : ''}
+        </div></div>
+      <div class="rcp-stack">
+        <div class="rcp-card rcp-kpi">
+          <div class="rcp-kpi-l"><div class="rcp-kpi-tags"><span class="rcp-badge ${badge[0]}">${rcpIc(badge[1])}${badge[2]}</span><span class="rcp-mute">จองเมื่อ ${cbEsc(bookedAt ? rcpDate(bookedAt) : '-')}</span></div>
+            <p class="rcp-title">ใบชำระเงิน ${no ? '#' + cbEsc(no) : ''}</p>
+            <p class="rcp-mute">ผู้เรียน <b>${cbEsc(b.customerName || b.customerNameEn || '-')}</b> · ${cbEsc(cshort)}</p></div>
+          <div class="rcp-kpi-r"><small>${S.status === 'due' ? 'ยอดที่ต้องชำระตอนนี้' : 'ชำระแล้วทั้งหมด'}</small>
+            <p class="rcp-big${S.status === 'due' ? ' due' : ''}">฿${fmt(S.status === 'due' ? S.due : S.paid)}</p>
+            <span class="rcp-mute">${S.status === 'due' ? `ชำระแล้ว ฿${fmt(S.paid)} จาก ฿${fmt(S.total)}` : `ราคาคอร์ส ฿${fmt(S.total)}`}</span></div>
+        </div>
+        <div class="rcp-card">
+          <div class="rcp-row-h"><p class="rcp-h">เส้นทางการเรียน</p>${S.status === 'due' ? `<a class="rcp-ob sm" href="#rcpPay" data-rcp-jump data-html2canvas-ignore>ชำระเงิน ${rcpIc('chev')}</a>` : ''}</div>
+          <div class="rcp-tl-h">${stepH}</div><div class="rcp-tl-v">${stepV}</div>
+        </div>
+        <div class="rcp-split">
+          <div class="rcp-main">
+            <div class="rcp-two">
+              <div class="rcp-card"><p class="rcp-h sm">ผู้เรียน</p><p class="rcp-b">${cbEsc(b.customerName || '-')}</p><p class="rcp-mute">${[b.customerNameEn, b.customerPhone ? '📞 ' + b.customerPhone : '', b.customerLine ? 'LINE ' + b.customerLine : ''].filter(Boolean).map(cbEsc).join('<br>') || '-'}</p></div>
+              <div class="rcp-card"><p class="rcp-h sm">คลาสเรียน</p><p class="rcp-b">${classDay.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}</p><p class="rcp-mute">${cbEsc(ccTimeText(b))}<br>${room ? '🚪 ' + cbEsc(room.name) : '🚪 ห้องเรียนจะแจ้งก่อนวันเรียน'}${who ? '<br>ผู้สอน ' + cbEsc(who.replace('อาจารย์', 'อ.')) : ''}</p></div>
+            </div>
+            <div class="rcp-card">
+              <div class="rcp-items-h"><small>รายการ</small><b>1 คอร์ส</b></div>
+              <div class="rcp-item"><div class="rcp-thumb"><img src="brand/classrooms.jpg" alt=""></div><div class="rcp-item-t"><b>${cbEsc(cshort)}</b><small>${cbEsc([ctag, isPerPersonCourse(b.courseId) ? 'คิดรายคน' : 'เหมาคอร์ส', '1 ที่นั่ง'].filter(Boolean).join(' · '))}</small></div><span class="rcp-amt">฿${fmt(S.listPrice)}</span></div>
+              <div class="rcp-sep"></div>
+              <div class="rcp-lines">
+                <div><span>ราคาคอร์ส</span><b>฿${fmt(S.listPrice)}</b></div>
+                ${S.discount > 0 ? `<div class="disc"><span>ส่วนลด${S.discountNote ? ` <em>${cbEsc(S.discountNote)}</em>` : ''}</span><b>−฿${fmt(S.discount)}</b></div>` : ''}
+                <div><span>มัดจำแล้ว</span><b>${S.deposit > 0 ? '−฿' + fmt(S.deposit) : '฿0'}</b></div>
+                ${S.status === 'paid' ? `<div><span>ชำระส่วนที่เหลือ</span><b>−฿${fmt(S.paidRest)}</b></div>` : ''}
+              </div>
+              <div class="rcp-sep"></div>
+              <div class="rcp-total"><span>${S.status === 'paid' ? 'คงเหลือ' : 'คงเหลือที่ต้องชำระ'}</span><b class="${S.status === 'due' ? 'due' : ''}">${S.due === null ? (S.deposit > 0 ? `฿${fmt(Math.max(0, S.total - S.deposit))}` : `฿${fmt(S.total)}`) : '฿' + fmt(S.due)}</b></div>
+              ${S.due === null && S.status !== 'paid' ? `<p class="rcp-mute sm">ยอดคงเหลือจะยืนยันโดยทีมงานก่อนวันเรียน</p>` : ''}
+            </div>
+          </div>
+          <div class="rcp-side">
+            <div class="rcp-card" id="rcpPay"><p class="rcp-h sm">การชำระเงิน</p>
+              <div class="rcp-pm"><span class="rcp-pm-ic">${rcpIc('qr')}</span><div><b>PromptPay</b><small>บริษัท ไชยจันลา จำกัด</small></div></div>
+              ${payBox}
+              <p class="rcp-mute sm">${S.status === 'paid' ? `ชำระครบเมื่อ ${cbEsc(rcpDate(S.x.paid.at, true))}` : S.status === 'due' ? 'โอนแล้วส่งสลิปให้ทีมงานทาง LINE หรือโทรแจ้ง' : S.deposit > 0 ? 'ได้รับมัดจำแล้ว ขอบคุณครับ' : 'ทีมงานจะส่งยอดชำระให้ทาง LINE'}</p>
+            </div>
+            <div class="rcp-acts" data-html2canvas-ignore>${acts.map(([ic, t, col, attr])=> `<button type="button" class="rcp-act" ${attr}><span class="rcp-act-ic ${col}">${rcpIc(ic)}</span><b>${t}</b>${rcpIc('chev', 'chev')}</button>`).join('')}</div>
+          </div>
+        </div>
+      </div>
+      <p class="rcp-foot">RANGSAN Academy · ${cbEsc(CC_PLACE)} · โทร ${cbEsc(CC_PHONE)}<br>เอกสารนี้ออกโดยระบบ อัปเดต ${new Date().toLocaleString('th-TH', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}</p>
+    </div></div>`;
+}
+// wire a rendered receipt: QR, downloads, print and the quick actions
+function rcpWire(root, b){
+  const S = payState(b), fileBase = `RANGSAN-receipt-${(b.bookingNo || b.date || '').replace(/[^\w-]/g, '')}`;
+  if(S.status === 'due'){ const q = root.querySelector('[data-rcp-qr]'); (async ()=>{ await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, S.due); if(q && q.isConnected) q.innerHTML = svg || '<small>สร้าง QR ไม่สำเร็จ</small>'; })(); }
+  root.querySelectorAll('[data-rcp-qrsave]').forEach(x=> x.onclick = ()=> balSaveQr(S.due, `${b.customerName || ''} · ชำระส่วนที่เหลือ`));
+  root.querySelectorAll('[data-rcp-href]').forEach(x=> x.onclick = ()=>{ const u = x.dataset.rcpHref; if(/^tel:/.test(u)) location.href = u; else window.open(u, '_blank', 'noopener'); });
+  root.querySelectorAll('[data-rcp-jump]').forEach(x=> x.onclick = e=>{ e.preventDefault(); const t = root.querySelector('#rcpPay'); if(t) t.scrollIntoView({ behavior:'smooth', block:'center' }); });
+  root.querySelectorAll('[data-rcp-print]').forEach(x=> x.onclick = ()=>{ document.body.classList.add('rcp-printing'); setTimeout(()=>{ window.print(); setTimeout(()=> document.body.classList.remove('rcp-printing'), 400); }, 60); });
+  root.querySelectorAll('[data-rcp-pdf]').forEach(x=> x.onclick = async ()=>{
+    const sheet = root.querySelector('.rcp-shell'), lbl = x.querySelector('span'), t0 = lbl ? lbl.textContent : '';
+    x.disabled = true; if(lbl) lbl.textContent = 'กำลังสร้าง…';
+    try{
+      await Promise.all([rsLoadLib(RS_H2C), rsLoadLib(RS_JSPDF)]);
+      const cv = await html2canvas(sheet, { scale: 2, backgroundColor: '#ECE4D3', useCORS: true, windowWidth: 1040 }); // desktop layout (two columns) so it fits one A4 page
+      const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit:'pt', format:'a4', compress:true });
+      const W = 595.28, H = 841.89, m = 18, iw = W - m * 2, ih = cv.height * iw / cv.width;
+      const fit = (H - m * 2) / ih;
+      if(fit >= 1) pdf.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', m, m, iw, ih);
+      else if(fit >= .72) pdf.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', (W - iw * fit) / 2, m, iw * fit, ih * fit); // a little tall → shrink onto one page
+      else { const sliceH = Math.floor(cv.width * (H - m * 2) / iw); for(let y = 0, pg = 0; y < cv.height; y += sliceH, pg++){
+        const part = document.createElement('canvas'); part.width = cv.width; part.height = Math.min(sliceH, cv.height - y); part.getContext('2d').drawImage(cv, 0, y, cv.width, part.height, 0, 0, cv.width, part.height);
+        if(pg) pdf.addPage(); pdf.addImage(part.toDataURL('image/jpeg', .92), 'JPEG', m, m, iw, part.height * iw / cv.width); } }
+      const blob = pdf.output('blob'), file = new File([blob], fileBase + '.pdf', { type:'application/pdf' });
+      if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file] }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }catch(e){ console.error('receipt pdf', e); if(confirm('สร้าง PDF ไม่สำเร็จ — เปิดหน้าพิมพ์แทน (เลือก "บันทึกเป็น PDF" ได้)?')){ const pb = root.querySelector('[data-rcp-print]'); if(pb) pb.click(); } }
+    finally{ x.disabled = false; if(lbl) lbl.textContent = t0; }
+  });
+}
+// full-screen receipt (staff, or the customer from their class link)
+function openPayReceipt(b0){
+  const b = bkLive(b0) || b0; if(!b) return;
+  let ov = document.getElementById('rcpOv'); if(ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'rcpOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'ใบชำระเงิน');
+  ov.innerHTML = payReceiptHTML(b, { close:true }); document.body.appendChild(ov); document.body.classList.add('rcp-open');
+  const close = ()=>{ ov.remove(); document.body.classList.remove('rcp-open'); document.removeEventListener('keydown', esc); };
+  const esc = e=>{ if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc);
+  ov.querySelectorAll('[data-rcp-close]').forEach(x=> x.onclick = close);
+  rcpWire(ov, b);
+  requestAnimationFrame(()=> ov.classList.add('in'));
 }
 
 /* admin side: send each learner of a class their own link */
