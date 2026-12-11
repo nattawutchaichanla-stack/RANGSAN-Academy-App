@@ -2160,6 +2160,13 @@
   .ccx-acts{ margin-left:auto; display:flex; gap:8px; }
   .ccx-btn{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border-radius:999px; background:#0B2A15; color:#F2E9D2 !important; font-size:13px; font-weight:700; text-decoration:none; box-shadow:0 6px 14px -8px rgba(11,42,21,.7); }
   .ccx-btn.ghost{ background:transparent; color:#165028 !important; box-shadow:inset 0 0 0 1.5px #C9DCCC; } .ccx-btn:active{ transform:scale(.97); }
+  .ccx-pay{ text-align:center; box-shadow:0 12px 30px -22px rgba(11,42,21,.4), 0 0 0 2px #D9B25F; }
+  .ccx-pay .ccx-h{ text-align:left; } .ccx-pay-amt{ font-family:'Noto Serif Thai', serif; font-size:38px; font-weight:800; color:#0B2A15; font-variant-numeric:tabular-nums; }
+  .ccx-pay-qr{ width:220px; height:220px; margin:10px auto 8px; padding:10px; background:#fff; border-radius:16px; box-shadow:0 0 0 1px #E8DFCB; display:flex; align-items:center; justify-content:center; }
+  .ccx-pay-qr svg{ width:100%; height:100%; display:block; }
+  .ccx-pay-note{ margin:4px 0 0; font-size:12.5px; color:#6B6152; line-height:1.6; } .ccx-pay-note.sm{ font-size:11.5px; color:#9A8D76; margin-top:10px; }
+  .ccx-pay-rows{ display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin:10px 0 12px; font-size:12px; color:#6B6152; }
+  .ccx-pay-acts{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
   .ccx-card{ border-radius:22px; background:#FFFDF7; padding:16px 18px; box-shadow:0 12px 30px -22px rgba(11,42,21,.4), 0 0 0 1px #E8DFCB; animation:ccUp .45s .1s ease both; }
   .ccx-h{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px; } .ccx-h h3{ margin:0; font-family:'Noto Serif Thai', serif; font-size:17px; color:#0B2A15; } .ccx-h span{ font-size:12px; color:#9A8D76; }
   .ccx-agenda{ list-style:none; margin:0; padding:0; }
@@ -2757,6 +2764,28 @@
 
   .fee-preview{ font-size:13px; color:#EFE8D6; padding:8px 12px; border-radius:12px; background:rgba(239,232,214,.08); }
   .fee-preview b{ color:#DCA73D; }
+  .bal-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0 8px; }
+  .bal-chip{ font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .bal-chip.due{ background:rgba(217,178,95,.18); color:#8A6416; } .bal-chip.ok{ background:rgba(76,160,96,.15); color:#2E7A44; }
+  .bal-btn{ border:0; cursor:pointer; font:inherit; font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; background:#0B4A26; color:#fff; min-height:32px; }
+  .bal-btn.ghost{ background:transparent; color:#0B4A26; box-shadow:inset 0 0 0 1px rgba(11,74,38,.35); }
+  .qa.bal .bal-sub{ margin:-4px 0 12px; font-size:12.5px; opacity:.75; }
+  .qa.bal .bal-form{ display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end; }
+  .qa.bal .bal-form label{ display:flex; flex-direction:column; gap:4px; font-size:12px; opacity:.9; } .qa.bal .bal-form .qa-note{ margin:0; font-size:17px; font-weight:700; }
+  .qa.bal .bal-half{ all:unset; grid-column:1/-1; cursor:pointer; text-align:center; font-size:12.5px; font-weight:700; padding:8px; border-radius:999px; border:1px dashed rgba(255,255,255,.35); }
+  .qa.bal .bal-due{ margin:12px 0; font-size:14px; text-align:center; } .qa.bal .bal-due b{ font-size:22px; color:#F7D98A; } .qa.bal .bal-due .bad{ color:#FF9C8F; font-size:12.5px; }
+  .qa.bal .bal-lock{ text-align:center; font-size:12.5px; font-weight:700; color:#F7D98A; margin-bottom:8px; }
+  .qa.bal .bal-qr{ width:230px; height:230px; margin:0 auto 10px; padding:10px; background:#fff; border-radius:16px; display:flex; align-items:center; justify-content:center; } .qa.bal .bal-qr svg{ width:100%; height:100%; }
+  .qa.bal .bal-rows{ display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.07); font-size:13px; margin-bottom:12px; }
+  .qa.bal .bal-rows div{ display:flex; justify-content:space-between; } .qa.bal .bal-rows .t{ border-top:1px dashed rgba(255,255,255,.2); padding-top:6px; margin-top:2px; font-size:15px; } .qa.bal .bal-rows .t b{ color:#F7D98A; }
+  .qa.bal .bal-acts{ display:flex; flex-direction:column; gap:8px; }
+  .qa.bal .bal-alt{ all:unset; box-sizing:border-box; cursor:pointer; text-align:center; padding:11px; border-radius:14px; border:1px solid rgba(255,255,255,.3); font-weight:700; font-size:14px; }
+  .qa.bal .bal-alt.ok{ border-color:rgba(123,211,137,.55); color:#9BE3A8; }
+  .qa.bal .bal-meta{ font-size:11.5px; opacity:.65; text-align:center; margin:10px 0 0; line-height:1.5; }
+  .qa.bal .bal-ok{ text-align:center; color:#9BE3A8; font-weight:700; font-size:13px; }
+  .qa.bal .bal-link{ all:unset; cursor:pointer; display:block; margin:10px auto 0; font-size:12px; text-decoration:underline; opacity:.7; }
+  .bal-spin{ width:26px; height:26px; border-radius:50%; border:3px solid rgba(11,42,21,.15); border-top-color:#0B2A15; animation:balSpin 1s linear infinite; }
+  @keyframes balSpin{ to{ transform:rotate(360deg); } }
   .cf-edit-toggle{ all:unset; cursor:pointer; align-self:flex-start; font-size:12.5px; font-weight:700; color:var(--gold); padding:4px 2px; }
   .mp-box{ margin-top:14px; padding:12px 14px; border-radius:14px; background:rgba(220,167,61,.12); border:1px solid rgba(220,167,61,.35); }
   .mp-title{ font-size:12.5px; font-weight:700; color:var(--gold); margin-bottom:8px; }
@@ -16361,6 +16390,7 @@ function renderLogTab(){
           ${(b.customerName || b.customerPhone) ? vipBadgeHTML(customerHistory(b.customerName, b.customerPhone, b.date, b.syncKey)) : ''}
           ${b.customerName && certIssued(b.courseId) && certLangOf(b) ? certLineHTML(certLangOf(b), b.customerName, b.customerNameEn || '', '') : ''}
           ${b.customerName && certIssued(b.courseId) ? certMakeHTML(b) : ''}
+          ${b.customerName && !b.busy && !b.holiday ? balChipHTML(b) : ''}
           ${b.form ? cbDetailsHTML(b) : ''}
           <select data-assign-instructor="${b._idx}" class="select-light tk-instructor" style="margin:0 0 8px;">
             <option value="">— เลือกอาจารย์ผู้สอน —</option>
@@ -16481,6 +16511,7 @@ function renderLogTab(){
         renderBookingCards();
       };
     });
+    container.querySelectorAll('[data-bal]').forEach(btn=>{ btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.bal)); if(bk) openBalance(bk, ()=> renderBookingCards()); }; });
     container.querySelectorAll('[data-cert-pdf]').forEach(btn=>{
       btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.certPdf)); if(bk) certPdfForBooking(bk, btn); };
     });
@@ -22516,6 +22547,14 @@ async function startCustomerClass(id){
         <div class="ccx-stub"><div><small>ที่นั่ง</small><b>${seatNo || '–'}</b></div><div><small>ผู้เรียน</small><b>${cbEsc(me.customerName || '')}</b></div>
           <div class="ccx-acts">${b.taught ? '' : `<a class="ccx-btn" href="${ccGcal(b)}" target="_blank" rel="noopener">＋ ปฏิทิน</a>`}<a class="ccx-btn ghost" href="${CC_MAP}" target="_blank" rel="noopener">📍 แผนที่</a></div></div>
       </article>
+      ${(()=>{ const x = bkBalance(b); if(!x || x.paid) return '';
+        return `<section class="ccx-card ccx-pay"><div class="ccx-h"><h3>💳 ชำระส่วนที่เหลือ</h3><span>🔒 ล็อกยอดแล้ว</span></div>
+          <div class="ccx-pay-amt">฿${fmt(x.amount)}</div>
+          <div class="ccx-pay-qr" data-cc-qr><span class="bal-spin"></span></div>
+          <p class="ccx-pay-note">สแกนด้วยแอปธนาคาร ยอดจะขึ้นเอง (แก้ไม่ได้)<br>PromptPay · บริษัท ไชยจันลา จำกัด</p>
+          <div class="ccx-pay-rows"><span>ราคาคอร์ส ฿${fmt(x.total)}</span><span>มัดจำแล้ว ฿${fmt(x.deposit)}</span></div>
+          <div class="ccx-pay-acts"><button type="button" class="ccx-btn" data-cc-qrsave>⬇ บันทึกรูป QR</button><a class="ccx-btn ghost" href="tel:${CC_PHONE.replace(/\s/g,'')}">📞 แจ้งโอนแล้ว</a></div>
+          <p class="ccx-pay-note sm">โอนแล้วส่งสลิปให้ทีมงานทาง LINE หรือโทร ${CC_PHONE}</p></section>`; })()}
       <section class="ccx-card"><div class="ccx-h"><h3>ตารางวันเรียน</h3><span>${agenda.length} ช่วง</span></div><ol class="ccx-agenda">${agendaHTML}</ol></section>
       ${room ? `<section class="ccx-card"><div class="ccx-h"><h3>${info ? info.icon : '🚪'} ${cbEsc(room.name)}</h3><span>${room.cap ? `${room.cap} ที่นั่ง` : ''}</span></div>
         ${info ? `<div class="ccx-feats">${info.lines.map(l=> `<span>${cbEsc(l)}</span>`).join('')}</div>` : ''}
@@ -22534,6 +22573,9 @@ async function startCustomerClass(id){
       const box = (n, l)=> `<div><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`;
       cd.innerHTML = `<small>${dd === 0 ? 'วันนี้! เริ่มเรียนในอีก' : 'เริ่มเรียนในอีก'}</small><div class="ccx-boxes">${box(dd,'วัน')}${box(hh,'ชั่วโมง')}${box(mm,'นาที')}</div>`; };
     paint(); tick = setInterval(()=>{ if(!cd.isConnected){ clearInterval(tick); return; } paint(); }, 30000);
+    { const x = bkBalance(b), qb = root.querySelector('[data-cc-qr]');
+      if(x && qb){ (async ()=>{ await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, x.amount); if(qb.isConnected) qb.innerHTML = svg || '<small>สร้าง QR ไม่สำเร็จ — โทรหาทีมงานได้เลย</small>'; })();
+        const sv = root.querySelector('[data-cc-qrsave]'); if(sv) sv.onclick = ()=> balSaveQr(x.amount, 'ชำระส่วนที่เหลือค่าคอร์ส'); } }
     root.querySelectorAll('[data-cc-i]').forEach(t=> t.onclick = ()=>{ cur = +t.dataset.ccI; selRoom = null; showPhoto = false; draw(); });
     const pick = rid=> keepY(()=>{ selRoom = selRoom === rid ? null : rid; draw(); });
     root.querySelectorAll('.ccx-stagewrap [data-fp-zone]').forEach(el=> el.onclick = e=>{ e.stopPropagation(); pick(el.dataset.fpZone); });
@@ -22546,6 +22588,97 @@ async function startCustomerClass(id){
   };
   draw();
   document.title = 'คลาสเรียนของคุณ · RANGSAN Academy';
+}
+
+/* ---------- ยอดคงเหลือหลังมัดจำ — lock what the learner still owes and give a PromptPay QR for exactly that amount.
+   Locked on the booking (balance:{ total, deposit, amount, at, by, paid? }) so the QR, the customer's class link and
+   the card always show the same figure; only the admin can unlock it. ---------- */
+function bkFullPrice(b){
+  if(!b) return 0;
+  return isPerPersonCourse(b.courseId) ? perPersonPrice(b.courseId) : (Number((courseById(b.courseId) || {}).price) || 0);
+}
+function bkBalance(b){ const x = b && b.balance; return x && Number(x.amount) > 0 ? x : null; }
+function balChipHTML(b){
+  const x = bkBalance(b);
+  if(x && x.paid) return `<div class="bal-row"><span class="bal-chip ok">✓ ชำระครบแล้ว ฿${fmt(x.total || 0)}</span><button type="button" class="bal-btn ghost" data-bal="${b._idx}">ดู</button></div>`;
+  if(x) return `<div class="bal-row"><span class="bal-chip due">🔒 ค้างชำระ ฿${fmt(x.amount)}</span><button type="button" class="bal-btn" data-bal="${b._idx}">💳 QR ชำระส่วนที่เหลือ</button></div>`;
+  return `<div class="bal-row"><button type="button" class="bal-btn ghost" data-bal="${b._idx}">💳 ยอดคงเหลือหลังมัดจำ</button></div>`;
+}
+// the QR as a PNG the customer can save into a banking app (white card, amount printed under it)
+async function balQrPng(amount, title){
+  await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, amount); if(!svg) throw new Error('สร้าง QR ไม่สำเร็จ');
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await new Promise((ok, no)=>{ img.onload = ok; img.onerror = ()=> no(new Error('วาด QR ไม่สำเร็จ')); });
+  const W = 720, H = 940, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(img, 90, 120, 540, 540);
+  g.fillStyle = '#0B2A15'; g.textAlign = 'center'; g.font = '700 34px sans-serif'; g.fillText('RANGSAN ACADEMY', W/2, 74);
+  g.font = '800 64px sans-serif'; g.fillText('฿' + fmt(amount), W/2, 750);
+  g.font = '500 26px sans-serif'; g.fillStyle = '#6b6152'; g.fillText(title || 'ชำระส่วนที่เหลือค่าคอร์ส', W/2, 800); g.fillText('PromptPay · บริษัท ไชยจันลา จำกัด', W/2, 840);
+  return await new Promise(r=> cv.toBlob(r, 'image/png'));
+}
+async function balSaveQr(amount, title){
+  try{
+    const blob = await balQrPng(amount, title), file = new File([blob], `QR-RANGSAN-${Math.round(amount)}.png`, { type:'image/png' });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file] }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }catch(e){ alert('บันทึกรูป QR ไม่สำเร็จ: ' + (e && e.message || e)); }
+}
+function openBalance(b0, done){
+  const b = bkLive(b0) || b0; if(!b) return;
+  const c = courseById(b.courseId), isAdmin = currentUser === ADMIN_NAME;
+  const { ov, close } = rsSmallModal('<div class="qa bal" data-bal-root></div>');
+  const root = ov.querySelector('[data-bal-root]');
+  const head = `<p class="qa-k">💳 ยอดคงเหลือหลังมัดจำ</p><h3>${cbEsc(b.customerName || 'ลูกค้า')}</h3><p class="bal-sub">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/, '') : '-')} · ${cbEsc(calThDate(b.date))}</p>`;
+  const rows = x=> `<div class="bal-rows"><div><span>ราคาคอร์ส</span><b>฿${fmt(x.total)}</b></div><div><span>มัดจำแล้ว</span><b>−฿${fmt(x.deposit)}</b></div><div class="t"><span>คงเหลือ</span><b>฿${fmt(x.amount)}</b></div></div>`;
+  const save = async (mut, msg)=>{ const live = bkLive(b) || b; mut(live); if(live !== b) mut(b); await saveSharedBookings(); if(msg) flashSaved(msg); if(done) done(); };
+  const paint = ()=>{
+    const x = bkBalance(b);
+    if(x && x.paid){
+      root.innerHTML = head + rows(x) + `<p class="bal-ok">✓ รับชำระครบแล้ว · ${cbEsc(commApprDate(x.paid.at))} · ${cbEsc(x.paid.by || '')}</p>`
+        + (isAdmin ? `<button type="button" class="bal-link" data-bal-unpay>ยกเลิกสถานะ "ชำระครบ"</button>` : '');
+    } else if(x){
+      root.innerHTML = head + `<div class="bal-lock">🔒 ล็อกยอดแล้ว — QR นี้จ่ายได้ ฿${fmt(x.amount)} เท่านั้น</div>
+        <div class="bal-qr" data-bal-qr><span class="bal-spin"></span></div>` + rows(x)
+        + `<div class="bal-acts"><button type="button" class="qa-save" data-bal-send>🔗 ส่งลิงก์ให้ลูกค้า (มี QR ในลิงก์)</button>
+           <button type="button" class="bal-alt" data-bal-png>⬇ บันทึกรูป QR</button>
+           <button type="button" class="bal-alt ok" data-bal-paid>✓ ลูกค้าโอนครบแล้ว</button></div>
+        <p class="bal-meta">ล็อกโดย ${cbEsc(x.by || '-')} · ${cbEsc(commApprDate(x.at))}</p>
+        ${isAdmin ? `<button type="button" class="bal-link" data-bal-unlock>ปลดล็อกเพื่อแก้ยอด</button>` : ''}`;
+      (async ()=>{ await waitForQrcodeLib(); const svg = promptPayQrSvg(sharedPromptPayId, x.amount); const q = root.querySelector('[data-bal-qr]'); if(q) q.innerHTML = svg || '<small>สร้าง QR ไม่สำเร็จ</small>'; })();
+    } else {
+      const full = bkFullPrice(b), dep0 = Number(b.depositAmount) > 0 ? Number(b.depositAmount) : Math.round(full / 2);
+      root.innerHTML = head + `<div class="bal-form">
+          <label><span>ราคาคอร์ส (บาท)</span><input type="number" inputmode="decimal" min="0" class="qa-note" data-bal-total value="${full}"></label>
+          <label><span>มัดจำแล้ว (บาท)${Number(b.depositAmount) > 0 ? ' · จากฟอร์ม' : ''}</span><input type="number" inputmode="decimal" min="0" class="qa-note" data-bal-dep value="${dep0}"></label>
+          <button type="button" class="bal-half" data-bal-half>มัดจำครึ่งนึง</button>
+        </div>
+        <div class="bal-due" data-bal-due></div>
+        <button type="button" class="qa-save" data-bal-lock>🔒 ล็อกยอดและสร้าง QR</button>
+        <p class="bal-meta">ล็อกแล้ว QR จะมียอดตายตัว ลูกค้าแก้ยอดไม่ได้ และลิงก์คลาสของลูกค้าจะขึ้น QR นี้ด้วย</p>`;
+      const T = root.querySelector('[data-bal-total]'), D = root.querySelector('[data-bal-dep]'), out = root.querySelector('[data-bal-due]');
+      const due = ()=>{ const t = Number(T.value) || 0, d = Number(D.value) || 0, r = Math.round((t - d) * 100) / 100; out.innerHTML = r > 0 ? `คงเหลือที่ต้องชำระ <b>฿${fmt(r)}</b>` : '<span class="bad">มัดจำเท่ากับหรือมากกว่าราคาคอร์ส — ไม่มียอดค้าง</span>'; return { t, d, r }; };
+      T.oninput = D.oninput = due; due();
+      root.querySelector('[data-bal-half]').onclick = ()=>{ D.value = Math.round((Number(T.value) || 0) / 2); due(); };
+      root.querySelector('[data-bal-lock]').onclick = async e=>{
+        const { t, d, r } = due(); if(!(r > 0)) return;
+        e.target.disabled = true;
+        await save(x=>{ x.balance = { total: t, deposit: d, amount: r, at: new Date().toISOString(), by: currentUser || '' }; if(!(Number(x.depositAmount) > 0) && d > 0) x.depositAmount = d; }, `ล็อกยอดคงเหลือ ฿${fmt(r)} แล้ว`);
+        paint();
+      };
+    }
+    const q = s=> root.querySelector(s);
+    if(q('[data-bal-send]')) q('[data-bal-send]').onclick = async ()=>{ const u = await bkEnsureShare(b);
+      const text = `RANGSAN Academy · ชำระส่วนที่เหลือค่าคอร์ส ฿${fmt(bkBalance(b).amount)}\nเปิดลิงก์แล้วสแกน QR ได้เลย (ล็อกยอดไว้แล้ว)\n${u}`;
+      if(navigator.share){ try{ await navigator.share({ text }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+      try{ await navigator.clipboard.writeText(text); rsToast('คัดลอกข้อความ + ลิงก์แล้ว ✓'); }catch(e){ prompt('คัดลอกข้อความนี้', text); } };
+    if(q('[data-bal-png]')) q('[data-bal-png]').onclick = ()=> balSaveQr(bkBalance(b).amount, `${b.customerName || ''} · ชำระส่วนที่เหลือ`);
+    if(q('[data-bal-paid]')) q('[data-bal-paid]').onclick = async ()=>{ if(!confirm(`ยืนยันว่าได้รับยอดคงเหลือ ฿${fmt(bkBalance(b).amount)} ครบแล้ว?`)) return;
+      await save(x=>{ x.balance = Object.assign({}, x.balance, { paid: { at: new Date().toISOString(), by: currentUser || '' } }); }, 'บันทึกว่าชำระครบแล้ว ✓'); paint(); };
+    if(q('[data-bal-unlock]')) q('[data-bal-unlock]').onclick = async ()=>{ if(!confirm('ปลดล็อกยอดนี้? QR เดิมที่ส่งให้ลูกค้าไปแล้วจะยังมียอดเดิม')) return;
+      await save(x=>{ x.balanceHistory = (x.balanceHistory || []).concat([Object.assign({ unlockedAt: new Date().toISOString(), unlockedBy: currentUser || '' }, x.balance)]).slice(-10); delete x.balance; }, 'ปลดล็อกยอดแล้ว'); paint(); };
+    if(q('[data-bal-unpay]')) q('[data-bal-unpay]').onclick = async ()=>{ await save(x=>{ const nb = Object.assign({}, x.balance); delete nb.paid; x.balance = nb; }, 'ยกเลิกสถานะชำระครบแล้ว'); paint(); };
+  };
+  paint();
 }
 
 /* admin side: send each learner of a class their own link */
