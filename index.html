@@ -2839,6 +2839,21 @@
   @media (prefers-reduced-motion: reduce){ #rcpOv{ transition:none; } }
   @media print{ body.rcp-printing > *:not(#rcpOv){ display:none !important; } body.rcp-printing #rcpOv{ position:static; overflow:visible; background:#fff; opacity:1; }
     body.rcp-printing [data-html2canvas-ignore]{ display:none !important; } body.rcp-printing .rcp{ padding:0; } }
+  .ctb{ --ct:#6E6352; margin:8px 0 10px; border-radius:14px; background:color-mix(in srgb, var(--ct) 8%, #FFFDF7); border:1.5px solid color-mix(in srgb, var(--ct) 38%, transparent); border-left:5px solid var(--ct); font-family:'IBM Plex Sans Thai', system-ui, sans-serif; overflow:hidden; }
+  .ctb-top{ display:flex; align-items:center; gap:10px; padding:10px 10px 8px 12px; }
+  .ctb-ic{ width:38px; height:38px; flex:none; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; background:#fff; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--ct) 45%, transparent); }
+  .ctb-txt{ flex:1; min-width:0; display:flex; flex-direction:column; } .ctb-txt small{ font-size:11.5px; font-weight:600; color:var(--ct); letter-spacing:.01em; }
+  .ctb-txt b{ font-size:17px; font-weight:700; color:#1E1A14; line-height:1.3; overflow-wrap:anywhere; } .ctb-txt b i{ font-style:normal; font-weight:500; font-size:13px; color:#9A8D76; }
+  .ctb-acts{ display:flex; gap:6px; flex-wrap:wrap; padding:0 10px 10px 12px; }
+  .ctb-btn{ border:0; cursor:pointer; height:32px; padding:0 12px; border-radius:999px; background:#fff; font:inherit; font-size:12.5px; font-weight:600; color:#1E1A14; box-shadow:0 0 0 1px rgba(0,0,0,.09); display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .ctb-btn.ic{ width:32px; padding:0; justify-content:center; }
+  .ctb-btn:hover{ box-shadow:0 0 0 1.5px var(--ct); }
+  .ctb-when{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:7px 12px 9px; border-top:1px dashed color-mix(in srgb, var(--ct) 30%, transparent); font-size:13px; color:#3A3226; }
+  .ctb-k{ color:#7A6E5A; } .ctb-when b{ font-weight:700; } .ctb-src{ margin-left:auto; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.8); color:#8A7D66; }
+  .ctb.empty{ --ct:#B97C12; border-style:dashed; border-left-style:solid; background:#FFF8E8; }
+  .ctb-pick{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; }
+  .ctb-pick > span:nth-child(2){ flex:1; display:flex; flex-direction:column; } .ctb-pick b{ font-size:14.5px; color:#7A5410; } .ctb-pick small{ font-size:12px; color:#9A7A3C; }
+  .ctb-go{ font-size:13px; font-weight:700; color:#fff; background:#B97C12; padding:6px 12px; border-radius:999px; }
   .ct-line{ display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; margin:4px 0 6px; font-size:12px; color:#7A6E5A; }
   .ct-when b{ color:#3A3226; font-weight:600; }
   .ct-chip{ border:0; cursor:pointer; font:inherit; font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(11,74,38,.08); color:#0B4A26; min-height:28px; }
@@ -16621,6 +16636,9 @@ function renderLogTab(){
         renderBookingCards();
       };
     });
+    container.querySelectorAll('[data-ct-copyq]').forEach(btn=>{ btn.onclick = async (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.ctCopyq)); if(!bk) return; const v = ctInfo(bk).handle || bk.customerName || '';
+      try{ await navigator.clipboard.writeText(v); rsToast(`คัดลอก “${cbEsc(v)}” แล้ว — วางในช่องค้นหาแชทได้เลย`, 3500); }catch(err){ prompt('คัดลอกชื่อนี้', v); } }; });
+    container.querySelectorAll('[data-ct-openq]').forEach(btn=>{ btn.onclick = (e)=>{ e.stopPropagation(); const c = CT_CHANNELS.find(x=> x[0] === btn.dataset.ctOpenq); if(c && c[3]) window.open(c[3], '_blank', 'noopener'); }; });
     container.querySelectorAll('[data-contact]').forEach(btn=>{ btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.contact)); if(bk) openContactEdit(bk, ()=> renderBookingCards()); }; });
     container.querySelectorAll('[data-bal]').forEach(btn=>{ btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.bal)); if(bk) openBalance(bk, ()=> renderBookingCards()); }; });
     container.querySelectorAll('[data-cert-pdf]').forEach(btn=>{
@@ -22742,14 +22760,24 @@ function ctInfo(b){
 }
 function ctWhenText(iso){ const d = new Date(iso); if(isNaN(d)) return '';
   return d.toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short', year:'2-digit' }) + ' · ' + d.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' }) + ' น.'; }
+const CT_COLOR = { line:'#06C755', fb:'#1877F2', ig:'#D62976', tiktok:'#111111', phone:'#0B4A26', walkin:'#B97C12', other:'#6E6352' };
 function contactLineHTML(b){
   const I = ctInfo(b);
-  const src = b.source === 'google_form' ? 'ฟอร์มลงทะเบียน' : b.source === 'link' ? 'ลิงก์จองออนไลน์' : '';
-  return `<div class="ct-line">
-    ${I.when ? `<span class="ct-when" title="${cbEsc(new Date(I.when.at).toLocaleString('th-TH'))}">🕒 ${I.when.t} <b>${cbEsc(ctWhenText(I.when.at))}</b></span>` : ''}
-    <button type="button" class="ct-chip${I.ch ? '' : ' empty'}" data-contact="${b._idx}" title="ช่องทางที่ลูกค้าติดต่อมา — แตะเพื่อแก้ / คัดลอกชื่อไว้ค้นแชท">${I.ch ? `${I.ch[2]} ${cbEsc(I.ch[1])}${I.handle ? ` · <b>${cbEsc(I.handle)}</b>` : ''}` : `💬 ติดต่อมาจากไหน?${I.handle ? ` · ${cbEsc(I.handle)}` : ''}`} ✎</button>
-    ${src ? `<span class="ct-src">${src}</span>` : ''}
-  </div>`;
+  const src = b.source === 'google_form' ? 'ฟอร์มลงทะเบียน' : b.source === 'link' ? 'ลิงก์จองออนไลน์' : 'ทีมงานลงคิว';
+  const when = I.when ? `<div class="ctb-when"><span class="ctb-k">🕒 ${I.when.t}</span><b>${cbEsc(ctWhenText(I.when.at))}</b><span class="ctb-src">${src}</span></div>`
+    : `<div class="ctb-when"><span class="ctb-k">🕒 ไม่มีเวลากรอกฟอร์ม</span><span class="ctb-src">${src}</span></div>`;
+  if(!I.ch) return `<div class="ctb empty"><button type="button" class="ctb-pick" data-contact="${b._idx}"><span class="ctb-ic">💬</span><span><b>ติดต่อมาจากช่องทางไหน?</b><small>${I.handle ? cbEsc(I.handle) + ' · ' : ''}แตะเพื่อเลือกช่องทางแชท</small></span><span class="ctb-go">เลือก</span></button>${when}</div>`;
+  const col = CT_COLOR[I.key] || CT_COLOR.other;
+  return `<div class="ctb" style="--ct:${col}">
+    <div class="ctb-top">
+      <span class="ctb-ic">${I.ch[2]}</span>
+      <div class="ctb-txt"><small>${cbEsc(I.ch[1])}</small><b>${I.handle ? cbEsc(I.handle) : '<i>ยังไม่มีชื่อในแชท</i>'}</b></div>
+    </div>
+    <div class="ctb-acts">
+      <button type="button" class="ctb-btn" data-ct-copyq="${b._idx}">📋 คัดลอกชื่อ</button>
+      ${I.ch[3] ? `<button type="button" class="ctb-btn" data-ct-openq="${I.key}">↗ เปิดแชท</button>` : ''}
+      <button type="button" class="ctb-btn ic" data-contact="${b._idx}" aria-label="แก้ช่องทาง" title="แก้ช่องทาง">✎</button>
+    </div>${when}</div>`;
 }
 function openContactEdit(b0, done){
   const b = bkLive(b0) || b0; if(!b) return;
