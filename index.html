@@ -2839,6 +2839,18 @@
   @media (prefers-reduced-motion: reduce){ #rcpOv{ transition:none; } }
   @media print{ body.rcp-printing > *:not(#rcpOv){ display:none !important; } body.rcp-printing #rcpOv{ position:static; overflow:visible; background:#fff; opacity:1; }
     body.rcp-printing [data-html2canvas-ignore]{ display:none !important; } body.rcp-printing .rcp{ padding:0; } }
+  .ct-line{ display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; margin:4px 0 6px; font-size:12px; color:#7A6E5A; }
+  .ct-when b{ color:#3A3226; font-weight:600; }
+  .ct-chip{ border:0; cursor:pointer; font:inherit; font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(11,74,38,.08); color:#0B4A26; min-height:28px; }
+  .ct-chip b{ font-weight:700; } .ct-chip.empty{ background:transparent; box-shadow:inset 0 0 0 1px rgba(185,124,18,.5); color:#8A6416; }
+  .ct-src{ font-size:11px; padding:2px 8px; border-radius:999px; background:#F1EBDD; color:#8A7D66; }
+  .qa.ct .ct-meta{ margin:-4px 0 8px; font-size:12.5px; opacity:.8; }
+  .qa.ct .ct-opts{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0 12px; }
+  .qa.ct .ct-opts button{ all:unset; box-sizing:border-box; cursor:pointer; padding:10px; border-radius:12px; text-align:center; font-size:13px; font-weight:600; border:1px solid rgba(255,255,255,.22); }
+  .qa.ct .ct-opts button.on{ background:#F7D98A; color:#0B2A15; border-color:#F7D98A; }
+  .qa.ct .ct-lbl{ display:block; font-size:12px; opacity:.8; margin-bottom:4px; }
+  .qa.ct .ct-acts{ display:flex; gap:8px; margin:8px 0 10px; } .qa.ct .ct-a{ all:unset; box-sizing:border-box; flex:1; text-align:center; cursor:pointer; padding:9px; border-radius:12px; border:1px solid rgba(255,255,255,.3); font-size:13px; font-weight:600; }
+  .qa.ct .ct-a[hidden]{ display:none; }
   .bal-chip.slip{ background:rgba(60,110,159,.14); color:#2F5E8C; }
   .qa.bal .bal-slips{ margin:0 0 12px; padding:10px 12px; border-radius:12px; background:rgba(155,200,255,.08); border:1px dashed rgba(155,200,255,.35); }
   .qa.bal .bal-slips-h{ margin:0 0 8px; font-size:12.5px; font-weight:700; color:#BFD8F5; }
@@ -7715,6 +7727,9 @@ async function syncBookingsFromGoogleForm(){
     // deposit proof in the form (file-upload link) and the amount transferred, when the form asks for them
     const slipIdx = findCol(['สลิป', 'หลักฐานการโอน', 'หลักฐานการชำระ', 'แนบหลักฐาน']);
     const amountIdx = findCol(['ยอดโอน', 'ยอดมัดจำ', 'จำนวนเงินที่โอน', 'จำนวนเงิน']);
+    // where the customer reached us + their chat name, when the form asks
+    const channelIdx = headers.findIndex(h=> /ช่องทาง|ติดต่อผ่าน|ติดต่อมาจาก|รู้จัก.*(จาก|ผ่าน)/.test(h||''));
+    const fbIdx = headers.findIndex((h, i)=> i !== channelIdx && /facebook|เฟซบุ๊ก|เฟสบุ๊ค|เฟสบุ๊ก|ชื่อเฟส|ชื่อ\s*fb/i.test(h||''));
     const notifyItems = [];
     const freshRow = (r, days)=>{ const t = parseFormTimestamp(r[0]); return !t || (Date.now() - t.getTime()) < days * 864e5; };
     const existingKeys = new Set(sharedBookings.filter(b=>b.syncKey).map(b=>b.syncKey));
@@ -7774,6 +7789,8 @@ async function syncBookingsFromGoogleForm(){
           const amt0 = amountIdx>=0 ? parseFloat(String(r[amountIdx]||'').replace(/[^\d.]/g,'')) : 0;
           if(amt0 > 0 && existing.depositAmount !== amt0){ existing.depositAmount = amt0; changed = true; }
           if(!existing.formAt){ const ts0 = parseFormTimestamp(r[0]); if(ts0 && !isNaN(ts0)){ existing.formAt = new Date(ts0).toISOString(); changed = true; } }
+          { const ch0 = channelIdx >= 0 ? String(r[channelIdx] || '').trim() : ''; if(ch0 && existing.contactChannelRaw !== ch0){ existing.contactChannelRaw = ch0; changed = true; } }
+          { const fb0 = fbIdx >= 0 ? String(r[fbIdx] || '').trim() : ''; if(fb0 && existing.customerFb !== fb0){ existing.customerFb = fb0; changed = true; } }
           if(!existing.allergy && allergy){ existing.allergy = allergy; changed = true; }
           if(!existing.occupation && occupation){ existing.occupation = occupation; changed = true; }
           if(!existing.income && income){ existing.income = income; changed = true; }
@@ -7804,6 +7821,8 @@ async function syncBookingsFromGoogleForm(){
         source: 'google_form',
         syncKey,
         ...(()=>{ const ts0 = parseFormTimestamp(r[0]); return ts0 && !isNaN(ts0) ? { formAt: new Date(ts0).toISOString() } : {}; })(),
+        ...(channelIdx >= 0 && String(r[channelIdx] || '').trim() ? { contactChannelRaw: String(r[channelIdx]).trim() } : {}),
+        ...(fbIdx >= 0 && String(r[fbIdx] || '').trim() ? { customerFb: String(r[fbIdx]).trim() } : {}),
         taught: false,
         ...(slipIdx>=0 && String(r[slipIdx]||'').trim() ? { depositSlip: String(r[slipIdx]).trim().split(/[,\s]+/)[0] } : {}),
         ...(amountIdx>=0 && parseFloat(String(r[amountIdx]||'').replace(/[^\d.]/g,'')) > 0 ? { depositAmount: parseFloat(String(r[amountIdx]).replace(/[^\d.]/g,'')) } : {}),
@@ -16477,6 +16496,7 @@ function renderLogTab(){
           ${(b.customerName || b.customerPhone) ? `<div class="ac-field" style="font-size:14px;"><b>ผู้เรียน</b> ${b.customerName || '-'}${b.bookingNo ? `<span class="bk-no" title="เลขที่การจอง">#${b.bookingNo}</span>` : ''}${b.source==='link' ? '<span class="bk-src-link">📲 จองผ่านลิงค์</span>' : ''}${b.source==='hold' ? `<span class="bk-src-hold">🔒 ล็อกวันไว้ · รอลูกค้ากรอก</span><button type="button" class="bk-slip-btn" data-hold-copy="${b.holdId}">🔗 ลิงค์</button>` : ''}${b.slipKey ? `<button type="button" class="bk-slip-btn" data-slip="${b.slipKey}">🧾 สลิป</button>` : ''}${b.customerName ? (b.customerNameEn
               ? ` <button type="button" class="en-name" data-en-name="${b._idx}" title="แก้ชื่อภาษาอังกฤษ">${b.customerNameEn} ✎</button>`
               : ` <button type="button" class="en-name is-auto" data-en-name="${b._idx}" title="ระบบสะกดให้ — แตะเพื่อยืนยันหรือแก้">${thaiRomanize(b.customerName)} ✎</button>`) : ''}${b.age ? ` · <span class="tk-age">อายุ ${b.age}</span>` : ''}${b.customerPhone ? ` · <a href="tel:${String(b.customerPhone).replace(/[^\d+]/g,'')}" style="color:inherit;">📞 ${b.customerPhone}</a>` : ''}</div>` : ''}
+          ${(b.customerName || b.customerPhone) && !b.busy && !b.holiday ? contactLineHTML(b) : ''}
           ${(b.customerName || b.customerPhone) ? vipBadgeHTML(customerHistory(b.customerName, b.customerPhone, b.date, b.syncKey)) : ''}
           ${b.customerName && certIssued(b.courseId) && certLangOf(b) ? certLineHTML(certLangOf(b), b.customerName, b.customerNameEn || '', '') : ''}
           ${b.customerName && certIssued(b.courseId) ? certMakeHTML(b) : ''}
@@ -16601,6 +16621,7 @@ function renderLogTab(){
         renderBookingCards();
       };
     });
+    container.querySelectorAll('[data-contact]').forEach(btn=>{ btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.contact)); if(bk) openContactEdit(bk, ()=> renderBookingCards()); }; });
     container.querySelectorAll('[data-bal]').forEach(btn=>{ btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.bal)); if(bk) openBalance(bk, ()=> renderBookingCards()); }; });
     container.querySelectorAll('[data-cert-pdf]').forEach(btn=>{
       btn.onclick = (e)=>{ e.stopPropagation(); const bk = bkAt(Number(btn.dataset.certPdf)); if(bk) certPdfForBooking(bk, btn); };
@@ -16646,7 +16667,7 @@ function renderLogTab(){
     const hit = b=>{
       if(fDate && b.date !== fDate) return false;
       if(!fq) return true;
-      const text = [b.bookingNo, b.customerName, b.customerNameEn, b.customerLine, b.note, b.customerPhone].filter(Boolean).join(' ').toLowerCase();
+      const text = [b.bookingNo, b.customerName, b.customerNameEn, b.customerLine, b.customerFb, b.contactHandle, b.note, b.customerPhone].filter(Boolean).join(' ').toLowerCase();
       if(text.includes(fq)) return true;
       if(fDigits.length >= 3){ const ph = String(b.customerPhone||'').replace(/\D/g,'') + ' ' + String(b.note||'').replace(/\D/g,''); if(ph.includes(fDigits) || (fDigits[0]==='0' && ph.includes(fDigits.slice(1)))) return true; }
       return false;
@@ -22689,6 +22710,72 @@ async function startCustomerClass(id){
   document.title = 'คลาสเรียนของคุณ · RANGSAN Academy';
 }
 
+/* ---------- ติดต่อมาจากไหน / กรอกฟอร์มเมื่อไร — so staff can find the right chat ----------
+   When the form has a "channel" or Facebook-name question it fills these in; otherwise staff pick the channel once. */
+const CT_CHANNELS = [
+  ['line', 'LINE OA', '💚', 'https://manager.line.biz/'],
+  ['fb', 'Facebook Page', '📘', 'https://business.facebook.com/latest/inbox/all'],
+  ['ig', 'Instagram', '📸', 'https://business.facebook.com/latest/inbox/instagram_direct'],
+  ['tiktok', 'TikTok', '🎵', 'https://www.tiktok.com/messages'],
+  ['phone', 'โทรศัพท์', '📞', ''],
+  ['walkin', 'Walk-in หน้าร้าน', '🚶', ''],
+  ['other', 'อื่น ๆ', '💬', '']
+];
+// guess the channel key from a form answer / free text
+function ctKeyOf(t){
+  const s = String(t || '').toLowerCase();
+  if(!s) return '';
+  if(/line|ไลน์/.test(s)) return 'line';
+  if(/facebook|เฟซ|เฟส|fb|messenger|เพจ/.test(s)) return 'fb';
+  if(/instagram|\big\b|ไอจี/.test(s)) return 'ig';
+  if(/tiktok|ติ๊กต็อก|ติกตอก/.test(s)) return 'tiktok';
+  if(/โทร|phone|call/.test(s)) return 'phone';
+  if(/walk|หน้าร้าน|มาที่ร้าน/.test(s)) return 'walkin';
+  return 'other';
+}
+function ctInfo(b){
+  const key = b.contactChannel || ctKeyOf(b.contactChannelRaw) || (b.customerFb ? 'fb' : '');
+  const ch = CT_CHANNELS.find(c=> c[0] === key) || null;
+  const handle = b.contactHandle || (key === 'line' ? b.customerLine : key === 'fb' ? b.customerFb : '') || b.customerLine || b.customerFb || '';
+  const when = b.formAt ? { t:'กรอกฟอร์ม', at:b.formAt } : b.source === 'link' && b.createdAt ? { t:'จองผ่านลิงก์', at:b.createdAt } : b.createdAt && /^\d{4}-/.test(b.createdAt) ? { t:'ลงคิว', at:b.createdAt } : null;
+  return { key, ch, handle, when, raw: b.contactChannelRaw || '' };
+}
+function ctWhenText(iso){ const d = new Date(iso); if(isNaN(d)) return '';
+  return d.toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short', year:'2-digit' }) + ' · ' + d.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' }) + ' น.'; }
+function contactLineHTML(b){
+  const I = ctInfo(b);
+  const src = b.source === 'google_form' ? 'ฟอร์มลงทะเบียน' : b.source === 'link' ? 'ลิงก์จองออนไลน์' : '';
+  return `<div class="ct-line">
+    ${I.when ? `<span class="ct-when" title="${cbEsc(new Date(I.when.at).toLocaleString('th-TH'))}">🕒 ${I.when.t} <b>${cbEsc(ctWhenText(I.when.at))}</b></span>` : ''}
+    <button type="button" class="ct-chip${I.ch ? '' : ' empty'}" data-contact="${b._idx}" title="ช่องทางที่ลูกค้าติดต่อมา — แตะเพื่อแก้ / คัดลอกชื่อไว้ค้นแชท">${I.ch ? `${I.ch[2]} ${cbEsc(I.ch[1])}${I.handle ? ` · <b>${cbEsc(I.handle)}</b>` : ''}` : `💬 ติดต่อมาจากไหน?${I.handle ? ` · ${cbEsc(I.handle)}` : ''}`} ✎</button>
+    ${src ? `<span class="ct-src">${src}</span>` : ''}
+  </div>`;
+}
+function openContactEdit(b0, done){
+  const b = bkLive(b0) || b0; if(!b) return;
+  const I = ctInfo(b); let key = I.key;
+  const { ov, close } = rsSmallModal(`<div class="qa ct">
+      <p class="qa-k">💬 ช่องทางที่ลูกค้าติดต่อมา</p><h3>${cbEsc(b.customerName || 'ลูกค้า')}</h3>
+      ${I.when ? `<p class="ct-meta">🕒 ${I.when.t} ${cbEsc(ctWhenText(I.when.at))}</p>` : ''}
+      ${I.raw ? `<p class="ct-meta">ตอบในฟอร์มว่า “${cbEsc(I.raw)}”</p>` : ''}
+      <div class="ct-opts">${CT_CHANNELS.map(c=> `<button type="button" data-ct="${c[0]}" class="${key === c[0] ? 'on' : ''}">${c[2]} ${c[1]}</button>`).join('')}</div>
+      <label class="ct-lbl">ชื่อที่ใช้ในแชท / LINE ID / ชื่อ Facebook</label>
+      <input class="qa-note" data-ct-handle value="${cbEsc(I.handle)}" placeholder="เช่น Mai Coffee, @mai_123" autocomplete="off">
+      <div class="ct-acts"><button type="button" class="ct-a" data-ct-copy>📋 คัดลอกไว้ค้นแชท</button><button type="button" class="ct-a" data-ct-open>↗ เปิดกล่องแชท</button></div>
+      <button type="button" class="qa-save" data-ct-save>บันทึก</button>
+    </div>`);
+  const hIn = ov.querySelector('[data-ct-handle]'), openB = ov.querySelector('[data-ct-open]');
+  const syncOpen = ()=>{ const c = CT_CHANNELS.find(x=> x[0] === key); openB.hidden = !(c && c[3]); if(c && c[3]) openB.textContent = `↗ เปิด ${c[1]}`; };
+  ov.querySelectorAll('[data-ct]').forEach(bt=> bt.onclick = ()=>{ key = key === bt.dataset.ct ? '' : bt.dataset.ct; ov.querySelectorAll('[data-ct]').forEach(x=> x.classList.toggle('on', x.dataset.ct === key)); syncOpen(); });
+  syncOpen();
+  ov.querySelector('[data-ct-copy]').onclick = async ()=>{ const v = hIn.value.trim() || b.customerName || ''; try{ await navigator.clipboard.writeText(v); rsToast(`คัดลอก “${cbEsc(v)}” แล้ว — วางในช่องค้นหาแชทได้เลย`, 3500); }catch(e){ prompt('คัดลอกชื่อนี้', v); } };
+  openB.onclick = ()=>{ const c = CT_CHANNELS.find(x=> x[0] === key); if(c && c[3]) window.open(c[3], '_blank', 'noopener'); };
+  ov.querySelector('[data-ct-save]').onclick = async ()=>{
+    const live = bkLive(b) || b, h = hIn.value.trim();
+    [...new Set([live, b])].forEach(t=>{ if(key) t.contactChannel = key; else delete t.contactChannel; if(h) t.contactHandle = h; else delete t.contactHandle; });
+    await saveSharedBookings(); close(); flashSaved('บันทึกช่องทางติดต่อแล้ว ✓'); if(done) done();
+  };
+}
 /* ---------- ยอดคงเหลือหลังมัดจำ — lock what the learner still owes and give a PromptPay QR for exactly that amount.
    Locked on the booking (balance:{ total, deposit, amount, at, by, paid? }) so the QR, the customer's class link and
    the card always show the same figure; only the admin can unlock it. ---------- */
