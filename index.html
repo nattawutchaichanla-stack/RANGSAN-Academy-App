@@ -2841,17 +2841,19 @@
     body.rcp-printing [data-html2canvas-ignore]{ display:none !important; } body.rcp-printing .rcp{ padding:0; } }
   .ctb{ --ct:#6E6352; margin:8px 0 10px; border-radius:14px; background:color-mix(in srgb, var(--ct) 8%, #FFFDF7); border:1.5px solid color-mix(in srgb, var(--ct) 38%, transparent); border-left:5px solid var(--ct); font-family:'IBM Plex Sans Thai', system-ui, sans-serif; overflow:hidden; }
   .ctb-top{ display:flex; align-items:center; gap:10px; padding:10px 10px 8px 12px; }
-  .ctb-ic{ width:38px; height:38px; flex:none; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; background:#fff; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--ct) 45%, transparent); }
+  .ctb-ic{ width:34px; height:34px; flex:none; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; background:#fff; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--ct) 45%, transparent); }
   .ctb-txt{ flex:1; min-width:0; display:flex; flex-direction:column; } .ctb-txt small{ font-size:11.5px; font-weight:600; color:var(--ct); letter-spacing:.01em; }
   .ctb-txt b{ font-size:17px; font-weight:700; color:#1E1A14; line-height:1.3; overflow-wrap:anywhere; } .ctb-txt b i{ font-style:normal; font-weight:500; font-size:13px; color:#9A8D76; }
   .ctb-acts{ display:flex; gap:6px; flex-wrap:wrap; padding:0 10px 10px 12px; }
   .ctb-btn{ border:0; cursor:pointer; height:32px; padding:0 12px; border-radius:999px; background:#fff; font:inherit; font-size:12.5px; font-weight:600; color:#1E1A14; box-shadow:0 0 0 1px rgba(0,0,0,.09); display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
   .ctb-btn.ic{ width:32px; padding:0; justify-content:center; }
   .ctb-btn:hover{ box-shadow:0 0 0 1.5px var(--ct); }
-  .ctb-when{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:7px 12px 9px; border-top:1px dashed color-mix(in srgb, var(--ct) 30%, transparent); font-size:13px; color:#3A3226; }
+  .ctb-when{ display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; padding:6px 12px 8px; font-size:12.5px; border-top:1px dashed color-mix(in srgb, var(--ct) 30%, transparent); font-size:13px; color:#3A3226; }
   .ctb-k{ color:#7A6E5A; } .ctb-when b{ font-weight:700; } .ctb-src{ margin-left:auto; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.8); color:#8A7D66; }
   .ctb.empty{ --ct:#B97C12; border-style:dashed; border-left-style:solid; background:#FFF8E8; }
-  .ctb-pick{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; }
+  @media (min-width: 600px){ .ctb{ float:right; width:330px; margin:6px 0 10px 14px; position:relative; z-index:1; } }
+  .tk-row > div:first-child::after{ content:''; display:block; clear:both; }
+  .ctb-pick{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px 9px 12px; }
   .ctb-pick > span:nth-child(2){ flex:1; display:flex; flex-direction:column; } .ctb-pick b{ font-size:14.5px; color:#7A5410; } .ctb-pick small{ font-size:12px; color:#9A7A3C; }
   .ctb-go{ font-size:13px; font-weight:700; color:#fff; background:#B97C12; padding:6px 12px; border-radius:999px; }
   .ct-line{ display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; margin:4px 0 6px; font-size:12px; color:#7A6E5A; }
