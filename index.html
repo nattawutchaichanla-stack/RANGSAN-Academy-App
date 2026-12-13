@@ -2432,6 +2432,9 @@
   .scs-row .n{ flex:1; min-width:0; } .scs-row .n small{ display:block; font-size:11.5px; color:rgba(239,232,214,.6); margin-top:2px; }
   .scs-row .q{ color:rgba(239,232,214,.7); font-size:12.5px; } .scs-row .v{ font-weight:700; color:#F2C66D; min-width:64px; text-align:right; }
   .scs-meter{ height:6px; border-radius:4px; background:rgba(239,232,214,.12); margin-top:5px; overflow:hidden; } .scs-meter i{ display:block; height:100%; background:#F2C66D; border-radius:4px; }
+  .scs-tag{ font-style:normal; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:rgba(242,198,109,.16); color:#F2C66D; white-space:nowrap; }
+  .scs-slip{ all:unset; cursor:zoom-in; font-size:12.5px; font-weight:700; padding:4px 9px; border-radius:999px; background:rgba(155,200,255,.14); color:#BFD8F5; flex:none; }
+  .scs-noslip{ font-size:11px; padding:3px 8px; border-radius:999px; background:rgba(255,140,120,.12); color:#FFB3A6; flex:none; }
   .scs-split{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .scs-split div{ padding:10px 12px; border-radius:12px; background:rgba(239,232,214,.07); font-size:12px; color:rgba(239,232,214,.7); }
   .scs-split b{ display:block; font-size:17px; color:#EFE8D6; margin-top:2px; }
@@ -13392,6 +13395,7 @@ function confirmBookingTaught(bookingGroup, students, soldProducts, soldProducts
       sharedBookings[idx].taught = true;
       sharedBookings[idx].taughtStudents = i===0 ? students : 0; // avoid inflating group-summed stats
       sharedBookings[idx].soldProducts = i===0 ? (soldProducts || []) : [];
+      sharedBookings[idx].taughtAt = new Date().toISOString();
       sharedBookings[idx].soldProductsSlip = i===0 ? (soldProductsSlip || '') : '';
       if(i===0 && slipKeys.length > 1) sharedBookings[idx].soldProductsSlips = slipKeys; else delete sharedBookings[idx].soldProductsSlips;
       if(i===0 && window.__cfPay && window.__cfPay !== 'transfer') sharedBookings[idx].soldProductsPay = window.__cfPay; else delete sharedBookings[idx].soldProductsPay;
@@ -14980,8 +14984,20 @@ function openCertExport(){
 }
 
 /* ---------- ยอดตู้โชว์: what the cabinet has sold — staff sales at the sell tab plus customers buying from the showcase link ---------- */
+// products sold during a class (confirmed when the class is marked taught) — same stock, so they belong in the same summary
+function scClassSales(){
+  return (sharedBookings || []).filter(b=> b && b.taught && !b.busy && Array.isArray(b.soldProducts) && b.soldProducts.length).map(b=>{
+    const items = b.soldProducts.map(p=> ({ name:p.name, qty:Number(p.qty) || 0, price:Number(p.price) || 0 }));
+    const keys = (Array.isArray(b.soldProductsSlips) && b.soldProductsSlips.length ? b.soldProductsSlips : (b.soldProductsSlip ? [b.soldProductsSlip] : [])).filter(Boolean);
+    const c = courseById(b.courseId);
+    return { src:'class', date:b.date, time:b.taughtAt || '', total: items.reduce((t, i)=> t + i.qty * i.price, 0), items, seller: b.instructor || '',
+      payMethod: b.soldProductsPay === 'cash' ? 'cash' : b.soldProductsPay === 'mixed' ? 'mixed' : keys.length ? 'transfer' : '', slipKeys: keys,
+      course: c ? cbShortName(c) : '', customer: b.customerName || '' };
+  });
+}
+function scSaleSlips(x){ return x.src === 'class' ? (x.slipKeys || []) : [x.slipKey || x.slip].filter(Boolean); }
 function scSalesIn(period){
-  const today = rsLocalYMD(), all = (standaloneSales || []).filter(x=> x && x.date);
+  const today = rsLocalYMD(), all = (standaloneSales || []).filter(x=> x && x.date).concat(scClassSales());
   if(period === 'today') return all.filter(x=> x.date === today);
   if(period === 'month') return all.filter(x=> x.date.slice(0, 7) === today.slice(0, 7));
   if(period === '7d'){ const d = new Date(); d.setDate(d.getDate() - 6); const from = rsLocalYMD(d); return all.filter(x=> x.date >= from && x.date <= today); }
@@ -15018,11 +15034,15 @@ function openShowcaseSales(period){
   const top = [...by.entries()].sort((a, b)=> b[1].v - a[1].v).slice(0, 6), topMax = Math.max(1, ...top.map(([, o])=> o.v));
   const topHTML = top.length ? top.map(([n, o])=> `<div class="scs-row"><span class="n">${cbEsc(n)}<div class="scs-meter"><i style="width:${Math.round(o.v / topMax * 100)}%"></i></div></span><span class="q">×${o.q}</span><span class="v">${thb(o.v)}</span></div>`).join('')
     : `<p class="scs-empty">ยังไม่มีการขาย${label[period]}</p>`;
-  const self = list.filter(x=> x.self), staff = list.filter(x=> !x.self);
+  const self = list.filter(x=> x.self && x.src !== 'class'), staff = list.filter(x=> !x.self && x.src !== 'class'), inClass = list.filter(x=> x.src === 'class');
+  const needSlip = list.filter(x=> x.payMethod === 'transfer' || x.payMethod === 'mixed'), withSlip = needSlip.filter(x=> scSaleSlips(x).length);
   const cash = list.filter(x=> x.payMethod === 'cash'), tr = list.filter(x=> x.payMethod === 'transfer');
-  const recent = list.slice().sort((a, b)=> String(b.time || b.date).localeCompare(String(a.time || a.date))).slice(0, 8);
+  const recent = list.slice().sort((a, b)=> String(b.date).localeCompare(String(a.date)) || String(b.time || '').localeCompare(String(a.time || ''))).slice(0, 12);
   const when = x=> { const d = x.time ? new Date(x.time) : null; return d && !isNaN(d) ? d.toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : x.date; };
-  const recentHTML = recent.map(x=> `<div class="scs-row"><span class="n">${cbEsc((x.items || []).map(i=> `${i.name} ×${i.qty}`).join(', '))}<small>${cbEsc(when(x))} · ${cbEsc(x.self ? 'ลูกค้าซื้อเอง' : (x.seller || '-'))}${x.payMethod === 'cash' ? ' · เงินสด' : x.payMethod === 'transfer' ? ' · โอน' : ''}</small></span><span class="v">${thb(Number(x.total) || 0)}</span></div>`).join('');
+  const recentHTML = recent.map(x=>{ const sl = scSaleSlips(x);
+    return `<div class="scs-row"><span class="n">${x.src === 'class' ? '<em class="scs-tag">🎓 ขายในคอร์ส</em> ' : ''}${cbEsc((x.items || []).map(i=> `${i.name} ×${i.qty}`).join(', '))}<small>${cbEsc(x.src === 'class' ? x.date.split('-').reverse().slice(0, 2).join('/') : when(x))} · ${cbEsc(x.self ? 'ลูกค้าซื้อเอง' : (x.seller || '-').replace('อาจารย์', 'อ.'))}${x.src === 'class' && x.course ? ' · ' + cbEsc(x.course) : ''}${x.payMethod === 'cash' ? ' · เงินสด' : x.payMethod === 'transfer' ? ' · โอน' : x.payMethod === 'mixed' ? ' · โอน+เงินสด' : ''}</small></span>
+      ${sl.length ? `<button type="button" class="scs-slip" data-scs-slip="${cbEsc(sl[0])}" aria-label="ดูสลิป">📎${sl.length > 1 ? sl.length : ''}</button>` : (x.payMethod === 'transfer' ? '<span class="scs-noslip" title="ยังไม่มีสลิป">ไม่มีสลิป</span>' : '')}
+      <span class="v">${thb(Number(x.total) || 0)}</span></div>`; }).join('');
   const { ov } = rsSmallModal(`<div class="scs">
       <p class="qa-k">💰 ยอดตู้โชว์</p>
       <div class="cl-tabs" role="tablist">${P.map(([k, t])=> `<button type="button" role="tab" data-scs-p="${k}" class="${k === period ? 'on' : ''}" aria-selected="${k === period}">${t}</button>`).join('')}</div>
@@ -15033,13 +15053,16 @@ function openShowcaseSales(period){
       ${barsHTML}
       <p class="scs-sec">ขายดี${label[period]}</p>${topHTML}
       ${list.length ? `<p class="scs-sec">ขายโดย · ชำระเงิน</p><div class="scs-split">
-        <div>พนักงานขาย<b>${thb(scSalesSum(staff).t)}</b>${staff.length} บิล</div>
+        <div>ขายหน้าตู้ (พนักงาน)<b>${thb(scSalesSum(staff).t)}</b>${staff.length} บิล</div>
+        <div>🎓 ขายในคอร์สสอน<b>${thb(scSalesSum(inClass).t)}</b>${inClass.length} คลาส</div>
         <div>ลูกค้าซื้อเองผ่านลิงก์<b>${thb(scSalesSum(self).t)}</b>${self.length} บิล</div>
         <div>โอน<b>${thb(scSalesSum(tr).t)}</b>${tr.length} บิล</div>
-        <div>เงินสด<b>${thb(scSalesSum(cash).t)}</b>${cash.length} บิล${list.length - cash.length - tr.length ? ` · ไม่ระบุ ${list.length - cash.length - tr.length}` : ''}</div></div>
+        <div>เงินสด<b>${thb(scSalesSum(cash).t)}</b>${cash.length} บิล${list.length - cash.length - tr.length ? ` · อื่น ๆ ${list.length - cash.length - tr.length}` : ''}</div>
+        <div>📎 สลิปโอน<b>${withSlip.length}/${needSlip.length}</b>${needSlip.length - withSlip.length ? `ขาดสลิป ${needSlip.length - withSlip.length} บิล` : 'ครบทุกบิล'}</div></div>
       <p class="scs-sec">บิลล่าสุด</p>${recentHTML}` : ''}
     </div>`);
   ov.querySelectorAll('[data-scs-p]').forEach(b=> b.onclick = ()=> openShowcaseSales(b.dataset.scsP));
+  ov.querySelectorAll('[data-scs-slip]').forEach(b=> b.onclick = ()=> balSlipView(b.dataset.scsSlip));
   // 9punsit orders in this period, read live from APP RANGSAN (not stored here)
   const ab = ov.querySelector('[data-scs-app]'), box = ov.querySelector('[data-scs-app-list]');
   if(ab) ab.onclick = async ()=>{
@@ -22912,7 +22935,7 @@ function openBalance(b0, done){
 function balSlips(b){ const x = b && b.balance; return x && Array.isArray(x.slips) ? x.slips : []; }
 function balLastSlip(b){ const s = balSlips(b); return s.length ? s[s.length - 1] : null; }
 async function balSlipSrc(key){
-  if(!key) return ''; let v = slipCache.get(key);
+  if(!key) return ''; if(/^data:image\//.test(key)) return key; let v = slipCache.get(key);
   if(!v){ try{ const r = await window.storage.get(key, true); v = (r && r.value) || ''; if(v) slipCache.set(key, v); }catch(e){} }
   return v;
 }
