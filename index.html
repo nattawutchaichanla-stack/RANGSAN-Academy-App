@@ -2189,6 +2189,13 @@
   .ccx-mapinfo h3{ margin:0; font-size:14px; line-height:1.4; } .ccx-mapinfo p{ margin:3px 0 10px; font-size:12.5px; color:#7A6F5E; line-height:1.5; }
   .ccx-help{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; } .ccx-help h3{ margin:0; font-size:15px; } .ccx-help p{ margin:2px 0 0; font-size:12.5px; color:#7A6F5E; }
   .ccx-foot{ text-align:center; font-size:11px; color:#A89A80; margin:2px 0 0; }
+  .ccx-pre{ display:flex; flex-direction:column; gap:10px; } .ccx-pre .ccx-h{ margin-bottom:2px; }
+  .ccx-pre-a{ display:flex; align-items:center; gap:13px; padding:13px 14px; border-radius:16px; text-decoration:none; color:inherit; background:#F7F2E6; border:1px solid #ECE3CF; transition:transform .2s, box-shadow .2s; }
+  .ccx-pre-a:active{ transform:scale(.985); } .ccx-pre-a:hover{ box-shadow:0 8px 20px -12px rgba(11,42,21,.45); }
+  .ccx-pre-a .ic{ flex:none; width:44px; height:44px; border-radius:13px; display:grid; place-items:center; font-size:21px; background:#fff; }
+  .ccx-pre-a b{ display:block; font-size:14.5px; color:#0B2A15; } .ccx-pre-a small{ display:block; margin-top:2px; font-size:12px; line-height:1.5; color:#7A6F5E; }
+  .ccx-pre-a i{ margin-left:auto; font-style:normal; font-size:22px; color:#B98A33; }
+  .ccx-pre-a.walk{ background:linear-gradient(135deg,#0B2A15,#1B4A2B); border-color:transparent; } .ccx-pre-a.walk b{ color:#F3D78E; } .ccx-pre-a.walk small{ color:rgba(246,240,226,.78); } .ccx-pre-a.walk .ic{ background:rgba(243,215,142,.16); }
   @media (min-width:600px){ .ccx-hero{ margin-top:16px; border-radius:30px; } }
   @media (prefers-reduced-motion: reduce){ .ccx-greet, .ccx-pass, .ccx-card, .ccx-now, .ccx-mpin, .ccx-pop{ animation:none !important; } }
   #rsBell{ all:unset; position:fixed; z-index:1500; top:calc(env(safe-area-inset-top, 0px) + 12px); right:14px; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; cursor:pointer;
@@ -22702,6 +22709,15 @@ async function startCustomerClass(id){
         <div class="ccx-stub"><div><small>ที่นั่ง</small><b>${seatNo || '–'}</b></div><div><small>ผู้เรียน</small><b>${cbEsc(me.customerName || '')}</b></div>
           <div class="ccx-acts">${b.taught ? '' : `<a class="ccx-btn" href="${ccGcal(b)}" target="_blank" rel="noopener">＋ ปฏิทิน</a>`}<a class="ccx-btn ghost" href="${CC_MAP}" target="_blank" rel="noopener">📍 แผนที่</a></div></div>
       </article>
+      ${b.taught ? '' : (()=>{ // before class: walk the room in 3D (with this learner's room, seat and teacher) + the course film
+        const q = new URLSearchParams({ name: (me.customerName || me.customerNameEn || 'ผู้เรียน').split(/\s+/)[0], teacher: who ? who.replace('อาจารย์','อ.') : 'ทีมผู้สอน', course: cshort,
+          when: `${d.toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'short'})} · ${start} น.` });
+        const walkable = rz === 'lec' || rz === 'bar';
+        const wseat = ((seatNo || 1) - 1) % (rz === 'bar' ? 4 : 8) + 1; // the 3D rooms have 4 bar stools / 8 table seats
+        if(walkable){ q.set('room', rz); q.set('seat', String(wseat)); }
+        return `<section class="ccx-card ccx-pre"><div class="ccx-h"><h3>✨ ก่อนวันเรียน</h3><span>ลองดูก่อนได้เลย</span></div>
+          ${walkable ? `<a class="ccx-pre-a walk" href="walk.html?${q.toString()}"><span class="ic">🚶</span><span><b>เดินชมห้องเรียนแบบ 3 มิติ</b><small>เดินไป${cbEsc(room.name)} หาที่นั่ง ${wseat} ของคุณ ทักทาย${who ? cbEsc(who.replace('อาจารย์','อ.')) : 'ผู้สอน'} ลองสกัดช็อตแรก</small></span><i>›</i></a>` : ''}
+          <a class="ccx-pre-a film" href="tour.html"><span class="ic">🎬</span><span><b>ชมคลิปแนะนำ RANGSAN Academy</b><small>เลื่อนจอแล้วกล้องพาเดินตั้งแต่หน้าร้าน ห้องทฤษฎี ถึงเครื่องชง</small></span><i>›</i></a></section>`; })()}
       ${(()=>{ const P = payState(b); if(P.status === 'none') return '';
         const lbl = { paid:'✓ ชำระครบแล้ว', due:'🔒 ล็อกยอดแล้ว', deposit:'ชำระมัดจำแล้ว' }[P.status];
         return `<section class="ccx-card ccx-pay ${P.status}"><div class="ccx-h"><h3>${P.status === 'due' ? '💳 ชำระส่วนที่เหลือ' : '🧾 การชำระเงิน'}</h3><span>${lbl}</span></div>
