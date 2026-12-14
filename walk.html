@@ -37,6 +37,13 @@
   #joy .ring{ position:absolute; inset:0; border-radius:50%; background:rgba(11,42,21,.45); border:1.5px solid rgba(243,215,142,.35); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
   #joy .ring::before{ content:'เดิน'; position:absolute; left:0; right:0; bottom:-22px; text-align:center; font-size:11px; color:rgba(246,240,226,.75); }
   #goMine{ position:fixed; right:calc(env(safe-area-inset-right) + 16px); bottom:calc(env(safe-area-inset-bottom) + 30px); z-index:6; border:0; cursor:pointer; padding:13px 18px; border-radius:999px; font-size:14px; font-weight:700; color:#0B2A15; background:linear-gradient(140deg,#F8E2A6,#D2A24A); box-shadow:0 10px 26px -8px rgba(210,162,74,.7); display:flex; gap:7px; align-items:center; }
+  .keys{ position:fixed; left:calc(env(safe-area-inset-left) + 18px); bottom:calc(env(safe-area-inset-bottom) + 18px); z-index:6; display:none; align-items:center; gap:14px; padding:12px 16px; border-radius:18px; font-size:12px; color:rgba(246,240,226,.85); }
+  .keys .pad{ display:grid; grid-template-columns:repeat(3,30px); grid-template-rows:repeat(2,30px); gap:4px; }
+  .keys kbd{ display:grid; place-items:center; border-radius:8px; font:700 12px 'IBM Plex Sans Thai', sans-serif; color:#0B2A15; background:linear-gradient(140deg,#F8E2A6,#D2A24A); box-shadow:0 3px 0 #8c6a2a; transition:transform .08s, box-shadow .08s; }
+  .keys kbd.on{ transform:translateY(3px); box-shadow:0 0 0 #8c6a2a; }
+  .keys kbd[data-k=KeyW]{ grid-area:1/2; } .keys kbd[data-k=KeyA]{ grid-area:2/1; } .keys kbd[data-k=KeyS]{ grid-area:2/2; } .keys kbd[data-k=KeyD]{ grid-area:2/3; }
+  .keys p{ margin:0; line-height:1.7; } .keys b{ color:var(--gold2); }
+  @media (hover:hover) and (pointer:fine){ #joy{ display:none; } .keys{ display:flex; } #hint{ bottom:calc(env(safe-area-inset-bottom) + 110px); } }
   #hint{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 158px); transform:translateX(-50%); z-index:4; padding:8px 14px; border-radius:999px; font-size:12.5px; white-space:nowrap; transition:opacity .6s; pointer-events:none; }
 
   /* floating labels */
@@ -125,6 +132,7 @@
   <button type="button" class="missions glass" id="mBtn" aria-label="ดูภารกิจ"><div class="dots" id="mDots"></div><span id="mTxt">ภารกิจ 0/5</span></button>
 </div>
 <div id="mini" class="glass" aria-hidden="true"><canvas id="miniCv" width="236" height="236"></canvas></div>
+<div class="keys glass" id="keysHud" aria-hidden="true"><div class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></div><p><b>W A S D</b> เดิน · <b>Shift</b> เดินเร็ว<br><b>ลากเมาส์</b> มองรอบ ๆ · <b>Q / E</b> หันซ้าย-ขวา</p></div>
 <div id="joy" aria-label="จอยสติ๊กเดิน"><div class="ring"></div><div class="knob"></div></div>
 <button type="button" id="goMine">⭐ <span id="goMineT">ไปที่นั่งของฉัน</span></button>
 <div id="hint" class="glass">ลากจอเพื่อมองรอบ ๆ · ใช้จอยเดิน · แตะพื้นเพื่อเดินไปตรงนั้น</div>
@@ -139,7 +147,8 @@
     <div class="pass glass" id="pass"></div>
     <div class="load" id="load"><i></i></div>
     <button type="button" class="btn" id="startBtn" disabled>กำลังเตรียมห้อง…</button>
-    <div class="how"><span>👆 ลากเพื่อมอง</span><span>🕹️ จอยซ้ายล่างเพื่อเดิน</span><span>✨ แตะป้ายสีทอง</span></div>
+    <div class="how" id="howTouch"><span>👆 ลากเพื่อมอง</span><span>🕹️ จอยซ้ายล่างเพื่อเดิน</span><span>✨ แตะป้ายสีทอง</span></div>
+    <div class="how" id="howKeys" hidden><span>⌨️ W A S D เดิน</span><span>🖱️ ลากเมาส์เพื่อมอง</span><span>✨ คลิกป้ายสีทอง</span></div>
   </div>
 </div>
 <div class="nogl" id="nogl"><div><p class="logo">Rangsan</p><p style="margin-top:14px;line-height:1.7">อุปกรณ์นี้ยังแสดงห้องแบบ 3 มิติไม่ได้<br>ลองเปิดด้วย Chrome หรือ Safari ล่าสุดนะครับ</p></div></div>
@@ -178,6 +187,8 @@ if(PREVIEW) $('#goMineT').textContent = 'ลองไปนั่ง';
 $('#pass').innerHTML = `<div class="full"><small>คอร์ส</small><b>${esc(ME.course)}</b></div>
   <div><small>วันเรียน</small><b>${esc(ME.when)}</b></div><div><small>ผู้สอน</small><b>${esc(ME.teacher)}</b></div>
   <div><small>ห้องเรียน</small><b>${PREVIEW ? 'ทีมงานจะแจ้ง' : ROOMNAME[ME.room]}</b></div><div><small>ที่นั่ง</small><b>${PREVIEW ? 'ลองเลือกนั่งได้' : 'ที่นั่ง ' + ME.seat}</b></div>`;
+const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches; // a computer with a mouse and keyboard
+if(FINE){ $('#howTouch').hidden = true; $('#howKeys').hidden = false; $('#hint').textContent = 'กด W A S D เพื่อเดิน · ลากเมาส์เพื่อมองรอบ ๆ · คลิกพื้นเพื่อเดินไปตรงนั้น'; }
 const setLoad = v=> { $('#load i').style.width = Math.round(v * 100) + '%'; };
 setLoad(.15);
 
@@ -296,8 +307,18 @@ function tryMove(dx, dz){
   return moved;
 }
 const keys = {};
-addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; if(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault(); if(e.key === 'Escape') closeSheet(); });
-addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+// keys by their place on the keyboard (e.code), so W A S D work with a Thai layout or Caps Lock on too
+const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space'];
+addEventListener('keydown', e=>{
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.code === 'Escape' || e.key === 'Escape'){ closeSheet(); return; }
+  if(!MOVE_KEYS.includes(e.code)) return;
+  e.preventDefault(); keys[e.code] = true;
+  if(!started && e.code !== 'ShiftLeft' && e.code !== 'ShiftRight'){ const b = $('#startBtn'); if(!b.disabled) b.click(); }
+  if(started && !closeUp && !seated && !['ShiftLeft', 'ShiftRight'].includes(e.code)){ cancelAuto(); hideHint(); }
+});
+addEventListener('keyup', e=>{ keys[e.code] = false; });
+addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; }); // no stuck keys after switching windows
 // joystick
 const joy = $('#joy'), knob = joy.querySelector('.knob'); const J = { id: null, x: 0, y: 0 };
 joy.addEventListener('pointerdown', e=>{ J.id = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e); cancelAuto(); hideHint(); e.preventDefault(); });
@@ -547,11 +568,13 @@ function loop(){
   if(started && !closeUp && !seated){
     // input → move
     let mx = J.x, mz = J.y;
-    if(keys['w'] || keys['arrowup']) mz -= 1; if(keys['s'] || keys['arrowdown']) mz += 1;
-    if(keys['a']) mx -= 1; if(keys['d']) mx += 1;
-    if(keys['arrowleft']) P.yaw += dt * 1.9; if(keys['arrowright']) P.yaw -= dt * 1.9;
+    if(!sheetOpen){
+      if(keys.KeyW || keys.ArrowUp) mz -= 1; if(keys.KeyS || keys.ArrowDown) mz += 1;
+      if(keys.KeyA) mx -= 1; if(keys.KeyD) mx += 1;
+      if(keys.ArrowLeft || keys.KeyQ) P.yaw += dt * 1.9; if(keys.ArrowRight || keys.KeyE) P.yaw -= dt * 1.9;
+    }
     if(mx || mz){ cancelAuto(); }
-    let moveX = 0, moveZ = 0, speed = 1.7;
+    let moveX = 0, moveZ = 0, speed = (keys.ShiftLeft || keys.ShiftRight) ? 3.0 : 1.7; // Shift = walk faster
     if(auto && auto.pts.length){
       const tgt = auto.pts[0], dx = tgt.x - P.pos.x, dz = tgt.z - P.pos.z, d = Math.hypot(dx, dz);
       if(d < .12){ auto.pts.shift(); if(!auto.pts.length){ const f = auto.then; auto = null; if(f) f(); } }
@@ -598,6 +621,7 @@ function loop(){
       a.rotation.z = .08 + k * 2.55; a.rotation.x = Math.sin(waveT * 12) * .25 * k; if(waveT > 3) waveT = -1; }
   }
   updateShot(dt);
+  if(FINE) document.querySelectorAll('#keysHud kbd').forEach(k=> k.classList.toggle('on', !!keys[k.dataset.k]));
   renderer.render(scene, camera);
   updateLabels(); updateParts();
   if(bubbleEl && teacher){ tmpV.set(teacher.g.position.x, 2.05, teacher.g.position.z).project(camera); bubbleEl.style.transform = `translate(${(tmpV.x * .5 + .5) * innerWidth}px, ${(-tmpV.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; bubbleEl.style.display = tmpV.z < 1 ? '' : 'none'; }
