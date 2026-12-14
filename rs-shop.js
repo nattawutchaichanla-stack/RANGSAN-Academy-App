@@ -25,11 +25,12 @@ async function sset(key, value){
 const sjson = async (key, dflt)=>{ const v = await sget(key); try{ return v ? JSON.parse(v) : dflt; }catch(e){ return dflt; } };
 
 /* ---------- the app's showcase rules (same as index.html) ---------- */
-const PACK_IMG = [['ศรีนวล','srinuan'], ['แมวเป้า','maewblow'], ['เทพสามตา','thepsamta'], ['ใบชาเขียว','greentea'], ['ใบชาไทย','thaitea'],
+const PACK_IMG = [['รังสรรค์ชาไต้หวัน','rs_taiwan'], ['รังสรรค์ชาไทย','rs_thaitea'], ['ใบชาไต้หวัน','taiwan_leaf'], ['อาบัง','abang'], ['ปักษ์ใต้','paktai'], ['เดอะรังสรรค์','therangsan'], ['AMETHYST','amethyst'], ['Amethyst','amethyst'], ['อเมทิสต์','amethyst'],
+  ['ศรีนวล','srinuan'], ['แมวเป้า','maewblow'], ['เทพสามตา','thepsamta'], ['ใบชาเขียว','greentea'], ['ใบชาไทย','thaitea'],
   ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ','jasmine'],
   ['ไซรัปส้ม','syrup_orange'], ['ไซรัปเสาวรส','syrup_passion'], ['ไซรัปแอปเปิ้ล','syrup_apple'], ['ไซรัปบลูฮาวาย','syrup_bluehawaii'], ['ไซรัปคาราเมล','syrup_caramel'],
   ['ผงปั่น','pw_frappe'], ['ผงมะนาว','pw_lime'], ['ผงครีมชีส','pw_creamcheese'], ['นมผงฮอกไกโด','pw_hokkaido'],
-  ['Colombia','colombia'], ['Vanilla Whisky','vanilla_whisky']];
+  ['Colombia','colombia'], ['Vanilla Whisky','vanilla_whisky'], ['มัทฉะ','matcha_sao']];
 export const packImg = p=>{ if(!p) return ''; if(p.photo) return p.photo; const n = String(p.name || ''); const m = PACK_IMG.find(([k])=> n.includes(k)); return m ? `brand/packs/${m[1]}.webp` : ''; };
 export const scBase = n=> n.replace(/\s*\d+(\.\d+)?\s*(กรัม|g|กก\.?|kg|มล\.?|ml)\s*$/i, '').trim();
 export const scSize = n=>{ const m = n.match(/(\d+(?:\.\d+)?)\s*(กรัม|g|กก\.?|kg|มล\.?|ml)\s*$/i); if(!m) return 0; const v = +m[1]; return /กก|kg/i.test(m[2]) ? v * 1000 : v; };
