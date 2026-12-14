@@ -295,6 +295,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createWorld } from './rs-world.js';
+import { loadShowcase, cabinetCells } from './rs-shop.js';
 
 const $ = s=> document.querySelector(s);
 const clamp = (v, a = 0, b = 1)=> v < a ? a : v > b ? b : v;
@@ -331,6 +332,9 @@ async function build(){
   try{ await Promise.race([Promise.all([document.fonts.load('700 40px "IBM Plex Sans Thai"'), document.fonts.load('700 40px "Noto Serif Thai"')]), new Promise(r=> setTimeout(r, 2500))]); }catch(e){}
   setLoad(.6);
   WORLD.build();
+  // the showcase shows what is really on the shelf today (read only here)
+  WORLD.W.onTex = ()=>{ dirty = true; };
+  try{ await Promise.race([loadShowcase().then(()=> WORLD.fillCabinet(cabinetCells())), new Promise(r=> setTimeout(r, 4000))]); }catch(e){}
   const t1 = WORLD.person(2.15, 7.72, Math.PI / 2, 'ผู้สอน'); t1.arms[1].rotation.z = .5; // a hand half raised, as if explaining
   WORLD.person(2.05, 3.7, .35, 'ผู้สอน');
   setLoad(1);

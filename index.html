@@ -19529,6 +19529,8 @@ function setupRotatingAvatars(){
    for whoever is signed in there: a toast, a phone/desktop notification, and the 🔔 list. */
 let sharedNotices = [];
 const NOTICE_KEEP = 300;
+// a showcase notice: one product (from the shop page) or a whole cart (from the 3D walk)
+const ntShopItems = n=> Array.isArray(n.items) && n.items.length ? n.items.map(i=> `${i.name} ×${i.qty}`).join(', ') : `${n.item} × ${n.qty}`;
 async function loadSharedNotices(){
   try{ const r = await window.storage.get('shared_notices', true); const v = r && r.value ? JSON.parse(r.value) : []; sharedNotices = Array.isArray(v) ? v : []; }
   catch(e){ console.error('notices load failed', e); }
@@ -19586,14 +19588,14 @@ function checkMyNotices(){
   if(fresh.length){
     fresh.forEach(n=> seen.add(n.id));
     const first = fresh.slice(0, 3).map(n=>{ if(n.kind === 'daily') return `📋 <b>สรุปยอดวันนี้</b> ${dailyB(n.total)}<br><span style="opacity:.8;">ค่าคอร์ส ${dailyB(n.course)} · สินค้า ${dailyB(n.product)}${n.out || n.low ? ` · สต๊อกหมด ${n.out} ใกล้หมด ${n.low}` : ' · สต๊อกยังพอ'}</span>`;
-      if(n.kind === 'showcase') return `🛍 <b>${cbEsc(n.name)}</b> ซื้อเองหน้าตู้โชว์<br><span style="opacity:.8;">${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ${n.cash ? '💵 รอรับเงินสด' : 'รอตรวจสลิป'}</span>`;
+      if(n.kind === 'showcase') return `🛍 <b>${cbEsc(n.name)}</b> ${n.via === 'walk3d' ? 'สั่งจากเดินชม 3D' : 'ซื้อเองหน้าตู้โชว์'}<br><span style="opacity:.8;">${cbEsc(ntShopItems(n))} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ${n.cash ? '💵 รอรับเงินสด' : 'รอตรวจสลิป'}</span>`;
       if(n.kind === 'lowstock') return `📦 <b>${cbEsc(n.name)}</b> ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}<br><span style="opacity:.8;">เหลือ ${n.left} ${cbEsc(n.unit || '')} · ขั้นต่ำ ${n.min}</span>`;
       const c = courseById(n.courseId); return `💰 <b>${cbEsc(n.name)}</b> ${n.late ? 'ส่งสลิปมัดจำ' : 'โอนมัดจำแล้ว'}<br><span style="opacity:.8;">${cbEsc(c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : '')} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</span>`; });
     rsToast(first.join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0;">') + (fresh.length > 3 ? `<br>และอีก ${fresh.length - 3} รายการ` : '') + `<br><span style="opacity:.7;font-size:12px;">แตะ 🔔 ${fresh.some(n=> n.kind !== 'lowstock') ? 'เพื่อดูสลิป' : 'เพื่อดูรายละเอียด'}</span>`, 12000);
     try{ if('Notification' in window && Notification.permission === 'granted'){
       const n = fresh[0]; const c = courseById(n.courseId);
       if(n.kind === 'daily') new Notification(`สรุปยอดวันนี้ ${dailyB(n.total)}`, { body:`ค่าคอร์ส ${dailyB(n.course)} · สินค้า ${dailyB(n.product)}`, tag:'rangsan-daily' }); else
-      if(n.kind === 'showcase') new Notification(`${n.name} ซื้อเองหน้าตู้โชว์`, { body:`${n.item} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')}`, tag:'rangsan-showcase' }); else
+      if(n.kind === 'showcase') new Notification(`${n.name} ${n.via === 'walk3d' ? 'สั่งจากเดินชม 3D' : 'ซื้อเองหน้าตู้โชว์'}`, { body:`${ntShopItems(n)} · ฿${Number(n.total || 0).toLocaleString('th-TH')}`, tag:'rangsan-showcase' }); else
       if(n.kind === 'lowstock') new Notification(`${n.name} ${n.left <= 0 ? 'หมดแล้ว' : 'ใกล้หมด'}`, { body:`เหลือ ${n.left} ${n.unit || ''} · ขั้นต่ำ ${n.min}`, tag:'rangsan-stock' }); else
       new Notification(fresh.length > 1 ? `ลูกค้าโอนมัดจำ ${fresh.length} คน` : `${n.name} โอนมัดจำแล้ว`, { body: `${c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : ''} · ${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'})}`, tag:'rangsan-deposit' }); } }catch(e){}
   }
@@ -19617,7 +19619,7 @@ function openNoticePanel(){
       <small class="nt-at">${new Date(n.date + 'T00:00:00').toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'})} · ส่งอัตโนมัติ ${DAILY_HOUR}:00 น.</small>
       <span class="nt-acts"><button type="button" class="btn small ghost" data-nt-daily="${n.date}">📋 ดูสรุป</button></span></div></div>`;
     if(n.kind === 'showcase') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">🛍</span><div class="nt-main">
-      <b>${cbEsc(n.name)} <em>ซื้อเองหน้าตู้โชว์</em></b><small>${cbEsc(n.item)} × ${n.qty} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ${n.cash ? '💵 เงินสด รอรับที่เคาน์เตอร์' : 'โอนแล้ว'} · ตัดสต๊อกแล้ว</small>
+      <b>${cbEsc(n.name)} <em>${n.via === 'walk3d' ? 'สั่งจากเดินชม 3D' : 'ซื้อเองหน้าตู้โชว์'}</em></b><small>${cbEsc(ntShopItems(n))} · ฿${Number(n.total || 0).toLocaleString('th-TH')} · ${n.cash ? '💵 เงินสด รอรับที่เคาน์เตอร์' : 'โอนแล้ว'} · ตัดสต๊อกแล้ว</small>
       <small class="nt-at">${new Date(n.at).toLocaleString('th-TH',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${n.phone ? ` · 📞 ${cbEsc(n.phone)}` : ''}</small>
       <span class="nt-acts">${n.slipKey ? `<button type="button" class="btn small ghost" data-nt-slipkey="${cbEsc(n.slipKey)}">🧾 ดูสลิป</button>` : ''}</span></div></div>`;
     if(n.kind === 'lowstock') return `<div class="nt-row${read.has(n.id) ? '' : ' new'}"><span class="nt-ic">📦</span><div class="nt-main">

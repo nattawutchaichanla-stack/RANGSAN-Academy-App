@@ -165,6 +165,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createWorld } from './rs-world.js';
+import { createShopUI, loadShowcase, cabinetCells } from './rs-shop.js';
 
 /* ================= who is visiting (from the class link) ================= */
 const Q = new URLSearchParams(location.search);
@@ -246,6 +247,12 @@ async function build(){
   W.interact.push({ id: 'shot', obj: machineB, at: new THREE.Vector3(mb.x, 1.95, mb.z), stand: new THREE.Vector3(mb.x, 0, 7.03), face: mb.clone(), label: '⏱️ ลองสกัดช็อตแรก' });
   const sStand = ME.room === 'bar' ? new THREE.Vector3(s.x + .3, 0, s.z < 7.5 ? 7.03 : 8.55) : new THREE.Vector3(s.x + .32, 0, s.z < 5 ? 4.36 : 6.36);
   W.interact.push({ id: 'seat', obj: ring, at: new THREE.Vector3(s.x, 1.35, s.z), stand: sStand, face: new THREE.Vector3(s.x, .8, s.z), label: PREVIEW ? '⭐ ลองนั่งเคาน์เตอร์ฝึก' : `⭐ ที่นั่งของคุณ · ที่นั่ง ${ME.seat}`, seat: s });
+  // the showcase: real stock from the shop, and a place to stand and buy from it
+  W.labelsAt = W.labelsAt.filter(l=> !l.t.includes('ตู้โชว์'));
+  const cabC = W.CAB, cabZ = (cabC.z0 + cabC.z1) / 2;
+  const cabHit = new THREE.Mesh(new THREE.BoxGeometry(.6, cabC.top + .3, cabC.z1 - cabC.z0), new THREE.MeshBasicMaterial({ visible: false })); cabHit.position.set(cabC.face - .3, (cabC.top + .3) / 2, cabZ); scene.add(cabHit);
+  W.interact.push({ id: 'shop', obj: cabHit, at: new THREE.Vector3(cabC.face + .1, cabC.top + .55, cabZ), stand: new THREE.Vector3(6.15, 0, 3.86), face: new THREE.Vector3(cabC.face - .2, 1.0, cabZ), label: '🛍 ตู้โชว์ · เลือกซื้อสินค้า' });
+  loadShowcase().then(()=> WORLD.fillCabinet(cabinetCells())).catch(e=> console.warn('showcase load failed', e));
   buildGuide();
   buildLabels();
   setLoad(1);
@@ -311,7 +318,8 @@ const keys = {};
 const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space'];
 addEventListener('keydown', e=>{
   if(e.metaKey || e.ctrlKey || e.altKey) return;
-  if(e.code === 'Escape' || e.key === 'Escape'){ closeSheet(); return; }
+  if(e.code === 'Escape' || e.key === 'Escape'){ if(shop.isOpen) shop.close(); else closeSheet(); return; }
+  if(e.target && e.target.closest && e.target.closest('input, textarea, select')) return; // typing a name in the shop
   if(!MOVE_KEYS.includes(e.code)) return;
   e.preventDefault(); keys[e.code] = true;
   if(!started && e.code !== 'ShiftLeft' && e.code !== 'ShiftRight'){ const b = $('#startBtn'); if(!b.disabled) b.click(); }
@@ -336,8 +344,12 @@ cv.addEventListener('pointerup', e=>{ if(e.pointerId !== drag.id) return; drag.i
 cv.addEventListener('pointercancel', ()=>{ drag.id = null; });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function tap(x, y){
-  if(closeUp || seated || sheetOpen) return;
+  if(closeUp || seated || sheetOpen || shop.isOpen) return;
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  // a cubby of the showcase: walk up to it and open that product
+  const ch = W.cabHits && W.cabHits.length ? ray.intersectObjects(W.cabHits, false)[0] : null;
+  const wallHit = ray.intersectObjects(wallsGroup, false)[0];
+  if(ch && (!wallHit || ch.distance < wallHit.distance)){ const it = W.interact.find(i=> i.id === 'shop'); const cell = ch.object.userData.empty ? null : ch.object.userData.cell; it.cell = cell; return goTo(it); }
   const objs = W.interact.map(i=> i.obj);
   const hits = ray.intersectObjects(objs.concat(W.floors, wallsGroup), true);
   if(!hits.length) return;
@@ -383,7 +395,9 @@ function paintMissions(){
   $('#mTxt').textContent = n === MISSIONS.length ? 'ครบแล้ว 🎁' : `ภารกิจ ${n}/${MISSIONS.length}`;
 }
 function complete(id){ if(done[id]) return; done[id] = true; saveDone(); paintMissions(); if(MISSIONS.every(m=> done[m.id])) setTimeout(reward, 900); }
-function act(it){ ({ check: openChecklist, teacher: greet, machine: openParts, shot: openShot, seat: sitDown })[it.id](it); }
+function act(it){ ({ check: openChecklist, teacher: greet, machine: openParts, shot: openShot, seat: sitDown, shop: openShop })[it.id](it); }
+function openShop(it){ const c = it && it.cell; if(it) it.cell = null; shop.open('cab', c != null ? c : undefined); }
+const shop = createShopUI({ getMe: ()=> ({ name: ME.name, when: Q.get('when') ? ME.when : '' }), onOpen: ()=>{ cancelAuto(); hideHint(); }, onOrder: rec=>{ toast(`✓ สั่งซื้อแล้ว · ${rec.items.length} รายการ`); loadShowcase().then(()=> WORLD.fillCabinet(cabinetCells())).catch(()=>{}); } });
 
 /* ----- sheet helpers ----- */
 const sheet = $('#sheet'); let sheetOpen = false, onSheetClose = null;
@@ -392,7 +406,9 @@ function closeSheet(){ if(!sheetOpen) return; sheet.classList.remove('on'); shee
 $('#mBtn').onclick = ()=>{
   openSheet(`<p class="k">ภารกิจเดินชมห้อง</p><h3>ทำครบ 5 อย่าง รับของขวัญวันเรียน 🎁</h3>
     <div class="mlist">${MISSIONS.map(m=> `<button type="button" class="mitem${done[m.id] ? ' done' : ''}" data-go="${m.id}"><span class="ic">${m.ic}</span><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small></span><span class="st">${done[m.id] ? '✓ เสร็จแล้ว' : 'พาไป ›'}</span></button>`).join('')}</div>
+    <button type="button" class="btn ghost" data-shopgo style="margin-bottom:8px">🛍 เปิดตู้โชว์ · เลือกซื้อสินค้า</button>
     <button type="button" class="btn ghost" data-close>เดินชมต่อ</button>`);
+  sheet.querySelector('[data-shopgo]').onclick = ()=>{ closeSheet(); goTo(W.interact.find(i=> i.id === 'shop')); };
   sheet.querySelectorAll('[data-go]').forEach(b=> b.onclick = ()=>{ const it = W.interact.find(i=> i.id === b.dataset.go); closeSheet(); if(it) goTo(it); });
   sheet.querySelector('[data-close]').onclick = closeSheet;
 };
@@ -565,7 +581,7 @@ const clock = new THREE.Clock(); let started = false, tAll = 0;
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), look = new THREE.Vector3(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
 function loop(){
   const dt = Math.min(.05, clock.getDelta()); tAll += dt;
-  if(started && !closeUp && !seated){
+  if(started && !closeUp && !seated && !shop.isOpen){
     // input → move
     let mx = J.x, mz = J.y;
     if(!sheetOpen){

@@ -393,18 +393,79 @@ export function createWorld(THREE, { RoundedBoxGeometry, RoomEnvironment, mergeG
     SEATS.bar.forEach(s=> stools.push([s.x, s.z, 0]));
   }
 
+  /* ---------- the showcase cabinet (ตู้โชว์) ---------- */
+  const CAB = { face: 4.95, back: 4.45, z0: 1.75, z1: 4.37, cols: 6, rows: 4, base: .14, rowH: .4 };
+  CAB.cw = (CAB.z1 - CAB.z0) / CAB.cols; CAB.top = CAB.base + CAB.rows * CAB.rowH;
+  function buildCabinet(){
+    const sx = (CAB.face + CAB.back) / 2, d = CAB.face - CAB.back, zc = (CAB.z0 + CAB.z1) / 2, len = CAB.z1 - CAB.z0;
+    box(.03, CAB.top + .06, len, M.teak, CAB.back + .015, (CAB.top + .06) / 2, zc);                // back
+    for(let c = 0; c <= CAB.cols; c++) box(d, CAB.top - CAB.base, .03, M.teak, sx, (CAB.top + CAB.base) / 2, CAB.z0 + c * CAB.cw); // uprights
+    for(let r = 0; r <= CAB.rows; r++) box(d, .03, len + .03, M.teak, sx, CAB.base + r * CAB.rowH, zc, { cast: r === CAB.rows }); // boards
+    box(d + .02, CAB.base, len + .04, M.walnut, sx, CAB.base / 2, zc);                              // plinth
+    box(d + .04, .05, len + .08, M.teak, sx + .01, CAB.top + .04, zc);                              // crown
+    // on top: three coffee sacks and two plants, as in the shop
+    [[zc - .55, '#c9b48a'], [zc, '#b9a273'], [zc + .55, '#c3ad80']].forEach(([z, c])=> box(.36, .26, .42, std({ color: c, roughness: 1 }), sx, CAB.top + .2, z, { round: .08 }));
+    plantBush(sx, CAB.top + .1, CAB.z0 + .18, .3, 5); plantBush(sx, CAB.top + .1, CAB.z1 - .18, .3, 5);
+    solid(4.43, CAB.z0, CAB.face, CAB.z1, 'shelf'); shadowBlob(sx + .1, zc, .9, 2.9, .55);
+    W.labelsAt.push({ p: [sx + .2, CAB.top + .55, zc], t: '🛍 ตู้โชว์สินค้า RANGSAN', tag: true });
+    // placeholder packs until the real stock is loaded
+    W.cabPlaceholder = new THREE.Group(); scene.add(W.cabPlaceholder);
+    W.cubbies = [];
+    for(let r = 0; r < CAB.rows; r++) for(let c = 0; c < CAB.cols; c++){
+      const zcC = CAB.z1 - (c + .5) * CAB.cw, yb = CAB.top - (r + 1) * CAB.rowH + .015; // column 0 is on the left as you face the case
+      W.cubbies.push({ i: r * CAB.cols + c, zc: zcC, yb, w: CAB.cw, h: CAB.rowH });
+      [-.06, .06].forEach((dz, k)=>{ const m = box(.07, .2, .12, bagMats[(r * 6 + c + k) % bagMats.length], CAB.face - .14, yb + .1, zcC + dz, { round: .012 }); W.cabPlaceholder.attach(m); });
+    }
+  }
+  // put the real products into the cubbies: cells[i] = { name, price, out, packs:[{ img, skin, label, big }], badge }
+  const texLoader = new THREE.TextureLoader();
+  const texCache = new Map();
+  function packTex(url){ if(texCache.has(url)) return texCache.get(url); const t = texLoader.load(url, tt=>{ tt.needsUpdate = true; if(W.onTex) W.onTex(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; texCache.set(url, t); return t; }
+  const SKIN = { black: ['#1d1c1b', '#d9b25f'], white: ['#f3f1ea', '#2b2b2b'], kraft: ['#c9a36d', '#3a2a1a'], gold: ['#c9a04f', '#2b2210'], red: ['#b3261e', '#fff3e0'], green: ['#2f7d3b', '#f4f1e6'], jar: ['#e9dcc0', '#3a2a1a'] };
+  function bagTex(skin, label){ const [bg, fg] = SKIN[skin] || SKIN.white; const key = skin + '|' + label; if(texCache.has(key)) return texCache.get(key);
+    const t = canvasTex(160, 240, (g, w, h)=>{ g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, 18); g.fillStyle = 'rgba(0,0,0,.12)'; for(let x = 4; x < w; x += 8) g.fillRect(x, 0, 2, 14);
+      g.fillStyle = fg; g.fillRect(18, 92, w - 36, 70); g.fillStyle = bg; g.font = '700 22px "IBM Plex Sans Thai", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const L = String(label).slice(0, 10); g.fillText(L, w / 2, 127); });
+    texCache.set(key, t); return t; }
+  function cardTex(name, price, out){ return canvasTex(560, 170, (g, w, h)=>{
+    g.fillStyle = '#1f3a5f'; const r = 18; g.beginPath(); g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.fill();
+    g.fillStyle = '#fff'; g.font = '700 50px "IBM Plex Sans Thai", sans-serif'; g.textBaseline = 'middle'; const nm = name.length > 15 ? name.slice(0, 14) + '…' : name; g.fillText(nm, 24, 52);
+    g.fillStyle = out ? '#ff8a8a' : '#f3d78e'; g.font = '700 46px "IBM Plex Sans Thai", sans-serif'; g.fillText(out ? 'หมดชั่วคราว' : price, 24, 122); }); }
+  function pillTex(text, warn){ return canvasTex(260, 90, (g, w, h)=>{ g.fillStyle = warn ? '#F3D78E' : '#ffffff'; g.beginPath(); g.arc(45, 45, 45, Math.PI / 2, Math.PI * 1.5); g.arc(w - 45, 45, 45, -Math.PI / 2, Math.PI / 2); g.fill();
+    g.fillStyle = '#1d1a16'; g.font = '700 46px "IBM Plex Sans Thai", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 48); }); }
+  W.cabHits = [];
+  function fillCabinet(cells){
+    if(W.cabFill){ scene.remove(W.cabFill); }
+    W.cabFill = new THREE.Group(); scene.add(W.cabFill); W.cabPlaceholder.visible = false; W.cabHits = [];
+    const rotY = Math.PI / 2, add = (m)=>{ W.cabFill.add(m); return m; };
+    W.cubbies.forEach(cb=>{
+      const cell = cells[cb.i];
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(.5, cb.h - .03, cb.w - .03), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(CAB.face - .22, cb.yb + cb.h / 2, cb.zc); hit.userData.cell = cb.i; hit.userData.empty = !cell; add(hit); W.cabHits.push(hit);
+      if(!cell) return;
+      const packs = cell.out ? [] : cell.packs.slice(-2);
+      if(packs.length === 1) packs.unshift(Object.assign({}, packs[0], { behind: true }));
+      packs.forEach((pk, k)=>{
+        const hgt = pk.big ? .27 : .21, wid = hgt * .66;
+        const mat = new THREE.MeshStandardMaterial({ map: pk.img ? packTex(pk.img) : bagTex(pk.skin, pk.label), alphaTest: .4, roughness: .6, side: THREE.DoubleSide });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), mat); m.rotation.y = rotY;
+        const dz = packs.length > 1 ? (k === 0 ? .055 : -.05) : 0, dx = pk.behind ? -.07 : 0;
+        m.position.set(CAB.face - .2 + dx + (k === packs.length - 1 ? .04 : 0), cb.yb + hgt / 2 + .005, cb.zc + dz); add(m);
+      });
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(.27, .082), new THREE.MeshStandardMaterial({ map: cardTex(cell.name, cell.price, cell.out), roughness: .5 }));
+      card.rotation.y = rotY; card.position.set(CAB.face - .015, cb.yb + .06, cb.zc + .055); add(card);
+      if(cell.badge && !cell.out){ const pill = new THREE.Mesh(new THREE.PlaneGeometry(.1, .035), new THREE.MeshBasicMaterial({ map: pillTex(cell.badge, cell.low), transparent: true }));
+        pill.rotation.y = rotY; pill.position.set(CAB.face - .1, cb.yb + .3, cb.zc - .07); add(pill); }
+      if(cell.out){ const st = new THREE.Mesh(new THREE.PlaneGeometry(.26, .08), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(400, 120, (g, w, h)=>{ g.translate(w / 2, h / 2); g.rotate(-.12); g.strokeStyle = 'rgba(243,215,142,.85)'; g.setLineDash([14, 9]); g.lineWidth = 5; g.strokeRect(-170, -42, 340, 84); g.fillStyle = 'rgba(243,215,142,.95)'; g.font = '700 52px "IBM Plex Sans Thai", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('หมดชั่วคราว', 0, 4); }) }));
+        st.rotation.y = rotY; st.position.set(CAB.face - .2, cb.yb + .22, cb.zc); add(st); }
+    });
+  }
+  W.CAB = CAB;
+
   /* ---------- the café hall ---------- */
   function buildHall(){
-    // tall product shelf against room 1's wall (the RANGSAN shelf)
-    const sx = 4.69, sz0 = 1.75, sz1 = 4.37;
-    const zc = (sz0 + sz1) / 2, len = sz1 - sz0;
-    box(.04, 1.95, len, M.teak, 4.45, .975, zc);                                   // back panel
-    [sz0 + .02, sz1 - .02, zc].forEach(z=> box(.46, 1.95, .04, M.teak, sx, .975, z)); // sides + middle divider
-    box(.5, .04, len, M.teak, sx, 1.93, zc); box(.46, .12, len, M.teak, sx, .06, zc);  // top, plinth
-    [.5, .9, 1.3, 1.68].forEach(y=> box(.44, .025, len - .06, M.teak, sx, y - .02, zc, { cast: false }));
-    let k = 0; [.5, .9, 1.3, 1.68].forEach(y=>{ for(let z = sz0 + .16; z < sz1 - .1; z += .17){ if(Math.abs(z - zc) < .08) continue; bag(sx + .04, y, z, k++, Math.PI / 2); } });
-    solid(4.43, sz0, 4.95, sz1, 'shelf'); shadowBlob(sx + .1, (sz0 + sz1) / 2, .9, 2.9, .55);
-    W.labelsAt.push({ p: [sx + .2, 2.2, (sz0 + sz1) / 2], t: '🛍 ชั้นสินค้า RANGSAN', tag: true });
+    // the RANGSAN showcase (ตู้โชว์): the same 6-across cubby case as the app's cabinet, against room 1's wall, facing the café
+    buildCabinet();
     // dining tables: a two-top by the back door, a column of three, a column of three long tables
     const T2 = [];
     T2.push([PX(689), PZ(150), 0, .58, .76, [[PX(632), PZ(150), Math.PI / 2], [PX(746), PZ(150), -Math.PI / 2]]]);
@@ -516,6 +577,6 @@ export function createWorld(THREE, { RoundedBoxGeometry, RoomEnvironment, mergeG
     return [from.clone(), ...path, to.clone()];
   }
 
-  return { build, M, W, ZONES, regionOf, route, blocked, clearLine, setRadius: r=> { R = r; EDGES = null; }, person, cup, box, textTex, canvasTex, shadowBlob, rnd,
+  return { build, fillCabinet, M, W, ZONES, regionOf, route, blocked, clearLine, setRadius: r=> { R = r; EDGES = null; }, person, cup, box, textTex, canvasTex, shadowBlob, rnd,
     START: { pos: new THREE.Vector3(6.3, 0, 8.85), yaw: 0 }, BOUNDS: [0, 0, XE, ZS], XE, ZS, H };
 }
