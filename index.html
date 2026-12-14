@@ -22725,7 +22725,7 @@ async function startCustomerClass(id){
         const q = new URLSearchParams({ name: (me.customerName || me.customerNameEn || 'ผู้เรียน').split(/\s+/)[0], teacher: who ? who.replace('อาจารย์','อ.') : 'ทีมผู้สอน', course: cshort,
           when: `${d.toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'short'})} · ${start} น.` });
         const walkable = rz === 'lec' || rz === 'bar';
-        const wseat = ((seatNo || 1) - 1) % (rz === 'bar' ? 4 : 8) + 1; // the 3D rooms have 4 bar stools / 8 table seats
+        const wseat = ((seatNo || 1) - 1) % (rz === 'bar' ? 6 : 8) + 1; // the 3D rooms follow the shop plan: 6 bar stools, 8 table seats
         if(walkable){ q.set('room', rz); q.set('seat', String(wseat)); }
         return `<section class="ccx-card ccx-pre"><div class="ccx-h"><h3>✨ ก่อนวันเรียน</h3><span>ลองดูก่อนได้เลย</span></div>
           ${walkable ? `<a class="ccx-pre-a walk" href="walk.html?${q.toString()}"><span class="ic">🚶</span><span><b>เดินชมห้องเรียนแบบ 3 มิติ</b><small>เดินไป${cbEsc(room.name)} หาที่นั่ง ${wseat} ของคุณ ทักทาย${who ? cbEsc(who.replace('อาจารย์','อ.')) : 'ผู้สอน'} ลองสกัดช็อตแรก</small></span><i>›</i></a>` : ''}
