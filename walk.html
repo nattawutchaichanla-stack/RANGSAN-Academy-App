@@ -44,6 +44,11 @@
   .keys kbd[data-k=KeyW]{ grid-area:1/2; } .keys kbd[data-k=KeyA]{ grid-area:2/1; } .keys kbd[data-k=KeyS]{ grid-area:2/2; } .keys kbd[data-k=KeyD]{ grid-area:2/3; }
   .keys p{ margin:0; line-height:1.7; } .keys b{ color:var(--gold2); }
   @media (hover:hover) and (pointer:fine){ #joy{ display:none; } .keys{ display:flex; } #hint{ bottom:calc(env(safe-area-inset-bottom) + 110px); } }
+  #xhair{ position:fixed; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:rgba(246,240,226,.9); box-shadow:0 0 0 2px rgba(6,22,11,.45); z-index:4; pointer-events:none; display:none; transition:width .15s, height .15s, margin .15s, background .15s; }
+  #xhair.hot{ width:16px; height:16px; margin:-8px 0 0 -8px; background:transparent; box-shadow:0 0 0 2.5px #F3D78E, 0 0 12px rgba(243,215,142,.7); }
+  #xtip{ position:fixed; left:50%; top:calc(50% + 18px); transform:translateX(-50%); z-index:4; padding:6px 12px; border-radius:999px; font-size:12.5px; white-space:nowrap; pointer-events:none; display:none; }
+  #lockTip{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; padding:10px 16px; border-radius:999px; font-size:13.5px; white-space:nowrap; pointer-events:none; display:none; }
+  body.locked #xhair{ display:block; } body.locked #lockTip{ display:none !important; } body.locked .lab{ pointer-events:none; }
   #hint{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 158px); transform:translateX(-50%); z-index:4; padding:8px 14px; border-radius:999px; font-size:12.5px; white-space:nowrap; transition:opacity .6s; pointer-events:none; }
 
   /* floating labels */
@@ -132,9 +137,10 @@
   <button type="button" class="missions glass" id="mBtn" aria-label="ดูภารกิจ"><div class="dots" id="mDots"></div><span id="mTxt">ภารกิจ 0/5</span></button>
 </div>
 <div id="mini" class="glass" aria-hidden="true"><canvas id="miniCv" width="236" height="236"></canvas></div>
-<div class="keys glass" id="keysHud" aria-hidden="true"><div class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></div><p><b>W A S D</b> เดิน · <b>Shift</b> เดินเร็ว<br><b>ลากเมาส์</b> มองรอบ ๆ · <b>Q / E</b> หันซ้าย-ขวา</p></div>
+<div class="keys glass" id="keysHud" aria-hidden="true"><div class="pad"><kbd data-k="KeyW">W</kbd><kbd data-k="KeyA">A</kbd><kbd data-k="KeyS">S</kbd><kbd data-k="KeyD">D</kbd></div><p><b>W A S D</b> เดิน · <b>Shift</b> เดินเร็ว<br><b>ขยับเมาส์</b> หมุนมอง · <b>คลิก</b> เลือกสิ่งที่เล็ง<br><b>Esc</b> ปล่อยเมาส์ · <b>M</b> ภารกิจ</p></div>
 <div id="joy" aria-label="จอยสติ๊กเดิน"><div class="ring"></div><div class="knob"></div></div>
 <button type="button" id="goMine">⭐ <span id="goMineT">ไปที่นั่งของฉัน</span></button>
+<div id="xhair"></div><div id="xtip" class="glass"></div><div id="lockTip" class="glass">🖱️ คลิกที่จอ เพื่อหมุนมองด้วยเมาส์</div>
 <div id="hint" class="glass">ลากจอเพื่อมองรอบ ๆ · ใช้จอยเดิน · แตะพื้นเพื่อเดินไปตรงนั้น</div>
 <div id="sheet" class="sheet glass" role="dialog" aria-modal="false"></div>
 <div id="fade"></div>
@@ -148,7 +154,7 @@
     <div class="load" id="load"><i></i></div>
     <button type="button" class="btn" id="startBtn" disabled>กำลังเตรียมห้อง…</button>
     <div class="how" id="howTouch"><span>👆 ลากเพื่อมอง</span><span>🕹️ จอยซ้ายล่างเพื่อเดิน</span><span>✨ แตะป้ายสีทอง</span></div>
-    <div class="how" id="howKeys" hidden><span>⌨️ W A S D เดิน</span><span>🖱️ ลากเมาส์เพื่อมอง</span><span>✨ คลิกป้ายสีทอง</span></div>
+    <div class="how" id="howKeys" hidden><span>⌨️ W A S D เดิน</span><span>🖱️ ขยับเมาส์เพื่อหมุนมอง</span><span>✨ คลิกป้ายสีทอง</span></div>
   </div>
 </div>
 <div class="nogl" id="nogl"><div><p class="logo">Rangsan</p><p style="margin-top:14px;line-height:1.7">อุปกรณ์นี้ยังแสดงห้องแบบ 3 มิติไม่ได้<br>ลองเปิดด้วย Chrome หรือ Safari ล่าสุดนะครับ</p></div></div>
@@ -165,7 +171,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createWorld } from './rs-world.js';
-import { createShopUI, loadShowcase, cabinetCells } from './rs-shop.js';
+import { createShopUI, loadShowcase, cabinetCells, SHOP, scBase } from './rs-shop.js';
 
 /* ================= who is visiting (from the class link) ================= */
 const Q = new URLSearchParams(location.search);
@@ -189,7 +195,7 @@ $('#pass').innerHTML = `<div class="full"><small>คอร์ส</small><b>${esc
   <div><small>วันเรียน</small><b>${esc(ME.when)}</b></div><div><small>ผู้สอน</small><b>${esc(ME.teacher)}</b></div>
   <div><small>ห้องเรียน</small><b>${PREVIEW ? 'ทีมงานจะแจ้ง' : ROOMNAME[ME.room]}</b></div><div><small>ที่นั่ง</small><b>${PREVIEW ? 'ลองเลือกนั่งได้' : 'ที่นั่ง ' + ME.seat}</b></div>`;
 const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches; // a computer with a mouse and keyboard
-if(FINE){ $('#howTouch').hidden = true; $('#howKeys').hidden = false; $('#hint').textContent = 'กด W A S D เพื่อเดิน · ลากเมาส์เพื่อมองรอบ ๆ · คลิกพื้นเพื่อเดินไปตรงนั้น'; }
+if(FINE){ $('#howTouch').hidden = true; $('#howKeys').hidden = false; $('#hint').textContent = 'ขยับเมาส์เพื่อหมุนมอง · W A S D เดิน · คลิกจุดที่เล็งเพื่อเดินไป · Esc ปล่อยเมาส์'; }
 const setLoad = v=> { $('#load i').style.width = Math.round(v * 100) + '%'; };
 setLoad(.15);
 
@@ -320,6 +326,7 @@ addEventListener('keydown', e=>{
   if(e.metaKey || e.ctrlKey || e.altKey) return;
   if(e.code === 'Escape' || e.key === 'Escape'){ if(shop.isOpen) shop.close(); else closeSheet(); return; }
   if(e.target && e.target.closest && e.target.closest('input, textarea, select')) return; // typing a name in the shop
+  if(e.code === 'KeyM' && started && !sheetOpen && !shop.isOpen && !closeUp){ $('#mBtn').click(); return; }
   if(!MOVE_KEYS.includes(e.code)) return;
   e.preventDefault(); keys[e.code] = true;
   if(!started && e.code !== 'ShiftLeft' && e.code !== 'ShiftRight'){ const b = $('#startBtn'); if(!b.disabled) b.click(); }
@@ -336,11 +343,47 @@ joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel',
 function joyMove(e){ const r = joy.getBoundingClientRect(); let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); const m = Math.hypot(x, y), max = r.width / 2 - 12; if(m > max){ x *= max / m; y *= max / m; } J.x = x / max; J.y = y / max; knob.style.transform = `translate(${x}px, ${y}px)`; }
 // look by dragging; tap = walk / interact
 const drag = { id: null, x: 0, y: 0, sx: 0, sy: 0, t: 0, moved: false };
-cv.addEventListener('pointerdown', e=>{ if(drag.id !== null) return; drag.id = e.pointerId; drag.x = drag.sx = e.clientX; drag.y = drag.sy = e.clientY; drag.t = performance.now(); drag.moved = false; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e=>{ if(drag.id !== null) return; drag.id = e.pointerId; drag.x = drag.sx = e.clientX; drag.y = drag.sy = e.clientY; drag.t = performance.now(); drag.moved = false; if(!document.pointerLockElement) try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
 cv.addEventListener('pointermove', e=>{ if(e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if(Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6){ drag.moved = true; hideHint(); }
   if(drag.moved && !closeUp && !seated){ const k = (e.pointerType === 'touch' ? .0052 : .0036); P.yaw -= dx * k; P.pitch = Math.max(-1.1, Math.min(.9, P.pitch - dy * k)); cancelAuto(); } });
-cv.addEventListener('pointerup', e=>{ if(e.pointerId !== drag.id) return; drag.id = null; if(!drag.moved && performance.now() - drag.t < 400) tap(e.clientX, e.clientY); });
+cv.addEventListener('pointerup', e=>{ if(e.pointerId !== drag.id) return; drag.id = null;
+  if(LOCK.on){ tap(innerWidth / 2, innerHeight / 2); return; } // aim with the crosshair
+  if(!drag.moved && performance.now() - drag.t < 400){ if(FINE && started && !overlay()){ LOCK.want = true; lockMouse(); } else tap(e.clientX, e.clientY); } });
+/* computer: the mouse turns the view without holding a button (pointer lock). Click the screen to start, Esc to let go */
+const LOCK = { on: false, want: false, acc: 0, at: 0 };
+function overlay(){ return !!(sheetOpen || shop.isOpen || closeUp || seated); }
+function lockMouse(){ if(!FINE || LOCK.on || !cv.requestPointerLock) return; try{ const r = cv.requestPointerLock(); if(r && r.catch) r.catch(()=>{}); }catch(_){} }
+document.addEventListener('pointerlockchange', ()=>{
+  const was = LOCK.on; LOCK.on = document.pointerLockElement === cv; document.body.classList.toggle('locked', LOCK.on);
+  if(LOCK.on){ hideHint(); LOCK.acc = 0; } else if(was && !overlay()) LOCK.want = false; // Esc by the user: stay free until they click again
+  if(!LOCK.on){ $('#xtip').style.display = 'none'; $('#xhair').classList.remove('hot'); }
+});
+document.addEventListener('mousemove', e=>{
+  if(!LOCK.on || closeUp || seated) return;
+  const dx = e.movementX || 0, dy = e.movementY || 0; if(!dx && !dy || Math.abs(dx) > 300 || Math.abs(dy) > 300) return; // some browsers send one huge jump right after locking
+  if(auto || faceTw){ LOCK.acc += Math.abs(dx) + Math.abs(dy); if(LOCK.acc < 60) return; cancelAuto(); faceTw = null; } // a nudge does not stop a walk you clicked
+  LOCK.acc = 0; const k = .0022; P.yaw -= dx * k; P.pitch = Math.max(-1.1, Math.min(.9, P.pitch - dy * k));
+});
+// after a sheet, the shop or a close-up closes with a click, the mouse goes back to turning the view
+document.addEventListener('click', ()=>{ if(LOCK.want && !LOCK.on && started && !overlay()) lockMouse(); });
+// what the crosshair points at
+function aimInfo(){
+  ndc.set(0, 0); ray.setFromCamera(ndc, camera);
+  const wallHit = ray.intersectObjects(wallsGroup, false)[0];
+  const ch = W.cabHits && W.cabHits.length ? ray.intersectObjects(W.cabHits, false)[0] : null;
+  if(ch && (!wallHit || ch.distance < wallHit.distance)){ const c = ch.object.userData; const g = !c.empty && SHOP.cells[c.cell]; return g ? `🛍 ${scBase(g[0].name)}` : '🛍 ตู้โชว์ · เลือกซื้อสินค้า'; }
+  const objs = W.interact.map(i=> i.obj); const h = ray.intersectObjects(objs.concat(wallsGroup), true)[0];
+  if(!h) return ''; let o = h.object; while(o && !objs.includes(o)) o = o.parent;
+  const it = o && W.interact.find(i=> i.obj === o); return it ? it.label : '';
+}
+function aimTick(now){
+  const tip = $('#lockTip'); tip.style.display = FINE && started && !LOCK.on && !LOCK.want && !overlay() && hintHidden ? 'block' : 'none';
+  if(LOCK.on && overlay()){ document.exitPointerLock(); return; } // sheets and the shop need the cursor; LOCK.want brings it back after
+  if(!LOCK.on || now - LOCK.at < 120) return; LOCK.at = now;
+  const t = aimInfo(), x = $('#xtip'); $('#xhair').classList.toggle('hot', !!t);
+  if(t){ x.textContent = 'คลิก · ' + t; x.style.display = 'block'; } else x.style.display = 'none';
+}
 cv.addEventListener('pointercancel', ()=>{ drag.id = null; });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function tap(x, y){
@@ -580,7 +623,7 @@ function drawMini(){
 const clock = new THREE.Clock(); let started = false, tAll = 0;
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), look = new THREE.Vector3(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
 function loop(){
-  const dt = Math.min(.05, clock.getDelta()); tAll += dt;
+  const dt = Math.min(.05, clock.getDelta()); tAll += dt; aimTick(performance.now());
   if(started && !closeUp && !seated && !shop.isOpen){
     // input → move
     let mx = J.x, mz = J.y;
@@ -652,11 +695,11 @@ build().then(()=>{
   paintMissions();
   camera.position.set(P.pos.x, P.eye, P.pos.z);
   const b = $('#startBtn'); b.disabled = false; b.textContent = '🚶 เริ่มเดินชมห้องเรียน';
-  b.onclick = ()=>{ $('#intro').classList.add('out'); started = true; cv.focus(); setTimeout(()=> toast(PREVIEW ? 'เดินตามลูกศรสีทองไปห้องฝึกบาร์' : `เดินตามลูกศรสีทองไป${ROOMNAME[ME.room]}`), 700); };
+  b.onclick = ()=>{ $('#intro').classList.add('out'); started = true; cv.focus(); if(FINE){ LOCK.want = true; lockMouse(); } setTimeout(()=> toast(PREVIEW ? 'เดินตามลูกศรสีทองไปห้องฝึกบาร์' : `เดินตามลูกศรสีทองไป${ROOMNAME[ME.room]}`), 700); };
   if(Q.get('autostart') === '1') b.click();
   loop();
 }).catch(e=>{ console.error(e); $('#nogl').style.display = 'flex'; });
-window.__walk = { P, get W(){ return W; }, WORLD, renderer, THREE, done, goTo: id=> goTo(W.interact.find(i=> i.id === id)), complete, camera, scene };
+window.__walk = { P, LOCK, get W(){ return W; }, WORLD, renderer, THREE, done, goTo: id=> goTo(W.interact.find(i=> i.id === id)), complete, camera, scene };
 </script>
 </body>
 </html>
