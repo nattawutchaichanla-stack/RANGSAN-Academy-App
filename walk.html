@@ -126,7 +126,7 @@
 </div>
 <div id="mini" class="glass" aria-hidden="true"><canvas id="miniCv" width="236" height="236"></canvas></div>
 <div id="joy" aria-label="จอยสติ๊กเดิน"><div class="ring"></div><div class="knob"></div></div>
-<button type="button" id="goMine">⭐ <span>ไปที่นั่งของฉัน</span></button>
+<button type="button" id="goMine">⭐ <span id="goMineT">ไปที่นั่งของฉัน</span></button>
 <div id="hint" class="glass">ลากจอเพื่อมองรอบ ๆ · ใช้จอยเดิน · แตะพื้นเพื่อเดินไปตรงนั้น</div>
 <div id="sheet" class="sheet glass" role="dialog" aria-modal="false"></div>
 <div id="fade"></div>
@@ -157,6 +157,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ================= who is visiting (from the class link) ================= */
 const Q = new URLSearchParams(location.search);
+const PREVIEW = !Q.get('room'); // booked, but the team has not given a room and seat yet
 const ME = {
   name: (Q.get('name') || 'ผู้เรียน').slice(0, 40),
   room: Q.get('room') === 'lec' ? 'lec' : 'bar',
@@ -170,9 +171,11 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s=> document.querySelector(s);
 const esc = s=> String(s).replace(/[&<>"]/g, c=> ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 $('#hello').textContent = `สวัสดีครับ คุณ${ME.name}`;
+if(PREVIEW) $('#intro .card > p:not(.logo)').textContent = 'ลองเดินชมห้องเรียนก่อนวันจริง ทักทายผู้สอน รู้จักเครื่องชง แล้วลองนั่งที่เคาน์เตอร์ฝึก — ทำภารกิจครบ 5 อย่างรับของขวัญวันเรียน 🎁';
+if(PREVIEW) $('#goMineT').textContent = 'ลองไปนั่ง';
 $('#pass').innerHTML = `<div class="full"><small>คอร์ส</small><b>${esc(ME.course)}</b></div>
   <div><small>วันเรียน</small><b>${esc(ME.when)}</b></div><div><small>ผู้สอน</small><b>${esc(ME.teacher)}</b></div>
-  <div><small>ห้องเรียน</small><b>${ROOMNAME[ME.room]}</b></div><div><small>ที่นั่ง</small><b>ที่นั่ง ${ME.seat}</b></div>`;
+  <div><small>ห้องเรียน</small><b>${PREVIEW ? 'ทีมงานจะแจ้ง' : ROOMNAME[ME.room]}</b></div><div><small>ที่นั่ง</small><b>${PREVIEW ? 'ลองเลือกนั่งได้' : 'ที่นั่ง ' + ME.seat}</b></div>`;
 const setLoad = v=> { $('#load i').style.width = Math.round(v * 100) + '%'; };
 setLoad(.15);
 
@@ -366,8 +369,9 @@ function buildLogoWall(){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.23), new THREE.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(2.5, 1.78, .14); scene.add(m);
 }
 function buildSigns(){
-  sign('ห้องที่ 1', ME.room === 'lec' ? '★ ห้องเรียนของคุณ' : 'ห้องคลาสเรียน', .09, 2.52, (DOOR.lec[0] + DOOR.lec[1]) / 2, Math.PI / 2, ME.room === 'lec');
-  sign('ห้องที่ 2', ME.room === 'bar' ? '★ ห้องเรียนของคุณ' : 'ห้องฝึกบาร์', .09, 2.52, (DOOR.bar[0] + DOOR.bar[1]) / 2, Math.PI / 2, ME.room === 'bar');
+  const mineL = !PREVIEW && ME.room === 'lec', mineB = !PREVIEW && ME.room === 'bar';
+  sign('ห้องที่ 1', mineL ? '★ ห้องเรียนของคุณ' : 'ห้องคลาสเรียน', .09, 2.52, (DOOR.lec[0] + DOOR.lec[1]) / 2, Math.PI / 2, mineL);
+  sign('ห้องที่ 2', mineB ? '★ ห้องเรียนของคุณ' : 'ห้องฝึกบาร์', .09, 2.52, (DOOR.bar[0] + DOOR.bar[1]) / 2, Math.PI / 2, mineB);
   buildLogoWall();
   // classroom screen with a personal welcome
   const tv = textTex([{ t: 'RANGSAN ACADEMY', y: .22, font: '600 52px "IBM Plex Sans Thai", sans-serif', color: '#D9B25F' }, { t: `ยินดีต้อนรับ คุณ${ME.name}`, y: .52, font: '700 92px "IBM Plex Sans Thai", sans-serif', color: '#ffffff' }, { t: ME.course, y: .8, font: '500 50px "IBM Plex Sans Thai", sans-serif', color: '#cfd8cf' }], { w: 1280, h: 720, bg: '#0B2A15' });
@@ -660,7 +664,7 @@ async function build(){
   W.interact.push({ id: 'machine', obj: machineA, at: new THREE.Vector3(ma.x, 1.85, ma.z), stand: new THREE.Vector3(-1.75, 0, 7.45), face: ma.clone(), label: '☕ รู้จักเครื่องชง' });
   const mb = new THREE.Vector3(); machineB.updateMatrixWorld(); mb.set(0, 1.3, 0).applyMatrix4(machineB.matrixWorld);
   W.interact.push({ id: 'shot', obj: machineB, at: new THREE.Vector3(mb.x, 1.85, mb.z), stand: new THREE.Vector3(-1.75, 0, 8.85), face: mb.clone(), label: '⏱️ ลองสกัดช็อตแรก' });
-  W.interact.push({ id: 'seat', obj: ring, at: new THREE.Vector3(s.x, 1.35, s.z), stand: new THREE.Vector3(s.x + (ME.room === 'bar' ? .55 : (s.r > 0 ? -.55 : .55)), 0, s.z), face: new THREE.Vector3(s.x, .8, s.z), label: `⭐ ที่นั่งของคุณ · ที่นั่ง ${ME.seat}`, seat: s });
+  W.interact.push({ id: 'seat', obj: ring, at: new THREE.Vector3(s.x, 1.35, s.z), stand: new THREE.Vector3(s.x + (ME.room === 'bar' ? .55 : (s.r > 0 ? -.55 : .55)), 0, s.z), face: new THREE.Vector3(s.x, .8, s.z), label: PREVIEW ? '⭐ ลองนั่งเคาน์เตอร์ฝึก' : `⭐ ที่นั่งของคุณ · ที่นั่ง ${ME.seat}`, seat: s });
   buildGuide();
   buildLabels();
   setLoad(1);
@@ -785,10 +789,10 @@ function faceTo(p, then){
 /* ================= missions ================= */
 const MISSIONS = [
   { id: 'check', ic: '📋', t: 'เช็คลิสต์ก่อนวันเรียน', s: 'ป้ายใกล้ประตูทางเข้า' },
-  { id: 'teacher', ic: '👋', t: `ทักทาย${ME.teacher}`, s: 'ผู้สอนรออยู่ในห้องเรียนของคุณ' },
+  { id: 'teacher', ic: '👋', t: `ทักทาย${ME.teacher}`, s: PREVIEW ? 'ผู้สอนรออยู่ในห้องฝึกบาร์' : 'ผู้สอนรออยู่ในห้องเรียนของคุณ' },
   { id: 'machine', ic: '☕', t: 'รู้จักเครื่องชงเอสเพรสโซ่', s: 'ห้องที่ 2 · เครื่องตัวขวา' },
   { id: 'shot', ic: '⏱️', t: 'ลองสกัดช็อตแรก', s: 'ห้องที่ 2 · เครื่องตัวซ้าย' },
-  { id: 'seat', ic: '⭐', t: 'หาที่นั่งของคุณ', s: `${ROOMNAME[ME.room]} · ที่นั่ง ${ME.seat}` }
+  { id: 'seat', ic: '⭐', t: PREVIEW ? 'ลองนั่งเคาน์เตอร์ฝึก' : 'หาที่นั่งของคุณ', s: PREVIEW ? 'ห้องที่ 2 · ที่นั่งตัวอย่าง' : `${ROOMNAME[ME.room]} · ที่นั่ง ${ME.seat}` }
 ];
 let done = {};
 try{ done = JSON.parse(localStorage.getItem('rs_walk_' + ME.name) || '{}') || {}; }catch(e){ done = {}; }
@@ -834,7 +838,7 @@ function greet(){
   waveT = 0;
   if(bubbleEl) bubbleEl.remove();
   bubbleEl = document.createElement('div'); bubbleEl.className = 'bubble';
-  bubbleEl.innerHTML = `สวัสดีครับคุณ${esc(ME.name)} 😊<br>ผม<b>${esc(ME.teacher)}</b> แล้วเจอกัน<b>${esc(ME.when)}</b> นะครับ<br>วันนั้นมีกาแฟต้อนรับรออยู่ ☕`;
+  bubbleEl.innerHTML = `สวัสดีครับคุณ${esc(ME.name)} 😊<br>${/^อ\./.test(ME.teacher) ? `ผม<b>${esc(ME.teacher)}</b>` : 'เราคือ<b>ทีมผู้สอน RANGSAN</b>'} แล้วเจอกัน<b>${esc(ME.when)}</b> นะครับ<br>วันนั้นมีกาแฟต้อนรับรออยู่ ☕`;
   labelsEl.appendChild(bubbleEl);
   setTimeout(()=>{ if(bubbleEl){ bubbleEl.style.transition = 'opacity .5s'; bubbleEl.style.opacity = 0; setTimeout(()=>{ bubbleEl && bubbleEl.remove(); bubbleEl = null; }, 520); } }, 6000);
   complete('teacher');
@@ -925,7 +929,7 @@ function sitDown(it){
   seated = { from: { pos: P.pos.clone(), yaw: P.yaw, pitch: P.pitch, eye: P.eye }, t: 0, to: { x: s.x, z: s.z, eye: 1.2, look } };
   complete('seat');
   if(W.seatRing) W.seatRing.material.opacity = .35;
-  openSheet(`<p class="k">ภารกิจ 5 · ที่นั่งของคุณ</p><h3>นี่คือที่นั่ง ${ME.seat} ของคุณ ⭐</h3>
+  openSheet(`<p class="k">ภารกิจ 5 · ${PREVIEW ? 'ที่นั่งตัวอย่าง' : 'ที่นั่งของคุณ'}</p><h3>${PREVIEW ? 'นั่งตรงนี้ เห็นเครื่องชงชัด ๆ ⭐' : `นี่คือที่นั่ง ${ME.seat} ของคุณ ⭐`}</h3>
     <p>${room === 'bar' ? `จากตรงนี้จะเห็นเครื่องชงและ${esc(ME.teacher)}สาธิตแบบใกล้ ๆ ทุกขั้นตอน` : 'นั่งโต๊ะยาวหันหน้าเข้าจอ ฟังทฤษฎีและชิมกาแฟก่อนลงมือฝึกบาร์'}</p>
     <button type="button" class="btn ghost" data-up>ลุกขึ้นเดินต่อ</button>`, ()=> standUp());
   sheet.querySelector('[data-up]').onclick = closeSheet;
@@ -1045,7 +1049,7 @@ build().then(()=>{
   paintMissions();
   camera.position.set(P.pos.x, P.eye, P.pos.z);
   const b = $('#startBtn'); b.disabled = false; b.textContent = '🚶 เริ่มเดินชมห้องเรียน';
-  b.onclick = ()=>{ $('#intro').classList.add('out'); started = true; cv.focus(); setTimeout(()=> toast(`เดินตามลูกศรสีทองไป${ROOMNAME[ME.room]}`), 700); };
+  b.onclick = ()=>{ $('#intro').classList.add('out'); started = true; cv.focus(); setTimeout(()=> toast(PREVIEW ? 'เดินตามลูกศรสีทองไปห้องฝึกบาร์' : `เดินตามลูกศรสีทองไป${ROOMNAME[ME.room]}`), 700); };
   if(Q.get('autostart') === '1') b.click();
   loop();
 }).catch(e=>{ console.error(e); $('#nogl').style.display = 'flex'; });
