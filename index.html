@@ -4166,6 +4166,13 @@
   .ps-bar{ grid-column:1 / -1; position:relative; height:5px; margin-top:6px; border-radius:999px; background:rgba(239,232,214,.12); }
   .ps-bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:#958AE0; }
   .ps-sp{ grid-column:1 / -1; font-size:11px; color:rgba(239,232,214,.6); margin-top:3px; }
+  .ps-byrow{ grid-column:1 / -1; display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; color:rgba(239,232,214,.6); margin-top:5px; }
+  .sl-by{ display:inline-flex; flex-wrap:wrap; gap:4px; }
+  .sl-c{ display:inline-flex; align-items:center; gap:4px; padding:2px 8px 2px 2px; border-radius:999px; background:rgba(239,232,214,.1); color:#EFE8D6; font-size:11px; white-space:nowrap; }
+  .sl-c b{ font-family:'IBM Plex Mono', monospace; font-weight:600; opacity:.8; }
+  .sl-dot{ width:16px; height:16px; display:inline-grid; place-items:center; font-style:normal; font-size:10px; }
+  .sl-by.lt{ margin-top:4px; } .sl-by.lt .sl-c{ background:var(--sage-soft, #e8eee3); color:#3d3a33; }
+  .ps-sl{ font-style:normal; font-weight:600; color:#F3D78E; }
   .ps-sales{ list-style:none; margin:0; padding:4px 12px 10px; border-top:1px dashed rgba(239,232,214,.16); }
   .ps-sales li{ display:grid; grid-template-columns:52px minmax(0,1fr) auto auto; gap:8px; align-items:baseline; padding:6px 0; border-bottom:1px solid rgba(239,232,214,.07); font-size:12px; color:#EFE8D6; }
   .ps-sales li:last-child{ border-bottom:0; }
@@ -10656,6 +10663,14 @@ function psRange(per, off){
   if(per === 'range'){ const m = (window._idash && window._idash.months) || 6; const R = idbRanges(m); return { from:R.from, to:R.to, label:`${m} เดือนล่าสุด` }; }
   const s = new Date(t.getFullYear(), t.getMonth(), 1); return { from:idbIso(s), to:idbIso(t), label: s.toLocaleDateString('th-TH',{month:'long',year:'numeric'}) + ' (ถึงวันนี้)' };
 }
+/* who sold a product: instructor short name, or a plain label for customer self-orders */
+function sellerShort(n){ n = String(n || '').trim(); if(!n || n === '-' || n === 'ยังไม่ระบุ') return 'ไม่ระบุผู้ขาย'; return n.replace(/^อาจารย์/, 'อ.'); }
+// chips "อ.ตั้ม ×3 · อ.โจ ×1" from { sellerName: qty }, biggest first
+function sellerChipsHTML(map, light){
+  const team = state.instructors || [];
+  return `<span class="sl-by${light ? ' lt' : ''}">${Object.entries(map).sort((a, b)=> b[1] - a[1]).map(([n, q])=>
+    `<span class="sl-c">${team.includes(n) ? idbAvatar(n, 16) : '<i class="sl-dot">👤</i>'}${idbEsc(sellerShort(n))}<b>×${fmt(q)}</b></span>`).join('')}</span>`;
+}
 function psCollect(who, from, to){
   const L = idbLedger(who); const rows = [];
   L.classes.forEach(c=>{ if(c.date >= from && c.date <= to) c.items.forEach(it=> rows.push(Object.assign({ seller:c.instructor }, it))); });
@@ -10671,7 +10686,7 @@ function renderProductSales(){
   const cls = rows.filter(r=> r.where === 'class').reduce((t,r)=> t + r.total, 0), shop = total - cls;
   const bills = new Set(rows.map(r=> r.bill)).size;
   const per = {};
-  rows.forEach(r=>{ const k = r.name || 'ไม่มีชื่อ'; const p = per[k] || (per[k] = { n:k, q:0, t:0, cls:0, shop:0, list:[] }); p.q += r.qty; p.t += r.total; p[r.where === 'class' ? 'cls' : 'shop'] += r.total; p.list.push(r); });
+  rows.forEach(r=>{ const k = r.name || 'ไม่มีชื่อ'; const p = per[k] || (per[k] = { n:k, q:0, t:0, cls:0, shop:0, list:[], by:{} }); p.q += r.qty; p.t += r.total; p[r.where === 'class' ? 'cls' : 'shop'] += r.total; p.list.push(r); const sk = r.seller && r.seller !== 'ยังไม่ระบุ' ? r.seller : ''; p.by[sk] = (p.by[sk] || 0) + r.qty; });
   const list = Object.values(per).sort((a,b)=> b.t - a.t || b.q - a.q);
   const mx = Math.max(1, ...list.map(x=> x.t));
   const nm = n=> String(n||'').replace('อาจารย์','อ.');
@@ -10706,10 +10721,11 @@ function renderProductSales(){
           <span class="ps-t">${idbBaht(p.t)}</span>
           <span class="ps-bar"><i style="width:${(p.t/mx*100).toFixed(1)}%"></i></span>
           <span class="ps-sp">${p.cls ? `ในคลาส ${idbBaht(p.cls)}` : ''}${p.cls && p.shop ? ' · ' : ''}${p.shop ? `หน้าร้าน ${idbBaht(p.shop)}` : ''}</span>
+          ${S.who ? '' : `<span class="ps-byrow">ขายโดย ${sellerChipsHTML(p.by)}</span>`}
         </button>
         ${open ? `<ul class="ps-sales">${p.list.slice().sort((a,b)=> b.date.localeCompare(a.date)).map(r=> `<li>
             <span class="d">${dl(r.date)}</span>
-            <span class="w">${r.where === 'class' ? `🎓 ${idbEsc(pfxShortCourse(r.ref||'คลาส'))}${r.cust ? ` · ${idbEsc(r.cust)}` : ''}` : '🛍 ขายหน้าร้าน'}${!S.who && r.seller ? ` · ${idbEsc(nm(r.seller))}` : ''}</span>
+            <span class="w">${r.where === 'class' ? `🎓 ${idbEsc(pfxShortCourse(r.ref||'คลาส'))}${r.cust ? ` · ${idbEsc(r.cust)}` : ''}` : '🛍 ขายหน้าร้าน'} · <em class="ps-sl">${idbEsc(sellerShort(r.seller))}</em></span>
             <span class="q">${fmt(r.qty)} × ${fmt(r.price)}</span><b>${idbBaht(r.total)}</b></li>`).join('')}</ul>` : ''}
       </li>`; }).join('')}</ul>` : `<div class="tp-empty" style="list-style:none;">ยังไม่มีการปิดการขายสินค้าในช่วงนี้</div>`}
     <p class="hint" style="margin:10px 0 0;">นับจากสินค้าที่ขายในคลาส (ตอนยืนยันสอน) + ขายหน้าร้าน ตามชื่อผู้ขาย</p>`;
@@ -12022,22 +12038,23 @@ function pfxBind(wrap, d, animate){
 
 function bestSellingProductsHTML(){
   const counts = {}; // name -> { qty, revenue, photo }
-  const addSale = (name, qty, price, photo)=>{
-    if(!counts[name]) counts[name] = { qty:0, revenue:0, photo: photo||'' };
+  const addSale = (name, qty, price, photo, seller)=>{
+    if(!counts[name]) counts[name] = { qty:0, revenue:0, photo: photo||'', by:{} };
     counts[name].qty += qty;
+    const sk = seller && seller !== 'ยังไม่ระบุ' ? seller : ''; counts[name].by[sk] = (counts[name].by[sk] || 0) + (Number(qty) || 0);
     counts[name].revenue += qty*price;
     if(photo && !counts[name].photo) counts[name].photo = photo;
   };
   (sharedBookings||[]).forEach(b=>{
     (b.soldProducts||[]).forEach(p=>{
       const prod = (retailProducts||[]).find(rp=> rp.name===p.name);
-      addSale(p.name, p.qty, p.price, prod ? packImg(prod) : '');
+      addSale(p.name, p.qty, p.price, prod ? packImg(prod) : '', b.instructor);
     });
   });
   (standaloneSales||[]).forEach(s=>{
     (s.items||[]).forEach(p=>{
       const prod = (retailProducts||[]).find(rp=> rp.name===p.name);
-      addSale(p.name, p.qty, p.price, prod ? packImg(prod) : '');
+      addSale(p.name, p.qty, p.price, prod ? packImg(prod) : '', s.seller);
     });
   });
   const ranked = Object.keys(counts).map(name=>({ name, ...counts[name] })).sort((a,b)=> b.qty - a.qty);
@@ -12054,6 +12071,7 @@ function bestSellingProductsHTML(){
       </div>
       <div style="flex:1; min-width:0;">
         <div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.name}</div>
+        ${sellerChipsHTML(r.by, true)}
         <div style="background:var(--sage-soft); border-radius:999px; height:6px; margin-top:4px; overflow:hidden;">
           <div style="background:var(--sage); height:100%; width:${(r.qty/maxQty*100)}%;"></div>
         </div>
@@ -12928,10 +12946,10 @@ function computeDaySummary(dateStr){
 
   const retailLines = []; // {name, qty, total, source}
   bookingsToday.forEach(b=>{
-    (b.soldProducts||[]).forEach(p=> retailLines.push({ name:p.name, qty:p.qty, total:p.price*p.qty, source:'คอร์ส: '+b.instructor }));
+    (b.soldProducts||[]).forEach(p=> retailLines.push({ name:p.name, qty:p.qty, total:p.price*p.qty, source:sellerShort(b.instructor) + ' (ในคลาส)' }));
   });
   (standaloneSales||[]).filter(s=> s.date===dateStr).forEach(s=>{
-    (s.items||[]).forEach(p=> retailLines.push({ name:p.name, qty:p.qty, total:p.price*p.qty, source:'หน้าร้าน: '+s.seller }));
+    (s.items||[]).forEach(p=> retailLines.push({ name:p.name, qty:p.qty, total:p.price*p.qty, source:sellerShort(s.seller) + (s.self ? '' : ' (หน้าร้าน)') }));
   });
   const retailTotal = retailLines.reduce((s,l)=> s+l.total, 0);
   const grandTotal = teachProfit + retailTotal;
@@ -13039,7 +13057,7 @@ function buildDaySummaryReport(dateStr){
     msg += `--------------------------\n`;
     msg += `🛍️ ยอดขายสินค้า (${d.retailLines.length} รายการ):\n`;
     d.retailLines.forEach(l=>{
-      msg += `• ${l.name} x${l.qty} — ${fmt(l.total)} บ. (${l.source})\n`;
+      msg += `• ${l.name} x${l.qty} — ${fmt(l.total)} บ. · ขายโดย ${l.source}\n`;
     });
     msg += `รวมยอดขายสินค้า: ${fmt(d.retailTotal)} บาท\n`;
   }
@@ -16043,7 +16061,7 @@ function renderLogTab(){
           <div class="line total"><span>กำไรค่าคอร์ส</span><span>${fmt(d.teachProfit)}</span></div>
           ${d.retailLines.length ? `<hr>
           <div style="font-size:11px; font-weight:700; color:var(--gold); letter-spacing:.5px; margin:2px 0 4px;">🛍️ สินค้าที่ขาย</div>
-          ${d.retailLines.map(l=>`<div class="line"><span>${l.name} x${l.qty}</span><span>${fmt(l.total)}</span></div>`).join('')}
+          ${d.retailLines.map(l=>`<div class="line"><span>${l.name} x${l.qty}<small style="display:block; font-size:10.5px; opacity:.7;">ขายโดย ${idbEsc(l.source)}</small></span><span>${fmt(l.total)}</span></div>`).join('')}
           <div class="line" style="font-weight:700;"><span>รวมยอดขายสินค้า</span><span>${fmt(d.retailTotal)}</span></div>` : ''}
           <hr>
           <div class="line profit"><span>กำไรรวมทั้งวัน</span><span>${fmt(d.grandTotal)}</span></div>
@@ -20216,12 +20234,12 @@ function stockOverviewHTML(){
   // product sales (taught classes + walk-in)
   const sales = []; let salesTotal = 0, salesQty = 0;
   (sharedBookings || []).filter(b=> b.taught && b.soldProducts && b.soldProducts.length).forEach(b=> b.soldProducts.forEach(p=>{
-    sales.push({ date:b.date, who:b.instructor || '-', name:p.name, qty:p.qty, total:p.price * p.qty }); }));
-  (standaloneSales || []).forEach(s=> (s.items || []).forEach(p=> sales.push({ date:s.date, who:(s.seller || '-') + ' · หน้าร้าน', name:p.name, qty:p.qty, total:p.price * p.qty })));
+    sales.push({ date:b.date, who:sellerShort(b.instructor) + ' · ในคลาส', name:p.name, qty:p.qty, total:p.price * p.qty }); }));
+  (standaloneSales || []).forEach(s=> (s.items || []).forEach(p=> sales.push({ date:s.date, who:sellerShort(s.seller) + (s.self ? '' : ' · หน้าร้าน'), name:p.name, qty:p.qty, total:p.price * p.qty })));
   sales.forEach(r=>{ salesTotal += r.total || 0; salesQty += Number(r.qty) || 0; });
   sales.sort((a, b)=> (b.date || '').localeCompare(a.date || ''));
   const salesRows = sales.slice(0, 150).map((r, i)=>{ const d = r.date ? new Date(r.date + 'T00:00:00') : null;
-    return sklRow({ ...sklEmojiFor(r.name), name:`${r.name} ×${r.qty}`, find:r.who, status:`${d && !isNaN(d) ? d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'2-digit' }) : '-'} · ${r.who}`,
+    return sklRow({ ...sklEmojiFor(r.name), name:`${r.name} ×${r.qty}`, find:r.who, status:`ขายโดย ${r.who} · ${d && !isNaN(d) ? d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'2-digit' }) : '-'}`,
       tone:'pm', icon:'bag', badge:`฿${fmt(r.total)}` }, i); }).join('');
   const topSold = Object.entries(sales.reduce((m, r)=> (m[r.name] = (m[r.name] || 0) + (Number(r.qty) || 0), m), {})).sort((a, b)=> b[1] - a[1]).map(([n])=> sklAv(sklEmojiFor(n), 40));
   // stock movements
