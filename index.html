@@ -14791,13 +14791,15 @@ function logStockMovement(productName, type, qty, note, evidencePhoto){
 }
 
 
-/* ---------- quick stock adjust: อาจารย์โจ only — set the count with − / +, no photo needed, every change is logged ---------- */
-const isStockEditor = ()=> currentUser === ADMIN_NAME;
+/* ---------- quick stock adjust: อาจารย์โจ and อาจารย์ตั้ม — set the count with − / +, no photo needed, every change is logged with who did it ---------- */
+const STOCK_EDITORS = [ADMIN_NAME, 'อาจารย์ตั้ม'];
+const isStockEditor = ()=> STOCK_EDITORS.includes(currentUser);
+const stockEditorsTxt = ()=> STOCK_EDITORS.map(n=> n.replace('อาจารย์', 'อ.')).join(' / ');
 // a sheet keeps the product objects it was opened with; a background sync can swap in fresh copies meanwhile,
 // so changes must go onto the live copy (otherwise they land on an orphan and are never saved)
 function prodLive(p){ if(!p || (retailProducts || []).includes(p)) return p; return (retailProducts || []).find(x=> (p.id && x.id === p.id) || x.name === p.name) || p; }
 function openQuickStockAdjust(indices, title){
-  if(!isStockEditor()){ rsToast('ปรับสต๊อกได้เฉพาะ ' + ADMIN_NAME, 2500); return; }
+  if(!isStockEditor()){ rsToast('ปรับสต๊อกได้เฉพาะ ' + stockEditorsTxt(), 2500); return; }
   const items = indices.map(i=> ({ i, p: retailProducts[i] })).filter(o=> o.p).map(o=> ({ ...o, before: Number(o.p.stock) || 0, val: Number(o.p.stock) || 0 }));
   if(!items.length) return;
   const row = (o, k)=> `<div class="qa-row" data-qa="${k}">
@@ -14806,7 +14808,7 @@ function openQuickStockAdjust(indices, title){
       <div class="qa-step"><button type="button" data-qa-m aria-label="ลด">−</button><input type="number" inputmode="numeric" min="0" value="${o.val}" aria-label="จำนวนใหม่ ${cbEsc(o.p.name)}"><button type="button" data-qa-p aria-label="เพิ่ม">+</button></div>
     </div>`;
   const { ov, close } = rsSmallModal(`<div class="qa">
-      <p class="qa-k">📦 ปรับสต๊อก · เฉพาะ${ADMIN_NAME}</p><h3>${cbEsc(title || items[0].p.name)}</h3>
+      <p class="qa-k">📦 ปรับสต๊อก · บันทึกในชื่อ ${cbEsc((currentUser || '').replace('อาจารย์', 'อ.'))}</p><h3>${cbEsc(title || items[0].p.name)}</h3>
       <div class="qa-list">${items.map(row).join('')}</div>
       <input type="text" class="qa-note" placeholder="เหตุผล (ไม่บังคับ) เช่น นับสต๊อกจริง, ของเสีย, รับของเข้า" maxlength="120">
       <button type="button" class="qa-save" disabled>บันทึก</button></div>`);
@@ -14834,7 +14836,7 @@ function openQuickStockAdjust(indices, title){
     items.forEach(o=>{ const d = o.val - o.before; if(!d) return;
       // re-read the live count so a sale made meanwhile is not overwritten
       const live = Number(o.p.stock) || 0, target = Math.max(0, live + d);
-      logStockMovement(o.p.name, d > 0 ? 'in' : 'out', Math.abs(d), (note ? note + ' · ' : '') + `ปรับโดย${ADMIN_NAME} (${live} → ${target})`, '');
+      logStockMovement(o.p.name, d > 0 ? 'in' : 'out', Math.abs(d), (note ? note + ' · ' : '') + `ปรับโดย${currentUser || ADMIN_NAME} (${live} → ${target})`, '');
       o.p.stock = target; });
     try{ await saveRetailProducts(); }catch(e){ console.error('quick adjust save', e); }
     close(); flashSaved('ปรับสต๊อกแล้ว ✓');
@@ -20502,7 +20504,7 @@ function showcaseHTML(){
         ${SC_PUBLIC() ? '' : `<button type="button" class="sc-sales-btn" data-sc-sales title="ดูยอดขายหน้าตู้โชว์">💰 ยอดตู้ <b>฿${scSalesSum(scSalesIn('today')).t.toLocaleString('th-TH')}</b> วันนี้</button><button type="button" class="sc-link" data-sc-link title="คัดลอกลิงก์ให้ลูกค้าเปิดดูตู้และซื้อเองจากมือถือ">🔗 ลิงก์ลูกค้า</button><button type="button" class="sc-arr-btn sc-use-btn${scUseMode ? ' on' : ''}" data-sc-use title="เบิกสินค้าออกจากตู้ไปใช้ (ไม่ใช่การขาย)">${scUseMode ? '✓ เบิกใช้อยู่' : '📤 เบิกใช้'}</button>${isStockEditor() ? `<button type="button" class="sc-arr-btn sc-stk-btn${scStockMode ? ' on' : ''}" data-sc-stk>${scStockMode ? '✓ ปรับสต๊อกอยู่' : '📦 ปรับสต๊อก'}</button>` : ''}<button type="button" class="sc-arr-btn" data-sc-arr>${scArrange ? '✓ จัดตู้อยู่' : '🧩 จัดตู้'}</button><button type="button" class="sc-tog" data-sc-tog></button>`}</div>
     </div>
     ${scUseMode && !SC_PUBLIC() ? `<div class="sc-arr-bar sc-use-bar"><p><b>โหมดเบิกใช้</b> แตะช่องสินค้าที่จะเบิกไปใช้ — สต๊อกลดทันที และบันทึกชื่อคนเบิกกับเหตุผล</p><span><button type="button" class="go" data-sc-use-done>เสร็จ</button></span></div>` : ''}
-    ${scStockMode && !SC_PUBLIC() && isStockEditor() ? `<div class="sc-arr-bar sc-stk-bar"><p><b>โหมดปรับสต๊อก</b> แตะช่องสินค้าเพื่อเพิ่ม/ลดจำนวน (เฉพาะ${ADMIN_NAME})</p><span><button type="button" class="go" data-sc-stk-done>เสร็จ</button></span></div>` : ''}
+    ${scStockMode && !SC_PUBLIC() && isStockEditor() ? `<div class="sc-arr-bar sc-stk-bar"><p><b>โหมดปรับสต๊อก</b> แตะช่องสินค้าเพื่อเพิ่ม/ลดจำนวน (เฉพาะ ${stockEditorsTxt()})</p><span><button type="button" class="go" data-sc-stk-done>เสร็จ</button></span></div>` : ''}
     ${scArrange && !SC_PUBLIC() ? `<div class="sc-arr-bar"><p><b>โหมดจัดตู้</b> ${scPicked >= 0 ? 'แตะช่องปลายทาง — ถ้ามีสินค้าอยู่จะสลับกัน' : 'แตะสินค้าที่จะย้าย แล้วแตะช่องปลายทาง'}</p>
       <span><button type="button" data-sc-act="add">＋ เพิ่มแถว</button><button type="button" data-sc-act="del">－ ลดแถว</button><button type="button" data-sc-act="reset">คืนค่าเดิม</button><button type="button" class="go" data-sc-act="done">เสร็จ</button></span></div>` : ''}
     ${scShelfHTML()}
