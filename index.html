@@ -12945,11 +12945,20 @@ async function sendTextToLineGroupAuto(msg, btn){
   setTimeout(()=>{ btn.textContent = old; }, 2500);
 }
 
+/* showcase (ตู้โชว์) sales on the class day that belong with this class report:
+   what this instructor sold from the cabinet, plus what customers ordered themselves (ตู้โชว์ / เดินชม 3D) */
+function classShowcaseSales(booking){
+  const lines = [];
+  (standaloneSales || []).filter(s=> s && s.date === booking.date && (s.self || (booking.instructor && s.seller === booking.instructor))).forEach(s=>
+    (s.items || []).forEach(p=> lines.push({ name:p.name, qty:Number(p.qty) || 0, total:(Number(p.price) || 0) * (Number(p.qty) || 0), who: s.self ? (s.via === 'walk3d' ? 'ลูกค้าสั่งจากเดินชม 3D' : 'ลูกค้าซื้อเอง') : sellerShort(s.seller), pending: !!s.cashPending })));
+  return { lines, total: lines.reduce((t, l)=> t + l.total, 0) };
+}
 function buildDailyTeachingSummary(booking, students, soldProducts){
   const course = courseById(booking.courseId);
   const pl = bookingPL(booking);
+  const sc = classShowcaseSales(booking);
   const retailTotal = (soldProducts||[]).reduce((s,p)=> s + p.price*p.qty, 0);
-  const grandTotal = pl.profit + retailTotal;
+  const grandTotal = pl.profit + retailTotal + sc.total;
   const dateStr = booking.date
     ? new Date(booking.date+'T00:00:00').toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'})
     : new Date().toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -12970,6 +12979,12 @@ function buildDailyTeachingSummary(booking, students, soldProducts){
       msg += `• ${p.name} x${p.qty} — ${fmt(p.price*p.qty)} บาท\n`;
     });
     msg += `รวมยอดขายสินค้า: ${fmt(retailTotal)} บาท\n`;
+  }
+  if(sc.lines.length){
+    msg += `--------------------------\n`;
+    msg += `🛍 ขายจากตู้โชว์วันนี้:\n`;
+    sc.lines.forEach(l=>{ msg += `• ${l.name} x${l.qty} — ${fmt(l.total)} บาท (${l.who}${l.pending ? ' · รอรับเงินสด' : ''})\n`; });
+    msg += `รวมยอดตู้โชว์: ${fmt(sc.total)} บาท\n`;
   }
   msg += `--------------------------\n`;
   msg += `🏆 กำไรรวมทั้งหมด: ${fmt(grandTotal)} บาท\n`;
@@ -13521,8 +13536,9 @@ function openTaughtReport(booking, students, soldProducts, slipKeys){
     ? new Date(booking.date+'T00:00:00').toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'})
     : '-';
   const pl = bookingPL(booking);
+  const sc = classShowcaseSales(booking);
   const retailTotal = (soldProducts||[]).reduce((s,p)=> s + p.price*p.qty, 0);
-  const grandTotal = pl.profit + retailTotal;
+  const grandTotal = pl.profit + retailTotal + sc.total;
   const productLines = (soldProducts||[]).map(p=>
     `<div class="line"><span>${p.name} x${p.qty}</span><span>${fmt(p.price*p.qty)}</span></div>`
   ).join('');
@@ -13543,6 +13559,7 @@ function openTaughtReport(booking, students, soldProducts, slipKeys){
       <div class="line"><span>ต้นทุนวัตถุดิบ</span><span>${fmt(pl.cost)}</span></div>
       <div class="line total"><span>กำไรค่าคอร์ส</span><span>${fmt(pl.profit)}</span></div>
       ${productLines ? `<hr>${productLines}<div class="line total"><span>รวมยอดขายสินค้า</span><span>${fmt(retailTotal)}</span></div>` : ''}
+      ${sc.lines.length ? `<hr><div class="line" style="font-weight:700;"><span>🛍 ขายจากตู้โชว์วันนี้</span><span></span></div>${sc.lines.map(l=> `<div class="line"><span>${idbEsc(l.name)} x${l.qty}<small style="display:block; font-size:10.5px; opacity:.7;">${idbEsc(l.who)}${l.pending ? ' · รอรับเงินสด' : ''}</small></span><span>${fmt(l.total)}</span></div>`).join('')}<div class="line total"><span>รวมยอดตู้โชว์</span><span>${fmt(sc.total)}</span></div>` : ''}
       <hr>
       <div class="line profit"><span>กำไรรวมทั้งหมด</span><span>${fmt(grandTotal)}</span></div>
       <div class="foot">✓ ยืนยันสอนแล้ว${slipKeys.length ? ` · แนบสลิป ${slipKeys.length} รูป 📎` : ''}</div>
