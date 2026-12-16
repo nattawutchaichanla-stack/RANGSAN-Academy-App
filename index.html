@@ -1877,6 +1877,30 @@
   .cd-main small.cd-moved{ color:#F2C66D; }
   .cd-tag{ flex:none; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#DCA73D; color:#1A0F08; }
   .cd-acts{ display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; }
+  /* course files (ไฟล์สูตร) */
+  .cf-list{ display:flex; flex-direction:column; gap:8px; }
+  .cf-row{ display:flex; gap:8px; align-items:stretch; }
+  .cf-open{ all:unset; box-sizing:border-box; flex:1; display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.12); cursor:pointer; }
+  .cf-open:hover{ background:rgba(239,232,214,.12); } .cf-open:focus-visible{ outline:2px solid #F3D78E; outline-offset:2px; }
+  .cf-open > span:nth-child(2){ flex:1; min-width:0; } .cf-open b{ display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cf-open small{ font-size:11.5px; opacity:.65; }
+  .cf-open i{ font-style:normal; font-size:12.5px; font-weight:700; color:#F3D78E; white-space:nowrap; } .cf-ic{ font-size:22px; }
+  .cf-del{ all:unset; width:44px; display:grid; place-items:center; border-radius:14px; background:rgba(239,232,214,.06); cursor:pointer; }
+  .cf-empty{ margin:6px 0; padding:16px; border-radius:14px; border:1px dashed rgba(239,232,214,.25); font-size:13px; opacity:.8; text-align:center; }
+  .cl-box.cf-box{ width:min(760px,100%) !important; }
+  .cf-tools{ display:flex; gap:8px; margin:4px 0 10px; }
+  .cf-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .cf-pg{ all:unset; box-sizing:border-box; position:relative; border-radius:10px; overflow:hidden; background:rgba(239,232,214,.08) linear-gradient(90deg, transparent, rgba(239,232,214,.08), transparent); cursor:pointer; border:2px solid transparent; opacity:.45; transition:opacity .15s, border-color .15s; }
+  .cf-pg.on{ opacity:1; border-color:#F3D78E; } .cf-pg:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .cf-pg img{ display:block; width:100%; height:100%; object-fit:contain; background:#fff; } .cf-pg img:not([src]){ visibility:hidden; }
+  .cf-pg i{ position:absolute; left:6px; top:6px; min-width:22px; padding:2px 6px; border-radius:999px; background:rgba(11,42,21,.85); color:#EFE8D6; font:600 11px/1.4 'IBM Plex Mono', monospace; text-align:center; font-style:normal; }
+  .cf-pg.on i{ background:#F3D78E; color:#0B2A15; } .cf-pg.miss::after{ content:'โหลดไม่ได้'; position:absolute; inset:0; display:grid; place-items:center; font-size:11px; opacity:.7; }
+  .cf-bar{ position:sticky; bottom:-20px; margin:12px -16px -20px; padding:12px 16px; display:flex; align-items:center; justify-content:flex-end; gap:12px; background:linear-gradient(180deg, rgba(11,42,21,.6), #0B2A15 40%); }
+  .cf-bar span{ flex:1; font-size:12.5px; opacity:.8; } .cf-bar .btn:disabled{ opacity:.5; }
+  .cf-lbl{ display:block; margin:10px 0 6px; font-size:12.5px; opacity:.85; } .cf-lbl input{ display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:10px 12px; border-radius:10px; border:1px solid rgba(239,232,214,.2); background:rgba(0,0,0,.2); color:inherit; font:inherit; font-size:15px; }
+  .cf-cs{ display:flex; flex-direction:column; gap:6px; font-size:13px; } .cf-cs label{ display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; background:rgba(239,232,214,.05); cursor:pointer; }
+  .cf-prog{ margin-top:12px; } .cf-prog div{ height:8px; border-radius:999px; background:rgba(239,232,214,.12); overflow:hidden; } .cf-prog i{ display:block; height:100%; width:0; background:#F3D78E; transition:width .2s; }
+  .cf-prog span{ display:block; margin-top:6px; font-size:12.5px; opacity:.8; }
+  @media print{ html.rs-printing #rsPrintHost .cf-print{ display:block; width:100%; height:auto; object-fit:contain; margin:0 auto; break-after:page; page-break-after:always; } html.rs-printing #rsPrintHost .cf-print:last-child{ break-after:auto; page-break-after:auto; } }
   /* ---- ผังห้องสอน (floor plan) ---- */
   .fp-wrap{ margin:10px 0 14px; padding:12px; border-radius:18px; background:linear-gradient(180deg, rgba(239,232,214,.07), rgba(239,232,214,.02)); border:1px solid rgba(220,167,61,.32); }
   .fp-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; } .fp-top > b{ font-size:14.5px; color:#F2C66D; letter-spacing:.2px; }
@@ -19442,6 +19466,7 @@ function openCalDay(dateStr, keepScroll){
       <div class="cd-rooms"><span>🚪 ห้อง</span>${sharedRooms.map(r=> `<button type="button" class="cd-room${b.room === r.id ? ' on' : ''}" data-cd-room="${i}" data-rid="${r.id}">${cbEsc(r.name)}</button>`).join('')}</div>
       <div class="cd-acts">
         <button type="button" class="btn small ghost" data-cd-link="${i}">🔗 ลิงก์ลูกค้า</button>
+        <button type="button" class="btn small ghost" data-cd-files="${i}">🖨 ไฟล์สูตร${cfList && cfForCourse(b.courseId).length ? ` (${cfForCourse(b.courseId).length})` : ''}</button>
         ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
         ${taught ? (isTaughtEditor(taughtPrimary(g) || b) ? `<button type="button" class="btn small" data-cd-edit="${i}">✏️ แก้ไขยอด</button>` : '') : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
       </div></div>`;
@@ -19456,6 +19481,8 @@ function openCalDay(dateStr, keepScroll){
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
   ov.querySelectorAll('[data-cd-edit]').forEach(btn=> btn.onclick = ()=> openEditTaught(groups[+btn.dataset.cdEdit], ()=> openCalDay(dateStr, true)));
   ov.querySelectorAll('[data-cd-link]').forEach(btn=> btn.onclick = ()=> openClassLinks(groups[+btn.dataset.cdLink]));
+  ov.querySelectorAll('[data-cd-files]').forEach(btn=> btn.onclick = ()=> openCourseFiles(groups[+btn.dataset.cdFiles][0].courseId, ()=> openCalDay(dateStr, true)));
+  if(!cfList) cfLoad().then(()=> ov.querySelectorAll('[data-cd-files]').forEach(btn=>{ const k = cfForCourse(groups[+btn.dataset.cdFiles][0].courseId).length; if(k) btn.textContent = `🖨 ไฟล์สูตร (${k})`; }));
   ov.querySelectorAll('[data-cd-who]').forEach(btn=> btn.onclick = ()=> clsSetWho(groups, +btn.dataset.cdWho, btn.dataset.name, ()=>{ openCalDay(dateStr, true); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); }));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
   if(y0) ov.querySelector('.cl-box').scrollTop = y0;
@@ -23207,6 +23234,164 @@ function openPayReceipt(b0, opt){
   ov.querySelectorAll('[data-rcp-close]').forEach(x=> x.onclick = close);
   rcpWire(ov, b, opt);
   requestAnimationFrame(()=> ov.classList.add('in'));
+}
+
+/* ---------- course files (ไฟล์สูตร / เอกสารคอร์ส): upload once, print any pages from the class card ----------
+   A PDF is turned into one JPEG per page on the uploading device (pdf.js), so printing is plain images — same on iPad and computer.
+   list: shared_course_files = [{ id, name, pages, w, h, courses:[courseId], by, at }]; page n (1-based): shared_cfile_<id>_<n> = data URL */
+const CF_META = 'shared_course_files', cfPageKey = (id, n)=> `shared_cfile_${id}_${n}`;
+const RS_PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', RS_PDFJS_W = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+let cfList = null;
+const cfCache = new Map(); // page images in memory, at most 100 (iPad memory is limited)
+async function cfLoad(force){
+  if(cfList && !force) return cfList;
+  try{ const r = await window.storage.get(CF_META, true); const v = r && r.value; cfList = Array.isArray(v) ? v : v ? JSON.parse(v) : []; }catch(e){ cfList = cfList || []; }
+  if(!Array.isArray(cfList)) cfList = [];
+  return cfList;
+}
+const cfForCourse = cid=> (cfList || []).filter(f=> (f.courses || []).includes(cid));
+async function cfPage(id, n){
+  const k = cfPageKey(id, n); if(cfCache.has(k)) return cfCache.get(k);
+  const r = await window.storage.get(k, true).catch(()=> null), v = (r && r.value) || '';
+  if(v){ cfCache.set(k, v); while(cfCache.size > 100) cfCache.delete(cfCache.keys().next().value); }
+  return v;
+}
+const cfCanDelete = f=> currentUser === ADMIN_NAME || (f && f.by === currentUser);
+// the class card's 🖨 button: files of this course
+async function openCourseFiles(courseId, back){
+  const c = courseById(courseId), cname = c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คอร์ส';
+  const draw = ()=>{
+    const list = cfForCourse(courseId);
+    const { ov } = rsSmallModal(`${back ? '<button type="button" class="cd-back" id="cfBack">‹ กลับ</button>' : ''}<h3>🖨 ไฟล์สูตร · เอกสารคอร์ส</h3>
+      <p class="cl-hint">${cbEsc(cname)} · เลือกไฟล์แล้วเลือกหน้าที่จะปริ้นแจกลูกค้า</p>
+      <div class="cf-list">${list.length ? list.map(f=> `<div class="cf-row">
+        <button type="button" class="cf-open" data-cf-open="${cbEsc(f.id)}"><span class="cf-ic">📄</span><span><b>${cbEsc(f.name)}</b><small>${f.pages} หน้า · ${cbEsc(String(f.by || '').replace('อาจารย์', 'อ.'))}</small></span><i>🖨 ปริ้น ›</i></button>
+        ${cfCanDelete(f) ? `<button type="button" class="cf-del" data-cf-del="${cbEsc(f.id)}" aria-label="ลบไฟล์ ${cbEsc(f.name)}">🗑</button>` : ''}</div>`).join('')
+        : '<p class="cf-empty">ยังไม่มีไฟล์ของคอร์สนี้ — กด “＋ เพิ่มไฟล์สูตร” แล้วเลือกไฟล์ PDF หรือรูป</p>'}</div>
+      <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small" id="cfAdd">＋ เพิ่มไฟล์สูตร (PDF / รูป)</button></div>`);
+    ov.querySelector('.cl-box').classList.add('cd-box');
+    const bk = ov.querySelector('#cfBack'); if(bk) bk.onclick = back;
+    ov.querySelectorAll('[data-cf-open]').forEach(b=> b.onclick = ()=>{ const f = cfList.find(x=> x.id === b.dataset.cfOpen); if(f) openCfPages(f, ()=> openCourseFiles(courseId, back)); });
+    ov.querySelectorAll('[data-cf-del]').forEach(b=> b.onclick = async ()=>{ const f = cfList.find(x=> x.id === b.dataset.cfDel); if(!f) return;
+      if(!confirm(`ลบไฟล์ "${f.name}" (${f.pages} หน้า) ออกจากทุกคอร์สใช่ไหม?`)) return;
+      b.disabled = true; await cfLoad(true); cfList = cfList.filter(x=> x.id !== f.id);
+      try{ await window.storage.set(CF_META, JSON.stringify(cfList), true); flashSaved('ลบไฟล์แล้ว');
+        for(let n = 1; n <= f.pages; n++){ cfCache.delete(cfPageKey(f.id, n)); window.storage.set(cfPageKey(f.id, n), '', true).catch(()=>{}); } }
+      catch(e){ alert('ลบไม่สำเร็จ: ' + (e.message || e)); }
+      draw(); });
+    ov.querySelector('#cfAdd').onclick = ()=> cfPickFile(courseId, ()=> openCourseFiles(courseId, back));
+  };
+  rsSmallModal('<h3>🖨 ไฟล์สูตร</h3><p class="cl-hint">กำลังโหลด…</p>');
+  await cfLoad(true); draw();
+}
+// choose which pages, then print
+function openCfPages(f, back){
+  const sel = new Set(Array.from({ length: f.pages }, (_, i)=> i + 1));
+  const { ov } = rsSmallModal(`<button type="button" class="cd-back" id="cfpBack">‹ กลับ</button><h3>📄 ${cbEsc(f.name)}</h3>
+    <p class="cl-hint">แตะหน้าเพื่อเลือก / ไม่เลือก · ปริ้นเฉพาะหน้าที่เลือก</p>
+    <div class="cf-tools"><button type="button" class="btn small ghost" id="cfpAll">เลือกทุกหน้า</button><button type="button" class="btn small ghost" id="cfpNone">ไม่เลือกเลย</button></div>
+    <div class="cf-grid">${Array.from({ length: f.pages }, (_, i)=> `<button type="button" class="cf-pg on" data-cf-pg="${i + 1}" style="aspect-ratio:${f.w || 16} / ${f.h || 9};"><img alt="หน้า ${i + 1}" data-cf-n="${i + 1}"><i>${i + 1}</i></button>`).join('')}</div>
+    <div class="cf-bar"><span id="cfpMsg"></span><button type="button" class="btn" id="cfpGo">🖨 ปริ้น</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box', 'cf-box');
+  ov.querySelector('#cfpBack').onclick = back;
+  const go = ov.querySelector('#cfpGo'), msg = ov.querySelector('#cfpMsg');
+  const sync = ()=>{ ov.querySelectorAll('[data-cf-pg]').forEach(b=> b.classList.toggle('on', sel.has(+b.dataset.cfPg)));
+    go.disabled = !sel.size; go.textContent = sel.size ? `🖨 ปริ้น ${sel.size} หน้า` : 'เลือกหน้าก่อน'; msg.textContent = ''; };
+  ov.querySelectorAll('[data-cf-pg]').forEach(b=> b.onclick = ()=>{ const n = +b.dataset.cfPg; sel.has(n) ? sel.delete(n) : sel.add(n); sync(); });
+  ov.querySelector('#cfpAll').onclick = ()=>{ for(let n = 1; n <= f.pages; n++) sel.add(n); sync(); };
+  ov.querySelector('#cfpNone').onclick = ()=>{ sel.clear(); sync(); };
+  sync();
+  // pages load 3 at a time; they double as the print images, so a print right after is instant
+  (async ()=>{ const imgs = [...ov.querySelectorAll('img[data-cf-n]')];
+    for(let k = 0; k < imgs.length; k += 3){ if(!ov.contains(imgs[k]) || ov.style.display === 'none') return;
+      await Promise.all(imgs.slice(k, k + 3).map(async im=>{ const v = await cfPage(f.id, +im.dataset.cfN); if(v) im.src = v; else im.closest('.cf-pg').classList.add('miss'); })); } })();
+  go.onclick = async ()=>{
+    const pages = [...sel].sort((a, b)=> a - b);
+    const ready = pages.every(n=> cfCache.has(cfPageKey(f.id, n)));
+    if(!ready){ go.disabled = true; let done = 0;
+      for(let k = 0; k < pages.length; k += 3){ await Promise.all(pages.slice(k, k + 3).map(n=> cfPage(f.id, n).then(()=> msg.textContent = `กำลังเตรียม ${++done}/${pages.length} หน้า…`))); }
+      go.disabled = false; msg.textContent = 'พร้อมแล้ว — กดปริ้นอีกครั้ง'; go.textContent = `🖨 ปริ้น ${pages.length} หน้า (พร้อม)`; return; } // print must start from a tap (iPad)
+    cfPrint(f, pages);
+  };
+}
+function cfPrint(f, pages){
+  let host = document.getElementById('rsPrintHost');
+  if(!host){ host = document.createElement('div'); host.id = 'rsPrintHost'; document.body.appendChild(host); }
+  const land = (f.w || 16) >= (f.h || 9);
+  host.innerHTML = pages.map(n=> `<img class="cf-print" alt="" src="${cfCache.get(cfPageKey(f.id, n)) || ''}">`).join('');
+  const st = document.createElement('style'); st.id = 'cfPrintPage';
+  st.textContent = `@media print{ @page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:6mm; } html.rs-printing #rsPrintHost .cf-print{ max-height:${land ? 196 : 283}mm; } }`;
+  document.head.appendChild(st);
+  const old = document.title; document.title = f.name; // becomes the PDF file name when saving
+  document.documentElement.classList.add('rs-printing');
+  const done = ()=>{ document.documentElement.classList.remove('rs-printing'); document.title = old; st.remove(); host.innerHTML = ''; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  try{ window.print(); }catch(e){ alert('เปิดหน้าปริ้นไม่ได้: ' + e.message); done(); return; }
+  setTimeout(()=>{ if(document.documentElement.classList.contains('rs-printing')) done(); }, 60000); // some browsers never send afterprint
+}
+// upload: a PDF (each page becomes an image) or one or more photos
+function cfPickFile(courseId, back){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,image/*'; inp.multiple = true; inp.hidden = true;
+  document.body.appendChild(inp); // iPad Safari only fires change on an input that is in the page
+  inp.onchange = ()=>{ const files = [...inp.files]; inp.remove(); if(!files.length) return;
+    const pdf = files.find(x=> /pdf$/i.test(x.type) || /\.pdf$/i.test(x.name));
+    const pick = pdf ? [pdf] : files.filter(x=> /^image\//.test(x.type));
+    if(!pick.length){ alert('เลือกได้เฉพาะไฟล์ PDF หรือรูปภาพ'); return; }
+    cfUploadForm(pick, courseId, back); };
+  inp.click();
+}
+function cfUploadForm(files, courseId, back){
+  const isPdf = /pdf/i.test(files[0].type) || /\.pdf$/i.test(files[0].name);
+  const name0 = files[0].name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+  const mb = files.reduce((t, x)=> t + x.size, 0) / 1048576;
+  const { ov } = rsSmallModal(`<button type="button" class="cd-back" id="cfuBack">‹ กลับ</button><h3>＋ เพิ่มไฟล์สูตร</h3>
+    <p class="cl-hint">${isPdf ? '📄 PDF' : `🖼 รูป ${files.length} รูป`} · ${mb.toFixed(1)} MB — ระบบจะแปลงเป็นรูปทีละหน้าเพื่อให้ปริ้นได้ทุกเครื่อง</p>
+    <label class="cf-lbl">ชื่อไฟล์<input type="text" id="cfuName" value="${cbEsc(name0)}" maxlength="80"></label>
+    <p class="cf-lbl">ใช้กับคอร์ส</p>
+    <div class="cf-cs">${state.courses.map(c=> `<label><input type="checkbox" value="${cbEsc(c.id)}" ${c.id === courseId ? 'checked' : ''}> ${cbEsc(c.name.replace(/^คอร์ส\s*(\d+):\s*/, '$1 · '))}</label>`).join('')}</div>
+    <div class="cf-prog" hidden><div><i id="cfuBar"></i></div><span id="cfuMsg"></span></div>
+    <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn" id="cfuGo">อัปโหลด</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  let busy = false;
+  ov.querySelector('#cfuBack').onclick = ()=>{ if(busy && !confirm('กำลังอัปโหลดอยู่ — ออกแล้วไฟล์จะไม่ครบ ออกเลยไหม?')) return; busy = false; back(); };
+  const go = ov.querySelector('#cfuGo'), bar = ov.querySelector('#cfuBar'), msg = ov.querySelector('#cfuMsg');
+  go.onclick = async ()=>{
+    const name = ov.querySelector('#cfuName').value.trim() || name0;
+    const courses = [...ov.querySelectorAll('.cf-cs input:checked')].map(x=> x.value);
+    if(!courses.length){ alert('เลือกคอร์สอย่างน้อย 1 คอร์ส'); return; }
+    busy = true; go.disabled = true; ov.querySelector('.cf-prog').hidden = false;
+    const id = 'cf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const step = (n, total, what)=>{ bar.style.width = Math.round(n / total * 100) + '%'; msg.textContent = `${what} ${n}/${total} หน้า…`; };
+    try{
+      const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
+      const LONG = 1800; let n = 0, w = 0, h = 0;
+      const put = async ()=>{ const url = canvas.toDataURL('image/jpeg', .8); if(!w){ w = canvas.width; h = canvas.height; }
+        await window.storage.set(cfPageKey(id, ++n), url, true); cfCache.set(cfPageKey(id, n), url); };
+      if(isPdf){
+        msg.textContent = 'กำลังเปิด PDF…';
+        await rsLoadLib(RS_PDFJS); const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = RS_PDFJS_W;
+        const doc = await lib.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
+        for(let i = 1; i <= doc.numPages; i++){ if(!busy) throw new Error('ยกเลิกแล้ว');
+          const pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 }), sc = LONG / Math.max(v1.width, v1.height), vp = pg.getViewport({ scale: sc });
+          canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height); g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+          await pg.render({ canvasContext: g, viewport: vp }).promise; pg.cleanup();
+          await put(); step(i, doc.numPages, 'อัปโหลดแล้ว'); }
+        doc.destroy();
+      } else {
+        for(let i = 0; i < files.length; i++){ if(!busy) throw new Error('ยกเลิกแล้ว');
+          const bmp = await createImageBitmap(files[i]), sc = Math.min(1, LONG / Math.max(bmp.width, bmp.height));
+          canvas.width = Math.round(bmp.width * sc); canvas.height = Math.round(bmp.height * sc); g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+          g.drawImage(bmp, 0, 0, canvas.width, canvas.height); bmp.close && bmp.close();
+          await put(); step(i + 1, files.length, 'อัปโหลดแล้ว'); }
+      }
+      await cfLoad(true);
+      cfList.push({ id, name, pages: n, w, h, courses, by: currentUser || '', at: new Date().toISOString() });
+      await window.storage.set(CF_META, JSON.stringify(cfList), true);
+      busy = false; flashSaved(`เพิ่ม "${name}" แล้ว (${n} หน้า)`); back();
+    }catch(e){
+      busy = false; go.disabled = false; msg.textContent = '⚠️ ' + (e && e.message || e) + ' — ลองใหม่อีกครั้ง';
+    }
+  };
 }
 
 /* admin side: send each learner of a class their own link */
