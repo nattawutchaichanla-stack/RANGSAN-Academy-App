@@ -27,7 +27,7 @@ const sjson = async (key, dflt)=>{ const v = await sget(key); try{ return v ? JS
 /* ---------- the app's showcase rules (same as index.html) ---------- */
 const PACK_IMG = [['รังสรรค์ชาไต้หวัน','rs_taiwan'], ['รังสรรค์ชาไทย','rs_thaitea'], ['ใบชาไต้หวัน','taiwan_leaf'], ['อาบัง','abang'], ['ปักษ์ใต้','paktai'], ['เดอะรังสรรค์','therangsan'], ['AMETHYST','amethyst'], ['Amethyst','amethyst'], ['อเมทิสต์','amethyst'],
   ['ศรีนวล','srinuan'], ['แมวเป้า','maewblow'], ['เทพสามตา','thepsamta'], ['ใบชาเขียว','greentea'], ['ใบชาไทย','thaitea'],
-  ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ','jasmine'],
+  ['ชิซึโอกะ','matcha_shizuoka'], ['มัทฉะพรีเมี','matcha_premium'], ['มะลิ 250','jasmine250'], ['มะลิ','jasmine'],
   ['ไซรัปส้ม','syrup_orange'], ['ไซรัปเสาวรส','syrup_passion'], ['ไซรัปแอปเปิ้ล','syrup_apple'], ['ไซรัปบลูฮาวาย','syrup_bluehawaii'], ['ไซรัปคาราเมล','syrup_caramel'],
   ['ผงปั่น','pw_frappe'], ['ผงมะนาว','pw_lime'], ['ผงครีมชีส','pw_creamcheese'], ['นมผงฮอกไกโด','pw_hokkaido'],
   ['Colombia','colombia'], ['Vanilla Whisky','vanilla_whisky'], ['มัทฉะ','matcha_sao']];
