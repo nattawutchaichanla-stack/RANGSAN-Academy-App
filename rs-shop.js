@@ -66,11 +66,11 @@ export async function loadShowcase(){
 export function cabinetCells(){
   return SHOP.cells.map(g=>{ if(!g) return null;
     const base = scBase(g[0].name), avail = g.filter(p=> stockOf(p) > 0), prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
-    const show = avail.slice(-2), maxSize = Math.max(0, ...show.map(p=> scSize(p.name)));
+    const show = (g.length > 1 && avail.length ? g : avail).slice(-2), maxSize = Math.max(0, ...show.map(p=> scSize(p.name)));
     const lbl = base.replace(/^(กาแฟ|ใบชา|ผง|รังสรรค์)\s*/, '').slice(0, 12) || base.slice(0, 12);
     const total = avail.reduce((t, p)=> t + stockOf(p), 0), low = avail.length === 1 && stockOf(avail[0]) < prodMin(avail[0]);
     return { name: base, price: `Price ${lo.toLocaleString('th-TH')}${hi > lo ? '–' + hi.toLocaleString('th-TH') : ''}.-`, out: !avail.length,
-      packs: show.map(p=> ({ img: packImg(p), skin: scSkin(p, base), label: lbl, big: show.length === 1 || scSize(p.name) === maxSize })),
+      packs: show.map(p=> ({ img: packImg(p), skin: scSkin(p, base), label: lbl, big: show.length === 1 || scSize(p.name) === maxSize, gone: stockOf(p) <= 0 })),
       badge: avail.length ? `${low ? 'เหลือ ' : ''}${total} ${scUnit(g[0])}` : '', low };
   });
 }

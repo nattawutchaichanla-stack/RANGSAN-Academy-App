@@ -448,6 +448,7 @@ export function createWorld(THREE, { RoundedBoxGeometry, RoomEnvironment, mergeG
       packs.forEach((pk, k)=>{
         const hgt = pk.big ? .27 : .21, wid = hgt * .66;
         const mat = new THREE.MeshStandardMaterial({ map: pk.img ? packTex(pk.img) : bagTex(pk.skin, pk.label), alphaTest: .4, roughness: .6, side: THREE.DoubleSide });
+        if(pk.gone){ mat.color.setRGB(.42, .42, .42); mat.transparent = true; mat.opacity = .55; } // a sold-out size: dimmed but still on the shelf
         const m = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), mat); m.rotation.y = rotY;
         const dz = packs.length > 1 ? (k === 0 ? .055 : -.05) : 0, dx = pk.behind ? -.07 : 0;
         m.position.set(CAB.face - .2 + dx + (k === packs.length - 1 ? .04 : 0), cb.yb + hgt / 2 + .005, cb.zc + dz); add(m);

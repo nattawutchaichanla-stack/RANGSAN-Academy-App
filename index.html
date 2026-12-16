@@ -2542,6 +2542,7 @@
   .sc-pk{ all:unset; position:relative; cursor:pointer; flex:0 0 42%; height:78%; display:flex; align-items:flex-end; justify-content:center; transform-origin:50% 100%;
     transition:transform .3s cubic-bezier(.3,1.4,.5,1); -webkit-tap-highlight-color:transparent; }
   .sc-pk + .sc-pk{ margin-left:2%; }
+  .sc-pk.is-gone{ cursor:default; pointer-events:none; } .sc-pk.is-gone img, .sc-pk.is-gone > span:first-child{ filter:grayscale(.85) brightness(.75); opacity:.6; }
   .sc-pk.z-m{ height:62%; flex-basis:36%; }
   .sc-cub.n3 .sc-pk{ flex-basis:31%; } .sc-cub.n3 .sc-pk.z-m{ height:58%; }
   .sc-pk.sc-twin{ cursor:default; pointer-events:none; height:72%; margin-right:-12%; filter:brightness(.78) saturate(.9); }
@@ -20591,7 +20592,7 @@ const scUnit = p=> p.category === 'ไส้ขนม' ? 'กระปุก' : 
 const scSizeTag = n=>{ const g = scSize(n); return !g ? '' : g >= 1000 ? `${+(g / 1000).toFixed(1)}kg` : `${g}g`; };
 function scPackHTML(p, base, size, multi){
   const v = Number(p.stock) || 0, idx = retailProducts.indexOf(p), low = v < prodMin(p);
-  if(v <= 0) return ''; // sold out: the cubby keeps only the price card
+  if(v <= 0) return multi ? `<span class="sc-pk z-${size} is-gone" aria-hidden="true">${scBagHTML(p, base)}<span class="sc-cnt"><small>${scSizeTag(p.name)}</small><b>หมด</b></span></span>` : ''; // sold out alone: the cubby keeps only the price card
   const recent = (stockMovements || []).some(m=> m.productName === p.name && m.type === 'sale' && Date.now() - new Date(m.date).getTime() < 3 * 3600e3);
   return `<span class="sc-pk z-${size}${low ? ' low' : ''}">
     ${scBagHTML(p, base)}<span class="sc-cnt${low ? ' low' : ''}" title="${v} ${scUnit(p)}">${multi && scSizeTag(p.name) ? `<small>${scSizeTag(p.name)}</small><b>${v}</b>` : `${low ? 'เหลือ ' : ''}<b>${v}</b> ${scUnit(p)}`}</span>${recent ? '<span class="sc-hot">เพิ่งขาย</span>' : ''}</span>`;
@@ -20640,7 +20641,8 @@ function scShelfHTML(){
     const g = place[i];
     if(!g){ cells.push(`<div class="sc-cub is-tools${scPicked >= 0 ? ' is-drop' : ''}">${scToolSVG(empties++)}<button type="button" class="sc-hit sc-hit-empty" data-sc-slot="${i}" aria-label="ช่องว่าง ${i + 1}" tabindex="${scArrange ? 0 : -1}"></button></div>`); continue; }
     const base = scBase(g[0].name), avail = g.filter(p=> (Number(p.stock) || 0) > 0), out = !avail.length;
-    const show = avail.slice(-3), maxSize = Math.max(...show.map(p=> scSize(p.name)), 0);
+    // a cubby with several sizes shows every size's own bag; a size that is sold out stays, dimmed and marked หมด
+    const show = (g.length > 1 && avail.length ? g : avail).slice(-3), maxSize = Math.max(...show.map(p=> scSize(p.name)), 0);
     let packs = show.map(p=> scPackHTML(p, base, show.length === 1 || scSize(p.name) === maxSize ? 'l' : 'm', show.length > 1)).join('');
     if(show.length === 1) packs = `<span class="sc-pk z-l sc-twin" aria-hidden="true">${scBagHTML(show[0], base)}</span>` + packs; // stocked two deep, like the shop
     const prices = g.map(p=> Number(p.price) || 0), lo = Math.min(...prices), hi = Math.max(...prices);
