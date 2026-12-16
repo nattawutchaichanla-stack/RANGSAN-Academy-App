@@ -14635,6 +14635,12 @@ async function loadRetailProducts(){
     });
     changed = true;
   }
+  // ชามะลิ 250 กรัม (135.-): a second size of the jasmine tea, so it sits in the same showcase cubby as the 500 g pack (same name + size)
+  const jas = retailProducts.find(p=> /มะลิ/.test(p.name) && /500\s*(กรัม|g)/i.test(p.name));
+  if(jas && !retailProducts.some(p=> /มะลิ/.test(p.name) && /250\s*(กรัม|g)/i.test(p.name))){
+    retailProducts.push({ id:'prod_jasmine250', name: jas.name.replace(/500(\s*)(กรัม|g)/i, '250$1$2'), price:135, cost:0, category: jas.category, photo:'', stock:0 });
+    changed = true;
+  }
   if(changed) saveRetailProducts();
   try{ if(!document.body.classList.contains('cust-mode')) showcaseRefresh(); }catch(e){}
 }
