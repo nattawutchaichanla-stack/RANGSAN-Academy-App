@@ -1885,6 +1885,12 @@
   .cf-open > span:nth-child(2){ flex:1; min-width:0; } .cf-open b{ display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cf-open small{ font-size:11.5px; opacity:.65; }
   .cf-open i{ font-style:normal; font-size:12.5px; font-weight:700; color:#F3D78E; white-space:nowrap; } .cf-ic{ font-size:22px; }
   .cf-del{ all:unset; width:44px; display:grid; place-items:center; border-radius:14px; background:rgba(239,232,214,.06); cursor:pointer; }
+  .cf-sec{ margin:14px 0 8px; font-size:12.5px; font-weight:700; letter-spacing:.02em; color:#F3D78E; }
+  .cf-note{ margin:10px 0 0; font-size:12.5px; opacity:.7; }
+  .cf-chk{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px; background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.12); cursor:pointer; }
+  .cf-chk input{ width:20px; height:20px; accent-color:#F3D78E; flex:none; } .cf-chk span{ min-width:0; } .cf-chk b{ display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cf-chk small{ font-size:11.5px; opacity:.65; }
+  .cf-pick{ all:unset; padding:0 12px; display:grid; place-items:center; border-radius:14px; background:rgba(239,232,214,.06); font-size:12.5px; font-weight:700; color:#F3D78E; cursor:pointer; white-space:nowrap; }
+  .cf-pick:focus-visible, .cf-del:focus-visible{ outline:2px solid #F3D78E; outline-offset:2px; }
   .cf-empty{ margin:6px 0; padding:16px; border-radius:14px; border:1px dashed rgba(239,232,214,.25); font-size:13px; opacity:.8; text-align:center; }
   .cl-box.cf-box{ width:min(760px,100%) !important; }
   .cf-tools{ display:flex; gap:8px; margin:4px 0 10px; }
@@ -1895,6 +1901,7 @@
   .cf-pg i{ position:absolute; left:6px; top:6px; min-width:22px; padding:2px 6px; border-radius:999px; background:rgba(11,42,21,.85); color:#EFE8D6; font:600 11px/1.4 'IBM Plex Mono', monospace; text-align:center; font-style:normal; }
   .cf-pg.on i{ background:#F3D78E; color:#0B2A15; } .cf-pg.miss::after{ content:'โหลดไม่ได้'; position:absolute; inset:0; display:grid; place-items:center; font-size:11px; opacity:.7; }
   .cf-bar{ position:sticky; bottom:-20px; margin:12px -16px -20px; padding:12px 16px; display:flex; align-items:center; justify-content:flex-end; gap:12px; background:linear-gradient(180deg, rgba(11,42,21,.6), #0B2A15 40%); }
+  .cf-go{ background:#F3D78E !important; color:#0B2A15 !important; border:0 !important; font-weight:700; padding:12px 20px !important; border-radius:999px !important; box-shadow:0 6px 18px rgba(0,0,0,.25); }
   .cf-bar span{ flex:1; font-size:12.5px; opacity:.8; } .cf-bar .btn:disabled{ opacity:.5; }
   .cf-lbl{ display:block; margin:10px 0 6px; font-size:12.5px; opacity:.85; } .cf-lbl input{ display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:10px 12px; border-radius:10px; border:1px solid rgba(239,232,214,.2); background:rgba(0,0,0,.2); color:inherit; font:inherit; font-size:15px; }
   .cf-cs{ display:flex; flex-direction:column; gap:6px; font-size:13px; } .cf-cs label{ display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; background:rgba(239,232,214,.05); cursor:pointer; }
@@ -19466,7 +19473,7 @@ function openCalDay(dateStr, keepScroll){
       <div class="cd-rooms"><span>🚪 ห้อง</span>${sharedRooms.map(r=> `<button type="button" class="cd-room${b.room === r.id ? ' on' : ''}" data-cd-room="${i}" data-rid="${r.id}">${cbEsc(r.name)}</button>`).join('')}</div>
       <div class="cd-acts">
         <button type="button" class="btn small ghost" data-cd-link="${i}">🔗 ลิงก์ลูกค้า</button>
-        <button type="button" class="btn small ghost" data-cd-files="${i}">🖨 ไฟล์สูตร${cfList && cfForCourse(b.courseId).length ? ` (${cfForCourse(b.courseId).length})` : ''}</button>
+        <button type="button" class="btn small ghost" data-cd-files="${i}">🖨 ปริ้นเอกสาร + ใบประกาศ${cfList && cfForCourse(b.courseId).length ? ` (${cfForCourse(b.courseId).length})` : ''}</button>
         ${who ? `<button type="button" class="btn small ghost" data-cd-prof="${i}">👤 ดูโปรไฟล์</button>` : ''}
         ${taught ? (isTaughtEditor(taughtPrimary(g) || b) ? `<button type="button" class="btn small" data-cd-edit="${i}">✏️ แก้ไขยอด</button>` : '') : `<button type="button" class="btn small" data-cd-move="${i}">📅 ย้ายวันสอน</button>`}
       </div></div>`;
@@ -19481,8 +19488,8 @@ function openCalDay(dateStr, keepScroll){
   ov.querySelectorAll('[data-cd-move]').forEach(btn=> btn.onclick = ()=> openCalMove(dateStr, groups[+btn.dataset.cdMove]));
   ov.querySelectorAll('[data-cd-edit]').forEach(btn=> btn.onclick = ()=> openEditTaught(groups[+btn.dataset.cdEdit], ()=> openCalDay(dateStr, true)));
   ov.querySelectorAll('[data-cd-link]').forEach(btn=> btn.onclick = ()=> openClassLinks(groups[+btn.dataset.cdLink]));
-  ov.querySelectorAll('[data-cd-files]').forEach(btn=> btn.onclick = ()=> openCourseFiles(groups[+btn.dataset.cdFiles][0].courseId, ()=> openCalDay(dateStr, true)));
-  if(!cfList) cfLoad().then(()=> ov.querySelectorAll('[data-cd-files]').forEach(btn=>{ const k = cfForCourse(groups[+btn.dataset.cdFiles][0].courseId).length; if(k) btn.textContent = `🖨 ไฟล์สูตร (${k})`; }));
+  ov.querySelectorAll('[data-cd-files]').forEach(btn=> btn.onclick = ()=> openCourseFiles(groups[+btn.dataset.cdFiles][0].courseId, ()=> openCalDay(dateStr, true), groups[+btn.dataset.cdFiles]));
+  if(!cfList) cfLoad().then(()=> ov.querySelectorAll('[data-cd-files]').forEach(btn=>{ const k = cfForCourse(groups[+btn.dataset.cdFiles][0].courseId).length; if(k) btn.textContent = `🖨 ปริ้นเอกสาร + ใบประกาศ (${k})`; }));
   ov.querySelectorAll('[data-cd-who]').forEach(btn=> btn.onclick = ()=> clsSetWho(groups, +btn.dataset.cdWho, btn.dataset.name, ()=>{ openCalDay(dateStr, true); if(document.getElementById('fpFullOv')) openRoomFull(dateStr); }));
   ov.querySelector('#cdAdd').onclick = ()=>{ close(); openBookingModalPrefilled(dateStr); };
   if(y0) ov.querySelector('.cl-box').scrollTop = y0;
@@ -23257,21 +23264,37 @@ async function cfPage(id, n){
   return v;
 }
 const cfCanDelete = f=> currentUser === ADMIN_NAME || (f && f.by === currentUser);
-// the class card's 🖨 button: files of this course
-async function openCourseFiles(courseId, back){
+// pages of a file to print with the class: remembered per file on this device (default: every page)
+function cfSel(f){ try{ const v = JSON.parse(localStorage.getItem('rs_cf_sel_' + f.id) || 'null'); if(Array.isArray(v)) return v.filter(n=> n >= 1 && n <= f.pages); }catch(e){} return Array.from({ length: f.pages }, (_, i)=> i + 1); }
+function cfSelSave(f, list){ try{ localStorage.setItem('rs_cf_sel_' + f.id, JSON.stringify(list)); }catch(e){} }
+function cfOff(f){ try{ return localStorage.getItem('rs_cf_off_' + f.id) === '1'; }catch(e){ return false; } }
+function cfOffSave(f, off){ try{ off ? localStorage.setItem('rs_cf_off_' + f.id, '1') : localStorage.removeItem('rs_cf_off_' + f.id); }catch(e){} }
+// the class card's 🖨 button: certificates of this class + the course's files, ready to print in one tap
+async function openCourseFiles(courseId, back, group){
   const c = courseById(courseId), cname = c ? c.name.replace(/^คอร์ส\s*\d+:\s*/,'') : 'คอร์ส';
+  const people = (group || []).map(x=> bkLive(x) || x);
+  const certPeople = certIssued(courseId) ? people : [];
+  const certOn = new Map(certPeople.map(b=> [b.id, true]));
+  let token = null; // a newer draw stops older preparation loops
   const draw = ()=>{
+    token = Symbol('cf'); const my = token;
     const list = cfForCourse(courseId);
-    const { ov } = rsSmallModal(`${back ? '<button type="button" class="cd-back" id="cfBack">‹ กลับ</button>' : ''}<h3>🖨 ไฟล์สูตร · เอกสารคอร์ส</h3>
-      <p class="cl-hint">${cbEsc(cname)} · เลือกไฟล์แล้วเลือกหน้าที่จะปริ้นแจกลูกค้า</p>
-      <div class="cf-list">${list.length ? list.map(f=> `<div class="cf-row">
-        <button type="button" class="cf-open" data-cf-open="${cbEsc(f.id)}"><span class="cf-ic">📄</span><span><b>${cbEsc(f.name)}</b><small>${f.pages} หน้า · ${cbEsc(String(f.by || '').replace('อาจารย์', 'อ.'))}</small></span><i>🖨 ปริ้น ›</i></button>
-        ${cfCanDelete(f) ? `<button type="button" class="cf-del" data-cf-del="${cbEsc(f.id)}" aria-label="ลบไฟล์ ${cbEsc(f.name)}">🗑</button>` : ''}</div>`).join('')
+    const { ov } = rsSmallModal(`${back ? '<button type="button" class="cd-back" id="cfBack">‹ กลับ</button>' : ''}<h3>🖨 ปริ้นชุดเอกสารคลาส</h3>
+      <p class="cl-hint">${cbEsc(cname)}${people.length ? ` · ${people.length} คน` : ''} · ติ๊กสิ่งที่จะปริ้น แล้วกดปุ่มเดียว</p>
+      ${certPeople.length ? `<p class="cf-sec">🎓 ใบประกาศ (Acknowledgment)</p>
+        <div class="cf-list">${certPeople.map(b=> `<label class="cf-chk"><input type="checkbox" data-cf-cert="${cbEsc(b.id)}"${certOn.get(b.id) ? ' checked' : ''}><span><b>${cbEsc(certNames(b).join(' / ') || 'ลูกค้า')}</b><small>${cbEsc(certCourseLine(courseId))} · ${cbEsc(ceDates(b.date).th)}${certNames(b).length > 1 ? ' · 2 ใบ (ไทย + อังกฤษ)' : ''}</small></span></label>`).join('')}</div>`
+        : people.length ? '<p class="cf-note">🎓 คอร์สนี้ไม่มีใบประกาศ (ให้เฉพาะคอร์ส Private)</p>' : ''}
+      <p class="cf-sec">📄 ไฟล์สูตร · เอกสารคอร์ส</p>
+      <div class="cf-list">${list.length ? list.map(f=>{ const n = cfSel(f).length;
+        return `<div class="cf-row"><label class="cf-chk"><input type="checkbox" data-cf-use="${cbEsc(f.id)}"${cfOff(f) ? '' : ' checked'}><span><b>${cbEsc(f.name)}</b><small>${n === f.pages ? `ทุกหน้า (${f.pages})` : `${n} จาก ${f.pages} หน้า`} · ${cbEsc(String(f.by || '').replace('อาจารย์', 'อ.'))}</small></span></label>
+          <button type="button" class="cf-pick" data-cf-open="${cbEsc(f.id)}">เลือกหน้า ›</button>
+          ${cfCanDelete(f) ? `<button type="button" class="cf-del" data-cf-del="${cbEsc(f.id)}" aria-label="ลบไฟล์ ${cbEsc(f.name)}">🗑</button>` : ''}</div>`; }).join('')
         : '<p class="cf-empty">ยังไม่มีไฟล์ของคอร์สนี้ — กด “＋ เพิ่มไฟล์สูตร” แล้วเลือกไฟล์ PDF หรือรูป</p>'}</div>
-      <div class="cl-acts" style="margin-top:12px;"><button type="button" class="btn small" id="cfAdd">＋ เพิ่มไฟล์สูตร (PDF / รูป)</button></div>`);
+      <div class="cl-acts" style="margin-top:10px;"><button type="button" class="btn small ghost" id="cfAdd">＋ เพิ่มไฟล์สูตร (PDF / รูป)</button></div>
+      <div class="cf-bar"><span id="cfMsg"></span><button type="button" class="btn cf-go" id="cfGo">🖨 ปริ้น</button></div>`);
     ov.querySelector('.cl-box').classList.add('cd-box');
     const bk = ov.querySelector('#cfBack'); if(bk) bk.onclick = back;
-    ov.querySelectorAll('[data-cf-open]').forEach(b=> b.onclick = ()=>{ const f = cfList.find(x=> x.id === b.dataset.cfOpen); if(f) openCfPages(f, ()=> openCourseFiles(courseId, back)); });
+    ov.querySelectorAll('[data-cf-open]').forEach(b=> b.onclick = ()=>{ const f = cfList.find(x=> x.id === b.dataset.cfOpen); if(f) openCfPages(f, draw); });
     ov.querySelectorAll('[data-cf-del]').forEach(b=> b.onclick = async ()=>{ const f = cfList.find(x=> x.id === b.dataset.cfDel); if(!f) return;
       if(!confirm(`ลบไฟล์ "${f.name}" (${f.pages} หน้า) ออกจากทุกคอร์สใช่ไหม?`)) return;
       b.disabled = true; await cfLoad(true); cfList = cfList.filter(x=> x.id !== f.id);
@@ -23279,24 +23302,62 @@ async function openCourseFiles(courseId, back){
         for(let n = 1; n <= f.pages; n++){ cfCache.delete(cfPageKey(f.id, n)); window.storage.set(cfPageKey(f.id, n), '', true).catch(()=>{}); } }
       catch(e){ alert('ลบไม่สำเร็จ: ' + (e.message || e)); }
       draw(); });
-    ov.querySelector('#cfAdd').onclick = ()=> cfPickFile(courseId, ()=> openCourseFiles(courseId, back));
+    ov.querySelector('#cfAdd').onclick = ()=> cfPickFile(courseId, draw);
+    const go = ov.querySelector('#cfGo'), msg = ov.querySelector('#cfMsg');
+    // what is ticked → the print job: certificate pages first, then each file's chosen pages
+    const job = ()=>{
+      const certs = certPeople.filter(b=> certOn.get(b.id));
+      const files = list.filter(f=> !cfOff(f)).map(f=> ({ f, pages: cfSel(f) })).filter(x=> x.pages.length);
+      const nCert = certs.reduce((t, b)=> t + certNames(b).length, 0), nPg = files.reduce((t, x)=> t + x.pages.length, 0);
+      return { certs, files, nCert, nPg, total: nCert + nPg };
+    };
+    const certKey = b=> `${b.id}|${certNames(b).join('|')}|${b.date}|${courseId}`;
+    const ready = j=> j.certs.every(b=> cfCertCache.has(certKey(b))) && j.files.every(x=> x.pages.every(n=> cfCache.has(cfPageKey(x.f.id, n))));
+    const label = ()=>{ const j = job();
+      if(!j.total){ go.disabled = true; go.textContent = 'ยังไม่ได้เลือกอะไร'; msg.textContent = ''; return j; }
+      const parts = [j.nCert ? `ใบประกาศ ${j.nCert} ใบ` : '', j.nPg ? `เอกสาร ${j.nPg} หน้า` : ''].filter(Boolean).join(' + ');
+      const ok = ready(j); go.disabled = !ok; go.textContent = ok ? `🖨 ปริ้นเลย · ${j.total} แผ่น` : '⏳ กำลังเตรียม…'; msg.textContent = parts; return j; };
+    // get every ticked page ready in the background, so one tap prints straight away (iPad only prints from a tap)
+    const prepare = async ()=>{
+      const j = label(); if(ready(j)) return;
+      try{
+        if(j.certs.length){ const img = await certLoadAssets();
+          for(const b of j.certs){ if(token !== my) return; const k = certKey(b); if(cfCertCache.has(k)) continue;
+            const line = certCourseLine(courseId), d = ceDates(b.date).en;
+            cfCertCache.set(k, certNames(b).map(n=> certDrawPage(img, n, line, d))); label(); await new Promise(r=> setTimeout(r, 0)); } }
+        const want = j.files.flatMap(x=> x.pages.map(n=> [x.f.id, n])).filter(([id, n])=> !cfCache.has(cfPageKey(id, n)));
+        for(let k = 0; k < want.length; k += 3){ if(token !== my) return;
+          await Promise.all(want.slice(k, k + 3).map(([id, n])=> cfPage(id, n)));
+          if(token === my) msg.textContent = `กำลังเตรียมเอกสาร ${Math.min(k + 3, want.length)}/${want.length} หน้า…`; }
+      }catch(e){ if(token === my){ msg.textContent = '⚠️ ' + (e && e.message || e); go.disabled = true; } return; }
+      if(token === my) label();
+    };
+    ov.querySelectorAll('[data-cf-cert]').forEach(x=> x.onchange = ()=>{ certOn.set(x.dataset.cfCert, x.checked); prepare(); });
+    ov.querySelectorAll('[data-cf-use]').forEach(x=> x.onchange = ()=>{ const f = list.find(y=> y.id === x.dataset.cfUse); if(f) cfOffSave(f, !x.checked); prepare(); });
+    go.onclick = ()=>{ const j = job(); if(!ready(j)){ prepare(); return; }
+      const imgs = [];
+      j.certs.forEach(b=> (cfCertCache.get(certKey(b)) || []).forEach(src=> imgs.push(src)));
+      j.files.forEach(x=> x.pages.forEach(n=> imgs.push(cfCache.get(cfPageKey(x.f.id, n)))));
+      cfPrintImages(imgs.filter(Boolean), `${cname} ${(people[0] && people[0].date) || ''}`.trim(), true); };
+    prepare();
   };
-  rsSmallModal('<h3>🖨 ไฟล์สูตร</h3><p class="cl-hint">กำลังโหลด…</p>');
+  rsSmallModal('<h3>🖨 ปริ้นชุดเอกสารคลาส</h3><p class="cl-hint">กำลังโหลด…</p>');
   await cfLoad(true); draw();
 }
+const cfCertCache = new Map(); // drawn certificate pages, by student + names + date
 // choose which pages, then print
 function openCfPages(f, back){
-  const sel = new Set(Array.from({ length: f.pages }, (_, i)=> i + 1));
-  const { ov } = rsSmallModal(`<button type="button" class="cd-back" id="cfpBack">‹ กลับ</button><h3>📄 ${cbEsc(f.name)}</h3>
-    <p class="cl-hint">แตะหน้าเพื่อเลือก / ไม่เลือก · ปริ้นเฉพาะหน้าที่เลือก</p>
+  const sel = new Set(cfSel(f));
+  const { ov } = rsSmallModal(`<button type="button" class="cd-back" id="cfpBack">‹ กลับ (บันทึกหน้าที่เลือกแล้ว)</button><h3>📄 ${cbEsc(f.name)}</h3>
+    <p class="cl-hint">แตะหน้าเพื่อเลือก / ไม่เลือก · ระบบจำไว้ ครั้งหน้ากด “ปริ้นเลย” ได้ทันที</p>
     <div class="cf-tools"><button type="button" class="btn small ghost" id="cfpAll">เลือกทุกหน้า</button><button type="button" class="btn small ghost" id="cfpNone">ไม่เลือกเลย</button></div>
     <div class="cf-grid">${Array.from({ length: f.pages }, (_, i)=> `<button type="button" class="cf-pg on" data-cf-pg="${i + 1}" style="aspect-ratio:${f.w || 16} / ${f.h || 9};"><img alt="หน้า ${i + 1}" data-cf-n="${i + 1}"><i>${i + 1}</i></button>`).join('')}</div>
-    <div class="cf-bar"><span id="cfpMsg"></span><button type="button" class="btn" id="cfpGo">🖨 ปริ้น</button></div>`);
+    <div class="cf-bar"><span id="cfpMsg"></span><button type="button" class="btn cf-go" id="cfpGo">🖨 ปริ้น</button></div>`);
   ov.querySelector('.cl-box').classList.add('cd-box', 'cf-box');
   ov.querySelector('#cfpBack').onclick = back;
   const go = ov.querySelector('#cfpGo'), msg = ov.querySelector('#cfpMsg');
   const sync = ()=>{ ov.querySelectorAll('[data-cf-pg]').forEach(b=> b.classList.toggle('on', sel.has(+b.dataset.cfPg)));
-    go.disabled = !sel.size; go.textContent = sel.size ? `🖨 ปริ้น ${sel.size} หน้า` : 'เลือกหน้าก่อน'; msg.textContent = ''; };
+    go.disabled = !sel.size; go.textContent = sel.size ? `🖨 ปริ้นเฉพาะไฟล์นี้ ${sel.size} หน้า` : 'เลือกหน้าก่อน'; msg.textContent = 'จำหน้าที่เลือกไว้ใช้ครั้งหน้า'; cfSelSave(f, [...sel].sort((a, b)=> a - b)); };
   ov.querySelectorAll('[data-cf-pg]').forEach(b=> b.onclick = ()=>{ const n = +b.dataset.cfPg; sel.has(n) ? sel.delete(n) : sel.add(n); sync(); });
   ov.querySelector('#cfpAll').onclick = ()=>{ for(let n = 1; n <= f.pages; n++) sel.add(n); sync(); };
   ov.querySelector('#cfpNone').onclick = ()=>{ sel.clear(); sync(); };
@@ -23314,15 +23375,16 @@ function openCfPages(f, back){
     cfPrint(f, pages);
   };
 }
-function cfPrint(f, pages){
+function cfPrint(f, pages){ cfPrintImages(pages.map(n=> cfCache.get(cfPageKey(f.id, n)) || ''), f.name, (f.w || 16) >= (f.h || 9)); }
+// print a list of page images, one per sheet (A4) — certificates and slides are landscape
+function cfPrintImages(srcs, title, land){
   let host = document.getElementById('rsPrintHost');
   if(!host){ host = document.createElement('div'); host.id = 'rsPrintHost'; document.body.appendChild(host); }
-  const land = (f.w || 16) >= (f.h || 9);
-  host.innerHTML = pages.map(n=> `<img class="cf-print" alt="" src="${cfCache.get(cfPageKey(f.id, n)) || ''}">`).join('');
+  host.innerHTML = srcs.map(src=> `<img class="cf-print" alt="" src="${src}">`).join('');
   const st = document.createElement('style'); st.id = 'cfPrintPage';
-  st.textContent = `@media print{ @page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:6mm; } html.rs-printing #rsPrintHost .cf-print{ max-height:${land ? 196 : 283}mm; } }`;
+  st.textContent = `@media print{ @page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:5mm; } html.rs-printing #rsPrintHost .cf-print{ max-height:${land ? 199 : 286}mm; } }`;
   document.head.appendChild(st);
-  const old = document.title; document.title = f.name; // becomes the PDF file name when saving
+  const old = document.title; document.title = title; // becomes the PDF file name when saving
   document.documentElement.classList.add('rs-printing');
   const done = ()=>{ document.documentElement.classList.remove('rs-printing'); document.title = old; st.remove(); host.innerHTML = ''; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
