@@ -1907,7 +1907,17 @@
   .cf-cs{ display:flex; flex-direction:column; gap:6px; font-size:13px; } .cf-cs label{ display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; background:rgba(239,232,214,.05); cursor:pointer; }
   .cf-prog{ margin-top:12px; } .cf-prog div{ height:8px; border-radius:999px; background:rgba(239,232,214,.12); overflow:hidden; } .cf-prog i{ display:block; height:100%; width:0; background:#F3D78E; transition:width .2s; }
   .cf-prog span{ display:block; margin-top:6px; font-size:12.5px; opacity:.8; }
-  @media print{ html.rs-printing #rsPrintHost .cf-print{ display:block; width:100%; height:auto; object-fit:contain; margin:0 auto; break-after:page; page-break-after:always; } html.rs-printing #rsPrintHost .cf-print:last-child{ break-after:auto; page-break-after:auto; } }
+  #cfPrintHost{ position:fixed; left:-20000px; top:0; width:1100px; pointer-events:none; } /* off-screen but laid out, so every page is decoded before printing */
+  #cfPrintHost .cf-print{ display:block; width:100%; height:auto; }
+  @media print{
+    html.cf-printing body{ background:#fff !important; }
+    html.cf-printing body > *:not(#cfPrintHost){ display:none !important; }
+    html.cf-printing body::before, html.cf-printing body::after{ display:none !important; }
+    html.cf-printing #cfPrintHost{ position:static; left:auto; width:auto; }
+    html.cf-printing #cfPrintHost .cf-print{ width:100%; height:auto; object-fit:contain; margin:0 auto; break-after:page; page-break-after:always; break-inside:avoid; }
+    html.cf-printing #cfPrintHost .cf-print:last-child{ break-after:auto; page-break-after:auto; }
+    html:not(.cf-printing) #cfPrintHost{ display:none !important; }
+  }
   /* ---- ผังห้องสอน (floor plan) ---- */
   .fp-wrap{ margin:10px 0 14px; padding:12px; border-radius:18px; background:linear-gradient(180deg, rgba(239,232,214,.07), rgba(239,232,214,.02)); border:1px solid rgba(220,167,61,.32); }
   .fp-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; } .fp-top > b{ font-size:14.5px; color:#F2C66D; letter-spacing:.2px; }
@@ -23312,14 +23322,17 @@ async function openCourseFiles(courseId, back, group){
       return { certs, files, nCert, nPg, total: nCert + nPg };
     };
     const certKey = b=> `${b.id}|${certNames(b).join('|')}|${b.date}|${courseId}`;
-    const ready = j=> j.certs.every(b=> cfCertCache.has(certKey(b))) && j.files.every(x=> x.pages.every(n=> cfCache.has(cfPageKey(x.f.id, n))));
+    const have = j=> j.certs.every(b=> cfCertCache.has(certKey(b))) && j.files.every(x=> x.pages.every(n=> cfCache.has(cfPageKey(x.f.id, n))));
+    const sigOf = j=> 'c:' + j.certs.map(certKey).join(',') + '/' + j.files.map(x=> x.f.id + ':' + x.pages.join('.')).join(',');
+    const ready = j=> have(j) && cfStage.sig === sigOf(j) && !!document.getElementById('cfPrintHost');
+    const srcsOf = j=>{ const out = []; j.certs.forEach(b=> (cfCertCache.get(certKey(b)) || []).forEach(src=> out.push(src))); j.files.forEach(x=> x.pages.forEach(n=> out.push(cfCache.get(cfPageKey(x.f.id, n))))); return out; };
     const label = ()=>{ const j = job();
       if(!j.total){ go.disabled = true; go.textContent = 'ยังไม่ได้เลือกอะไร'; msg.textContent = ''; return j; }
       const parts = [j.nCert ? `ใบประกาศ ${j.nCert} ใบ` : '', j.nPg ? `เอกสาร ${j.nPg} หน้า` : ''].filter(Boolean).join(' + ');
       const ok = ready(j); go.disabled = !ok; go.textContent = ok ? `🖨 ปริ้นเลย · ${j.total} แผ่น` : '⏳ กำลังเตรียม…'; msg.textContent = parts; return j; };
     // get every ticked page ready in the background, so one tap prints straight away (iPad only prints from a tap)
     const prepare = async ()=>{
-      const j = label(); if(ready(j)) return;
+      const j = label(); if(ready(j) || !j.total) return;
       try{
         if(j.certs.length){ const img = await certLoadAssets();
           for(const b of j.certs){ if(token !== my) return; const k = certKey(b); if(cfCertCache.has(k)) continue;
@@ -23329,16 +23342,15 @@ async function openCourseFiles(courseId, back, group){
         for(let k = 0; k < want.length; k += 3){ if(token !== my) return;
           await Promise.all(want.slice(k, k + 3).map(([id, n])=> cfPage(id, n)));
           if(token === my) msg.textContent = `กำลังเตรียมเอกสาร ${Math.min(k + 3, want.length)}/${want.length} หน้า…`; }
+        if(token !== my) return; msg.textContent = 'กำลังจัดหน้าสำหรับปริ้น…';
+        const j2 = job(); if(j2.total && have(j2)) await cfStageImages(srcsOf(j2), sigOf(j2));
       }catch(e){ if(token === my){ msg.textContent = '⚠️ ' + (e && e.message || e); go.disabled = true; } return; }
       if(token === my) label();
     };
     ov.querySelectorAll('[data-cf-cert]').forEach(x=> x.onchange = ()=>{ certOn.set(x.dataset.cfCert, x.checked); prepare(); });
     ov.querySelectorAll('[data-cf-use]').forEach(x=> x.onchange = ()=>{ const f = list.find(y=> y.id === x.dataset.cfUse); if(f) cfOffSave(f, !x.checked); prepare(); });
     go.onclick = ()=>{ const j = job(); if(!ready(j)){ prepare(); return; }
-      const imgs = [];
-      j.certs.forEach(b=> (cfCertCache.get(certKey(b)) || []).forEach(src=> imgs.push(src)));
-      j.files.forEach(x=> x.pages.forEach(n=> imgs.push(cfCache.get(cfPageKey(x.f.id, n)))));
-      cfPrintImages(imgs.filter(Boolean), `${cname} ${(people[0] && people[0].date) || ''}`.trim(), true); };
+      cfPrintStaged(`${cname} ${(people[0] && people[0].date) || ''}`.trim(), true); };
     prepare();
   };
   rsSmallModal('<h3>🖨 ปริ้นชุดเอกสารคลาส</h3><p class="cl-hint">กำลังโหลด…</p>');
@@ -23367,29 +23379,50 @@ function openCfPages(f, back){
     for(let k = 0; k < imgs.length; k += 3){ if(!ov.contains(imgs[k]) || ov.style.display === 'none') return;
       await Promise.all(imgs.slice(k, k + 3).map(async im=>{ const v = await cfPage(f.id, +im.dataset.cfN); if(v) im.src = v; else im.closest('.cf-pg').classList.add('miss'); })); } })();
   go.onclick = async ()=>{
-    const pages = [...sel].sort((a, b)=> a - b);
-    const ready = pages.every(n=> cfCache.has(cfPageKey(f.id, n)));
-    if(!ready){ go.disabled = true; let done = 0;
+    const pages = [...sel].sort((a, b)=> a - b), sig = `f:${f.id}:${pages.join(',')}`, land = (f.w || 16) >= (f.h || 9);
+    if(cfStage.sig === sig){ cfPrintStaged(f.name, land); return; }
+    go.disabled = true; let done = 0;
+    try{
       for(let k = 0; k < pages.length; k += 3){ await Promise.all(pages.slice(k, k + 3).map(n=> cfPage(f.id, n).then(()=> msg.textContent = `กำลังเตรียม ${++done}/${pages.length} หน้า…`))); }
-      go.disabled = false; msg.textContent = 'พร้อมแล้ว — กดปริ้นอีกครั้ง'; go.textContent = `🖨 ปริ้น ${pages.length} หน้า (พร้อม)`; return; } // print must start from a tap (iPad)
-    cfPrint(f, pages);
+      msg.textContent = 'กำลังจัดหน้าสำหรับปริ้น…';
+      await cfStageImages(pages.map(n=> cfCache.get(cfPageKey(f.id, n))), sig);
+      msg.textContent = 'พร้อมแล้ว'; go.textContent = `🖨 ปริ้นเลย · ${pages.length} หน้า`;
+    }catch(e){ msg.textContent = '⚠️ ' + (e && e.message || e); }
+    go.disabled = false; // the print itself must start from a tap (iPad)
   };
 }
-function cfPrint(f, pages){ cfPrintImages(pages.map(n=> cfCache.get(cfPageKey(f.id, n)) || ''), f.name, (f.w || 16) >= (f.h || 9)); }
-// print a list of page images, one per sheet (A4) — certificates and slides are landscape
-function cfPrintImages(srcs, title, land){
-  let host = document.getElementById('rsPrintHost');
-  if(!host){ host = document.createElement('div'); host.id = 'rsPrintHost'; document.body.appendChild(host); }
-  host.innerHTML = srcs.map(src=> `<img class="cf-print" alt="" src="${src}">`).join('');
+/* printing: the pages are put in an off-screen box first and fully decoded there, then the tap only prints.
+   (iPad Safari takes the print snapshot right away — images that were hidden until that moment come out blank.) */
+const cfStage = { sig:'', urls:[] };
+function cfDataBlob(src){
+  const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(src || ''); if(!m) return null;
+  const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), u8 = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], { type: m[1] || 'image/jpeg' });
+}
+function cfUnstage(){ const h = document.getElementById('cfPrintHost'); if(h) h.remove(); cfStage.urls.forEach(u=> URL.revokeObjectURL(u)); cfStage.urls = []; cfStage.sig = ''; }
+async function cfStageImages(srcs, sig){
+  if(cfStage.sig === sig && document.getElementById('cfPrintHost')) return;
+  cfUnstage();
+  const list = srcs.filter(Boolean); if(!list.length) throw new Error('ไม่มีหน้าให้ปริ้น');
+  const urls = list.map(src=>{ const b = cfDataBlob(src); return b ? URL.createObjectURL(b) : src; });
+  const host = document.createElement('div'); host.id = 'cfPrintHost'; host.setAttribute('aria-hidden', 'true');
+  host.innerHTML = urls.map(u=> `<img class="cf-print" alt="" src="${u}">`).join('');
+  document.body.appendChild(host);
+  await Promise.all([...host.querySelectorAll('img')].map(im=> (im.decode ? im.decode() : Promise.resolve()).catch(()=> new Promise(r=>{ if(im.complete) r(); else { im.onload = r; im.onerror = r; } }))));
+  cfStage.urls = urls.filter(u=> u.startsWith('blob:')); cfStage.sig = sig;
+}
+function cfPrintStaged(title, land){
+  if(!document.getElementById('cfPrintHost')) return;
   const st = document.createElement('style'); st.id = 'cfPrintPage';
-  st.textContent = `@media print{ @page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:5mm; } html.rs-printing #rsPrintHost .cf-print{ max-height:${land ? 199 : 286}mm; } }`;
+  st.textContent = `@media print{ @page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:5mm; } html.cf-printing #cfPrintHost .cf-print{ max-height:${land ? 199 : 286}mm; } }`;
   document.head.appendChild(st);
   const old = document.title; document.title = title; // becomes the PDF file name when saving
-  document.documentElement.classList.add('rs-printing');
-  const done = ()=>{ document.documentElement.classList.remove('rs-printing'); document.title = old; st.remove(); host.innerHTML = ''; window.removeEventListener('afterprint', done); };
+  document.documentElement.classList.add('cf-printing');
+  const done = ()=>{ document.documentElement.classList.remove('cf-printing'); document.title = old; st.remove(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   try{ window.print(); }catch(e){ alert('เปิดหน้าปริ้นไม่ได้: ' + e.message); done(); return; }
-  setTimeout(()=>{ if(document.documentElement.classList.contains('rs-printing')) done(); }, 60000); // some browsers never send afterprint
+  setTimeout(()=>{ if(document.documentElement.classList.contains('cf-printing')) done(); }, 60000); // some browsers never send afterprint
 }
 // upload: a PDF (each page becomes an image) or one or more photos
 function cfPickFile(courseId, back){
