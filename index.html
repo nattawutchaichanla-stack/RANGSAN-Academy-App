@@ -1885,6 +1885,12 @@
   .cf-open > span:nth-child(2){ flex:1; min-width:0; } .cf-open b{ display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cf-open small{ font-size:11.5px; opacity:.65; }
   .cf-open i{ font-style:normal; font-size:12.5px; font-weight:700; color:#F3D78E; white-space:nowrap; } .cf-ic{ font-size:22px; }
   .cf-del{ all:unset; width:44px; display:grid; place-items:center; border-radius:14px; background:rgba(239,232,214,.06); cursor:pointer; }
+  .rcp-wrap{ margin:8px 0 12px; display:flex; justify-content:center; max-height:52vh; overflow:auto; border-radius:12px; background:rgba(239,232,214,.06); padding:12px; }
+  .rcp-wrap img{ width:min(300px, 100%); height:auto; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.35); background:#fff; }
+  .rcp-load{ margin:30px 0; opacity:.7; font-size:13px; }
+  .rcp-size{ display:flex; gap:8px; flex-wrap:wrap; }
+  .rcp-size button{ all:unset; flex:1; min-width:140px; text-align:center; padding:10px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.2); font-size:13px; cursor:pointer; }
+  .rcp-size button.on{ border-color:#F3D78E; background:rgba(243,215,142,.14); color:#F3D78E; font-weight:700; } .rcp-size button:focus-visible{ outline:2px solid #F3D78E; outline-offset:2px; }
   .cf-sec{ margin:14px 0 8px; font-size:12.5px; font-weight:700; letter-spacing:.02em; color:#F3D78E; }
   .cf-note{ margin:10px 0 0; font-size:12.5px; opacity:.7; }
   .cf-chk{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px; background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.12); cursor:pointer; }
@@ -1910,7 +1916,7 @@
   #cfPrintHost{ position:fixed; left:-20000px; top:0; width:1100px; pointer-events:none; } /* off-screen but laid out, so every page is decoded before printing */
   #cfPrintHost .cf-print{ display:block; width:100%; height:auto; }
   @media print{
-    html.cf-printing body{ background:#fff !important; }
+    html.cf-printing, html.cf-printing body{ background:#fff !important; padding:0 !important; margin:0 !important; min-height:0 !important; height:auto !important; }
     html.cf-printing body > *:not(#cfPrintHost){ display:none !important; }
     html.cf-printing body::before, html.cf-printing body::after{ display:none !important; }
     html.cf-printing #cfPrintHost{ position:static; left:auto; width:auto; }
@@ -18711,6 +18717,7 @@ function openEditSaleModal(idx){
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button class="btn-arrow" id="saveEditSaleBtn" style="flex:1; justify-content:center;">บันทึกการแก้ไข<span class="circ">✓</span></button>
       <button class="btn ghost" id="deleteSaleBtn" style="flex:none; color:var(--alert);">ลบบิลนี้</button>
+      <button class="btn ghost" id="editSaleRcpBtn" style="flex:none;">🧾 ใบเสร็จ</button>
     </div>
   `;
   document.getElementById('reportModalBody').innerHTML = '';
@@ -18809,7 +18816,116 @@ function openEditSaleModal(idx){
       criticalOpInProgress = false;
     }
   };
+  { const rb = document.getElementById('editSaleRcpBtn'); if(rb) rb.onclick = ()=>{ const x = liveSale() || sale; closeModal('reportModalOverlay'); openCustomerReceipt(x, ()=> openEditSaleModal(standaloneSales.indexOf(x))); }; }
   openModal('reportModalOverlay');
+}
+
+/* ---------- customer receipt (ใบเสร็จรับเงิน): drawn as one image — print it (slip printer 80 mm or A4) or send it as a picture ---------- */
+const RCP_CO = { name:'บริษัท ไชยจันลา จำกัด', shop:'Rangsan ศูนย์จำหน่ายเครื่องชงกาแฟ อุปกรณ์และวัตถุดิบ', addr:['966 ถ.ประชาราษฎร์สาย 1 แขวงบางซื่อ', 'เขตบางซื่อ กรุงเทพมหานคร 10800'], tax:'0105567121929' };
+const rcpNo = sale=>{ const t = sale.time ? new Date(sale.time) : new Date(), id = String(saleIdOf(sale) || '').replace(/[^a-z0-9]/gi, '');
+  return `RC${String(t.getFullYear() + 543).slice(2)}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}-${id.slice(-4).toUpperCase() || '0000'}`; };
+let rcpAssets = null;
+function rcpLoadAssets(){
+  if(rcpAssets) return rcpAssets;
+  rcpAssets = (async ()=>{
+    try{ const f = new FontFace('RSCertThai', 'url(brand/cert/cert-thai.woff2)'); document.fonts.add(await f.load()); }catch(e){}
+    await Promise.all(['400', '600', '700'].map(w=> document.fonts.load(`${w} 20px "IBM Plex Sans Thai"`).catch(()=>{})));
+    const raw = await new Promise(r=>{ const im = new Image(); im.onload = ()=> r(im); im.onerror = ()=> r(null); im.src = 'brand/rs-logo.png'; });
+    let logo = null;
+    if(raw){ logo = document.createElement('canvas'); logo.width = raw.naturalWidth; logo.height = raw.naturalHeight; const lg = logo.getContext('2d');
+      lg.drawImage(raw, 0, 0); lg.globalCompositeOperation = 'source-in'; lg.fillStyle = '#0B2A15'; lg.fillRect(0, 0, logo.width, logo.height); } // the logo file is white (for dark screens): ink it dark for paper
+    return { logo };
+  })();
+  return rcpAssets;
+}
+// Thai has no spaces: break by words when the browser can, else by characters
+function rcpWrap(g, text, maxW){
+  const segs = (window.Intl && Intl.Segmenter) ? [...new Intl.Segmenter('th', { granularity:'word' }).segment(String(text))].map(x=> x.segment) : [...String(text)];
+  const lines = []; let cur = '';
+  segs.forEach(w=>{ if(g.measureText(cur + w).width > maxW && cur){ lines.push(cur.trimEnd()); cur = w.trimStart(); } else cur += w; });
+  if(cur) lines.push(cur); return lines.length ? lines : [''];
+}
+async function rcpCanvas(sale){
+  const { logo } = await rcpLoadAssets();
+  const S = 2, W = 576, P = 22, F = `"IBM Plex Sans Thai", RSCertThai, sans-serif`;
+  const t = sale.time ? new Date(sale.time) : new Date();
+  const items = (sale.items || []).map(it=> ({ name: it.name, qty: Number(it.qty) || 0, price: Number(it.price) || 0 }));
+  const total = Number(sale.total) || items.reduce((a, it)=> a + it.qty * it.price, 0);
+  const baht = v=> Number(v || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  // pass 1 measures, pass 2 draws
+  const run = draw=>{
+    let y = P;
+    const font = (sz, wt)=> g.font = `${wt || 400} ${sz}px ${F}`;
+    const text = (str, x, al, sz, wt, col)=>{ font(sz, wt); if(draw){ g.fillStyle = col || '#111'; g.textAlign = al || 'left'; g.textBaseline = 'top'; g.fillText(str, x, y); } };
+    const line = (gap)=>{ y += gap || 10; if(draw){ g.strokeStyle = '#999'; g.setLineDash([6, 5]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke(); g.setLineDash([]); } y += gap || 10; };
+    const row = (l, r, sz, wt)=>{ text(l, P, 'left', sz || 19, wt); text(r, W - P, 'right', sz || 19, wt); y += Math.round((sz || 19) * 1.5); };
+    if(logo){ const lw = 300, lh = lw * logo.height / logo.width; if(draw) g.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 10; }
+    text(RCP_CO.name, W / 2, 'center', 22, 700); y += 32;
+    font(16); rcpWrap(g, RCP_CO.shop, W - 2 * P).forEach(l=>{ text(l, W / 2, 'center', 16, 400, '#333'); y += 23; });
+    RCP_CO.addr.forEach(l=>{ text(l, W / 2, 'center', 16, 400, '#333'); y += 23; });
+    text(`เลขประจำตัวผู้เสียภาษี ${RCP_CO.tax}`, W / 2, 'center', 16, 400, '#333'); y += 23;
+    line(12);
+    text('ใบเสร็จรับเงิน / RECEIPT', W / 2, 'center', 27, 700); y += 44;
+    row('เลขที่', rcpNo(sale), 18);
+    row('วันที่', `${t.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' })} ${t.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' })} น.`, 18);
+    row('ผู้ขาย', String(sale.self ? 'ลูกค้าสั่งเอง (ตู้โชว์)' : (sale.seller || '-')).replace(/^อาจารย์/, 'อ.'), 18);
+    const buyer = sale.buyer && (sale.buyer.name || sale.buyer);
+    if(buyer && typeof buyer === 'string') row('ลูกค้า', buyer, 18);
+    line(10);
+    row('รายการ', 'จำนวนเงิน', 16, 700);
+    items.forEach(it=>{
+      font(20, 600); rcpWrap(g, it.name, W - 2 * P).forEach(l=>{ text(l, P, 'left', 20, 600); y += 29; });
+      row(`   ${it.qty} × ${baht(it.price)}`, baht(it.qty * it.price), 18);
+    });
+    line(10);
+    row(`รวม ${items.reduce((a, it)=> a + it.qty, 0)} ชิ้น`, '', 18);
+    text('ยอดสุทธิ', P, 'left', 26, 700); text('฿' + baht(total), W - P, 'right', 30, 700); y += 48;
+    const pm = sale.payMethod === 'cash' ? 'เงินสด' : 'โอนเงิน / พร้อมเพย์';
+    row('ชำระโดย', pm + (sale.cashPending ? ' (รอชำระ)' : ''), 18);
+    if(sale.payMethod === 'cash' && !sale.cashPending && sale.cashReceived){ row('รับเงิน', baht(sale.cashReceived), 18); row('เงินทอน', baht(sale.cashChange || 0), 18); }
+    line(12);
+    text('ขอบคุณที่อุดหนุน RANGSAN ☕', W / 2, 'center', 20, 600); y += 32;
+    text('ใบเสร็จนี้ออกโดยระบบ RANGSAN Academy', W / 2, 'center', 14, 400, '#777'); y += 22;
+    return y + P;
+  };
+  g.font = `400 16px ${F}`; const H = run(false);
+  cv.width = W * S; cv.height = Math.ceil(H * S); g.scale(S, S);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); run(true);
+  return cv;
+}
+// the receipt sheet: picture + print (slip / A4) + send as picture
+async function openCustomerReceipt(sale, back){
+  const { ov } = rsSmallModal(`${back ? '<button type="button" class="cd-back" id="rcpBack">‹ กลับ</button>' : ''}<h3>🧾 ใบเสร็จรับเงิน</h3>
+    <p class="cl-hint">${cbEsc(rcpNo(sale))} · ปริ้นให้ลูกค้า หรือส่งเป็นรูปทาง LINE</p>
+    <div class="rcp-wrap"><p class="rcp-load">กำลังทำใบเสร็จ…</p></div>
+    <div class="rcp-size" role="radiogroup" aria-label="ขนาดกระดาษ">
+      <button type="button" data-rcp-size="a4">🖨 กระดาษ A4</button><button type="button" data-rcp-size="80">🧾 เครื่องพิมพ์สลิป 80 มม.</button></div>
+    <div class="cf-bar"><button type="button" class="btn small ghost" id="rcpShare">📤 ส่งเป็นรูป / บันทึก</button><span></span><button type="button" class="btn cf-go" id="rcpPrint" disabled>⏳ กำลังเตรียม…</button></div>`);
+  ov.querySelector('.cl-box').classList.add('cd-box');
+  const bk = ov.querySelector('#rcpBack'); if(bk) bk.onclick = back;
+  let size = (()=>{ try{ return localStorage.getItem('rs_rcp_size') || 'a4'; }catch(e){ return 'a4'; } })();
+  const sizeBtns = ov.querySelectorAll('[data-rcp-size]');
+  const syncSize = ()=> sizeBtns.forEach(b=>{ b.classList.toggle('on', b.dataset.rcpSize === size); b.setAttribute('aria-pressed', b.dataset.rcpSize === size); });
+  sizeBtns.forEach(b=> b.onclick = ()=>{ size = b.dataset.rcpSize; try{ localStorage.setItem('rs_rcp_size', size); }catch(e){} syncSize(); });
+  syncSize();
+  const go = ov.querySelector('#rcpPrint'), sh = ov.querySelector('#rcpShare');
+  let url = '', blob = null;
+  try{
+    const cv = await rcpCanvas(sale); url = cv.toDataURL('image/png'); var slipH = Math.ceil(72 * cv.height / cv.width) + 16; // mm, for a roll printer
+    blob = await new Promise(r=> cv.toBlob(r, 'image/png'));
+    ov.querySelector('.rcp-wrap').innerHTML = `<img src="${url}" alt="ใบเสร็จ ${cbEsc(rcpNo(sale))}">`;
+    await cfStageImages([url], 'rcp:' + rcpNo(sale) + ':' + url.length);
+    go.disabled = false; go.textContent = '🖨 ปริ้นใบเสร็จ';
+  }catch(e){ ov.querySelector('.rcp-wrap').innerHTML = `<p class="rcp-load">⚠️ ทำใบเสร็จไม่สำเร็จ: ${cbEsc(e.message || e)}</p>`; go.textContent = 'ทำใบเสร็จไม่สำเร็จ'; return; }
+  go.onclick = ()=> cfPrintStaged('ใบเสร็จ ' + rcpNo(sale), false, size === '80'
+    ? `@page{ size:80mm ${slipH}mm; margin:3mm 4mm; } html.cf-printing #cfPrintHost .cf-print{ width:100%; max-height:none; }`
+    : `@page{ size:A4 portrait; margin:12mm; } html.cf-printing #cfPrintHost .cf-print{ width:92mm; max-height:270mm; margin:0 auto; }`);
+  sh.onclick = async ()=>{
+    const file = new File([blob], `ใบเสร็จ-${rcpNo(sale)}.png`, { type:'image/png' });
+    try{ if(navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:'ใบเสร็จ ' + rcpNo(sale) }); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+  };
 }
 
 function openSaleReceipt(sale){
@@ -18836,8 +18952,11 @@ function openSaleReceipt(sale){
       <div class="foot">✓ บันทึกแล้ว${sale.payMethod === 'cash' ? ' · ชำระเงินสด 💵' : hasSlip(sale) ? ' · แนบสลิปแล้ว 📎' : ''}</div>
     </div>
     ${hasSlip(sale) ? `<div style="text-align:center; margin-top:6px;"><img src="${slipSrc(sale)}" data-slipkey="${sale.slipKey||''}" style="max-width:160px; border-radius:10px;"></div>` : ''}
+    <button class="btn-arrow" id="saleRcpBtn" style="justify-content:center; width:100%; margin-top:8px; background:#F3D78E; color:#0B2A15;">🧾 ใบเสร็จให้ลูกค้า (ปริ้น / ส่งรูป)<span class="circ">›</span></button>
     <button class="btn-arrow" id="saleReceiptOkBtn" style="justify-content:center; width:100%; margin-top:8px;">เรียบร้อย<span class="circ">✓</span></button>
   `;
+  const rcpBtn = document.getElementById('saleRcpBtn');
+  if(rcpBtn) rcpBtn.onclick = ()=>{ closeModal('reportModalOverlay'); openCustomerReceipt(sale); };
   const okBtn = document.getElementById('saleReceiptOkBtn');
   if(okBtn) okBtn.onclick = ()=> closeModal('reportModalOverlay');
   openModal('reportModalOverlay');
@@ -23440,10 +23559,10 @@ async function cfStageImages(srcs, sig){
   await Promise.all([...host.querySelectorAll('img')].map(im=> (im.decode ? im.decode() : Promise.resolve()).catch(()=> new Promise(r=>{ if(im.complete) r(); else { im.onload = r; im.onerror = r; } }))));
   cfStage.urls = urls.filter(u=> u.startsWith('blob:')); cfStage.sig = sig;
 }
-function cfPrintStaged(title, land){
+function cfPrintStaged(title, land, pageCss){
   if(!document.getElementById('cfPrintHost')) return;
   const st = document.createElement('style'); st.id = 'cfPrintPage';
-  st.textContent = `@media print{ @page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:5mm; } html.cf-printing #cfPrintHost .cf-print{ max-height:${land ? 199 : 286}mm; } }`;
+  st.textContent = `@media print{ ${pageCss || `@page{ size:A4 ${land ? 'landscape' : 'portrait'}; margin:5mm; } html.cf-printing #cfPrintHost .cf-print{ max-height:${land ? 199 : 286}mm; }`} }`;
   document.head.appendChild(st);
   const old = document.title; document.title = title; // becomes the PDF file name when saving
   document.documentElement.classList.add('cf-printing');
