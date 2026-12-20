@@ -14701,9 +14701,12 @@ async function loadRetailProducts(){
     changed = true;
   }
   // ชามะลิ 250 กรัม (135.-): a second size of the jasmine tea, so it sits in the same showcase cubby as the 500 g pack (same name + size)
-  const jas = retailProducts.find(p=> /มะลิ/.test(p.name) && /500\s*(กรัม|g)/i.test(p.name));
-  if(jas && !retailProducts.some(p=> /มะลิ/.test(p.name) && /250\s*(กรัม|g)/i.test(p.name))){
-    retailProducts.push({ id:'prod_jasmine250', name: jas.name.replace(/500(\s*)(กรัม|g)/i, '250$1$2'), price:135, cost:0, category: jas.category, photo:'', stock:0 });
+  // (any jasmine product counts — the shop's own may be named without a size, e.g. "ใบชามะลิ")
+  const jasAll = retailProducts.filter(p=> /มะลิ/.test(p.name || ''));
+  const jas = jasAll.find(p=> /500\s*(กรัม|g)/i.test(p.name)) || jasAll[0];
+  if(jas && !jasAll.some(p=> /250\s*(กรัม|g)/i.test(p.name))){
+    const nm = /\d+\s*(กรัม|g|กก\.?|kg)/i.test(jas.name) ? jas.name.replace(/\s*\d+(\.\d+)?\s*(กรัม|g|กก\.?|kg)/i, ' 250 กรัม') : `${jas.name.trim()} 250 กรัม`;
+    retailProducts.push({ id:'prod_jasmine250', name: nm, price:135, cost:0, category: jas.category, photo:'', stock:0 });
     changed = true;
   }
   if(changed) saveRetailProducts();
