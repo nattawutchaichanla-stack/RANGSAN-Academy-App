@@ -8271,6 +8271,12 @@ async function loadState(){
       const loaded = JSON.parse(res.value);
       migrateCourseNames(loaded);
       mergeMissingCourses(loaded);
+      // one-time: ชาจีนมะลิ ถุง 250 กรัม 135.- in the raw-material cost table (flag keeps it from coming back if deleted)
+      if(!loaded.migJasmineMat){
+        if(!Array.isArray(loaded.extraMaterials)) loaded.extraMaterials = [];
+        if(!loaded.extraMaterials.some(m=> /มะลิ/.test(m.name || ''))) loaded.extraMaterials.push({ name:'ชาจีนมะลิ (ถุง 250 กรัม)', unit:'ถุง', price:135 });
+        loaded.migJasmineMat = true;
+      }
       return loaded;
     }
   }catch(e){
