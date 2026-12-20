@@ -14709,6 +14709,8 @@ async function loadRetailProducts(){
     retailProducts.push({ id:'prod_jasmine250', name: nm, price:135, cost:0, category: jas.category, photo:'', stock:0 });
     changed = true;
   }
+  // one-time price change: the 250 g jasmine bag sells at 135.- (the flag lets a later price edit in the app stand)
+  jasAll.filter(p=> /250\s*(กรัม|g)/i.test(p.name) && !p.jas135).forEach(p=>{ p.price = 135; p.jas135 = true; changed = true; });
   if(changed) saveRetailProducts();
   try{ if(!document.body.classList.contains('cust-mode')) showcaseRefresh(); }catch(e){}
 }
