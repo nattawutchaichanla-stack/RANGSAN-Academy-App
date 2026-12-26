@@ -1892,6 +1892,7 @@
   .rcp-size button{ all:unset; flex:1; min-width:140px; text-align:center; padding:10px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.2); font-size:13px; cursor:pointer; }
   .rcp-size button.on{ border-color:#F3D78E; background:rgba(243,215,142,.14); color:#F3D78E; font-weight:700; } .rcp-size button:focus-visible{ outline:2px solid #F3D78E; outline-offset:2px; }
   .cf-sec{ margin:14px 0 8px; font-size:12.5px; font-weight:700; letter-spacing:.02em; color:#F3D78E; }
+  #custBook .cb-note-en{ margin:6px 0 14px; padding:12px 14px; border-radius:12px; background:rgba(243,215,142,.18); font-size:14px; line-height:1.55; }
   .cf-warn{ font-style:normal; color:#F3D78E; font-weight:700; }
   .cf-note{ margin:10px 0 0; font-size:12.5px; opacity:.7; }
   .cf-chk{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px; background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.12); cursor:pointer; }
@@ -6389,8 +6390,8 @@ var qrcode = function() {
         <div id="newBookingTimeChips" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
       </div>
       <select id="newBookingInstructor" class="pill"></select>
-      <input type="text" id="newBookingCustName" placeholder="ชื่อ-นามสกุลผู้เรียน (ภาษาไทย)" class="pill" autocomplete="off">
-      <input type="text" id="newBookingCustNameEn" placeholder="Full name in English (ชื่อ-นามสกุลภาษาอังกฤษ)" class="pill" autocomplete="off" autocapitalize="words">
+      <input type="text" id="newBookingCustName" placeholder="ชื่อ นามสกุล ผู้เรียน (ภาษาไทย) * ต้องมีนามสกุล" class="pill" autocomplete="off">
+      <input type="text" id="newBookingCustNameEn" placeholder="First name Last name — ใช้บนใบ Acknowledgment" class="pill" autocomplete="off" autocapitalize="words">
       <input type="tel" id="newBookingCustPhone" placeholder="เบอร์โทรผู้เรียน" class="pill" inputmode="tel" autocomplete="off">
       <div id="newBookingVip" style="display:none;"></div>
       <input type="text" id="newBookingNote" placeholder="หมายเหตุ เช่น ยืนยันแล้ว" class="pill">
@@ -7530,6 +7531,7 @@ function certLangNorm(v){
 }
 // staff choice > in-app booking form > Google Form sheet
 function certLangOf(bk, row){
+  return 'en'; // policy: every Acknowledgment is printed in English (the per-booking choice below is kept only for old records)
   if(bk && bk.ackLang) return certLangNorm(bk.ackLang);
   if(bk && bk.form && bk.form.ackLang) return certLangNorm(bk.form.ackLang);
   if(bk && bk.ackLangForm) return certLangNorm(bk.ackLangForm);
@@ -7541,6 +7543,7 @@ function certIssued(courseId, courseText){ // the Acknowledgment is only given f
   return !/workshop|group/i.test(courseText||'');
 }
 function certLineHTML(lang, thName, enName, setAttr){
+  setAttr = null; // English only — no language buttons
   const pick = lang === 'en' ? 'ภาษาอังกฤษ' : lang === 'th' ? 'ภาษาไทย' : lang === 'both' ? 'ไทย + อังกฤษ' : '';
   const nm = lang === 'en' ? (enName || '<i>ยังไม่มีชื่อภาษาอังกฤษ</i>') : lang === 'th' ? (thName || '-') : lang === 'both' ? `${thName||'-'} / ${enName||'—'}` : '';
   const btn = (k, l)=> setAttr ? `<button type="button" class="cert-opt${lang===k?' on':''}" ${setAttr}="${k}">${l}</button>` : '';
@@ -17062,8 +17065,10 @@ function renderLogTab(){
     const newBooking = { date, courseId, instructor, note, allergy, machineModel };
     const custName = document.getElementById('newBookingCustName').value.trim();
     const custPhone = document.getElementById('newBookingCustPhone').value.trim();
-    if(custName) newBooking.customerName = custName;
     const custNameEn = document.getElementById('newBookingCustNameEn').value.trim();
+    if(!custName || custName.split(/\s+/).filter(w=> w.replace(/[-–—.]/g, '')).length < 2){ alert('กรุณากรอกชื่อ และ นามสกุล ผู้เรียน (ภาษาไทย) ให้ครบ'); document.getElementById('newBookingCustName').focus(); return; }
+    if(custNameEn && custNameEn.split(/\s+/).filter(Boolean).length < 2){ alert('ชื่อภาษาอังกฤษ ต้องมีทั้ง First name และ Last name (ใช้บนใบ Acknowledgment)'); document.getElementById('newBookingCustNameEn').focus(); return; }
+    if(custName) newBooking.customerName = custName;
     if(custNameEn) newBooking.customerNameEn = custNameEn;
     if(custPhone) newBooking.customerPhone = custPhone;
     if(TIMED_COURSE_IDS.includes(courseId)){
@@ -21949,7 +21954,7 @@ function cbExtraPersonHTML(n, withAck){
     ${cbRadio(`p${n}_gender`,'เพศ',['ชาย','หญิง','อื่น ๆ'],true)}
     ${cbRadio(`p${n}_age`,'อายุ',['18 - 25 ปี','26 - 35 ปี','36 - 45 ปี','46 ปีขึ้นไป'],true)}
     ${cbRadio(`p${n}_milk`,'แพ้นมวัว',['แพ้','ไม่แพ้'],true,true)}
-    ${withAck ? cbRadio(`p${n}_ackLang`,'ใบ Acknowledgment ของผู้เรียนคนนี้ เป็นภาษาไทย หรือ ภาษาอังกฤษ',['ภาษาไทย','ภาษาอังกฤษ'],true) : ''}
+    
   </div>`;
 }
 // the form asks first name and surname in separate boxes: "<field>Last" is joined onto "<field>" → one full name
@@ -22090,7 +22095,7 @@ async function startCustomerBooking(param){
           <div class="cb-q"><div class="cb-ql">หลักฐานการชำระเงิน (สลิป)</div><div class="cb-qh">โปรดแนบสลิปเพื่อทำการจองคิว<br>ขอขอบพระคุณที่ไว้วางใจใช้บริการ 🙏</div>
             ${cbImg.qr ? `<img class="cb-qr" src="${cbImg.qr}" alt="QR ชำระเงิน">` : ''}${cbImg.qrNote ? `<div class="cb-qrnote">${cbEsc(cbImg.qrNote).replace(/\n/g,'<br>')}</div>` : ''}
             <label class="cb-file"><input type="file" name="slip" accept="image/*"><span id="cbSlipName">📎 แนบรูปสลิป</span></label></div>
-          ${cbIsWorkshop(st.cid) ? '' : cbRadio('ackLang','ประสงค์ออกใบ Acknowledgment เป็นภาษาไทย หรือ ภาษาอังกฤษ',['ภาษาไทย','ภาษาอังกฤษ'],true,false,'ชื่อบนใบจะใช้ตามภาษาที่เลือก (ภาษาไทย = ชื่อภาษาไทย · ภาษาอังกฤษ = ชื่อภาษาอังกฤษ)<br>*หมายเหตุ : ใบ Acknowledgment ให้เฉพาะคอร์สเรียน Private เท่านั้น')}
+          ${cbIsWorkshop(st.cid) ? '' : '<p class="cb-note-en">🎓 ใบ Acknowledgment ออกเป็น<b>ภาษาอังกฤษ</b> ตามชื่อ-นามสกุลภาษาอังกฤษที่กรอกไว้ — กรุณาสะกดให้ถูกต้อง</p>'}
           ${cbRadio('consent','การยินยอมให้ใช้ภาพถ่ายและวิดีโอ พร้อมรับสิทธิพิเศษ',['ยินยอม และรับสิทธิ์ส่วนลด 5%','ไม่ยินยอม'],true,false,'ระหว่างการเรียนหรือเข้าร่วมกิจกรรม ทาง RANGSAN มีการถ่ายภาพและบันทึกวิดีโอ เพื่อนำไปใช้ประชาสัมพันธ์ รีวิวหลักสูตร และเผยแพร่ผ่านช่องทางออนไลน์ของบริษัท<br><br>🎁 ผู้ที่ยินยอมจะได้รับสิทธิ์ส่วนลดทันที 5%<br>สำหรับการซื้อวัตถุดิบ RANGSAN เท่านั้น')}
           <label>หมายเหตุถึงอาจารย์<textarea name="note" rows="2" maxlength="300"></textarea></label>
           <div class="cb-sum">📅 ${dateTh}${st.time?` · ${st.time} น.`:''}<br>📚 ${cbEsc(cbShortName(c))}</div>
@@ -22132,6 +22137,9 @@ async function startCustomerBooking(param){
       form.querySelectorAll('.cb-miss').forEach(el=> el.classList.remove('cb-miss'));
       let miss = null;
       form.querySelectorAll('input[required], select[required]').forEach(inp=>{ if(!inp.value.trim()){ const l = inp.closest('label'); l.classList.add('cb-miss'); miss = miss || l; } });
+      // first name and surname must each be filled on their own (no surname typed into the first-name box, no "-" as a surname)
+      form.querySelectorAll('input[name$="Last"]').forEach(inp=>{ const v = inp.value.trim(); if(v && /^[-–—.\s]*$/.test(v)){ const l = inp.closest('label'); l.classList.add('cb-miss'); miss = miss || l; } });
+      form.querySelectorAll('input[name$="nameEn"], input[name$="nameEnLast"]').forEach(inp=>{ const v = inp.value.trim(); if(v && /[\u0E00-\u0E7F]/.test(v)){ const l = inp.closest('label'); l.classList.add('cb-miss'); miss = miss || l; } }); // English boxes: English letters only
       form.querySelectorAll('.cb-q[data-req]').forEach(q=>{ const n = q.dataset.q; const v = cbFormValue(form, n, true); if(!v.length){ q.classList.add('cb-miss'); miss = miss || q; } });
       if(!miss && rsNormPhone(phone).length < 9){ miss = form.querySelector('input[name=phone]').closest('label'); miss.classList.add('cb-miss'); }
       if(miss){ if(form.__goSlide) form.__goSlide(form.__slideOf(miss)); miss.scrollIntoView({behavior:'smooth', block:'center'}); alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบ'); return; }
@@ -23508,7 +23516,10 @@ async function openCourseFiles(courseId, back, group){
       const b = certPeople.find(y=> y.id === x.dataset.cfName), live = b && (bkLive(b) || b); if(!live) return;
       const lang = certLangOf(live);
       if(lang !== 'en'){ const v = prompt('ชื่อ - นามสกุล (ภาษาไทย) บนใบประกาศ', live.customerName || ''); if(v === null) return; live.customerName = v.trim().replace(/\s+/g, ' '); }
-      if(lang !== 'th'){ const v = prompt('ชื่อ - นามสกุล (ภาษาอังกฤษ) บนใบประกาศ', (live.customerNameEn || '').trim() || thaiRomanize(live.customerName || '')); if(v === null) return; live.customerNameEn = v.trim().replace(/\s+/g, ' '); }
+      if(lang !== 'th'){ let v = (live.customerNameEn || '').trim() || thaiRomanize(live.customerName || '');
+        for(;;){ v = prompt('First name Last name (ภาษาอังกฤษ) บนใบ Acknowledgment', v); if(v === null) return; v = v.trim().replace(/\s+/g, ' ');
+          if(v.split(' ').length >= 2 && !/[\u0E00-\u0E7F]/.test(v)) break; alert('ต้องมีทั้ง First name และ Last name เป็นภาษาอังกฤษ'); }
+        live.customerNameEn = v; }
       Object.assign(b, { customerName: live.customerName, customerNameEn: live.customerNameEn });
       saveSharedBookings(); draw(); });
     ov.querySelectorAll('[data-cf-use]').forEach(x=> x.onchange = ()=>{ const f = list.find(y=> y.id === x.dataset.cfUse); if(f) cfOffSave(f, !x.checked); prepare(); });
