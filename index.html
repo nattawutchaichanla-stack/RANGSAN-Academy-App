@@ -1892,6 +1892,7 @@
   .rcp-size button{ all:unset; flex:1; min-width:140px; text-align:center; padding:10px 12px; border-radius:12px; border:1px solid rgba(239,232,214,.2); font-size:13px; cursor:pointer; }
   .rcp-size button.on{ border-color:#F3D78E; background:rgba(243,215,142,.14); color:#F3D78E; font-weight:700; } .rcp-size button:focus-visible{ outline:2px solid #F3D78E; outline-offset:2px; }
   .cf-sec{ margin:14px 0 8px; font-size:12.5px; font-weight:700; letter-spacing:.02em; color:#F3D78E; }
+  .cf-warn{ font-style:normal; color:#F3D78E; font-weight:700; }
   .cf-note{ margin:10px 0 0; font-size:12.5px; opacity:.7; }
   .cf-chk{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px; background:rgba(239,232,214,.07); border:1px solid rgba(239,232,214,.12); cursor:pointer; }
   .cf-chk input{ width:20px; height:20px; accent-color:#F3D78E; flex:none; } .cf-chk span{ min-width:0; } .cf-chk b{ display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cf-chk small{ font-size:11.5px; opacity:.65; }
@@ -3044,6 +3045,7 @@
   .cb-file span{ display:inline-block; padding:10px 14px; border-radius:12px; border:1px dashed #C9BFAE; background:#fff; font-weight:600; color:#165028; cursor:pointer; }
   .cb-person{ display:flex; flex-direction:column; gap:12px; padding:14px 12px; border-radius:16px; background:#F7F2E6; border:1px solid #E7DECB; margin-top:4px; }
   .cb-person + .cb-person{ margin-top:12px; }
+  .cb-name2{ display:grid; grid-template-columns:1fr 1fr; gap:0 10px; } @media (max-width:420px){ .cb-name2{ grid-template-columns:1fr; } }
   .cb-person-h{ font-weight:800; color:#165028; font-size:14px; }
   .cb-miss{ outline:2px solid #C8553D; outline-offset:3px; border-radius:12px; }
   .bk-slip-btn{ all:unset; cursor:pointer; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:#F6EBD3; color:#8A6416; margin-left:4px; vertical-align:middle; }
@@ -21778,7 +21780,7 @@ function cbPassBind(form, root){
   const fmtPhone = v=>{ const d = String(v||'').replace(/\D/g,'').slice(0,10); if(!d) return ''; return d.length>6 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : d.length>3 ? `${d.slice(0,3)}-${d.slice(3)}` : d; };
   const update = ()=>{
     const fd = new FormData(form);
-    const en = String(fd.get('nameEn')||'').trim(), th = String(fd.get('name')||'').trim();
+    const en = [fd.get('nameEn'), fd.get('nameEnLast')].map(x=> String(x||'').trim()).filter(Boolean).join(' '), th = [fd.get('name'), fd.get('nameLast')].map(x=> String(x||'').trim()).filter(Boolean).join(' ');
     const nt = pass.querySelector('#cbpNameTh'); nt.textContent = th || en || 'ชื่อ - นามสกุล'; nt.classList.toggle('is-ph', !(th||en));
     pass.querySelector('#cbpName').textContent = th && en ? en : '';
     const ph = fmtPhone(fd.get('phone')); const pe = pass.querySelector('#cbpPhone'); pe.textContent = ph || 'เบอร์โทร'; pe.classList.toggle('is-ph', !ph);
@@ -21941,14 +21943,20 @@ function cbLiveNotice(root, msg){
 }
 function cbExtraPersonHTML(n, withAck){
   return `<div class="cb-person"><div class="cb-person-h">👤 ผู้เรียนคนที่ ${n}</div>
-    <label>ชื่อ - นามสกุล (ภาษาไทย) <i>*</i><input name="p${n}_name" required maxlength="80"></label>
-    <label>ชื่อ - นามสกุล (ภาษาอังกฤษ) <i>*</i><input name="p${n}_nameEn" required maxlength="80" placeholder="เช่น Somying Jaidee"></label>
+    <div class="cb-name2"><label>ชื่อ (ภาษาไทย) <i>*</i><input name="p${n}_name" required maxlength="60" placeholder="เช่น สมหญิง"></label><label>นามสกุล (ภาษาไทย) <i>*</i><input name="p${n}_nameLast" required maxlength="60" placeholder="เช่น ใจดี"></label></div>
+    <div class="cb-name2"><label>First name (ภาษาอังกฤษ) <i>*</i><input name="p${n}_nameEn" required maxlength="60" placeholder="เช่น Somying" autocapitalize="words"></label><label>Last name (ภาษาอังกฤษ) <i>*</i><input name="p${n}_nameEnLast" required maxlength="60" placeholder="เช่น Jaidee" autocapitalize="words"></label></div>
     <label>เบอร์โทรติดต่อ <small>(ถ้าเบอร์เดียวกับคนแรก เว้นว่างได้)</small><input name="p${n}_phone" inputmode="tel" maxlength="20"></label>
     ${cbRadio(`p${n}_gender`,'เพศ',['ชาย','หญิง','อื่น ๆ'],true)}
     ${cbRadio(`p${n}_age`,'อายุ',['18 - 25 ปี','26 - 35 ปี','36 - 45 ปี','46 ปีขึ้นไป'],true)}
     ${cbRadio(`p${n}_milk`,'แพ้นมวัว',['แพ้','ไม่แพ้'],true,true)}
     ${withAck ? cbRadio(`p${n}_ackLang`,'ใบ Acknowledgment ของผู้เรียนคนนี้ เป็นภาษาไทย หรือ ภาษาอังกฤษ',['ภาษาไทย','ภาษาอังกฤษ'],true) : ''}
   </div>`;
+}
+// the form asks first name and surname in separate boxes: "<field>Last" is joined onto "<field>" → one full name
+function cbJoinNames(fd){
+  Object.keys(fd).filter(k=> /Last$/.test(k)).forEach(k=>{ const base = k.slice(0, -4), a = String(fd[base] || '').trim(), z = String(fd[k] || '').trim();
+    fd[base] = z && !a.endsWith(z) ? `${a} ${z}`.trim() : a; delete fd[k]; });
+  return fd;
 }
 function cbFormValue(form, name, multi){
   const fd = new FormData(form);
@@ -22062,8 +22070,8 @@ async function startCustomerBooking(param){
         <div class="cb-pay-wrap"><aside class="cb-pass-col">${cbPassHTML(c, st)}</aside>
         <form id="cbForm" class="cb-form" autocomplete="on" novalidate>
           ${cbRadio('heard','ช่องทางที่รู้จักเรา',['Facebook','Instagram','Tiktok','Youtube'],true)}
-          <label>ชื่อ - นามสกุล (ภาษาไทย) <i>*</i><input name="name" required maxlength="80" autocomplete="name"></label>
-          <label>ชื่อ - นามสกุล (ภาษาอังกฤษ) <i>*</i><input name="nameEn" required maxlength="80" placeholder="เช่น Somchai Jaidee"></label>
+          <div class="cb-name2"><label>ชื่อ (ภาษาไทย) <i>*</i><input name="name" required maxlength="60" autocomplete="given-name" placeholder="เช่น สมชาย"></label><label>นามสกุล (ภาษาไทย) <i>*</i><input name="nameLast" required maxlength="60" autocomplete="family-name" placeholder="เช่น ใจดี"></label></div>
+          <div class="cb-name2"><label>First name (ภาษาอังกฤษ) <i>*</i><input name="nameEn" required maxlength="60" placeholder="เช่น Somchai" autocapitalize="words"></label><label>Last name (ภาษาอังกฤษ) <i>*</i><input name="nameEnLast" required maxlength="60" placeholder="เช่น Jaidee" autocapitalize="words"></label></div>
           ${cbRadio('gender','เพศ',['ชาย','หญิง','อื่น ๆ'],true)}
           ${cbRadio('age','อายุ',['18 - 25 ปี','26 - 35 ปี','36 - 45 ปี','46 ปีขึ้นไป'],true)}
           ${cbRadio('occupation','กลุ่มอาชีพ / Occupation Group',['นักเรียน / นักศึกษา','พนักงานบริษัท / พนักงานเอกชน','ข้าราชการ / พนักงานรัฐวิสาหกิจ','เจ้าของกิจการ / ผู้ประกอบการ','ฟรีแลนซ์ / อาชีพอิสระ','พ่อค้า–แม่ค้า / ค้าขายออนไลน์','บาริสต้า / พนักงานร้านกาแฟ','เจ้าของร้านกาแฟ / ร้านเครื่องดื่ม','เชฟ / เบเกอรี่ / งานอาหารและเครื่องดื่ม','เกษตรกร / ผู้ผลิตวัตถุดิบ','แม่บ้าน / พ่อบ้าน','ยังไม่ได้ทำงาน'],true,true)}
@@ -22118,7 +22126,7 @@ async function startCustomerBooking(param){
     }
     if(form) form.onsubmit = async (e)=>{
       e.preventDefault();
-      const fd = Object.fromEntries(new FormData(form).entries());
+      const fd = cbJoinNames(Object.fromEntries(new FormData(form).entries()));
       const name = (fd.name||'').trim(), phone = (fd.phone||'').trim();
       // required checks, highlight the first missing one
       form.querySelectorAll('.cb-miss').forEach(el=> el.classList.remove('cb-miss'));
@@ -23439,7 +23447,8 @@ async function openCourseFiles(courseId, back, group){
     const { ov } = rsSmallModal(`${back ? '<button type="button" class="cd-back" id="cfBack">‹ กลับ</button>' : ''}<h3>🖨 ปริ้นชุดเอกสารคลาส</h3>
       <p class="cl-hint">${cbEsc(cname)}${people.length ? ` · ${people.length} คน` : ''} · ติ๊กสิ่งที่จะปริ้น แล้วกดปุ่มเดียว</p>
       ${certPeople.length ? `<p class="cf-sec">🎓 ใบประกาศ (Acknowledgment)</p>
-        <div class="cf-list">${certPeople.map(b=> `<label class="cf-chk"><input type="checkbox" data-cf-cert="${cbEsc(b.id)}"${certOn.get(b.id) ? ' checked' : ''}><span><b>${cbEsc(certNames(b).join(' / ') || 'ลูกค้า')}</b><small>${cbEsc(certCourseLine(courseId))} · ${cbEsc(ceDates(b.date).th)}${certNames(b).length > 1 ? ' · 2 ใบ (ไทย + อังกฤษ)' : ''}</small></span></label>`).join('')}</div>`
+        <div class="cf-list">${certPeople.map(b=> `<div class="cf-row"><label class="cf-chk"><input type="checkbox" data-cf-cert="${cbEsc(b.id)}"${certOn.get(b.id) ? ' checked' : ''}><span><b>${cbEsc(certNames(b).join(' / ') || 'ลูกค้า')}</b><small>${cbEsc(certCourseLine(courseId))} · ${cbEsc(ceDates(b.date).th)}${certNames(b).length > 1 ? ' · 2 ใบ (ไทย + อังกฤษ)' : ''}${certNames(b).some(n=> !/\s/.test(n.trim())) ? ' · <em class="cf-warn">ยังไม่มีนามสกุล</em>' : ''}</small></span></label>
+          <button type="button" class="cf-pick" data-cf-name="${cbEsc(b.id)}" aria-label="แก้ชื่อบนใบประกาศ">✏️ ชื่อ</button></div>`).join('')}</div>`
         : people.length ? '<p class="cf-note">🎓 คอร์สนี้ไม่มีใบประกาศ (ให้เฉพาะคอร์ส Private)</p>' : ''}
       <p class="cf-sec">📄 ไฟล์สูตร · เอกสารคอร์ส</p>
       <div class="cf-list">${list.length ? list.map(f=>{ const n = cfSel(f).length;
@@ -23495,6 +23504,13 @@ async function openCourseFiles(courseId, back, group){
       if(token === my) label();
     };
     ov.querySelectorAll('[data-cf-cert]').forEach(x=> x.onchange = ()=>{ certOn.set(x.dataset.cfCert, x.checked); prepare(); });
+    ov.querySelectorAll('[data-cf-name]').forEach(x=> x.onclick = ()=>{
+      const b = certPeople.find(y=> y.id === x.dataset.cfName), live = b && (bkLive(b) || b); if(!live) return;
+      const lang = certLangOf(live);
+      if(lang !== 'en'){ const v = prompt('ชื่อ - นามสกุล (ภาษาไทย) บนใบประกาศ', live.customerName || ''); if(v === null) return; live.customerName = v.trim().replace(/\s+/g, ' '); }
+      if(lang !== 'th'){ const v = prompt('ชื่อ - นามสกุล (ภาษาอังกฤษ) บนใบประกาศ', (live.customerNameEn || '').trim() || thaiRomanize(live.customerName || '')); if(v === null) return; live.customerNameEn = v.trim().replace(/\s+/g, ' '); }
+      Object.assign(b, { customerName: live.customerName, customerNameEn: live.customerNameEn });
+      saveSharedBookings(); draw(); });
     ov.querySelectorAll('[data-cf-use]').forEach(x=> x.onchange = ()=>{ const f = list.find(y=> y.id === x.dataset.cfUse); if(f) cfOffSave(f, !x.checked); prepare(); });
     go.onclick = ()=>{ const j = job(); if(!ready(j)){ prepare(); return; }
       cfPrintStaged(`${cname} ${(people[0] && people[0].date) || ''}`.trim(), true); };
